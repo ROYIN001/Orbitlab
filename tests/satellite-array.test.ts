@@ -16,8 +16,7 @@
  *   https://ntrs.nasa.gov/api/citations/20030006444/downloads/20030006444.pdf
  * - The cells' data sheets: AZUR SPACE TJ 3G30C-Advanced 8 x 8 cm, p. 2;
  *   SolAero ZTJ, p. 2; Spectrolab XTJ Prime, pp. 1 and 2; Spectrolab UTJ,
- *   p. 2. (The brief takes AZUR's radiation figures from its 4 x 8 cm sheet;
- *   the ones here are those the 8 x 8 cm sheet of the same cell prints.)
+ *   p. 2.
  * - The fluence in medium orbit: Aerospace 2025, 12, 633,
  *   https://www.mdpi.com/2226-4310/12/7/633
  * - The 2027 June solstice (21 June 14:11 UTC) and September equinox (23

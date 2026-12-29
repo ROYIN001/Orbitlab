@@ -52,19 +52,20 @@ export function eclipseRows(f: SatelliteFigures): Row[] {
 export function powerRows(f: SatelliteFigures): Row[] {
   const p = f.power;
   return [
-    [t('build.sat.r.load'), p.eclipseLoad.value === p.load.value ? sayFig(p.load) : `${sayFig(p.load)} / ${sayFig(p.eclipseLoad)}`],
+    p.eclipseLoad.value === p.load.value ? [t('build.sat.r.load'), sayFig(p.load)] : [t('build.sat.r.loadBoth'), `${sayFig(p.load)} / ${sayFig(p.eclipseLoad)}`],
     [t('build.sat.r.arrayDay'), `${jdDate(p.arrayJd)} (${sayFig(p.beta)})`],
     [t('build.sat.r.sunEclipse'), `${sayFig(p.daylight)} / ${sayFig(p.eclipse)}`],
     [t('build.sat.r.sun'), `${sayFig(p.flux)} × ${sayFig(p.sun)}`],
     [t('build.sat.r.required'), sayFig(p.required)],
     [t('build.sat.r.pEol'), `${sayFig(p.pEol)} (${sayFig(p.lifeFactor, 1)})`],
-    [t('build.sat.r.areaNeeded'), sayFig(p.areaNeeded)],
+    // under a mount that cannot see enough Sun no area is enough, so none is named
+    [t('build.sat.r.areaNeeded'), p.unfit ? '—' : sayFig(p.areaNeeded)],
     [t('build.sat.r.area'), sayFig(p.area)],
     [t('build.sat.r.eolPower'), sayFig(p.eolPower)],
     [t('build.sat.r.powerMargin'), p.margin ? sayFig(p.margin) : '—'],
     [t('build.sat.r.batteryNeeded'), sayFig(p.batteryNeeded)],
     [t('build.sat.r.battery'), sayFig(p.battery)],
-    [t('build.sat.r.depth'), sayFig(p.depth)],
+    [t(p.topFace ? 'build.sat.r.depthUp' : 'build.sat.r.depth'), sayFig(p.depth)],
   ];
 }
 

@@ -42,7 +42,7 @@ import { designLifetimeRequest } from '../../design/design-lesson-key';
 import { button, el, num } from '../orbit/dom';
 import { formatDuration } from '../lifetime';
 import { field, select } from './explore-level';
-import { camera, designDateField, engine, menu, numberField, refreshControls } from './satellite-controls';
+import { MENU_FIELD, camera, designDateField, engine, menu, numberField, refreshControls } from './satellite-controls';
 import { attitudeRows, cameraRows, dvRows, eclipseRows, linkRows, massRows, orbitRows, powerRows, type Row } from './satellite-figures';
 import { figureTable, keepUnits, satTextList, sayFig } from './satellite-text';
 import type { SatelliteWorkspace } from './satellite-workspace';
@@ -51,7 +51,7 @@ import { PART_TAB, satelliteDrawing, type DrawingAssumption, type SatellitePart 
 
 /** R3.3: each assumption the drawing makes, worded. */
 const ASSUMPTION_KEY: Record<DrawingAssumption, string> = {
-  wings: 'build.sat.preview.assume.wings', bodyCells: 'build.sat.preview.assume.bodyCells',
+  wings: 'build.sat.preview.assume.wings', bodyCells: 'build.sat.preview.assume.bodyCells', topCells: 'build.sat.preview.assume.topCells',
   bodyCellsExceed: 'build.sat.preview.assume.bodyCellsExceed', spinner: 'build.sat.preview.assume.spinner',
   antennaFace: 'build.sat.preview.assume.antennaFace', cameraFace: 'build.sat.preview.assume.cameraFace',
   engineFace: 'build.sat.preview.assume.engineFace',
@@ -73,6 +73,10 @@ export interface SatelliteBenchHost extends SatelliteFlyHost {
 }
 
 type BenchTab = 'power' | 'propulsion' | 'attitude' | 'radio' | 'camera' | 'lifetime';
+/** The menus of a tab, before its number boxes. */
+const TAB_MENUS: Partial<Record<BenchTab, readonly (keyof typeof MENU_FIELD)[]>> = {
+  power: ['mount', 'regulation', 'payloadInEclipse'], attitude: ['mode'], radio: ['station'],
+};
 const TABS: readonly BenchTab[] = ['power', 'propulsion', 'attitude', 'radio', 'camera', 'lifetime'];
 const TAB_KEY: Record<BenchTab, string> = {
   power: 'build.sat.tab.power', propulsion: 'build.sat.tab.propulsion', attitude: 'build.sat.tab.attitude',
@@ -94,7 +98,10 @@ const YEAR = 365.25 * 86400;
 
 /** The sentences that belong to a tab, by the part of the design they are about. */
 const TAB_TEXTS: Record<BenchTab, readonly string[]> = {
-  power: ['build.sat.warn.mount', 'build.sat.warn.power', 'build.sat.warn.battery', 'build.sat.warn.batteryDeep', 'build.sat.est.power', 'build.sat.est.cycles'],
+  power: [
+    'build.sat.warn.mount', 'build.sat.warn.power', 'build.sat.warn.battery', 'build.sat.warn.batteryUp', 'build.sat.warn.batteryDeep', 'build.sat.warn.batteryDeepUp', 'build.sat.warn.eccentricUp',
+    'build.sat.est.power', 'build.sat.est.powerUp', 'build.sat.est.arrayError', 'build.sat.est.cycles',
+  ],
   propulsion: ['build.sat.warn.dv', 'build.sat.warn.geoNoEngine', 'build.sat.est.noEngine', 'build.sat.est.reentry', 'build.sat.est.geoKeeping'],
   attitude: ['build.sat.warn.wheel', 'build.sat.est.torques'],
   radio: ['build.sat.warn.linkNone', 'build.sat.warn.linkThin', 'build.sat.est.link'],
@@ -363,9 +370,7 @@ export class SatelliteBench {
     if (this.tab === 'propulsion') inputs.append(engine(this.ws, P));
     if (this.tab === 'camera') inputs.append(camera(this.ws, P));
     const grid = el('div', 'bsat-fields');
-    if (this.tab === 'power') grid.append(menu(this.ws, 'mount', P), menu(this.ws, 'regulation', P), menu(this.ws, 'payloadInEclipse', P));
-    if (this.tab === 'attitude') grid.append(menu(this.ws, 'mode', P));
-    if (this.tab === 'radio') grid.append(menu(this.ws, 'station', P));
+    for (const m of TAB_MENUS[this.tab] ?? []) grid.append(menu(this.ws, m, P));
     for (const f of this.tabFields()) grid.append(numberField(this.ws, f, P));
     if (grid.childElementCount) inputs.append(grid);
     if (this.tab === 'propulsion' && !d.propulsion) inputs.append(el('p', 'bx-note', t('build.sat.bench.noEngine')));
@@ -390,18 +395,23 @@ export class SatelliteBench {
       && !(f.group === 'propulsion' && !d.propulsion) && !(f.group === 'payload' && !d.payload));
   }
 
-  /** Where the tab's numbers come from: each sourced one with its source, the estimates named. */
+  /** Where the tab's numbers come from: each sourced one with its source, each estimate with what it rests on, and the names of those that say no more. */
   private sources(): HTMLElement {
     const d = this.ws.design;
     const more = el('details', 'bsb-sources');
     more.append(el('summary', undefined, t('build.sat.bench.sources')));
     const list = el('ul', 'bsb-source-list');
     const estimates: string[] = [];
-    for (const f of this.tabFields()) {
+    for (const f of [...(TAB_MENUS[this.tab] ?? []).map((m) => MENU_FIELD[m]), ...this.tabFields()]) {
       const o = fieldOrigin(d, f.path);
       if (o.kind === 'sourced') {
         const li = el('li');
         li.append(el('strong', undefined, `${t(f.key)}: `), el('span', undefined, o.source));
+        list.append(li);
+      } else if (o.kind === 'estimate' && o.source) {
+        // what an estimate rests on: its mark's title says it, and a finger cannot open a title
+        const li = el('li');
+        li.append(el('strong', undefined, `${t(f.key)} (${t('build.stat.estimate')}): `), el('span', undefined, o.source));
         list.append(li);
       } else if (o.kind === 'estimate') estimates.push(t(f.key));
     }

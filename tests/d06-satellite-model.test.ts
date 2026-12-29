@@ -10,7 +10,12 @@
  *    by calling that core (src/orbit/eclipse.ts, power.ts, disposal.ts,
  *    attitude.ts, link.ts, imaging.ts; src/design/satellite-area.ts) and
  *    must be IDENTICAL (`toBe`), not merely close — a figure that differs in
- *    the last bit was worked out another way.
+ *    the last bit was worked out another way. Held on the seven satellites
+ *    that flew and on the seven earlier designs that lessons and drafts still
+ *    use. Since S20 Phase 5 the array and the battery of cells on the top face
+ *    are `sizePowerOverYear`'s own, as their battery follows the array; and
+ *    what the design's array gives, rebuilt from the figures shown beside it,
+ *    is the one comparison of rounded products, held to 1e-9.
  * 2. PUBLISHED FIGURES, through the model (the cores hold them already; here
  *    the model must read the right altitude, date and design):
  *    - the comsat template at GEO: SMAD's maximum eclipse 69.41 min at β = 0
@@ -40,12 +45,16 @@ import {
   withChoice, withEngine, withSso, withValue, worstEclipseOf,
 } from '../src/design/satellite-model';
 import { satelliteDesignProblems } from '../src/config/satellite-design';
-import { SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
+import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
+import { FLOWN_SATELLITES } from '../src/data/flown-satellites';
+import { arrayOrbitOf, lossIsRules, ruleLoss } from '../src/design/satellite-array';
 import { designOrbit } from '../src/design/satellite-handoff';
 import { ballisticCoefficient, dragArea, wetMass } from '../src/design/satellite-area';
 import { orbitFacts, stateAt } from '../src/orbit/kepler';
 import { betaAngle, eclipseDuration, eclipseYear, sampledEclipse, worstEclipse } from '../src/orbit/eclipse';
-import { MOUNT_FACTOR, PATH_EFFICIENCY, SOLAR_FLUX_1AU, arrayArea, arrayPowerRequired, batteryCapacity, cyclesPerYear, sunOnMount } from '../src/orbit/power';
+import {
+  MOUNT_FACTOR, PATH_EFFICIENCY, SOLAR_FLUX_1AU, arrayArea, arrayLossPerYear, arrayPowerRequired, batteryCapacity, cyclesPerYear, sizePowerOverYear, solarFlux, sunOnMount,
+} from '../src/orbit/power';
 import { dvAllocation, dragMakeupPerYear, graveyardRaise, nsskPerYear, perigeeLowerDv, propellantFor } from '../src/orbit/disposal';
 import { aeroTorque, dipoleField, gravityGradientTorque, magneticTorque, pointingLoss, solarTorque, wheelMomentumCyclic } from '../src/orbit/attitude';
 import { LINK_MARGIN_THRESHOLD, designControlTable, eirp, maxDataRate, maxPassDuration, slantRange } from '../src/orbit/link';
@@ -100,7 +109,7 @@ describe('a battery under cells that face straight up (S20 Phase 5)', () => {
 });
 
 describe('every figure is the core\'s own (one number, one way)', () => {
-  for (const tpl of SATELLITE_TEMPLATES) {
+  for (const tpl of [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES]) {
     it(`${tpl.id}`, () => {
       const d = designFromTemplate(tpl.id, 'x', 'x');
       const fig = designFigures(d, JD);
@@ -131,12 +140,24 @@ describe('every figure is the core\'s own (one number, one way)', () => {
         const hardest = byDay.reduce((a, b) => (b.area > a.area ? b : a));
         expect(fig.power.arrayJd).toBe(hardest.day.jd);
         expect(fig.power.required.value).toBe(hardest.req);
-        near(fig.power.areaNeeded.value, hardest.area);
-        near(fig.power.pEol.value, hardest.pEol);
-        near(fig.power.margin!.value + 1, pw.arrayArea / hardest.area);
+        expect(fig.power.areaNeeded.value).toBe(hardest.area);
+        expect(fig.power.pEol.value).toBe(hardest.pEol);
+        expect(fig.power.margin!.value).toBe(pw.arrayArea / hardest.area - 1);
         expect(fig.power.batteryNeeded.value).toBe(batteryCapacity({ eclipseLoad: dark, Te, dod: pw.dod, eff: pw.batteryEff }));
         expect(fig.power.depth.value).toBe(batteryCapacity({ eclipseLoad: dark, Te, dod: 1, eff: pw.batteryEff }) / (pw.batteryWh * 3600));
+      } else {
+        const own = sizePowerOverYear({
+          ...pw, days: eclipseYear(o, JD, 365), worst: { jd: worst.jd, beta: worst.beta, eclipse: Te, period: P, flux: solarFlux(worst.jd) },
+          dayLoad: load, eclipseLoad: dark, years: d.lifeYears, area: pw.arrayArea,
+        });
+        expect(fig.power.arrayJd).toBe(own.day.jd);
+        expect(fig.power.required.value).toBe(own.power);
+        expect(fig.power.areaNeeded.value).toBe(own.array.area);
+        expect(fig.power.margin!.value).toBe(pw.arrayArea / own.array.area - 1);
+        expect(fig.power.batteryNeeded.value).toBe(own.battery);
+        expect(fig.power.depth.value).toBe(own.drawn / (pw.batteryWh * 3600));
       }
+      expect(fig.power.topFace).toBe(pw.mount === 'zenith');
       // what the design's array gives, rebuilt from the figures shown beside it
       const q = fig.power;
       near(q.eolPower.value, q.area.value * q.flux.value * pw.cellEff * pw.Id * q.lifeFactor.value * q.sun.value);
@@ -246,6 +267,34 @@ describe('what the builder says', () => {
     expect(satelliteChecks(deep, fig).find((x) => x.key === 'build.sat.warn.batteryDeep')?.level).toBe('warn');
   }, 20_000);
 
+  it('of cells on the top face, that the battery carries the loads near dawn and dusk too, and that a strongly eccentric orbit is not theirs', () => {
+    // brief §3.5: such a battery is sized on the day that draws the most, not on the longest eclipse, so its sentences say another thing
+    const d = designFromTemplate('rtaf-napa2', 'x', 'x');
+    const keys = (x: typeof d): string[] => { const fig = designFigures(x, JD); return [...satelliteChecks(x, fig), ...estimateTexts(x, fig)].map((s) => s.key); };
+    expect(keys(d)).toEqual(expect.arrayContaining(['build.sat.est.powerUp', 'build.sat.est.arrayError']));
+    expect(keys(d)).not.toContain('build.sat.est.power');
+    expect(keys(d)).not.toContain('build.sat.warn.eccentricUp');
+    const depth = designFigures(d, JD).power.depth.value;
+    expect(keys(withValue(d, 'power.batteryWh', 40 * depth * 0.9))).toContain('build.sat.warn.batteryUp');
+    expect(keys(withValue(d, 'power.batteryWh', (40 * depth) / 0.4))).toContain('build.sat.warn.batteryDeepUp');
+    // the mount's share of the Sun is a circle's, good to an eccentricity of about 0.02
+    const long = withValue(withSso(d, false), 'orbit.apogee', 2000e3);
+    expect(keys(long)).toContain('build.sat.warn.eccentricUp');
+    expect(keys(withChoice(long, 'mount', 'tracking'))).not.toContain('build.sat.warn.eccentricUp');
+  }, 60_000);
+
+  it('of a mount that hardly sees the Sun, its true share and not the floor it is sized with', () => {
+    // a wing square to the orbit at the geostationary ring sees the Sun at β, which passes 0 at the equinoxes: the warning
+    // says "less than 10 %", and the row's share, times the rest of the row, is what the array gives
+    const d = withChoice(designFromTemplate('goes16', 'x', 'x'), 'mount', 'sunSide');
+    const fig = designFigures(d, JD), q = fig.power;
+    expect(q.unfit).toBe(true);
+    expect(q.sun.value).toBeLessThan(0.1);
+    near(q.eolPower.value, q.area.value * q.pEol.value);
+    const says = satelliteChecks(d, fig).find((x) => x.key === 'build.sat.warn.mount')!;
+    expect(says.values.sun).toEqual({ value: 0.1, unit: 'fraction' });
+  }, 20_000);
+
   it('a link without margin fails, one under 3 dB warns, and the highest rate at 3 dB is offered', () => {
     const d = designFromTemplate('napa2', 'x', 'x');
     const fig = designFigures(d, JD);
@@ -310,6 +359,50 @@ describe('editing a design', () => {
     expect(withChoice(d, 'mount', 'tracking').power.mount).toBe('tracking');
     expect(withChoice(d, 'mount', 'toString').power.mount).toBe('body');
     expect(withChoice(d, 'station', 'moscow').comms.station).toBe('moscow');
+  });
+
+  it('brings the yearly loss back after a box it follows was emptied and typed again, on every satellite that flew', () => {
+    // backspacing a box empties it (NaN) before the new number comes; the loss follows the life and the orbit
+    for (const t of FLOWN_SATELLITES) {
+      const d = designFromTemplate(t.id, 'x', 'x');
+      for (const [path, value] of [['lifeYears', 5], ['orbit.perigee', d.orbit.perigee], ['orbit.apogee', d.orbit.apogee]] as const) {
+        const empty = withValue(d, path, Number.NaN);
+        expect(Number.isNaN(empty.power.degPerYear), `${t.id} ${path}`).toBe(true);
+        const kept = restoreKeptSatellite(keptSatelliteText({ design: empty, recordId: null, defaultName: 'x' }))!.design;
+        for (const before of [empty, withChoice(empty, 'regulation', 'DET'), kept]) {
+          const back = withValue(before, path, value);
+          expect(back.power.degPerYear, `${t.id} ${path}`).toBe(ruleLoss(back));
+          expect(satelliteDesignProblems(back), `${t.id} ${path}`).toEqual([]);
+        }
+      }
+    }
+    // a loss the student typed, and an older design's 0.5 %, stay
+    expect(withValue(withValue(designFromTemplate('smap', 'x', 'x'), 'power.degPerYear', 0.02), 'lifeYears', 5).power.degPerYear).toBe(0.02);
+    expect(withValue(withValue(designFromTemplate('comsat', 'x', 'x'), 'lifeYears', Number.NaN), 'lifeYears', 5).power.degPerYear).toBe(0.005);
+  });
+
+  it('calls the yearly loss the rule\'s estimate while it follows the life, and the student\'s once typed', () => {
+    const d = withValue(designFromTemplate('goes16', 'x', 'x'), 'lifeYears', 5);
+    expect(d.power.degPerYear).toBe(arrayLossPerYear('geo', 5));
+    expect(lossIsRules(d)).toBe(true);
+    expect(fieldOrigin(d, 'power.degPerYear')).toEqual(fieldOrigin(designFromTemplate('goes16', 'x', 'x'), 'power.degPerYear'));
+    expect(fieldOrigin(d, 'power.degPerYear').kind).toBe('estimate');
+    expect(fieldOrigin(withValue(d, 'power.degPerYear', 0.02), 'power.degPerYear').kind).toBe('yours');
+  });
+
+  it('gives a template\'s camera back with the template\'s rule for the shadow', () => {
+    for (const [id, rests] of [['theos2', undefined], ['napa2', undefined], ['gistda-theos2', false], ['sentinel2', false]] as const) {
+      const d = designFromTemplate(id, 'x', 'x');
+      expect(d.power.payloadInEclipse, id).toBe(rests);
+      expect(withCamera(withCamera(d, false), true), id).toEqual(d);
+    }
+    // a satellite without one gets a camera that works by day
+    expect(withCamera(designFromTemplate('goes16', 'x', 'x'), true).power.payloadInEclipse).toBe(false);
+  });
+
+  it('reads the array\'s orbit as geostationary from 200 km under the ring up, as nothing above it is medium', () => {
+    const of = (km: number): string => arrayOrbitOf({ perigee: km * 1e3, apogee: km * 1e3 });
+    expect([600, 1999, 2000, 23_222, 35_585, 35_587, 35_786, 36_000, 36_200].map(of)).toEqual(['leo', 'leo', 'meo', 'meo', 'meo', 'geo', 'geo', 'geo', 'geo']);
   });
 
   it('says where each number comes from: the template\'s source, an estimate, or yours', () => {

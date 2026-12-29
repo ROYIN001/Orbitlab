@@ -180,7 +180,7 @@ export interface TradeRow extends RepeatCycle {
   dataPerDay: number;
   /** W: the transmitter power that carries `requiredRate` at the margin */
   requiredTxPower: number;
-  /** the longest eclipse of the year and what it sizes */
+  /** the longest eclipse of the year, the array for the day that asks the most of it, and the battery (`sizePowerOverYear`) */
   power: { beta: number; eclipse: number; arrayArea: number; batteryWh: number; unfit: boolean };
   /** null without the lifetime search */
   life: { lasts: boolean; holdDvPerYear: number; holdDv: number } | null;
@@ -194,6 +194,7 @@ export interface TradeRow extends RepeatCycle {
   binds: Requirement;
   /** every requirement not met (ratio above 1), in `REQUIREMENTS` order */
   unmet: Requirement[];
+  /** every requirement met, by a satellite whose array mount can power it there (`power.unfit`) */
   meets: boolean;
 }
 
@@ -319,7 +320,8 @@ export function tradeRow(req: MissionRequirements, template: SatelliteDesign, cy
   let binds: Requirement = 'gsd';
   for (const k of REQUIREMENTS) if (!Number.isNaN(ratios[k]) && !(ratios[k] <= ratios[binds])) binds = k;
   const unmet = REQUIREMENTS.filter((k) => ratios[k] > 1);
-  const meets = unmet.length === 0;
+  // a mount that cannot power the satellite there is no requirement of the form, and no area mends it: such an orbit does not do
+  const meets = unmet.length === 0 && !sizing.unfit;
   return {
     ...cycle, orbit, altitude: h, inclination: base.i, sso: plane.sso,
     focalLength, aperture, swath, reach, gsdAtTilt,

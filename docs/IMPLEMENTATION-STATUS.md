@@ -301,10 +301,12 @@ moves only with the physics' wind; the calm default leaves it where it was made.
   shown since 2026-10-17; held back, above). The naming was answered on 2026-10-05 (D-42): a
   neutral name for the cadet pack, and NAPA-1 and NAPA-2 kept as the satellites' names.
 - **A satellite's figures are sizing estimates** (D06, D07), each marked on screen. The seven
-  satellites a design starts from are as they flew, but their loads are mostly estimates, and so are
-  THEOS-2's array and battery, GSAT-10's array and NAPA-2's loads, battery and radio. **The solar
-  array's power is outside class C**: on 19 real satellites it was kept from until it was written it
-  came out 23.6 % too high on average, 11 of them within 20 % ([VALIDATION.md](VALIDATION.md) §9).
+  satellites a design starts from carry the figures that are published of them, but their loads are
+  mostly estimates, and so are THEOS-2's array and battery, GSAT-10's array and NAPA-2's loads,
+  battery and radio. **The solar array's power is outside class C**: it was examined on 19 real
+  satellites kept closed until the rule was written. The ten read as having triple-junction cells,
+  the only cells the designer knows, came out 48.4 % too high on average, 4 of them within 20 %; all
+  19 came out 23.6 % too high, 11 of them within 20 % ([VALIDATION.md](VALIDATION.md) §9). @@SECOND@@
   The drag area is a tumbling mean; whether a satellite fits its fairing is an estimate, a note that
   does not stop a launch.
 

@@ -97,6 +97,13 @@ export default async function r3BenchDrawings(t) {
   t.check(await page.locator('.bsb-svg .sd-axes').count() === 1, 'the drawing has no body axes');
   // NAPA-2 carries body cells: give it tracking wings (Power tab) so it has something to fold
   await press(t, app, page.locator('#bsb-tab-power'), 'mouse', 'Power tab');
+  // S20 Phase 5's review: a loss the rule works out shows four digits, and what an estimate rests on can be read without a mouse
+  for (const path of ['power.Id', 'power.degPerYear']) {
+    const shown = await page.inputValue(`[data-k="sb:${path}"]`);
+    t.check(shown.replace(/\D/g, '').replace(/^0+/, '').length <= 4, `the box of ${path} shows ${shown}, as if it were known that well`);
+  }
+  await page.locator('.bsb-sources summary').click();
+  t.check(/7[.,]8 W/.test(await page.locator('.bsb-source-list').innerText()), 'the list of sources does not say what NAPA-2\'s load rests on');
   const mount = page.locator('[data-k="sb:mount"]');
   if (await mount.count()) await mount.selectOption('tracking');
   const stowBtn = page.locator('.bsb-pose[data-k$="pose-stowed"]');

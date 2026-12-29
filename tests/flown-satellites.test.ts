@@ -6,12 +6,15 @@
  * Bounds, written here before this file's first run:
  * - PUBLISHED FIGURES, typed here again from the sources and not read from the
  *   file: lift-off mass, fuel, orbit, life, array area and battery, exactly
- *   (GOES-16 to 0.01 kg, as its data book prints the parts of its mass);
+ *   (GOES-16 to 0.01 kg, as its data book prints the parts of its mass). A
+ *   Sun-synchronous design's inclination is worked out from its height, and
+ *   is the published one within 0.06°;
  * - WORKED-OUT FIGURES come back to the published ones they stand for: a dish
  *   has the published gain to 0.05 dB and, with its power and line loss, the
  *   published EIRP to 0.1 dB; a station has the published G/T to 0.05 dB/K; a
  *   camera's picture is the published one within 1 % (NAPA-2's from 500 km,
- *   THEOS-2's from its orbit, Sentinel-2's from its orbit within 2 %);
+ *   THEOS-2's from its orbit, Sentinel-2's from its orbit within 2 %, its
+ *   290 km across too);
  *   NAPA-2's node is 02:06 to 0.05 h;
  * - every number of every design is sourced or a labelled estimate, a source
  *   carries an address or a path in this repository, and every source and
@@ -21,16 +24,28 @@
  *   and a label where one is short: whatever month it starts in, NAPA-2,
  *   Sentinel-2, GOES-16, Galileo and GSAT-10 have array, battery and Δv
  *   enough, and THEOS-2 and SMAP are short of exactly what their texts say:
- *   both of Δv, by under 60 m/s, and SMAP's array by 0 to 5 %.
+ *   both of Δv, by under 60 m/s, and SMAP's array by 0 to 5 %. Every one is
+ *   tried on twelve dates a month apart;
+ * - the brief's B6, B7 and B8 (its §4.5): NAPA-2's mean power at its node of
+ *   July 2021 within 20 % of its builder's 8.0 W, its re-entry within 25 % of
+ *   its life, and the fuel of a published burn within 5 %.
  */
 import { describe, expect, it } from 'vitest';
 import { FLOWN_SATELLITES } from '../src/data/flown-satellites';
 import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES, satelliteTemplateById } from '../src/data/satellite-templates';
 import { SATELLITE_FIELDS, TEMPLATE_GROUP, TEMPLATE_TEXT, designFigures, designFromTemplate, fieldOrigin, valueAt } from '../src/design/satellite-model';
-import { wetMass } from '../src/design/satellite-area';
 import { arrayOrbitOf, lossIsRules } from '../src/design/satellite-array';
 import { RX_DISH_EFFICIENCY, TX_DISH_EFFICIENCY } from '../src/design/satellite-link';
 import { inherentDegradation } from '../src/orbit/power';
+import { betaAngle } from '../src/orbit/eclipse';
+import { designOrbit } from '../src/design/satellite-handoff';
+import { propellantFor } from '../src/orbit/disposal';
+import { lifetimeSpacecraft, wetMass } from '../src/design/satellite-area';
+import { elementsFromRecord } from '../src/orbit/omm';
+import { predictReentry } from '../src/orbit/reentry';
+import { measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
+import HISTORY from '../src/data/solar-daily.json';
+import { NAPA2 } from '../src/data/napa2';
 import { dishGain, groundSampleDistance, swathWidth } from '../src/orbit/applications';
 import { en } from '../src/i18n/en';
 import { ru } from '../src/i18n/ru';
@@ -55,7 +70,7 @@ describe('the satellites the designer starts from', () => {
     // lift-off mass and fuel, kg; perigee and apogee, km (null: the geostationary ring); inclination, deg; life, years; array, m²; battery, Wh
     const published: Record<string, [number, number, number | null, number | null, number | null, number, number, number | null]> = {
       'rtaf-napa2': [7.6, 0, 520, 540, 97.5, 3, 0.103, null],
-      'gistda-theos2': [455, 30, 621, 621, 97.91, 10, 3.5, null],
+      'gistda-theos2': [455, 30, 621, 621, 97.9, 10, 3.5, null],
       sentinel2: [1144, 133, 786, 786, 98.62, 7.25, 7.2, 87 * 28],
       goes16: [5191.64, 1627.7 + 699.7, null, null, null, 15, 26.62, 2 * 6120],
       galileo: [730, 63, 23_222, 23_222, 56, 12, 2 * 5.41, 3800],
@@ -69,6 +84,8 @@ describe('the satellites the designer starts from', () => {
       expect(d.propulsion?.propellant ?? 0, `${id} fuel`).toBeCloseTo(fuel, 9);
       if (perigee === null || apogee === null) expect([t.typicalOrbit, t.orbit], id).toEqual(['geo', undefined]);
       else expect([t.orbit!.perigee, t.orbit!.apogee, t.orbit!.inclination], id).toEqual([perigee * 1e3, apogee * 1e3, inclination]);
+      // the design's own, which the page shows: J2's for the height where the orbit turns with the Sun
+      if (inclination !== null) expect(Math.abs(d.orbit.inclination - inclination), `${id} inclination`).toBeLessThanOrEqual(d.orbit.sso ? 0.06 : 0);
       expect(d.lifeYears, `${id} life`).toBe(life);
       expect(d.power.arrayArea, `${id} array`).toBeCloseTo(area, 9);
       if (battery !== null) expect(d.power.batteryWh, `${id} battery`).toBe(battery);
@@ -93,8 +110,9 @@ describe('the satellites the designer starts from', () => {
     expect(Math.abs(gsd('rtaf-napa2', 500e3) / 5 - 1)).toBeLessThanOrEqual(0.01);
     expect(Math.abs(gsd('gistda-theos2', 621e3) / 0.5 - 1)).toBeLessThanOrEqual(0.01);
     expect(Math.abs(gsd('sentinel2', 786e3) / 10 - 1)).toBeLessThanOrEqual(0.02);
-    const cam = design('gistda-theos2').payload!;
-    expect(Math.abs(swathWidth(621e3, 2 * Math.atan((cam.pixels * cam.pixelPitch) / (2 * cam.focalLength)))! / 10.3e3 - 1)).toBeLessThanOrEqual(0.01);
+    const swath = (id: string, h: number): number => { const cam = design(id).payload!; return swathWidth(h, 2 * Math.atan((cam.pixels * cam.pixelPitch) / (2 * cam.focalLength)))!; };
+    expect(Math.abs(swath('gistda-theos2', 621e3) / 10.3e3 - 1)).toBeLessThanOrEqual(0.01);
+    expect(Math.abs(swath('sentinel2', 786e3) / 290e3 - 1)).toBeLessThanOrEqual(0.02);
   });
 
   it('source or label as an estimate every figure, with nothing left over', () => {
@@ -113,9 +131,11 @@ describe('the satellites the designer starts from', () => {
 
   it('use the array rule\'s own I_d and yearly loss for their orbit and life', () => {
     const packing: Record<string, number | undefined> = { sentinel2: 0.9, galileo: 0.717, smap: 0.8 };
+    // Galileo's panels are published at 60 to 63 °C in the sunlight; the others take their orbit's
+    const temperature: Record<string, number | undefined> = { galileo: 61.5 };
     for (const t of SATELLITE_TEMPLATES) {
       const d = design(t.id);
-      expect(d.power.Id, t.id).toBe(inherentDegradation({ orbit: arrayOrbitOf(d.orbit), packing: packing[t.id] }));
+      expect(d.power.Id, t.id).toBe(inherentDegradation({ orbit: arrayOrbitOf(d.orbit), packing: packing[t.id], temperature: temperature[t.id] }));
       expect(lossIsRules(d), t.id).toBe(true);
     }
   });
@@ -125,9 +145,7 @@ describe('the satellites the designer starts from', () => {
     const closing = new Set<string>();
     for (const t of SATELLITE_TEMPLATES) {
       const d = design(t.id);
-      // the arrays of NAPA-2 and Sentinel-2 are nearly all used, so every month is tried; the others have room, or are held to a range
-      const starts = ['rtaf-napa2', 'sentinel2'].includes(t.id) ? 12 : 2;
-      for (const jd of Array.from({ length: starts }, (_, k) => 2461314.5 + (365 / starts) * k)) {
+      for (const jd of Array.from({ length: 12 }, (_, k) => 2461314.5 + (365 / 12) * k)) {
         const { power, dv } = designFigures(d, jd);
         const found = [
           ...(power.margin!.value < 0 ? ['array'] : []),
@@ -141,7 +159,30 @@ describe('the satellites the designer starts from', () => {
       if (!short[t.id]) closing.add(t.kind);
     }
     expect([...closing].sort()).toEqual([...new Set(SATELLITE_TEMPLATES.map((t) => t.kind))].sort());
-  }, 120_000); // 34 years of eclipses: 8 s alone
+  }, 300_000); // 84 years of eclipses
+
+  it('give NAPA-2 its builder\'s mean power and its real life (the brief\'s B6 and B7)', () => {
+    // B6: 25 W with the Sun straight above, the mean of a revolution 25·cos β/π; the paper has 8.0 W
+    const jd = 2459420.5 + 14.38 / 24, orbit = designOrbit({ ...design('rtaf-napa2').orbit, sso: false, ltan: undefined, raan: 334.99, inclination: 97.5 }, jd);
+    const mean = (25 * Math.cos(betaAngle(orbit, jd, true))) / Math.PI;
+    expect(Math.abs(mean / 8 - 1)).toBeLessThanOrEqual(0.2);
+    // B7: 7.6 kg from its first element set to the day it came down (GCAT: noon, half a day either way)
+    const el = elementsFromRecord(NAPA2.elements);
+    const p = predictReentry(el, lifetimeSpacecraft(design('rtaf-napa2')), measuredActivity(HISTORY as SolarDaily, null).series, 3000);
+    const actual = Date.parse(`${NAPA2.decay}T12:00:00Z`) / 86400000 + 2440587.5 - (el.jdEpoch + el.jdEpochFrac);
+    expect(Math.abs((p.jd! - p.from) / actual - 1)).toBeLessThanOrEqual(0.25);
+  }, 120_000);
+
+  it('burn the fuel GOES-16 is published to have burned, and not the one figure that no engine could (B8)', () => {
+    const goes = design('goes16').propulsion!;
+    // its data book's masses before and after the climb, p. 19-2, and the climb between the two published orbits, 1005 m/s
+    expect(Math.abs(propellantFor(5191.53, 1004.7, goes.isp) / (5191.53 - 3765.94) - 1)).toBeLessThanOrEqual(0.05);
+    // GSAT-10's first burn is printed as 362 kg in 1 h 55 min at 440 N. That is an engine of some 855 s, where the best
+    // chemical ones give under 470 s, so the figure is a misprint and holds nothing; the template's engine burns 983 kg
+    const gsat = design('gsat10').propulsion!, impulse = gsat.thrust * (3600 + 55 * 60);
+    expect(impulse / (362 * 9.80665)).toBeGreaterThan(800);
+    expect(Math.round(impulse / (gsat.isp * 9.80665))).toBe(983);
+  });
 
   it('have a name, a description and a heading in all three languages', () => {
     for (const t of [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES]) {

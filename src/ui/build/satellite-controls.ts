@@ -38,13 +38,19 @@ export function originTag(design: SatelliteDesign, path: string): HTMLElement {
   return tag;
 }
 
+/** The two losses the rule works out: an estimate of ten digits reads as if it were known that well. */
+const WORKED_OUT = new Set(['power.Id', 'power.degPerYear']);
+/** What a box shows of a value: four digits of a loss the rule worked out (the design keeps them all), and all of a number the student typed. */
+const shownValue = (d: SatelliteDesign, path: string, shown: number): number =>
+  (WORKED_OUT.has(path) && fieldOrigin(d, path).kind !== 'yours' ? Number(shown.toPrecision(4)) : shown);
+
 /** A number field: its name and mark, the box in the units shown, and the unit. */
 export function numberField(ws: SatelliteWorkspace, f: SatelliteField, keyPrefix: string): HTMLElement {
   const d = ws.design;
   const v = valueAt(d, f.path);
   const scale = SHOWN[f.unit];
   const box = numberBox(`${keyPrefix}${f.path}`, typeof v === 'number' ? v : Number.NaN, {
-    rawScope: `satellite:${d.id}`, min: f.min * scale, max: f.max * scale, step: f.step, show: (x) => x * scale, read: (n) => n / scale,
+    rawScope: `satellite:${d.id}`, min: f.min * scale, max: f.max * scale, step: f.step, show: (x) => shownValue(d, f.path, x * scale), read: (n) => n / scale,
   }, (next) => ws.change(withValue(ws.design, f.path, f.integer && Number.isFinite(next) ? Math.round(next) : next)));
   box.dataset.path = f.path;
   // a node the design does not fix is flown at 0 (`designOrbit`): the empty box says so
@@ -92,7 +98,9 @@ export const sso = (ws: SatelliteWorkspace, prefix: string): HTMLElement =>
 export const engine = (ws: SatelliteWorkspace, prefix: string): HTMLElement =>
   toggle(`${prefix}engine`, 'build.sat.engine', !!ws.design.propulsion, (on) => ws.change(withEngine(ws.design, on)), undefined, ws.locked('propulsion'));
 export const camera = (ws: SatelliteWorkspace, prefix: string): HTMLElement =>
-  toggle(`${prefix}camera`, 'build.sat.camera', !!ws.design.payload, (on) => ws.change(withCamera(ws.design, on)), undefined, ws.locked('payload'));
+  toggle(`${prefix}camera`, 'build.sat.camera', !!ws.design.payload, (on) => ws.change(withCamera(ws.design, on)),
+    // Explore has no menu for it, and it halves some satellites' load in the shadow
+    ws.design.payload && ws.design.power.payloadInEclipse === false ? 'build.sat.cameraRests' : undefined, ws.locked('payload'));
 
 const MOUNT_KEY: Readonly<Record<ArrayMount, string>> = {
   tracking: 'build.sat.mount.tracking', oneAxis: 'build.sat.mount.oneAxis', sunSide: 'build.sat.mount.sunSide',
@@ -102,15 +110,22 @@ const SHADOW_KEY = { on: 'build.sat.payloadInEclipse.on', off: 'build.sat.payloa
 const REGULATION_KEY = { DET: 'build.sat.regulation.DET', PPT: 'build.sat.regulation.PPT' } as const;
 const MODE_KEY = { gravityGradient: 'build.sat.mode.gravityGradient', spin: 'build.sat.mode.spin', threeAxis: 'build.sat.mode.threeAxis' } as const;
 
+/** The menus' names and the fields they set, for the list of where a tab's numbers come from. */
+export const MENU_FIELD = {
+  mount: { key: 'build.sat.mount', path: 'power.mount' }, regulation: { key: 'build.sat.regulation', path: 'power.regulation' },
+  payloadInEclipse: { key: 'build.sat.payloadInEclipse', path: 'power.payloadInEclipse' },
+  mode: { key: 'build.sat.mode', path: 'adcs.mode' }, station: { key: 'build.sat.station', path: 'comms.station' },
+} as const;
+
 /** One of the design's menus, labelled and marked like a number field. */
-export function menu(ws: SatelliteWorkspace, which: 'mount' | 'regulation' | 'payloadInEclipse' | 'mode' | 'station', prefix: string): HTMLElement {
+export function menu(ws: SatelliteWorkspace, which: keyof typeof MENU_FIELD, prefix: string): HTMLElement {
   const d = ws.design;
-  const [labelKey, path, options, value] = which === 'mount'
-    ? ['build.sat.mount', 'power.mount', Object.entries(MOUNT_KEY), d.power.mount] as const
-    : which === 'payloadInEclipse' ? ['build.sat.payloadInEclipse', 'power.payloadInEclipse', Object.entries(SHADOW_KEY), d.power.payloadInEclipse === false ? 'off' : 'on'] as const
-    : which === 'regulation' ? ['build.sat.regulation', 'power.regulation', Object.entries(REGULATION_KEY), d.power.regulation] as const
-      : which === 'mode' ? ['build.sat.mode', 'adcs.mode', Object.entries(MODE_KEY), d.adcs.mode] as const
-        : ['build.sat.station', 'comms.station', STATIONS.map((s) => [s.id, STATION_KEY[s.id]] as const), d.comms.station] as const;
+  const { key: labelKey, path } = MENU_FIELD[which];
+  const [options, value] = which === 'mount' ? [Object.entries(MOUNT_KEY), d.power.mount] as const
+    : which === 'payloadInEclipse' ? [Object.entries(SHADOW_KEY), d.power.payloadInEclipse === false ? 'off' : 'on'] as const
+      : which === 'regulation' ? [Object.entries(REGULATION_KEY), d.power.regulation] as const
+        : which === 'mode' ? [Object.entries(MODE_KEY), d.adcs.mode] as const
+          : [STATIONS.map((s) => [s.id, STATION_KEY[s.id]] as const), d.comms.station] as const;
   const s = select(`${prefix}${which}`, options.map(([v, k]) => ({ value: v, label: t(k) })), value, (v) => ws.change(withChoice(ws.design, which, v)));
   s.disabled = ws.locked(path);
   const label = field(t(labelKey), s, 'bx-field bsat-field');
@@ -135,7 +150,7 @@ export function refreshControls(root: HTMLElement, design: SatelliteDesign, lock
   if (!lossIsRules(design)) return;
   for (const box of root.querySelectorAll<HTMLInputElement>('input[data-path="power.degPerYear"]')) {
     const loss = design.power.degPerYear;
-    if (document.activeElement !== box) box.value = Number.isFinite(loss) ? typedText(loss * SHOWN.percent, getLang()) : '';
+    if (document.activeElement !== box) box.value = Number.isFinite(loss) ? typedText(shownValue(design, 'power.degPerYear', loss * SHOWN.percent), getLang()) : '';
   }
 }
 

@@ -29,6 +29,7 @@ import { workspaceStorage, registerWorkspaceFlush } from '../../workspace/storag
  */
 import { t } from '../../i18n';
 import { satelliteDesignProblems, type SatelliteDesignIssue } from '../../config/satellite-design';
+import { lossAwaits } from '../../design/satellite-array';
 import {
   FIRST_TEMPLATE, SATELLITE_DRAFT_KEY, TEMPLATE_TEXT, designDateJd, designFigures, designFromTemplate, keptSatelliteText, newSatelliteId,
   restoreKeptSatellite, todayDesignDate, type DesignDate, type SatelliteDraft, type SatelliteFigures,
@@ -295,7 +296,8 @@ export class SatelliteWorkspace {
     if (this.settle !== null) { clearTimeout(this.settle); this.settle = null; }
     const key = this.key();
     this.triedFor = key;
-    this.issues = satelliteDesignProblems(this.draft.design);
+    const issues = satelliteDesignProblems(this.draft.design);
+    this.issues = lossAwaits(this.draft.design) ? issues.filter((x) => x.path !== 'power.degPerYear') : issues;
     if (!this.issues.length) {
       try {
         this.fig = designFigures(this.draft.design, this.jd(), { level: this.level });

@@ -54,7 +54,10 @@
  *   The three discrepancies on class-theos remain visible.
  * - S20 Phase 5 (2026-12-29) took the two class-power records from
  *   buildRecheckFixtures() the same way, when the array came to be sized on
- *   the hardest day of the year.
+ *   the hardest day of the year. The rebuild also took in the inclination
+ *   that OE-9 had moved in the meantime (97.516 to 97.54 degrees), so the
+ *   battery and the eclipse of both records match again and no longer show
+ *   that drift.
  */
 // the flight's data, as the tests' setup registers it (plan S20-WL, Task 2, item 5), so the records fly what the tests read
 import '../src/physics/flight-data';

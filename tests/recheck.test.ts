@@ -132,8 +132,11 @@
  * from before does the same in a classroom, and its record says which build
  * made it. The two records were built again by recheck-fixture-build.ts with
  * their original inputs, as W-L did, so that the file again holds a design at
- * the edge of its bound (borderline) and one that matches; every other record,
- * the scenario and the tolerance table are as they were.
+ * the edge of its bound (borderline) and one that matches. The rebuild also
+ * took in the inclination OE-9 had moved (97.516 to 97.54 degrees, above): the
+ * battery and the eclipse of both records match again and no longer show that
+ * drift. Every other record, the scenario and the tolerance table are as they
+ * were.
  *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the

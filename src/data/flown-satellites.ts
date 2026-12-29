@@ -45,6 +45,8 @@ const GOES = 'NOAA and NASA, GOES-R Series Data Book (2019, https://www.ospo.noa
 const S2_ESA = 'ESA SP-1322/2, Sentinel-2 (2012, https://sentinels.copernicus.eu/documents/247904/349490/S2_SP-1322_2.pdf)';
 const S2_SHEET = 'ESA, Sentinel-2 data sheet (https://esamultimedia.esa.int/docs/EarthObservation/SENTINEL-2_sheet_170125.pdf), p. 2';
 const S2_2007 = 'Astrium, Sentinel-2 Industry Day (November 2007, https://esamultimedia.esa.int/docs/industry/Sentinel/Nov07/Sentinel-2-Industry-Day-Nov-07-Astrium-VGs.pdf)';
+const S2_POD = 'Copernicus, Sentinel-2 properties for GPS POD (https://sentinels.copernicus.eu/documents/247904/3440951/Sentinel-2-properties-for-GPS-POD)';
+const S2_MISSION = 'ESA, Sentinel-2 mission (https://sentiwiki.copernicus.eu/web/s2-mission)';
 const S2_EOP = 'eoPortal, Copernicus: Sentinel-2 (https://www.eoportal.org/satellite-missions/copernicus-sentinel-2)';
 const GAL_OHB = 'OHB System, Galileo FOC satellites (2019, https://www.ohb-system.de/files/images/mediathek/downloads/190603_OHB-System_Galileo_FOC-Satellites_2019-05.pdf)';
 const GAL_ESPC = 'E3S Web of Conferences, European Space Power Conference 2016, paper 13005 on the battery of Galileo FOC (https://www.e3s-conferences.org/articles/e3sconf/pdf/2017/04/e3sconf_espc2017_13005.pdf)';
@@ -61,23 +63,33 @@ const T2_WMO = 'WMO OSCAR, THEOS-2 (https://space.oscar.wmo.int/satellites/view/
 const N2_PAPER = 'NAPA-2, 11th Nanosatellite Symposium (https://nanosat11th.itu.edu.tr/assets/papers/NAPA-2.pdf)';
 
 /** The parts of I_d and of the yearly loss, in the words a tooltip has room for. */
-const idSource = (packing: string): string =>
-  `${packing}; glass, mismatch, measurement and wiring 0.908 and the heat of the panel from NASA CR-195029 (https://ntrs.nasa.gov/citations/19950018008, pp. 2-38 and 2-40): src/orbit/power.ts, inherentDegradation`;
+const PANEL_HEAT = {
+  leo: '70 °C on the panel in low orbit (the same report, p. 2-40)',
+  high: '53 °C on the panel in geostationary orbit (JPL, Solar Cell Array Design Handbook, https://ntrs.nasa.gov/citations/19770007250, p. 8.5-4)',
+};
+const idSource = (packing: string, heat: string = PANEL_HEAT.leo): string =>
+  `${packing}; glass, mismatch, measurement and wiring 0.908 from NASA CR-195029 (https://ntrs.nasa.gov/citations/19950018008, p. 2-38); ${heat}: src/orbit/power.ts, inherentDegradation`;
+/** A Sun-synchronous inclination on screen is J2's for the height (`syncOrbit`), which its maker's rounds or trims. */
+const ssoSource = (published: string): string => `Worked out from the height, as the orbit turns with the Sun. Published: ${published}`;
 const DEFAULT_PACKING = 'Packing 0.74, the mean of four satellites\' (Galileo, SMAP, GOES-R, Sentinel-2)';
 const LOSS = 'What radiation, ultraviolet and cycling take from triple-junction cells over this life in this orbit (cell makers\' data sheets; Landis and Bailey, https://ntrs.nasa.gov/citations/20030006444): src/orbit/power.ts, arrayLossPerYear';
 
 // ─── the parts they share ───────────────────────────────────────────────────
 
 /** The array rule's two figures for a satellite in `orbit` for `years`. */
-const array = (orbit: ArrayOrbit, years: number, packing?: number): { Id: number; degPerYear: number; batteryEff: number } =>
-  ({ Id: inherentDegradation({ orbit, packing }), degPerYear: arrayLossPerYear(orbit, years), batteryEff: 0.9 });
+const array = (orbit: ArrayOrbit, years: number, packing?: number, temperature?: number): { Id: number; degPerYear: number; batteryEff: number } =>
+  ({ Id: inherentDegradation({ orbit, packing, temperature }), degPerYear: arrayLossPerYear(orbit, years), batteryEff: 0.9 });
 const SHARED_SOURCES = { 'bus.cr': SOURCE.cr, 'power.batteryEff': SOURCE.smad, 'power.degPerYear': LOSS };
 const SHARED_ESTIMATES = ['power.Id', 'power.degPerYear'];
+/** NASA's station receives the satellites whose own is not published: its figures are its own, the pairing is ours. */
+const NASA_STATION = 'The designer\'s receiving station, not one known to serve this satellite: ';
+const STATION_SOURCES = Object.fromEntries(Object.entries(NEN_SOURCES).map(([path, source]) => [path, NASA_STATION + source]));
+const STATION = Object.keys(NEN_SOURCES);
 
 // ─── the satellites ─────────────────────────────────────────────────────────
 
 const napaSize = { width: NAPA2.size[0], height: NAPA2.size[1], depth: NAPA2.size[2] };
-/** kg: the operator's own paper. src/data/napa2.ts keeps GCAT's 10 kg for the re-entry it was read with. */
+/** kg: the builder's own paper. src/data/napa2.ts keeps GCAT's 10 kg for the re-entry it was read with. */
 const NAPA2_LAUNCH_MASS = 7.6;
 const rtafNapa2: SatelliteTemplate = {
   id: 'rtaf-napa2', group: 'thai', derivedFrom: null, kind: 'science', typicalOrbit: 'sso',
@@ -92,12 +104,13 @@ const rtafNapa2: SatelliteTemplate = {
     payload: { focalLength: 0.55, pixelPitch: 5.5e-6, pixels: 4096, aperture: 0.095, bits: 10, wavelength: DIFFRACTION_WAVELENGTH },
   },
   sources: {
-    ...SHARED_SOURCES, ...NEN_SOURCES,
-    'orbit.perigee': SOURCE.napa2Orbit, 'orbit.apogee': SOURCE.napa2Orbit, 'orbit.inclination': SOURCE.napa2Orbit, 'orbit.sso': SOURCE.napa2Orbit,
+    ...SHARED_SOURCES, ...STATION_SOURCES,
+    'orbit.perigee': SOURCE.napa2Orbit, 'orbit.apogee': SOURCE.napa2Orbit, 'orbit.inclination': ssoSource(`97.5° (${SOURCE.napa2Orbit})`), 'orbit.sso': SOURCE.napa2Orbit,
     'orbit.ltan': 'Worked out from the element set of 25 July 2021 in src/data/napa2.ts (CelesTrak): the node at 334.99° and the mean Sun at 123.5° put it at 02:06',
     'bus.dryMass': `${N2_PAPER}, p. 2: 7.6 kg. GCAT, which src/data/napa2.ts takes for the re-entry, has 10 kg`,
     'bus.size.width': SOURCE.napa2Size, 'bus.size.height': SOURCE.napa2Size, 'bus.size.depth': SOURCE.napa2Size,
-    'power.arrayArea': `${N2_PAPER}, p. 2: 25 W at the most and 8.0 W on average. The area is the one whose cells give the 25 W with the Sun straight above them`,
+    'power.arrayArea': `${N2_PAPER}, p. 2: 25 W at the most and 8.0 W on average. The area is the one whose cells give the 25 W with the Sun straight above them: larger than any one side of the body, so it stands for all its panels together`,
+    'power.mount': `${N2_PAPER} does not say where the cells look. Looking straight up is taken because it makes 8 W on average from 25 W at the most, as the paper has`,
     'power.payloadW': `${N2_PAPER}, p. 2: 7.8 W used of 8.0 W made. The designer's regulator and battery lose more than that, so the load here is about the most its array carries on any day of the year`,
     'power.busW': `${N2_PAPER}, p. 2: 7.8 W used of 8.0 W made. The designer's regulator and battery lose more than that, so the load here is about the most its array carries on any day of the year`,
     'power.cellEff': SOURCE.cell, 'power.Id': idSource(DEFAULT_PACKING), 'power.dod': SOURCE.dodLeo,
@@ -106,13 +119,13 @@ const rtafNapa2: SatelliteTemplate = {
     'payload.pixels': `${N2_PAPER}, p. 11: 4096 detectors across the track`, 'payload.aperture': `${N2_PAPER}, p. 3: 95 mm`,
     'payload.focalLength': `${N2_PAPER}, p. 3: 5 m from 500 km, which a focal length 100 000 times the pixel gives; the pixel is an estimate`,
   },
-  estimates: [...SHARED_ESTIMATES, 'bus.dryMass', 'power.arrayArea', 'power.payloadW', 'power.busW', 'power.cellEff', 'power.dod', 'comms.requiredEbN0', 'payload.focalLength'],
+  estimates: [...SHARED_ESTIMATES, 'bus.dryMass', 'power.arrayArea', 'power.mount', 'power.payloadW', 'power.busW', 'power.cellEff', 'power.dod', 'comms.requiredEbN0', 'payload.focalLength', ...STATION],
 };
 
 const theosSize = { width: 1.2, height: 1.8, depth: 1.2 };
 const gistdaTheos2: SatelliteTemplate = {
   id: 'gistda-theos2', group: 'thai', derivedFrom: null, kind: 'earthObs', typicalOrbit: 'sso',
-  orbit: { perigee: 621e3, apogee: 621e3, inclination: 97.91, sso: true, ltan: 22.25 },
+  orbit: { perigee: 621e3, apogee: 621e3, inclination: 97.9, sso: true, ltan: 22.25 },
   design: {
     lifeYears: 10,
     bus: { dryMass: 425, size: theosSize, cd: 2.2, cr: 1.3 },
@@ -123,19 +136,20 @@ const gistdaTheos2: SatelliteTemplate = {
     payload: { focalLength: 16.1, pixelPitch: 13e-6, pixels: 20_600, aperture: 0.5, bits: 12, wavelength: DIFFRACTION_WAVELENGTH },
   },
   sources: {
-    ...SHARED_SOURCES, ...NEN_SOURCES,
+    ...SHARED_SOURCES, ...STATION_SOURCES,
     lifeYears: `${T2_PBS_2}: about ten years`,
-    'orbit.perigee': T2_UN, 'orbit.apogee': T2_UN, 'orbit.inclination': `${T2_UN}: 97.9°`, 'orbit.sso': T2_UN, 'orbit.ltan': `${T2_WMO}: 22:15 ascending`,
+    'orbit.perigee': T2_UN, 'orbit.apogee': T2_UN, 'orbit.inclination': ssoSource(`97.9° (${T2_UN})`), 'orbit.sso': T2_UN, 'orbit.ltan': `${T2_WMO}: 22:15 ascending`,
     'bus.dryMass': `${T2_PBS}: 425 kg for the satellite alone and about 455 kg with its fuel. eoPortal has 425 kg at launch, and another report 417 kg`,
     'propulsion.propellant': `${T2_PBS}: about 30 kg`,
     'bus.size.width': `${T2_PBS}: 1.2 × 1.2 × 1.8 m`, 'bus.size.height': `${T2_PBS}: 1.2 × 1.2 × 1.8 m`, 'bus.size.depth': `${T2_PBS}: 1.2 × 1.2 × 1.8 m`,
+    'power.mount': 'Following the Sun is assumed. A catalogue calls the array fixed and unfolding (https://space.skyrocket.de/doc_sdat/theos-2.htm), and a satellite whose array is fixed can turn itself to the Sun, as THEOS does',
     'power.cellEff': SOURCE.cell, 'power.Id': idSource(DEFAULT_PACKING), 'power.dod': SOURCE.dodLeo,
     'propulsion.isp': SOURCE.hydrazine,
     'comms.frequency': `${T2_WMO}: 8150 MHz`, 'comms.dataRate': `${T2_WMO}: 620 Mbit/s. eoPortal has about 140 Mbit/s`, 'comms.requiredEbN0': SOURCE.ebN0,
     'payload.aperture': `${T2_PBS_2}: a primary mirror of 500 mm`,
     'payload.focalLength': SOURCE.theos2Camera, 'payload.pixelPitch': SOURCE.theos2Camera, 'payload.pixels': SOURCE.theos2Camera,
   },
-  estimates: [...SHARED_ESTIMATES, 'bus.dryMass', 'power.cellEff', 'power.dod', 'propulsion.isp', 'comms.dataRate', 'comms.requiredEbN0', 'payload.focalLength', 'payload.pixelPitch', 'payload.pixels'],
+  estimates: [...SHARED_ESTIMATES, 'bus.dryMass', 'power.mount', 'power.cellEff', 'power.dod', 'propulsion.isp', 'comms.dataRate', 'comms.requiredEbN0', 'payload.focalLength', 'payload.pixelPitch', 'payload.pixels', ...STATION],
 };
 
 const s2Size = { width: 1.8, height: 3.4, depth: 2.35 };
@@ -150,21 +164,23 @@ const sentinel2: SatelliteTemplate = {
     propulsion: { thrust: 4, isp: 220, propellant: 133, insertionDv: 6.9 },
     adcs: { mode: 'threeAxis', inertia: boxInertia(1144, s2Size), pointingDeg: 0.069, wheelH: 12, residualDipole: 5, cpOffset: 0.3 },
     comms: { txPowerW: 67.8, frequency: 8.26e9, txAntennaD: dishFor(4, 8.26e9), lineLoss: 1, dataRate: 520e6, requiredEbN0: 7, station: 'bangkok', minElDeg: 10, ...NEN_STATION },
-    payload: { focalLength: 0.6, pixelPitch: 7.5e-6, pixels: 31_152, aperture: 0.15, bits: 12, wavelength: DIFFRACTION_WAVELENGTH },
+    payload: { focalLength: 0.6, pixelPitch: 7.5e-6, pixels: 29_000, aperture: 0.15, bits: 12, wavelength: DIFFRACTION_WAVELENGTH },
   },
   sources: {
-    ...SHARED_SOURCES, ...NEN_SOURCES,
+    ...SHARED_SOURCES, ...STATION_SOURCES,
     lifeYears: `${S2_ESA}, p. 15: 7.25 years`,
     'orbit.perigee': `${S2_ESA}, p. 65: 786 km`, 'orbit.apogee': `${S2_ESA}, p. 65: 786 km`,
-    'orbit.inclination': 'ESA, Sentinel-2 mission (https://sentiwiki.copernicus.eu/web/s2-mission): 98.62°', 'orbit.sso': 'ESA, Sentinel-2 mission (https://sentiwiki.copernicus.eu/web/s2-mission)',
-    'orbit.ltan': 'ESA, Sentinel-2 mission (https://sentiwiki.copernicus.eu/web/s2-mission): it crosses the equator southward at 10:30, so northward at 22:30',
-    'bus.dryMass': `${S2_SHEET}: 1144 kg with 133 kg of fuel`, 'propulsion.propellant': `${S2_SHEET}: 1144 kg with 133 kg of fuel`,
+    'orbit.inclination': ssoSource(`98.62° (${S2_MISSION})`), 'orbit.sso': S2_MISSION,
+    'orbit.ltan': `${S2_MISSION}: it crosses the equator southward at 10:30, so northward at 22:30`,
+    'bus.dryMass': `${S2_SHEET}: 1144 kg with 133 kg of fuel`, 'propulsion.propellant': `${S2_SHEET}: 1144 kg with 133 kg of fuel. Earlier ESA papers have 123, 120 and 117 kg`,
     'bus.size.width': `${S2_ESA}, p. 65: 3.4 × 1.8 × 2.35 m folded`, 'bus.size.height': `${S2_ESA}, p. 65: 3.4 × 1.8 × 2.35 m folded`, 'bus.size.depth': `${S2_ESA}, p. 65: 3.4 × 1.8 × 2.35 m folded`,
-    'power.payloadW': `${S2_2007}, slide 20: less than 266 W`, 'power.busW': s2Load,
-    'power.arrayArea': `${S2_ESA}, p. 65: 7.2 m², 1700 W at the end of life. One wing turns about one axis and leans 22.5°, which keeps the Sun within 10° of straight on, so it is taken as following the Sun`,
+    'power.payloadW': `${S2_2007}, slide 20: less than 266 W. ${S2_EOP}: about 170 W`, 'power.busW': s2Load,
+    'power.arrayArea': `${S2_ESA}, p. 65: 7.2 m², 1700 W at the end of life. Taken as the area laid with cells`,
+    'power.mount': `One wing turns about one axis and leans 22.5° (a drawing in ${S2_POD}), which keeps the Sun within 10° of straight on, so it is taken as following the Sun`,
+    'power.regulation': `${S2_2007}, slide 61: eight circuits that hold the array at its peak power`,
     'power.cellEff': 'AZUR SPACE 3G27 and 3G28 (https://connectivity.esa.int/projects/azur-space-triple-solar-cell-3g273g28-qualification): 27 and 28 %. Sentinel-2\'s are of this family, which of the two is not published',
     'power.Id': idSource('Packing 0.90, as the area is the part laid with cells'),
-    'power.batteryWh': `${S2_ESA}, p. 65: 87 Ah at the end of life, on a 28 V bus`, 'power.dod': SOURCE.dodLeo,
+    'power.batteryWh': `${S2_ESA}, p. 65: 87 Ah at the end of life, on a 28 V bus (${S2_2007}, slide 63). The slides of 2007 have 102 Ah`, 'power.dod': SOURCE.dodLeo,
     'propulsion.thrust': `${S2_2007}, slide 96: thrusters of 1 N, four of them firing together`,
     'propulsion.isp': 'ArianeGroup, 1 N hydrazine thruster (https://www.space-propulsion.com/spacecraft-propulsion/hydrazine-thrusters/1n-hydrazine-thruster.html): 220 s',
     'propulsion.insertionDv': 'SpaceOps 2025, paper 617, on Sentinel-2C (https://publications.spaceops.org/2025/download_by_id.php?id=0617), pp. 15-16: 6.33 m/s in the plane and 0.57 m/s across it',
@@ -175,12 +191,12 @@ const sentinel2: SatelliteTemplate = {
     'comms.dataRate': `${S2_ESA}, p. 65: 520 Mbit/s`,
     'payload.focalLength': 'ISPRS Archives XXXIX-B1, 197 (2012, https://isprs-archives.copernicus.org/articles/XXXIX-B1/197/2012/isprsarchives-XXXIX-B1-197-2012.pdf), p. 198: 0.60 m',
     'payload.aperture': `${S2_ESA}, p. 25: 150 mm`, 'payload.pixelPitch': `${S2_EOP}, Table 6: 7.5 µm in the 10 m bands`,
-    'payload.pixels': `${S2_EOP}, Table 6: 31 152 in the 10 m bands, over twelve detectors that overlap`, 'payload.bits': `${S2_ESA}, p. 66: 12 bits`,
+    'payload.pixels': `${S2_2007}, slide 17: 29 000 across 290 km in the 10 m bands. ${S2_EOP}, Table 6, has 31 152 with the parts where its twelve detectors overlap`, 'payload.bits': `${S2_ESA}, p. 66: 12 bits`,
   },
-  estimates: [...SHARED_ESTIMATES, 'power.busW', 'power.cellEff', 'power.dod', 'comms.txAntennaD'],
+  estimates: [...SHARED_ESTIMATES, 'power.payloadW', 'power.busW', 'power.cellEff', 'power.mount', 'power.batteryWh', 'power.dod', 'propulsion.propellant', 'comms.txAntennaD', ...STATION],
 };
 
-const goesLoad = `${GOES}, Figure 11-2, read off its bars: the instruments about 930 W, all the rest about 2800 W`;
+const goesLoad = `${GOES}, Figure 11-2, read off its bars: the instruments about 930 W, all the rest about 2800 W. P. 19-4 prints the whole: 3535 W in June, and 4410 W in the eclipse, at the end of life. One load stands here for the day and the shadow, so the battery is drained a little less on this page than in the book`;
 const goes16: SatelliteTemplate = {
   id: 'goes16', group: 'world', derivedFrom: null, kind: 'weather', typicalOrbit: 'geo',
   design: {
@@ -203,9 +219,10 @@ const goes16: SatelliteTemplate = {
     'bus.size.width': `${GOES}, p. 19-1`, 'bus.size.height': `${GOES}, p. 19-1`, 'bus.size.depth': `${GOES}, p. 19-1`,
     'power.payloadW': goesLoad, 'power.busW': goesLoad,
     'power.arrayArea': `${GOES}, p. 19-4: five panels of 1.357 × 3.923 m, 4830 W in June and 5489 W in September at the end of life`,
-    'power.cellEff': 'Spectrolab, UTJ cell (https://www.spectrolab.com/DataSheets/cells/PV%20UTJ%20Cell%205-20-10.pdf): 28.3 %', 'power.Id': idSource(DEFAULT_PACKING),
+    'power.mount': `${GOES}, p. 19-4: the wing follows the Sun about a single axis`, 'power.regulation': `${GOES}, p. 11-2: direct energy transfer`,
+    'power.cellEff': 'Spectrolab, UTJ cell (https://www.spectrolab.com/DataSheets/cells/PV%20UTJ%20Cell%205-20-10.pdf): 28.3 %', 'power.Id': idSource(DEFAULT_PACKING, PANEL_HEAT.high),
     'power.batteryWh': `${GOES}, p. 11-4: two batteries of 6120 Wh`, 'power.dod': `${GOES}, p. 19-4: under 60 %`,
-    'propulsion.thrust': `${GOES}, p. 19-5: 445 N`, 'propulsion.isp': 'Nammo, LEROS 1c (https://www.nammo.com/product/leros-1c/): 324 s. Its arcjets, which hold it north and south, give about 570 s',
+    'propulsion.thrust': `${GOES}, p. 19-5: 445 N`, 'propulsion.isp': 'Nammo, LEROS 1c (https://www.nammo.com/product/leros-1c/): 324 s. That it flies this engine is from a news site (https://www.nasaspaceflight.com/2021/07/goes-17-anomaly-july-2021/). Its arcjets, which hold it north and south, give about 570 s',
     'propulsion.insertionDv': `Worked out from the transfer orbit it was left in (ULA, https://www.ulalaunch.com/docs/default-source/news-items/av_goesr_mob.pdf) to the one before drift (${GOES}, Table 17-2), and on to the ring: 1005 and 10 m/s`,
     'adcs.inertia.0': `${GOES}, p. 19-3, on station`, 'adcs.inertia.1': `${GOES}, p. 19-3, on station`, 'adcs.inertia.2': `${GOES}, p. 19-3, on station`,
     'adcs.pointingDeg': `${GOES}, p. 19-6: 184.5 µrad (3σ)`, 'adcs.wheelH': `${GOES}, p. 12-1: 75 N·m·s`,
@@ -215,7 +232,7 @@ const goes16: SatelliteTemplate = {
     'comms.rxAntennaD': 'NOAA, GOES-R antennas at Wallops (archived 2017, https://webarchive.library.unt.edu/web/20170119082538id_/http://www.goes-r.gov/ground/facilities-antennas.html): 16.4 m',
     'comms.rxNoiseK': 'NOAA, GOES-R Ground Segment performance specification (archived 2017, https://webarchive.library.unt.edu/web/20170119082819id_/http://www.goes-r.gov/resources/docs/GOES-R_GS_FPS.pdf), p. 227: G/T of at least 36.5 dB/K, with this dish\'s gain',
   },
-  estimates: [...SHARED_ESTIMATES, 'power.payloadW', 'power.busW', 'comms.txAntennaD', 'comms.requiredEbN0', 'comms.losses'],
+  estimates: [...SHARED_ESTIMATES, 'power.payloadW', 'power.busW', 'propulsion.isp', 'comms.txAntennaD', 'comms.requiredEbN0', 'comms.losses'],
 };
 
 const galSize = { width: 1.2, height: 2.5, depth: 1.1 };
@@ -227,7 +244,7 @@ const galileo: SatelliteTemplate = {
   design: {
     lifeYears: 12,
     bus: { dryMass: 667, size: galSize, cd: 2.2, cr: 1.3 },
-    power: { payloadW: 800, busW: 475, arrayArea: 10.82, cellEff: 0.28, mount: 'tracking', regulation: 'DET', batteryWh: 3800, dod: 0.42, ...array('meo', 12, 0.717) },
+    power: { payloadW: 800, busW: 475, arrayArea: 10.82, cellEff: 0.28, mount: 'tracking', regulation: 'DET', batteryWh: 3800, dod: 0.42, ...array('meo', 12, 0.717, 61.5) },
     propulsion: { thrust: 4, isp: 235, propellant: 63, insertionDv: 16 },
     adcs: { mode: 'threeAxis', inertia: boxInertia(730, galSize), pointingDeg: 0.3, wheelH: 20, residualDipole: 5, cpOffset: 0.3 },
     comms: {
@@ -246,9 +263,10 @@ const galileo: SatelliteTemplate = {
     'power.payloadW': `${GAL_ESPC}, p. 5: 1250 to 1300 W for the whole satellite, measured in orbit. How the payload and the bus share it is an estimate`,
     'power.busW': `${GAL_ESPC}, p. 5: 1250 to 1300 W for the whole satellite, measured in orbit. How the payload and the bus share it is an estimate`,
     'power.arrayArea': `${GAL_META}: two wings of 5.41 m². ${GAL_OHB}: 1.9 kW at the end of life`,
-    'power.cellEff': `${GAL_ESPC}, p. 1: 28 %`, 'power.Id': idSource(`Packing 0.717, 3.88 m² of cells on each wing's 5.41 m² (${GAL_META})`),
-    'power.batteryWh': `${GAL_ESPC}, p. 4: 3800 Wh`, 'power.dod': `${GAL_ESPC}, pp. 4 to 6: 35 % on average in an eclipse season was planned; 27 to 32 % is flown, and 42 % on the two satellites left in a wrong orbit`,
-    'propulsion.thrust': `${GAL_EOP}: thrusters of 1 N, four of them firing together`,
+    'power.mount': `${GAL_META}: the wings turn about one axis and the satellite about another, so the panels stay square to the Sun`, 'power.regulation': `${GAL_ESPC}, p. 1: shunt regulators`,
+    'power.cellEff': `${GAL_ESPC}, p. 1: 28 %`, 'power.Id': idSource(`Packing 0.717, 3.88 m² of cells on each wing's 5.41 m² (${GAL_META})`, `60 to 63 °C on the panel (${GAL_ESPC}, p. 1)`),
+    'power.batteryWh': `${GAL_ESPC}, p. 4: 3800 Wh`, 'power.dod': `No limit is published. 42 % is the deepest any has reached (${GAL_ESPC}, p. 6), on the two left in a wrong orbit with longer shadows. In this orbit 27 to 32 % is flown, and 35 % on average in an eclipse season was planned (p. 4)`,
+    'propulsion.thrust': `${GAL_EOP}: two sets of four thrusters of 1 N, one set taken as firing together`,
     'propulsion.isp': 'Moog, monopropellant thrusters (https://www.moog.com/content/dam/moog/literature/sdg/space/propulsion/moog-MonopropellantThrusters-Datasheet.pdf): its 1 N thruster has 235 s, and Moog built this propulsion system',
     'propulsion.insertionDv': 'Worked out from the fuel GSAT0223 used to reach its place, 4.97 kg of 716.4 kg (IGS, https://files.igs.org/pub/station/general/igs_satellite_metadata.snx)',
     'adcs.pointingDeg': `${GAL_EOP}: 0.3° in pitch and roll, 1° in yaw`,
@@ -257,7 +275,7 @@ const galileo: SatelliteTemplate = {
     'comms.dataRate': 'EUSPA, Galileo OS SIS ICD 2.1 (https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_OS_SIS_ICD_v2.1.pdf), p. 25: 250 symbols a second at rate 1/2',
     'comms.requiredEbN0': SOURCE.ebN0,
   },
-  estimates: [...SHARED_ESTIMATES, 'power.payloadW', 'power.busW', 'propulsion.isp', 'comms.txPowerW', 'comms.txAntennaD', 'comms.requiredEbN0'],
+  estimates: [...SHARED_ESTIMATES, 'bus.dryMass', 'power.payloadW', 'power.busW', 'power.dod', 'propulsion.isp', 'comms.txPowerW', 'comms.txAntennaD', 'comms.requiredEbN0'],
 };
 
 const gsatSize = { width: 2, height: 3.1, depth: 1.77 };
@@ -281,7 +299,8 @@ const gsat10: SatelliteTemplate = {
     'bus.dryMass': `${GSAT_KIT}: 1493.5 kg. ISRO has 1498 kg`, 'propulsion.propellant': `${GSAT_KIT}: 3400.5 kg at lift-off, less the dry mass`,
     'bus.size.width': `${GSAT_ISRO}: 2.0 × 1.77 × 3.1 m`, 'bus.size.height': `${GSAT_ISRO}: 2.0 × 1.77 × 3.1 m`, 'bus.size.depth': `${GSAT_ISRO}: 2.0 × 1.77 × 3.1 m`,
     'power.arrayArea': `BHEL (2012, https://bhel.com/sites/default/files/BHEL%20achieves%20major%20landmark%20with%20deployment%20of%20Space%20Grade%20Solar%20Panels_19-Oct-2012.pdf), which made four of the panels: 5.36 m² each. Six panels are counted in pictures. ${GSAT_KIT}: 6.1 kW for the satellite at the end of life`,
-    'power.Id': idSource(DEFAULT_PACKING),
+    'power.mount': `Two wings (${GSAT_ISRO}). That they turn about one axis is usual in this orbit, and not published for this satellite`,
+    'power.Id': idSource(DEFAULT_PACKING, PANEL_HEAT.high),
     'power.batteryWh': `${GSAT_ISRO}: two batteries of 128 Ah. 36 V, for ten cells one after another, is an estimate`,
     'power.dod': SOURCE.dodGeo,
     'propulsion.thrust': `${GSAT_ISRO}: 440 N`, 'propulsion.isp': 'ISRO on its 440 N engine, IAC-16-C4.3 (https://iafastro.directory/iac/archive/browse/IAC-16/C4/3/32550/): 315 s',
@@ -290,11 +309,11 @@ const gsat10: SatelliteTemplate = {
     'comms.txAntennaD': `${GSAT_ISRO}: 51.5 dBW at the edge of India, through a reflector of 2.2 m that shapes its beam. This is the round dish with the gain that gives, 31 dBi with 1 dB of line loss`,
     'comms.requiredEbN0': SOURCE.ebN0,
   },
-  estimates: [...SHARED_ESTIMATES, 'power.arrayArea', 'power.batteryWh', 'power.dod', 'comms.txAntennaD', 'comms.requiredEbN0'],
+  estimates: [...SHARED_ESTIMATES, 'power.arrayArea', 'power.mount', 'power.batteryWh', 'power.dod', 'comms.txAntennaD', 'comms.requiredEbN0'],
 };
 
 const smapSize = { width: 0.9, height: 1.5, depth: 0.9 };
-const smapLoad = 'JPL (https://hdl.handle.net/2014/42974), p. 7: 1023 W for the whole satellite while it measures. How the instrument and the bus share it is an estimate, in the proportion of eoPortal\'s 448 and 903 W, which hold a reserve (https://www.eoportal.org/satellite-missions/smap)';
+const smapLoad = 'JPL (https://hdl.handle.net/2014/42974), p. 7: 1023 W for the whole satellite while it measures, in the design of 2012. It is the lowest of three: eoPortal has 1351 W with a reserve, and the press kit of 2015 has 1450 W (https://www.jpl.nasa.gov/news/press_kits/smaplaunch.pdf). How the instrument and the bus share it is an estimate, in the proportion of eoPortal\'s 448 and 903 W, which hold a reserve (https://www.eoportal.org/satellite-missions/smap)';
 const smap: SatelliteTemplate = {
   id: 'smap', group: 'world', derivedFrom: null, kind: 'science', typicalOrbit: 'sso',
   orbit: { perigee: 671e3, apogee: 687.8e3, inclination: 98.122, sso: true, ltan: 18 },
@@ -314,16 +333,17 @@ const smap: SatelliteTemplate = {
   sources: {
     ...SHARED_SOURCES,
     lifeYears: 'NASA, SMAP Handbook (2014, https://smap.jpl.nasa.gov/system/internal_resources/details/original/178_SMAP_Handbook_FINAL_1_JULY_2014_Web.pdf): three years',
-    'orbit.perigee': `${SMAP_JPL}, p. 18 of the file`, 'orbit.apogee': `${SMAP_JPL}, p. 18 of the file`, 'orbit.inclination': `${SMAP_JPL}, p. 18 of the file: 98.122°`, 'orbit.sso': `${SMAP_JPL}, p. 14 of the file`,
+    'orbit.perigee': `${SMAP_JPL}, p. 18 of the file`, 'orbit.apogee': `${SMAP_JPL}, p. 18 of the file`, 'orbit.inclination': ssoSource(`98.122° (${SMAP_JPL}, p. 18 of the file)`), 'orbit.sso': `${SMAP_JPL}, p. 14 of the file`,
     'orbit.ltan': 'JPL (https://hdl.handle.net/2014/43045), p. 2: 18:00',
     'bus.dryMass': 'JPL (https://hdl.handle.net/2014/45911), pp. 3 and 8: 944 kg at launch with 81 kg of fuel', 'propulsion.propellant': 'JPL (https://hdl.handle.net/2014/45911), p. 8: 81 kg',
     'bus.size.width': `${SMAP_KIT}, p. 7: 1.5 × 0.9 × 0.9 m`, 'bus.size.height': `${SMAP_KIT}, p. 7: 1.5 × 0.9 × 0.9 m`, 'bus.size.depth': `${SMAP_KIT}, p. 7: 1.5 × 0.9 × 0.9 m`,
     'power.payloadW': smapLoad, 'power.busW': smapLoad,
     'power.arrayArea': `${SMAP_JPL}, p. 23 of the file: 7.9 m² in three panels. ${SMAP_KIT}, p. 25: about 2 kW when new`,
+    'power.mount': 'JPL (https://hdl.handle.net/2014/44902), p. 1: three panels that unfold and stay fixed, on the side of the orbit the Sun is on', 'power.regulation': 'JPL (https://hdl.handle.net/2014/44902), p. 2: direct energy transfer',
     'power.cellEff': 'JPL (https://hdl.handle.net/2014/42974), p. 8: 28 %', 'power.Id': idSource(`Packing about 0.80 (${SMAP_JPL}, p. 23 of the file)`),
     'power.batteryWh': 'JPL (https://hdl.handle.net/2014/44902), p. 3: 78 Ah when new, at 28 V', 'power.dod': SOURCE.dodLeo,
     'propulsion.thrust': `${SMAP_JPL}, p. 23 of the file: thrusters of 4.5 N, four of them firing together`, 'propulsion.isp': 'JPL (https://hdl.handle.net/2014/47564), p. 2: 216 s on average',
-    'propulsion.insertionDv': 'JPL (https://hdl.handle.net/2014/43045), p. 12: 25.4 m/s was kept for it. 7.3 m/s was used',
+    'propulsion.insertionDv': 'JPL (https://hdl.handle.net/2014/43045), p. 12: 25.4 m/s was kept for it. 7.3 m/s was used (https://hdl.handle.net/2014/47564, p. 1)',
     'adcs.inertia.2': 'JPL (https://hdl.handle.net/2014/47542), p. 3: 234.7 for the part that spins and 235.7 for the rest, measured in flight',
     'adcs.pointingDeg': 'JPL (https://hdl.handle.net/2014/45911), p. 25: 0.1° (3σ)', 'adcs.wheelH': 'JPL (https://hdl.handle.net/2014/45911), p. 13: 250 N·m·s',
     'comms.txPowerW': `${SMAP_JPL}, p. 37 of the file: 8 W`, 'comms.frequency': `${SMAP_JPL}, p. 37 of the file: 8180 MHz`,

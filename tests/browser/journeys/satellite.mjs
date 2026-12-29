@@ -43,6 +43,13 @@ export default async function satellite(t) {
   const before = await glance();
   t.check(/7\.6\d?\s*kg/.test(before), `NAPA-2's glance does not show its 7.6 kg: ${before}`);
 
+  // the life emptied and typed again brings the figures back: the yearly loss that follows it is not the student's to mend (S20 Phase 5, review)
+  const lifeBox = page.locator(`${grid} [data-k="sx:lifeYears"]`), years = await lifeBox.inputValue();
+  await lifeBox.fill('');
+  t.check(await t.until(async () => (await page.locator(`${grid} .bsat-checks li`).count()) === 1), 'an empty life is not the one thing named');
+  await lifeBox.fill(years);
+  t.check(await t.until(async () => (await glance()) === before && !(await page.$(`${grid} .bsat-glance.stale`)), { timeoutMs: 10_000 }), 'the figures did not come back with the life');
+
   // the array: cells on wings that track the Sun, 0.1 m² of them
   await page.selectOption(`${grid} [data-k="sx:mount"]`, 'tracking');
   const areaBox = page.locator(`${grid} [data-k="sx:power.arrayArea"]`);

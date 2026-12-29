@@ -204,6 +204,14 @@ export const otherNode = (ltan: number): number => (((ltan + 12) % 24) + 24) % 2
 /** The satellites that took the invented templates' places (S20 Phase 5): a form kept before then starts from its satellite's successor. */
 const SUCCESSOR: Readonly<Record<string, string>> = { napa2: 'rtaf-napa2', theos2: 'gistda-theos2', earthObs: 'sentinel2' };
 
+/** The template a form kept before then starts from instead of its own, or null where it names none that was replaced: the page says so, as its table is another. */
+export function movedTemplate(text: string | null): string | null {
+  let raw: unknown;
+  try { raw = JSON.parse(text ?? ''); } catch { return null; }
+  const was = (raw as { template?: unknown } | null)?.template;
+  return typeof was === 'string' && Object.hasOwn(SUCCESSOR, was) ? SUCCESSOR[was] : null;
+}
+
 /**
  * Restore a form kept in this browser (a convenience: anything unreadable
  * gives the default back, field by field).
@@ -496,7 +504,7 @@ export type BenchDesign =
  * The design a row opens on the D06 bench (map §3, "Output"): `designFromRow`
  * — the row's orbit, the life asked, the camera for the GSD, the transmitter
  * and rate for the data — then, with D06's figures for it, the array and the
- * battery the bench itself says the longest eclipse needs (`areaNeeded`,
+ * battery the bench itself says the design needs over the year (`areaNeeded`,
  * `batteryNeeded`), so the bench shows them met. A transmitter below the
  * bench's smallest (1 mW) is raised to it, which only adds link margin. A
  * figure still outside the bench's bounds (a focal length past 100 m, an
@@ -553,8 +561,8 @@ export const sameFigure = (a: number, b: number): boolean => a === b || Math.abs
  * differs differs:
  * - the longest eclipse: the row's closed form at the worst β against the
  *   bench's sampled orbit (0.1 % or so);
- * - the array and the battery: sized again by the bench (`benchDesign`), for
- *   its eclipse and its loads, the same in sunlight and shadow;
+ * - the array and the battery: sized again by the bench (`benchDesign`), by
+ *   the same rule on its sampled eclipses;
  * - the highest rate at the margin: the row's with the template's
  *   transmitter, the bench's with the design's, sized for the data asked;
  * - the link margin, where the transmitter was raised to the bench's

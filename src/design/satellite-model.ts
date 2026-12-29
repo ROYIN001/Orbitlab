@@ -17,11 +17,14 @@
  * in them; a share 0–1 as a `fraction`); the screen converts for showing.
  *
  * WHAT THE FIGURES ASSUME, said on screen with them:
- * - the power is sized for the LONGEST eclipse of the year from `jd`
- *   (`worstEclipse`), with the loads the same in sunlight and in shadow, the
- *   flux at 1 AU (`SOLAR_FLUX_1AU`), a tracking wing square to the Sun and a
- *   body-fixed or spinning array at the season's worst 23.5° (TU Delft
- *   p. 133), at the end of the design's life;
+ * - the array is sized on the day of the year from `jd` that asks the most
+ *   of it, with that day's shadow, that day's Sun (its distance too) and what
+ *   the mount gets of it, a body-fixed or spinning array at the season's
+ *   worst 23.5° (TU Delft p. 133); the battery for the LONGEST eclipse of the
+ *   year (`worstEclipse`), or under cells on the top face for the day that
+ *   draws the most; the payload works through the shadow or rests in it, as
+ *   the design says; all at the end of the design's life
+ *   (`sizePowerOverYear`, docs/PHYSICS.md §9.4);
  * - the Δv budget holds a low orbit against drag (`dragMakeupPerYear`) and a
  *   geostationary one in its box (north–south at 0.85° a year, which
  *   reproduces TU Delft Fig. 11's 45.5 m/s a year, and east–west at its
@@ -58,7 +61,7 @@ import { SATELLITE_LIMITS, satelliteDesignProblems, type SatelliteDesignIssue } 
 import { SITE_INCLINATION_DEG } from '../orbit/presets';
 import { orbitFacts, sunSynchronousInclination, apsidesToAE, type Orbit } from '../orbit/kepler';
 import { betaAngle, eclipseDuration, eclipseYear, sampledEclipse, worstEclipse } from '../orbit/eclipse';
-import { MOUNT_FACTOR, PATH_EFFICIENCY, SOLAR_FLUX_1AU, cyclesPerYear, sizePowerOverYear, solarFlux, type ArrayDay, type ArrayMount } from '../orbit/power';
+import { MIN_SUN, MOUNT_FACTOR, PATH_EFFICIENCY, SOLAR_FLUX_1AU, cyclesPerYear, sizePowerOverYear, solarFlux, sunOnMount, type ArrayDay, type ArrayMount } from '../orbit/power';
 import type { WorstEclipse } from '../orbit/satellite-cores';
 import { CONTROLLED_REENTRY_PERIGEE, dragMakeupPerYear, dvAllocation, graveyardRaise, nsskPerYear, perigeeLowerDv, propellantFor } from '../orbit/disposal';
 import {
@@ -72,7 +75,7 @@ import { DEFAULT_ACTIVITY_LEVEL, levelActivity, perigeeDensity, type EcssLevel }
 import type { OrbitHandoff } from '../orbit/handoff';
 import { ballisticCoefficient, ballisticProblem, dragArea, lifetimeSpacecraft, satelliteAreaCore, wetMass } from './satellite-area';
 import { designOrbit, handoffFromDesign } from './satellite-handoff';
-import { followLoss, hasWings, loadsOf, restPayload } from './satellite-array';
+import { followLoss, hasWings, loadsOf, lossIsRules, restPayload } from './satellite-array';
 import { DIFFRACTION_WAVELENGTH, cameraWavelength, designDownlink } from './satellite-link';
 import type { SatelliteDesign, SatelliteTemplate } from './satellite-spec';
 
@@ -165,6 +168,8 @@ export interface SatelliteFigures {
     eolPower: Fig; margin: Fig | null;
     /** the battery the longest eclipse of the year needs at the design's depth of discharge, the design's, and how deep it is drained */
     batteryNeeded: Fig; battery: Fig; depth: Fig;
+    /** cells on the top face: the battery carries the loads near dawn and dusk too, so the three above are of the day that draws the most, not of the longest eclipse */
+    topFace: boolean;
   };
   mass: { dry: Fig; propellant: Fig; wet: Fig };
   drag: { area: Fig; ballistic: Fig; problem: 'low' | 'high' | null };
@@ -253,13 +258,14 @@ export function ssoInclinationDeg(perigee: number, apogee: number): number | nul
   return i === null ? null : Math.round((i / DEG) * 1000) / 1000;
 }
 
-const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+/** A copy that keeps an emptied box's NaN, which JSON would turn into null: the yearly loss (`followLoss`) has to know it again. */
+const clone = <T>(v: T): T => structuredClone(v);
 
 /** A new design from template `templateId`, with its own id and the name given. */
 export function designFromTemplate(templateId: string, id: string, name: string): SatelliteDesign {
   const tpl = satelliteTemplateById(templateId);
   if (!tpl) throw new Error(`Unknown satellite template ${templateId}`);
-  // a sun-synchronous orbit starts with J2's inclination for its size, as it is flown (the published figure to its printed precision)
+  // a sun-synchronous orbit starts with J2's inclination for its size, worked out here: within 0.06° of the published one, which its source quotes
   return syncOrbit({
     id, name, template: tpl.id, kind: tpl.kind,
     orbit: clone(tpl.orbit ?? presetDesignOrbit(tpl.typicalOrbit)),
@@ -438,9 +444,9 @@ export function withCamera(design: SatelliteDesign, on: boolean): SatelliteDesig
   if (!on) return { ...restPayload(clone(design), false), payload: null };
   const next = clone(design);
   if (!next.payload) {
-    const tpl = satelliteTemplateById(design.template)?.design.payload;
-    // by day only, as a camera works: in the shadow its load rests
-    next.power.payloadInEclipse = false;
+    const from = satelliteTemplateById(design.template)?.design, tpl = from?.payload;
+    // the template's camera comes back with its own rule for the shadow; any other works by day only, and its load rests there
+    if (!tpl || from!.power.payloadInEclipse === false) next.power.payloadInEclipse = false;
     next.payload = tpl ? clone(tpl) : { focalLength: 16.1, pixelPitch: 13e-6, pixels: 20_600, aperture: 0.9, bits: 12, wavelength: DIFFRACTION_WAVELENGTH };
   }
   return next;
@@ -472,7 +478,9 @@ export function fieldOrigin(design: SatelliteDesign, path: string): FieldOrigin 
   const now = valueAt(design, path), was = valueAt(start, path);
   // a sun-synchronous design's inclination follows its size: it is the template's as long as the flag is
   const same = typeof now === 'number' && typeof was === 'number' ? Math.abs(now - was) <= 1e-9 * Math.max(1, Math.abs(was)) : now === was;
-  if (!same) return { kind: 'yours' };
+  // the yearly loss follows the life and the orbit: while it is the rule's it is the rule's estimate, not a number the student gave
+  const follows = path === 'power.degPerYear' && lossIsRules(design) && lossIsRules(start);
+  if (!same && !follows) return { kind: 'yours' };
   const source = tpl.sources[path];
   if (source === undefined) return { kind: 'estimate' };
   return tpl.estimates?.includes(path) ? { kind: 'estimate', source } : { kind: 'sourced', source };
@@ -546,7 +554,11 @@ export function designFigures(design: SatelliteDesign, jd: number, opts: FigureO
     dayLoad, eclipseLoad, years: design.lifeYears, area: pw.arrayArea,
   });
   const { day } = sized;
-  const margin = sized.power > 0 ? sized.gives / sized.power - 1 : null;
+  // what the mount really gets of the Sun that day: under `MIN_SUN` the area above is only the least it would take
+  const share = sunOnMount(pw.mount, day.beta, (day.period - day.eclipse) / day.period, sized.side);
+  const floored = share < MIN_SUN ? share / sized.k : 1;
+  // the array carried over the one needed, so an array of just the area asked for has 0 and not a rounding below it
+  const margin = sized.power <= 0 ? null : share < MIN_SUN ? sized.gives / sized.power - 1 : pw.arrayArea / sized.array.area - 1;
   const battery = pw.batteryWh * 3600;
   const depth = sized.drawn === 0 ? 0 : battery > 0 ? sized.drawn / battery : Infinity;
 
@@ -638,11 +650,11 @@ export function designFigures(design: SatelliteDesign, jd: number, opts: FigureO
     },
     power: {
       load: f(dayLoad, 'W'), eclipseLoad: f(eclipseLoad, 'W'), Xd: f(Xd, 'fraction'), Xe: f(Xe, 'fraction'),
-      arrayJd: day.jd, beta: f(day.beta, 'rad'), daylight: f(day.period - day.eclipse, 's'), eclipse: f(day.eclipse, 's'), flux: f(day.flux, 'W/m2'), sun: f(sized.k, 'fraction'),
+      arrayJd: day.jd, beta: f(day.beta, 'rad'), daylight: f(day.period - day.eclipse, 's'), eclipse: f(day.eclipse, 's'), flux: f(day.flux, 'W/m2'), sun: f(share, 'fraction'),
       unfit: sized.unfit,
-      required: f(sized.power, 'W'), pBol: f(sized.array.pBol, 'W/m2'), pEol: f(sized.array.pEol, 'W/m2'), lifeFactor: f(sized.array.lifeFactor, 'fraction'),
+      required: f(sized.power, 'W'), pBol: f(sized.array.pBol * floored, 'W/m2'), pEol: f(sized.array.pEol * floored, 'W/m2'), lifeFactor: f(sized.array.lifeFactor, 'fraction'),
       areaNeeded: f(sized.array.area, 'm2'), area: f(pw.arrayArea, 'm2'), eolPower: f(sized.gives, 'W'), margin: margin === null ? null : f(margin, 'fraction'),
-      batteryNeeded: f(sized.battery, 'J'), battery: f(battery, 'J'), depth: f(depth, 'fraction'),
+      batteryNeeded: f(sized.battery, 'J'), battery: f(battery, 'J'), depth: f(depth, 'fraction'), topFace: pw.mount === 'zenith',
     },
     mass: { dry: f(design.bus.dryMass, 'kg'), propellant: f(propellant, 'kg'), wet: f(wet, 'kg') },
     drag: { area: f(area, 'm2'), ballistic: f(ballistic, 'm2/kg'), problem: ballisticProblem(ballistic) },
@@ -709,14 +721,18 @@ export function satelliteChecks(design: SatelliteDesign, fig: SatelliteFigures):
   if (fig.orbit.perigee.value < 200e3) out.push({ key: 'build.sat.warn.lowPerigee', level: 'warn', values: { h: fig.orbit.perigee } });
   if (fig.orbit.noSso) out.push({ key: 'build.sat.warn.noSso', level: 'warn', values: { i: fl(design.orbit.inclination * DEG, 'rad') } });
   const pw = fig.power;
-  if (pw.unfit) out.push({ key: 'build.sat.warn.mount', level: 'fail', values: { date: jdDate(pw.arrayJd), sun: pw.sun } });
-  else if (pw.margin !== null && pw.margin.value < 0) {
+  if (pw.unfit) out.push({ key: 'build.sat.warn.mount', level: 'fail', values: { date: jdDate(pw.arrayJd), sun: fl(MIN_SUN, 'fraction') } });
+  else if (pw.margin !== null && pw.margin.value < -1e-9) {
     out.push({ key: 'build.sat.warn.power', level: 'fail', values: { have: pw.eolPower, need: pw.required, area: pw.areaNeeded } });
   }
-  if (pw.depth.value > 1) out.push({ key: 'build.sat.warn.battery', level: 'fail', values: { need: pw.batteryNeeded, have: pw.battery } });
+  // cells on the top face leave their battery the loads near dawn and dusk too, on the day that draws the most
+  const up = pw.topFace;
+  if (pw.depth.value > 1) out.push({ key: up ? 'build.sat.warn.batteryUp' : 'build.sat.warn.battery', level: 'fail', values: { need: pw.batteryNeeded, have: pw.battery } });
   else if (pw.depth.value > design.power.dod + 1e-9) {
-    out.push({ key: 'build.sat.warn.batteryDeep', level: 'warn', values: { depth: pw.depth, dod: fl(design.power.dod, 'fraction'), need: pw.batteryNeeded } });
+    out.push({ key: up ? 'build.sat.warn.batteryDeepUp' : 'build.sat.warn.batteryDeep', level: 'warn', values: { depth: pw.depth, dod: fl(design.power.dod, 'fraction'), need: pw.batteryNeeded } });
   }
+  // the top face's share of the Sun is a circle's (`sunOnMount`), good to an eccentricity of about 0.02
+  if (up && fig.orbit.eccentricity.value > 0.02) out.push({ key: 'build.sat.warn.eccentricUp', level: 'warn', values: {} });
   const dv = fig.dv;
   if (dv.engine && dv.margin.value < 0) {
     out.push({ key: 'build.sat.warn.dv', level: 'warn', values: { available: dv.available, required: dv.required, short: fl(-dv.margin.value, 'm/s') } });
@@ -758,7 +774,8 @@ export function satelliteChecks(design: SatelliteDesign, fig: SatelliteFigures):
 export function estimateTexts(design: SatelliteDesign, fig: SatelliteFigures): SatText[] {
   const out: SatText[] = [
     { key: 'build.sat.est.dragArea', level: 'note', values: { area: fig.drag.area, b: fig.drag.ballistic } },
-    { key: 'build.sat.est.power', level: 'note', values: { date: jdDate(fig.power.arrayJd) } },
+    { key: fig.power.topFace ? 'build.sat.est.powerUp' : 'build.sat.est.power', level: 'note', values: { date: jdDate(fig.power.arrayJd) } },
+    { key: 'build.sat.est.arrayError', level: 'note', values: {} },
     { key: 'build.sat.est.torques', level: 'note', values: { level: { key: LEVEL_KEY[fig.level] } } },
     { key: 'build.sat.est.link', level: 'note', values: {} },
   ];

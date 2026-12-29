@@ -48,7 +48,7 @@ import { Simulation } from '../src/physics/simulation';
 import { FlightRecorder } from '../src/replay/recorder';
 import { DEG } from '../src/physics/constants';
 import { wrapPi } from '../src/physics/orbital';
-import { SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
+import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
 import { ORBIT_PRESETS } from '../src/data/orbits';
 import { VEHICLES, vehicleById } from '../src/data/vehicles';
 import { siteById } from '../src/data/sites';
@@ -68,12 +68,15 @@ import {
 import type { SatelliteDesign } from '../src/design/satellite-spec';
 import { ballisticDigits } from '../src/ui/build/satellite-text';
 
+/** The satellites that flew, and the earlier designs that lessons and drafts still use. */
+const EVERY = [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES];
+
 const FROM = new Date(Date.UTC(2026, 9, 1, 12));
 const rel = (a: number, b: number): number => Math.abs(a - b) / Math.abs(b);
 
 describe('a design as the satellite a mission carries (D06, integration)', () => {
   it('is the design\'s own, figure for figure, for every template, and the spec\'s checker takes it', () => {
-    for (const tpl of SATELLITE_TEMPLATES) {
+    for (const tpl of EVERY) {
       const d = designFromTemplate(tpl.id, `s-${tpl.id}`, `  My ${tpl.id}  `);
       const { spec, engine, problems } = designLaunch(d);
       expect({ id: tpl.id, problems }).toEqual({ id: tpl.id, problems: [] });
@@ -226,7 +229,7 @@ describe('the site a design flies from (D06, integration; added in review)', () 
   });
 
   it('keeps the site asked for when it reaches the plane, and reaches it whenever one of the vehicle\'s sites does, for every template and vehicle', () => {
-    for (const tpl of SATELLITE_TEMPLATES) {
+    for (const tpl of EVERY) {
       const d = designFromTemplate(tpl.id, 'x', 'x');
       for (const vehicle of VEHICLES) {
         const any = vehicle.sites.some((id) => reaches(d, id));

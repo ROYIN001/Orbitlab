@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
+import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
 import { designFromTemplate } from '../src/design/satellite-model';
 import { satelliteDrawing, PART_TAB } from '../src/design/satellite-drawing';
 import type { SatelliteDesign } from '../src/design/satellite-spec';
+
+/** The satellites that flew, and the earlier designs that lessons and drafts still use. */
+const EVERY = [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES];
 
 const fresh = (id: string): SatelliteDesign => designFromTemplate(id, 'd1', 'Test');
 const draw = (d: SatelliteDesign) => {
@@ -13,7 +16,7 @@ const draw = (d: SatelliteDesign) => {
 
 describe('R3.3 satellite drawing', () => {
   it('draws every template, with the bus and the array area the design gives', () => {
-    for (const tpl of SATELLITE_TEMPLATES) {
+    for (const tpl of EVERY) {
       const d = fresh(tpl.id);
       const g = draw(d);
       expect(g.bus).toEqual(d.bus.size);
@@ -48,6 +51,20 @@ describe('R3.3 satellite drawing', () => {
     expect(g.assumptions).toContain('bodyCellsExceed');
   });
 
+  it('says of cells that look straight up that their area is on no face it knows, and does not warn of NAPA-2 as it flew (S20 Phase 5, review)', () => {
+    const d = fresh('rtaf-napa2');
+    expect(d.power.mount).toBe('zenith');
+    const g = draw(d);
+    expect(g.assumptions).toContain('topCells');
+    expect(g.assumptions).not.toContain('bodyCells');
+    expect(g.assumptions).not.toContain('bodyCellsExceed');
+    // more than three faces' worth is still told
+    const { width, height, depth } = d.bus.size;
+    const faces = width * height + width * depth + height * depth;
+    expect(draw({ ...d, power: { ...d.power, arrayArea: 1.01 * faces } }).assumptions).toContain('bodyCellsExceed');
+    expect(draw({ ...d, power: { ...d.power, arrayArea: 0.99 * faces } }).assumptions).not.toContain('bodyCellsExceed');
+  });
+
   it('refuses a draft with an unusable figure instead of drawing a stale picture', () => {
     const d = fresh(SATELLITE_TEMPLATES[0].id);
     const r = satelliteDrawing({ ...d, bus: { ...d.bus, size: { ...d.bus.size, width: Number.NaN } }, power: { ...d.power, arrayArea: -1 } });
@@ -63,7 +80,7 @@ describe('R3.3 satellite drawing', () => {
   });
 
   it('R3.3 stowed: only wings fold, into panels as wide as the bus is deep, and the stowed drawing is narrower', () => {
-    for (const tpl of SATELLITE_TEMPLATES) {
+    for (const tpl of EVERY) {
       const g = draw(fresh(tpl.id));
       if (!g.wings) { expect(g.stowed).toBeNull(); expect(g.assumptions).not.toContain('stowedPanels'); continue; }
       const st = g.stowed!;

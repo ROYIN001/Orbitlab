@@ -12,10 +12,10 @@ import type { SatelliteDesign } from './satellite-spec';
 /** An array on wings, which add to the drag and to the sunlit area; the others are the body's own faces. */
 export const hasWings = (mount: ArrayMount): boolean => mount === 'tracking' || mount === 'oneAxis' || mount === 'sunSide';
 
-/** The array rule's orbit for a design's, by its mean altitude: low under 2,000 km, geostationary with a day's revolution, medium between. */
+/** The array rule's orbit for a design's, by its mean altitude: low under 2,000 km, geostationary from 200 km under the ring's height up, medium between. */
 export function arrayOrbitOf(o: Pick<SatelliteDesign['orbit'], 'perigee' | 'apogee'>): ArrayOrbit {
   const mean = (o.perigee + o.apogee) / 2;
-  return mean < 2000e3 ? 'leo' : Math.abs(mean - GEO_ALTITUDE) <= 200e3 ? 'geo' : 'meo';
+  return mean < 2000e3 ? 'leo' : mean >= GEO_ALTITUDE - 200e3 ? 'geo' : 'meo';
 }
 
 /** The yearly loss the rule gives the design's life and orbit; NaN while one of them is not a number (an empty box). */
@@ -41,6 +41,9 @@ export function followLoss(before: SatelliteDesign, next: SatelliteDesign): Sate
   const own = ruleLoss(next);
   return Object.is(own, next.power.degPerYear) ? next : { ...next, power: { ...next.power, degPerYear: own } };
 }
+
+/** The yearly loss is empty only because the life or a height it follows is: the box to fill is that one, and the loss comes back with it. */
+export const lossAwaits = (design: SatelliteDesign): boolean => Number.isNaN(design.power.degPerYear) && Number.isNaN(ruleLoss(design));
 
 /** The loads in sunlight and in the shadow, W: the bus always, the payload unless the design rests it there. */
 export const loadsOf = (p: SatelliteDesign['power']): { dayLoad: number; eclipseLoad: number } =>

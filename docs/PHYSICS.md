@@ -3624,14 +3624,15 @@ The first two differ by about 21.4 km × sin²(latitude).
   triple-junction cells) × 0.983 × 0.99 × 0.99 × 0.9975 a year (Landis and Bailey, AIAA-2002-0718).
   A design stores it as a yearly loss, which follows the life and the orbit until it is typed.
 - **k**, what the mount gets of the Sun over the daylight: 1 for a wing that follows it, cos β for a
-  wing that turns about one axis, |sin β| for a fixed wing on the sunlit side of a dawn–dusk orbit,
+  wing that turns about one axis, sin β for a fixed wing of a dawn–dusk orbit (β counted positive on
+  the side the Sun is on for most of the year, and nothing when it is on the other),
   cos 23.5° for cells on a face kept toward the Sun, cos β · P / (π T_d) for cells that look straight
   up, and cos 23.5° / π for a spinning drum. Under 0.1 the page says the mount does not suit the
   orbit.
 
 The array is sized on the day of the year that asks the most of it: the load, the shadow, the Sun's
-distance and k all move. On a geostationary wing that is the June solstice, when there is no eclipse
-at all. The battery is sized on the longest eclipse of the year, or, for cells that look straight up,
+distance and k all move. On a geostationary wing that turns about one axis, under a constant load,
+that is the June solstice, when there is no eclipse at all. The battery is sized on the longest eclipse of the year, or, for cells that look straight up,
 on the day with the most energy to give near dawn and dusk and in the shadow. A camera that works by
 day may rest in the shadow (`payloadInEclipse`).
 

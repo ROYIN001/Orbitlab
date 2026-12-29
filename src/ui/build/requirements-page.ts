@@ -40,7 +40,7 @@ import { TEMPLATE_TEXT, newSatelliteId, type Fig } from '../../design/satellite-
 import { wetMass } from '../../design/satellite-area';
 import {
   MAX_ROWS, REQ_TARGETS, REQ_TEMPLATES, apertureCrossing, aperturePoints, benchDesign, benchNow, candidateCycles, compareWithBench, cycleRange, cycleText, disposalState,
-  errorKey, lifeState, lifetimeKey, lifetimePoints, lifetimeRequestFor, limitsOf, missionRequirements, otherNode, requirementsProblems,
+  errorKey, lifeState, lifetimeKey, lifetimePoints, lifetimeRequestFor, limitsOf, missionRequirements, movedTemplate, otherNode, requirementsProblems,
   restoreForm, revisitWindowOf, runCost, standing, templateDesign, tradeOptionsFor, type CompareLine, type ReqIssue, type ReqNumberField, type RequirementsForm,
   type Standing, type TargetId,
 } from '../../design/requirements-page';
@@ -160,7 +160,8 @@ const COLUMNS: readonly Column[] = [
       if (r.meets) box.append(el('span', 'brq-meets', `✓ ${t('build.req.meets')}`));
       else {
         box.append(el('span', 'brq-unmet', `✕ ${t('build.req.unmet', {
-          list: r.unmet.map((k) => (Number.isFinite(r.ratios[k]) ? t(REQ_KEY[k]) : `${t(REQ_KEY[k])} (${standingText(standing(r, k, x.lifetime))})`)).join(', '),
+          list: [...r.unmet.map((k) => (Number.isFinite(r.ratios[k]) ? t(REQ_KEY[k]) : `${t(REQ_KEY[k])} (${standingText(standing(r, k, x.lifetime))})`)),
+            ...(r.power.unfit ? [t('build.req.unmetPower')] : [])].join(', '),
         })}`));
       }
       return box;
@@ -216,11 +217,14 @@ export class RequirementsPage {
   private readonly ro: ResizeObserver | null;
   private drawQueued = 0;
   private formPending = false;
+  /** the satellite a kept form was moved to from an earlier teaching design, until another is chosen */
+  private moved: string | null = null;
 
   constructor(private readonly ws: SatelliteWorkspace, private readonly host: RequirementsPageHost) {
     let kept: string | null = null;
     try { kept = workspaceStorage().getItem(FORM_KEY); } catch { /* storage blocked: the default form */ }
     this.form = restoreForm(kept);
+    this.moved = movedTemplate(kept);
     registerWorkspaceFlush(() => this.keepForm(true));
     this.results.setAttribute('aria-labelledby', 'brq-results-title');
     this.charts.setAttribute('aria-labelledby', 'brq-charts-title');
@@ -310,7 +314,8 @@ export class RequirementsPage {
 
     // where it starts from, and what stays the template's
     const start = el('div', 'bsat-fields');
-    const tpl = select(`${P}template`, REQ_TEMPLATES.map((id) => ({ value: id, label: t(TEMPLATE_TEXT[id]?.name ?? id) })), f.template,
+    const nameOf = (id: string): string => t(TEMPLATE_TEXT[id]?.name ?? id);
+    const tpl = select(`${P}template`, REQ_TEMPLATES.map((id) => ({ value: id, label: nameOf(id) })), f.template,
       (v) => this.set({ template: v }, true));
     // the templates' names are long ("Съёмочный спутник класса THEOS-2"): the menu takes the group's width, as the life's do
     start.append(field(t('build.req.f.template'), tpl, 'bx-field bsat-field brq-wide'));
@@ -326,7 +331,7 @@ export class RequirementsPage {
     const mass = wetMass(templateDesign(f.template));
     const note = el('p', 'bx-note small');
     note.append(t('build.req.massNote', { mass: fig(mass, 'kg') }), ' ', el('em', 'bs-est', t('build.stat.estimate')));
-    group('build.req.form.start', start, note);
+    group('build.req.form.start', start, ...(this.moved === f.template ? [el('p', 'bx-note small', t('build.req.moved', { name: nameOf(f.template) }))] : []), note);
 
     // what the camera must do
     const see = el('div', 'bsat-fields');

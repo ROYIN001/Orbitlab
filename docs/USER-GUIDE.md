@@ -876,20 +876,22 @@ part of this section says what those estimates mean.
 - **Where it starts.** Pick a satellite that flew. Under "Thai satellites": **NAPA-2**, the Royal
   Thai Air Force's 6U CubeSat, or **THEOS-2**, GISTDA's imager. Under "Other satellites that flew":
   **Sentinel-2** (Earth observation), **GOES-16** (weather), **Galileo** (navigation), **GSAT-10**
-  (communications) and **SMAP** (science). Each has the mass, orbit, size, engine, array and battery
-  its makers publish, and says in a line what is an estimate and what is expected to fall short.
+  (communications) and **SMAP** (science). Each has the figures its makers publish, and estimates
+  marked as such where they publish none, and says in a line what is expected to fall short.
   **Start again from the template** puts it back as it was. A lesson, or a design saved before
   2027, may start from one of the earlier teaching designs; the page then says so.
 - **What you change.** The orbit (perigee, apogee and inclination; with **Sun-synchronous** on,
   the inclination follows the height), the design life, the dry mass, the loads, the solar panels' area and
   how they are mounted (wings that track the Sun, that turn about one axis or that are fixed on the
   sunlit side; panels on the body, looking straight up, or round a spinning drum), the battery, the
-  propellant, the radio's power and data rate, and the camera's focal length and pixels. Each
+  propellant, the radio's power and data rate, and the camera's focal length and pixels. At the
+  Engineer level, **Payload in the Earth's shadow** says whether the payload works there or rests, as
+  a camera that looks by day does. Each
   number carries a mark: **sourced** (point at the mark to read the source, or see the sources at
-  the Engineer level), **estimate**, or **yours** once you have changed it.
+  the Engineer level, where an estimate says what it rests on too), **estimate**, or **yours** once you have changed it.
 - **What it gives.** **At a glance** and **The figures** follow every change: the eclipse (on the
-  design date, and the year's longest), the array and battery that eclipse needs and the margin
-  you have, the Δv budget against what the tanks hold, the torques the satellite meets and the wheel
+  design date, and the year's longest), the array for the day of the year that asks the most of it,
+  the battery for the longest eclipse, and the margin you have, the Δv budget against what the tanks hold, the torques the satellite meets and the wheel
   they call for, the downlink's margin and highest data rate, and the camera's detail on the ground,
   its swath and the finest detail its aperture allows. **What works and what does not** says, in
   words and numbers, what **Will not work**, each **Warning** and each **Note**, including what is
@@ -1042,13 +1044,16 @@ returns.
   builder's paper and 10 kg in another catalogue. **THEOS-2**'s array, battery and loads are not
   published. A satellite that shapes its beam over the Earth has, here, the round dish with the same
   gain.
-- **The ground station** that receives the downlink is NASA's 11.28 m dish, far larger than a
-  school's, so the data rates come out generous.
+- **The ground station** that receives the downlink is the one each satellite's own link was published
+  with, where there is one: 16.4 m for GOES-16, 1.2 m for GSAT-10, 10 cm for Galileo. For the others it
+  is NASA's 11.28 m dish, far larger than a school's, so their data rates come out generous.
 - **The drag area** is the satellite tumbling: a quarter of the body's surface, plus half the
   wings'. The same area is what sunlight pushes on.
+- **How far off the solar array may be.** @@GUIDE@@
 - **Sized for the worst case:** the torques (the gravity gradient at a 45° tilt, the magnetic field
-  over the pole), the loads (the same in sunlight and shadow), and a low orbit's end of life (a
-  controlled re-entry, the perigee lowered to 50 km).
+  over the pole), and a low orbit's end of life (a controlled re-entry, the perigee lowered to 50 km).
+- **The loads in the shadow** are the bus's alone where the payload rests there, as in NAPA-2, THEOS-2
+  and Sentinel-2, and the same as in sunlight elsewhere.
 - **Two of them do not close, and say so.** THEOS-2's and SMAP's fuel is some 35 and 13 m/s short of
   the controlled re-entry the page counts, which no source says was planned for THEOS-2 and which
   SMAP was never meant to make. SMAP's array comes out about 3 % short on the hardest day of the

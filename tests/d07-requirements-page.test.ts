@@ -50,7 +50,7 @@ import { REQUIREMENTS, repeatCycles, tradePlane, tradeRow, type TradeRow } from 
 import {
   DEFAULT_FORM, MAX_ROWS, REQUIREMENT_LIMITS, REQ_TARGETS, REQ_TEMPLATES, REVISIT_WINDOW_DAYS, RUNS_PER_SEARCH, SECONDS_PER_LIFETIME_RUN,
   SECONDS_PER_LIFETIME_RUN_YEAR, SECONDS_PER_ROW_DAY, apertureCrossing, aperturePoints, benchDesign, benchNow, candidateCycles, compareWithBench,
-  disposalState, errorKey, gbitToBits, lifeState, lifetimePoints, lifetimeRequestFor, missionRequirements, otherNode, requirementsProblems,
+  disposalState, errorKey, gbitToBits, lifeState, lifetimePoints, lifetimeRequestFor, missionRequirements, movedTemplate, otherNode, requirementsProblems,
   restoreForm, revisitWindowOf, runCost, standing, targetOf, templateDesign, tradeOptionsFor, type RequirementsForm,
 } from '../src/design/requirements-page';
 import { designFigures, designHandoff, satelliteChecks } from '../src/design/satellite-model';
@@ -121,6 +121,10 @@ describe('the requirements form (D07)', () => {
     expect(restoreForm(JSON.stringify({ gsd: 'big', template: 'gsat10', stations: ['atlantis'], activity: 'extreme' }))).toEqual(DEFAULT_FORM);
     // a form kept before S20 Phase 5 names an invented template: it starts from the satellite that took its place
     for (const [was, now] of [['napa2', 'rtaf-napa2'], ['theos2', 'gistda-theos2'], ['earthObs', 'sentinel2'], ['constructor', 'sentinel2']]) expect(restoreForm(JSON.stringify({ template: was })).template).toBe(now);
+    // and the page is told, so it can say that the table is another
+    expect(['napa2', 'theos2', 'earthObs', 'gistda-theos2', 'comsat', 'constructor'].map((template) => movedTemplate(JSON.stringify({ template })))).toEqual(
+      ['rtaf-napa2', 'gistda-theos2', 'sentinel2', null, null, null]);
+    expect([null, '{', '7', 'null', '{"template":3}'].map(movedTemplate)).toEqual([null, null, null, null, null]);
   });
 });
 
@@ -310,6 +314,24 @@ describe('what the lifetime, disposal and binds columns say (D07)', () => {
 });
 
 describe('a row opened on the bench (D07 → D06, map §3 round trip)', () => {
+  // S20 Phase 5's review: a rounding of 1e-16 in the margin said "the array gives 1420 W, the loads need 1420 W" on a third of the rows
+  it('is never short of the array it was just given, on any satellite and orbit it tries', () => {
+    for (const id of REQ_TEMPLATES) {
+      const form: RequirementsForm = { ...DEFAULT_FORM, template: id, gsd: id === 'gistda-theos2' ? 0.5 : id === 'sentinel2' ? 10 : 5 };
+      const tpl = templateDesign(id), req = missionRequirements(form), opts = tradeOptionsFor(form, JD0, null);
+      let opened = 0;
+      for (const cycle of repeatCycles(3, true, 0)) {
+        const row = tradeRow(req, tpl, cycle, opts), bench = row && benchDesign(tpl, row, req, JD0, form.activity, 'x', 'x');
+        if (!bench?.ok) continue;
+        opened++;
+        expect(bench.figures.power.margin!.value, `${id} ${cycle.revs}/${cycle.days}`).toBe(0);
+        const says = satelliteChecks(bench.design, bench.figures).map((x) => x.key);
+        for (const key of ['power', 'battery', 'batteryUp', 'batteryDeep', 'batteryDeepUp']) expect(says, `${id} ${cycle.revs}/${cycle.days}`).not.toContain(`build.sat.warn.${key}`);
+      }
+      expect(opened, id).toBeGreaterThan(10);
+    }
+  }, 300_000);
+
   // on the earlier THEOS-2-class design, whose camera and fuel meet the case; the satellite as it flew is the test below
   it('works THEOS-2\'s case, and the design the bench gets meets every requirement the row claims met', async () => {
     const tpl = templateDesign('theos2');

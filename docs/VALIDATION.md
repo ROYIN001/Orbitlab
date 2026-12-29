@@ -4815,14 +4815,18 @@ degree at a time as well (`tests/d06-satellite-model.test.ts`, 1e-4). All met.
 
 **The open set** was seen while the rule was made, so it is no validation. One grade a satellite,
 six satellites (GOES-R, Galileo, Sentinel-2, SMAP, Sentinel-3, Pleiades): mean −4.7 %, root mean
-square 9.3 %, the largest −18.8 %.
+square 9.3 %, the largest −18.9 % (`scripts/satellite-array-exam.ts --open`; the brief's own program
+gives −4.6, 9.3 and −18.8 %). The examination's readers read these satellites too. Their table could
+not be graded: the files they were given print no launch or orbit for Sentinel-3 and Pleiades. They
+read Sentinel-2's cells at the default 28 % where its paper prints 27.5 %, which would make the mean
+−4.3 % and the root mean square 9.5 %.
 
 **The first examination: outside class C.** 26 satellites were collected by a reader who did not
 know the rule. The rule was frozen in code first (`8ba5850b`), two readers then read the published
 figures alone, a third settled the 6 of 888 cells that differed, and the grader ran once on the
 committed tables ([verdict.md](../tests/fixtures/satellites/array-exam/verdict.md) has every row).
-Class C asked for a mean within ±10 %, four fifths of the satellites within ±20 % and a root mean
-square of 20 %.
+Class C asked for a mean within ±10 %, four fifths of the satellites within ±20 % and none beyond
+±35 %, a root mean square of at most 20 %, and published packings of 0.67 to 0.81 on average.
 
 | satellites counted | n | mean error | within ±20 % | largest | root mean square | the rule before it |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -4832,10 +4836,19 @@ square of 20 %.
 
 Five of the 26 were left out for a reason written before the file was opened, one satellite had been
 seen, and one is a second array of a satellite already counted. The published packings came to 0.849
-on average, above the rule's 0.67 to 0.81, which failed too; the batteries could not be examined.
-Nothing in the rule was changed for this result. Seven of the ten triple-junction satellites had no
-published cell type and were read as triple-junction from their launch year, and the four errors
-above +80 % are among them: in the designer the efficiency is a number the student gives.
+on average, which failed too; the batteries could not be examined. Nothing in the rule was changed
+for this result, and `tests/satellite-array-exam-result.test.ts` grades the settled table again on
+every run, so a later change of the rule shows against it.
+
+- **The nine satellites with older cells were graded kindly.** Silicon and gallium arsenide lose more
+  than triple-junction cells, so the brief had fixed yearly losses and a temperature figure for them
+  beforehand. The designer has neither: with its own rule on every row the nineteen give +30.3 % and
+  a root mean square of 56.0 %, nine of them within ±20 %.
+- **Seen after the grade, on three satellites, so it is evidence of nothing:** seven of the ten had no
+  published cell type and were read as triple-junction from their launch year, and the four errors
+  above +80 % are among them. The three whose type is published had the default 28 % for their
+  efficiency. A published type is no promise either: GIOVE-A, published as silicon, came out 47.3 %
+  too low.
 
 @@SECOND@@
 
@@ -4850,12 +4863,14 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
 | THEOS-2 | +1.7 %, 2027-06-27 | 13.2 % | −35.6 m/s | 22.6 dB |
 | Sentinel-2 | +1.8 %, 2027-06-27 | 17.2 % | +52.5 m/s | 10.2 dB |
 | GOES-16 | +5.3 %, 2027-06-23 | 39.3 % | +161.4 m/s | 14.7 dB |
-| Galileo | +26.5 %, 2027-09-07 | 36.3 % | +192.0 m/s | 27.2 dB |
+| Galileo | +24.2 %, 2027-09-07 | 36.3 % | +192.0 m/s | 27.2 dB |
 | GSAT-10 | +4.3 %, 2027-06-23 | 62.9 % | +338.3 m/s | 9.9 dB |
 | SMAP | −3.3 %, 2027-06-23 | 16.9 % | −12.6 m/s | 10.1 dB |
 
 - **One of every kind closes (D-47),** whatever month of the year it starts in: Earth observation by
-  Sentinel-2, science by NAPA-2, and the others by the one satellite of their kind. THEOS-2 and SMAP
+  Sentinel-2, science by NAPA-2, and the others by the one satellite of their kind. NAPA-2 and
+  Sentinel-2 close on loads chosen to fit their arrays: NAPA-2 on 4.5 W where its builder's paper has
+  7.8 W, Sentinel-2 on 0.93 kW where eoPortal has 1.4 kW; the text beside each says so. THEOS-2 and SMAP
   are short of the Δv of a controlled re-entry, which their sources do not say is planned, and SMAP
   of 3 % of its array; the text beside each says so.
 - **NAPA-2's mass:** the template has the 7.6 kg of its builder's paper; GCAT's catalogue has 10 kg,
@@ -4864,6 +4879,15 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
 - **Its power against its builder's paper:** 25 W at the peak gives 6.85 W round the orbit at its
   node of 2021-07-25, 14 % under the paper's 8.0 W (bound ±20 %). **Met.** It assumes the cells look
   straight up, which the paper does not say.
+- **Fuel against a published figure (B8),** asked of every template whose sources print a Δv or a
+  burn in the mass it flew with, the burn within ±5 %:
+
+  | satellite | published | by the template's engine | result |
+  | --- | --- | --- | --- |
+  | GOES-16 | 1 426 kg burnt to the ring; 1 005 m/s from the orbits before and after | 1 407 kg at 324 s | met, −1.3 %. The data book's own plan, 1 169 m/s from another transfer orbit, would take 1 598 kg (+12 %) |
+  | GSAT-10 | 362 kg in the first burn | 983 kg by the burn's thrust and time, 928 kg by the orbits before and after it | **missed as written.** Set aside as a misprint: 362 kg would need an engine of 855 s |
+  | SMAP | 112.6 m/s | not compared: it is of a design of 1 160 kg in 2012, not of the 944 kg flown | not tested |
+  | the other four | no total and no burn | | not tested |
 
 ### Attitude (D06)
 
@@ -5018,7 +5042,8 @@ are kept for the lessons and drafts that started from them (`EARLIER_TEMPLATES`)
 `tests/d06-satellite-model.test.ts`, `d06-satellite-templates.test.ts`, `d06-satellite-design.test.ts`
 and `d06-satellite-spec.test.ts`, every bound written before the first run:
 
-- **One number, one way.** For all seven templates, every figure `designFigures` returns is the
+- **One number, one way.** For all the templates (seven at first; the seven flown satellites and the
+  seven earlier designs since S20 Phase 5), every figure `designFigures` returns is the
   core's own answer for the design's inputs, identical (`toBe`), for the eclipse, power, Δv,
   attitude, link and camera cores and the drag area. This shows that the model calls the cores, not
   that the cores are right; the sections above do that.
@@ -5064,7 +5089,8 @@ just before it, and the Δv's are as they were):
   TU Delft's 45.5 m/s a year; no free source gives a default), east–west keeping 1.33 m/s a year;
   the receiving station is Palo's 11.28 m NASA dish at 57 %, far larger than a school's; the
   satellite's dish 55 % efficient; the beamwidth 21/(f·D)° (MIT lecture 21); the sunlit
-  reflectance 0.6 (Starin and Eterno); the same loads in sunlight and shadow; a low orbit's end of
+  reflectance 0.6 (Starin and Eterno); the same loads in sunlight and shadow (since S20 Phase 5 a
+  payload may rest in the shadow); a low orbit's end of
   life always budgeted as a controlled re-entry, the cautious case.
 - **The design date.** The figures are worked out for the design's date, not the Launch section's
   clock (a finding in review: the bench's lifetime ran from 2026-10-17 after Launch's time moved).
@@ -5249,7 +5275,8 @@ a closed-form eclipse of 2 070.62 s against D06's sampled 2 073.16 s: −0.122 %
 closed forms, 0.5 % for what depends on the eclipse): since integration the table reads the
 antenna, the receiver and the camera's wavelength from the design itself, so the GSD, diffraction
 limit, swath, link margin and the rate at it, the orbit and the Δv available equal D06's to 1e-9.
-The eclipse differs by 0.122 %, the array by 0.002 % and the battery by 0.122 % (the array by 0.0002 % since S20 Phase 5). Landsat's and
+The eclipse differs by 0.122 %, the array by 0.002 % (0.00001 % since S20 Phase 5) and the battery
+by 0.122 %. Landsat's and
 Sentinel-2's revisits through a row meet 16 and 10 days; a design made from a row gives the
 requirements back within 1e-9 and its revisit within 2 ms; the lifetime and disposal verdicts agree
 with P07 at the rows either side of the brackets. **A bug found in review, fixed:** a mission that

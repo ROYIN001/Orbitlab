@@ -202,7 +202,8 @@ export class SatelliteLevel {
     // a design from before S20 Phase 5 keeps its own template in the list, so that the picker says what it started from
     const start = satelliteTemplateById(d.template), earlier = start?.group === 'earlier';
     const options = [...SATELLITE_TEMPLATES, ...(earlier ? [start] : [])].map((x) => ({
-      value: x.id, label: t(TEMPLATE_TEXT[x.id].name), group: t(TEMPLATE_GROUP[x.group]),
+      // the closed picker shows no heading, and NAPA-2 is in both lists: the earlier one says so in its own name
+      value: x.id, label: `${t(TEMPLATE_TEXT[x.id].name)}${x.group === 'earlier' ? ` · ${t('build.sat.tpl.earlierMark')}` : ''}`, group: t(TEMPLATE_GROUP[x.group]),
     }));
     const picker = select(`${P}template`, options, d.template, (id) => this.pickTemplate(id));
     // T01: a design lesson starts where it says; "Start again" puts its start design back

@@ -277,6 +277,18 @@ describe('a row (D07)', () => {
     check(easy);
   }, 30_000); // 1.6 to 4.9 s on CI
 
+  it('does not say that an orbit meets the requirements where the array\'s mount cannot power the satellite (S20 Phase 5, review)', () => {
+    // every requirement of the form is met on both rows; a wing square to an orbit that passes at noon sees the Sun edge-on
+    const cycle = { revs: 385, days: 26 };
+    const tilted = { ...OPTS, tilt: 45 * DEG };
+    const easy: MissionRequirements = { ...THEOS2_REQ, gsd: 50, revisitDays: 26, dataPerDay: 0, ltan: 12 };
+    const mounted = (mount: SatelliteDesign['power']['mount']) => tradeRow(easy, { ...IMAGER, power: { ...IMAGER.power, mount } }, cycle, tilted)!;
+    const wings = mounted('tracking'), edge = mounted('sunSide');
+    expect([wings.unmet, edge.unmet]).toEqual([[], []]);
+    expect([wings.power.unfit, edge.power.unfit]).toEqual([false, true]);
+    expect([wings.meets, edge.meets]).toEqual([true, false]);
+  });
+
   it('keeps the template\'s transmitter when the mission asks for no data (added in review)', () => {
     const req = { ...THEOS2_REQ, dataPerDay: 0 };
     const row = tradeRow(req, IMAGER, { revs: 385, days: 26 }, { ...OPTS, tilt: 45 * DEG })!;

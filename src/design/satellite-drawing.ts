@@ -25,6 +25,7 @@ export type SatellitePart = 'bus' | 'arrays' | 'antenna' | 'camera' | 'engine';
 export type DrawingAssumption =
   | 'wings' // a tracking array as two equal wings, each as tall as the bus
   | 'bodyCells' // body-mounted cells on the bus's faces
+  | 'topCells' // cells that look straight up: an area as seen from there, on no face the design names
   | 'bodyCellsExceed' // more cell area than the body's sunward faces can hold
   | 'spinner' // cells round a cylinder of the bus's size
   | 'antennaFace' // the dish on the Earth-facing face
@@ -100,10 +101,12 @@ export function satelliteDrawing(d: SatelliteDesign): SatelliteDrawingResult {
       assumptions.push('spinner');
     } else {
       cells = { area, mount: 'body' };
-      assumptions.push('bodyCells');
+      // cells on the top face are an area as it looks from straight above, worked out from the power: a CubeSat's may lie on three faces
+      const top = d.power.mount === 'zenith';
+      assumptions.push(top ? 'topCells' : 'bodyCells');
       // the sunward faces a body-fixed array can cover: the two largest faces' worth
       const faces = [width * height, width * depth, height * depth].sort((a, b) => b - a);
-      if (area > faces[0] + faces[1] + 1e-9) assumptions.push('bodyCellsExceed');
+      if (area > faces[0] + faces[1] + (top ? faces[2] : 0) + 1e-9) assumptions.push('bodyCellsExceed');
     }
   }
   const antenna = d.comms.txAntennaD > 0 ? { diameter: d.comms.txAntennaD } : null;

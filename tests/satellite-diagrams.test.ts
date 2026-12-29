@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
+import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
 import { designDateJd, designFigures, designFromTemplate } from '../src/design/satellite-model';
 import { eclipseDiagram, footprintDiagram, linkDiagram } from '../src/design/satellite-diagrams';
 import { LINK_MARGIN_THRESHOLD } from '../src/orbit/link';
+
+/** The satellites that flew, and the earlier designs that lessons and drafts still use. */
+const EVERY = [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES];
 
 const JD = designDateJd('2026-10-04')!;
 const figuresOf = (id: string) => designFigures(designFromTemplate(id, 'd1', 'Test'), JD);
 
 describe('R3.3 subsystem diagrams: the figures, only placed', () => {
   it('every template\'s diagrams carry its figures exactly, nothing worked out again', () => {
-    for (const tpl of SATELLITE_TEMPLATES) {
+    for (const tpl of EVERY) {
       const f = figuresOf(tpl.id);
       const e = eclipseDiagram(f);
       expect(e.shadow).toBe(f.eclipse.nowFraction.value);
