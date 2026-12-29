@@ -208,7 +208,8 @@ describe('deterministic failure injection', () => {
 describe('fairing jettison placard', () => {
   it('drops the fairing where the free-molecular heating falls below the limit', () => {
     const cfg: MissionConfig = {
-      vehicleId: 'falcon9', satelliteId: 'starlink', siteId: 'cape', orbit: orbitById('iss'),
+      // not Starlink's satellites, whose fairing goes on time (`FAIRING_FOR_PAYLOAD`)
+      vehicleId: 'falcon9', satelliteId: 'cubesats', siteId: 'cape', orbit: orbitById('iss'),
       launchTime: new Date(Date.UTC(2026, 8, 15, 12, 0, 0)), guidance: { ...DEFAULT_GUIDANCE },
       failure: { mode: 'none', time: 0, stage: 0 }, boosterRecovery: false, payloadMassOverride: 15600,
     };

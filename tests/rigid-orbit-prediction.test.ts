@@ -13,7 +13,7 @@ import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { flightEarth } from '../src/physics/flight-earth';
 import { FLIGHT_DATA } from '../src/physics/flight-data';
 import { J2_EARTH, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { norm, sub, v3 } from '../src/physics/vec3';
+import { norm, scale, sub, v3 } from '../src/physics/vec3';
 import { elementsFromState, julianDate, propagateKepler, timeToApoapsis } from '../src/physics/orbital';
 
 const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
@@ -146,6 +146,18 @@ describe('Flight-field coast prediction for finite-attitude orbital planning', (
     // Unbound or through the surface: no orbit to judge.
     expect(physicalApsides(EARTH, { r: v3(R_EARTH + 300e3, 0, 0), v: v3(0, 12000, 0) }, 0)).toBeNull();
     expect(physicalApsides(EARTH, { r: v3(R_EARTH + 100e3, 0, 0), v: v3(0, 5000, 0) }, 0)).toBeNull();
+  });
+
+  it('reads the apsides of a revolution whose last step is shorter than an apsis is timed to', () => {
+    // Electron with 150 kg in the auto-tuner, 2026-12-29: 5.3 µs were left of the revolution after its last full step, the lowest point was the end of them,
+    // and refining it threw "Invalid apsis root time tolerance" out of the burn planner, which ended the flight.
+    const r = v3(-5208786.061451691, -1384739.6467339993, 4267665.827952373), v = v3(1193.9935475689447, -7460.680294563109, -963.4875391930095), t0 = 3255.003101759153;
+    const read = physicalApsides(EARTH, { r, v }, t0, { forecast: true })!;
+    expect(read.periapsisTimeS).toBeCloseTo(5677.926637, 5);
+    // a hair's breadth beside it, where the last step is long enough to be refined
+    const beside = physicalApsides(EARTH, { r, v: scale(v, 1 + 1e-8) }, t0, { forecast: true })!;
+    expect(Math.abs(read.periapsisAlt - beside.periapsisAlt)).toBeLessThan(1);
+    expect(Math.abs(read.apoapsisAlt - beside.apoapsisAlt)).toBeLessThan(1);
   });
 
   it('shoots the speed whose next revolution puts its lowest, highest or mean altitude on a target', () => {

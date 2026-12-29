@@ -1,5 +1,5 @@
 /**
- * Twelve flights of ten vehicles in the point-mass model against published
+ * Fourteen flights of twelve vehicles in the point-mass model against published
  * launch timelines (docs/VALIDATION.md §3 and §4). Same tolerances, same rule as the
  * Falcon 9 comparison: the rows that disagree are listed by name, and the test
  * fails when the set changes in either direction.
@@ -29,6 +29,10 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   protonT14R: ['maxQ/time'],
   fhArabsat: ['maxQ/time', 'beco/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'ses1/time', 'fairing/time'],
   angaraF2: [],
+  // Known misses of the model, not of the plans: one fairing time for every site, and a Fregat that is always full, under a third stage that burns
+  // until it is dry, so that its first burn is twice as long (docs/VALIDATION.md §4, F22). The app also parks on a circle of 200 km first.
+  soyuzSt27: ['fairing/time', 'fregatCutoff/time', 'insertion/perigee', 'insertion/apogee'],
+  soyuzSt29: ['fregatCutoff/time', 'insertion/perigee', 'insertion/apogee'],
 };
 
 /** The same flights on the ascent the app searches for (S20-LV): 49 of 58 rows agree, 37 on the vehicles' own guidance. Re-recorded 2026-12-24 for
@@ -50,7 +54,7 @@ describe('published launch timelines (point mass)', () => {
 
   it.each(TIMELINE_REFERENCES.map((r) => [r.id, r] as const))('%s', { timeout: 60_000 }, (id, ref) => {
     // run on past the cut-off so a separation a few seconds later is recorded
-    const flown = flyMission(ref.mission, 'pointMass', { after: ref.after ?? 10 });
+    const flown = flyMission(ref.mission, 'pointMass', { after: ref.after ?? 10, until: ref.until });
     expect(flown.failed).toBe(false);
     const rows = timelineRows(ref, flown);
     expect(rows.filter((r) => !Number.isFinite(r.model))).toEqual([]);

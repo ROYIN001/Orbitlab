@@ -601,6 +601,13 @@ export const ASCENT_MARGIN_REQUIRED = 150;
  */
 export const ORBIT_INSERTION_FLOOR = 140e3;
 
+/** The lowest cut-off flown on purpose, m: Falcon 9's with a heavy payload for a low circle (`LOW_TARGET`), half a revolution before the burn that raises it. */
+export const LOWEST_FLOWN_INSERTION = 135e3;
+
+/** The insertion floor of one flight, m: a plan that means to cut off lower, down to `LOWEST_FLOWN_INSERTION`, is judged on its own height. */
+export const insertionFloor = (plan: { insertionAltitude: number }): number =>
+  Math.max(LOWEST_FLOWN_INSERTION, Math.min(ORBIT_INSERTION_FLOOR, plan.insertionAltitude));
+
 /**
  * The longest a flight is followed to its end, s, where nothing else ends it.
  * The slowest are the satellites that finish the job on an engine of their own:

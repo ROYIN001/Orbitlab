@@ -47,10 +47,11 @@ export const ELLIPSE_IN_ONE_BURN: Readonly<Record<string, true>> = { pslvxl: tru
  * The path these launch vehicles leave the atmosphere on. Their published flights pass one height at one time whatever they carry and wherever they go
  * (`altitude`, m, at `t` s), so a light payload does not climb steeper there, as the most mass left in orbit would have it. A flight into a high ellipse
  * has a lower path of its own on PSLV (`transferAltitude`), and one whose booster flies back to the launch site a steeper one on Falcon 9
- * (`returnAltitude`). Not in it: Falcon Heavy and Electron, for which no two flights with heights were found.
+ * (`returnAltitude`). Not in it: Falcon Heavy, for which no two flights with heights were found,
+ * and Electron, whose flights were found on 28 December 2026 and whose climb is held back (#377).
  */
 export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number }>> = {
-  falcon9: { t: 117, altitude: 36.3e3, returnAltitude: 41.9e3 },
+  falcon9: { t: 117, altitude: 37.7e3, returnAltitude: 43.4e3 },
   h2a202: { t: 108, altitude: 54.5e3 },
   h3: { t: 116, altitude: 43e3 },
   vegac: { t: 145, altitude: 63e3 },
@@ -66,29 +67,65 @@ export const CORE_LEFT: Readonly<Record<string, { share: number }>> = {
   h3: { share: 0.051 },
 };
 
+type Points = readonly (readonly [number, number])[];
+type ThrottleRow = { kg: number; points: Points };
 /**
- * The throttle a first stage flies, [s from lift-off, share of its thrust], where its flights show it. Falcon 9's is worked out from the speed and height of
- * the overlay: the thrust the vehicle's published masses need at each second to gain what the flights gain. It is the published full thrust to T+46 s,
- * 78 % through the speed of sound, and 94 % after it. The overlay shows the first motion 3 s after its clock's zero on every flight, and the
- * full thrust from there on: its times are read as 3 s late.
+ * The throttle a first stage flies, [s from lift-off, share of its thrust], where its flights show it, for a `light` payload and a `heavy` one (kg) and
+ * between them for one between. Falcon 9's is worked out from the speed on the overlay: the thrust the vehicle's published masses need at each second to gain
+ * what 42 flights gain. All of them fly the published full thrust, then about three quarters of it through the speed of sound, 94.5 % after it, and 96.5 % from
+ * T+110 s. The payload moves only the bucket: it comes later, and is shorter, the heavier the payload is. The overlay's speed is read as 3 s late (S20-LV §18).
  */
-export const BOOST_THROTTLE: Readonly<Record<string, { points: readonly (readonly [number, number])[] }>> = {
-  falcon9: { points: [[46, 1], [50, 0.78], [55, 0.78], [61, 0.94]] },
+export const BOOST_THROTTLE: Readonly<Record<string, { light: ThrottleRow; heavy: ThrottleRow; returning: Points }>> = {
+  falcon9: {
+    light: { kg: 5e3, points: [[45, 1], [47.5, 0.74], [59, 0.74], [62.5, 0.945], [100, 0.95], [110, 0.965]] },
+    heavy: { kg: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.75], [60, 0.945], [100, 0.95], [110, 0.965]] },
+    returning: [[46, 1], [48.5, 0.74], [55.5, 0.75], [60, 0.945], [100, 0.95], [110, 0.965]],
+  },
+};
+/** The throttle points for a payload of `kg`; `returns`: the booster flies back to land. */
+export function boostThrottleFor(vehicleId: string, kg: number, returns: boolean): Points | undefined {
+  const row = BOOST_THROTTLE[vehicleId];
+  if (!row || returns) return row?.returning;
+  const share = Math.min(1, Math.max(0, (kg - row.light.kg) / (row.heavy.kg - row.light.kg)));
+  return row.light.points.map(([t, a], i) => [Math.round((t + share * (row.heavy.points[i][0] - t)) * 100) / 100, a]);
+}
+
+/**
+ * The share of its first stage's load a flight still has at the cut-off, for the way back down, where the flights show it: the cut-off comes when the model,
+ * on their throttle, has this much left. Falcon 9's flights to a drone ship cut off at T+144 to 150 s, the light payloads last. Those back to land, at T+133 to
+ * 136 s, keep the vehicle's own `returnReserve`.
+ */
+export const RECOVERY_LEFT: Readonly<Record<string, { ship: number }>> = {
+  falcon9: { ship: 0.076 },
+};
+
+/**
+ * The thrust per mass at which a first stage throttles down, m/s², where its flights show it: Falcon 9's hold 3.8 g over their last 10 s or so, whatever
+ * they carry. The vehicle's own `maxAccel` is the limit its user's guide gives for a payload.
+ */
+export const BOOST_MAX_ACCEL: Readonly<Record<string, { accel: number }>> = {
+  falcon9: { accel: 37.2 },
 };
 
 /**
  * How far above the airflow a first stage flies its nose once the air is thin, deg, and the dynamic pressure, Pa, below which it does. Falcon 9's flights turn over more slowly than
- * gravity alone would have them from T+90 s to the cut-off (10 deg against 14 from T+90 to T+120 s): the angle is the one with which the model keeps to
- * their heights through the second stage's burn as well.
+ * gravity alone would have them from T+90 s to the cut-off (10 deg against 14 from T+90 to T+120 s): the angle is the one with which the model, on
+ * `BOOST_THROTTLE`, keeps to their heights through the second stage's burn as well.
  */
 export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number }>> = {
-  falcon9: { deg: 8, belowQ: 12e3 },
+  falcon9: { deg: 4, belowQ: 12e3 },
 };
+
+/**
+ * Vehicles whose design stores the turn of its nominal flight and flies it (`AscentDesign.turnPitch`). Falcon 9 starts its turn slowly, so that a gravity turn left
+ * free drifts far in other air than the one searched in: of 12 dispersed flights 1 was lost (S20-LV §19).
+ */
+export const STORED_TURN: readonly string[] = ['falcon9'];
 
 /** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off). Others go to the plan's own low orbit. */
 export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number }>> = {
   vegac: { altitudes: [276e3, 231e3], heaviest: [1800] },
-  falcon9: { altitudes: [165e3], ...LOW_TARGET.falcon9 },
+  falcon9: { altitudes: [160e3], ...LOW_TARGET.falcon9 },
 };
 
 /** Where each table's rows come from. Nothing in the app reads it, so the build leaves it out; `tests/ascent-design.test.ts` checks that every row has one. */
@@ -104,7 +141,7 @@ export const INSERTION_SOURCES = {
     falcon9: 'SpaceX press kits of SAOCOM 1B, PAZ and RADARSAT Constellation; NASA, PACE key milestones (Feb. 2024); Spaceflight101, Formosat-5 (Aug. 2017): direct delivery whenever possible',
   },
   TRANSFER_PARKING: {
-    falcon9: 'webcast telemetry of Es’hail 2: level near 165 km at the local circular speed after the first cut-off (S20-LV §3)',
+    falcon9: 'webcast telemetry of Es’hail 2: level near 165 km at the local circular speed after the first cut-off (S20-LV §3), 160 km above the equatorial radius the app counts from (§18)',
     falconheavy: 'SpaceX, Falcon User’s Guide (May 2025), §2.2: the second stage is Falcon 9’s, so the parking orbit of Es’hail 2 above',
     h2a202: 'JAXA, launch plans of H-IIA F31 and F34: 7.7 km/s at 271 and 292 km at the first cut-off',
     h3: 'JAXA, launch plan of H3 F9: 7.5 km/s at 452 km at the first cut-off',
@@ -113,7 +150,7 @@ export const INSERTION_SOURCES = {
     pslvxl: 'ISRO, brochures of PSLV-C39 (284 × 20 650 km) and PSLV-C59 (600 × 60 530 km): PS4 lit once, 105 to 220 s after PS3 burnt out, and cut off at 455 and 1 005 km',
   },
   BOOST_PATH: {
-    falcon9: 'webcast overlays of 2025 and 2026 as read by flightreplay (github.com/egnaro9/flight-replay, e882d3a5): 33 to 40 km at T+120 s of the overlay’s clock, 3 s behind lift-off’s (`BOOST_THROTTLE`), on 33 flights to a drone ship with 3.8 to 17 t, 40 to 44 km on 18 back to the launch site',
+    falcon9: 'webcast overlays of 2025 and 2026 as read by flightreplay (github.com/egnaro9/flight-replay, e882d3a5): at T+117 s, 37.1 to 38.0 km on 33 flights to a drone ship with 3.8 to 17 t and 43.4 km on those back to the launch site, the height on the overlay read 5.4 s late (S20-LV §18)',
     h2a202: 'JAXA, launch plans of H-IIA F30, F31, F34, F36 and F37: 53 to 56 km at SRB-A separation, T+108 s, with 2.4 to 4.0 t to 250 to 800 km',
     h3: 'JAXA, launch plans of H3 TF2, F3, F8 and F9: 43 to 44 km at SRB-3 separation, T+116 s, with 2.7 to 4.9 t',
     vegac: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t',
@@ -124,13 +161,19 @@ export const INSERTION_SOURCES = {
     h3: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)',
   },
   BOOST_THROTTLE: {
-    falcon9: 'webcast overlays of 53 flights of 2025 and 2026 (flightreplay, first 200 s, once a second)',
+    falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay, first stage, once a second)',
+  },
+  BOOST_MAX_ACCEL: {
+    falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay): 37 to 38 m/s² from T+132 s to the cut-off, with 2.2 to 17.5 t',
+  },
+  RECOVERY_LEFT: {
+    falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay): their first cut-off, read 3 s late, on the throttle above',
   },
   NOSE_UP: {
-    falcon9: 'fitted to eight of the webcast overlays of 2025 and 2026 (flightreplay)',
+    falcon9: 'fitted to 44 of the webcast overlays of 2025 and 2026 (flightreplay)',
   },
   LOW_INSERTION: {
     vegac: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)',
-    falcon9: 'webcast overlays of 2025 and 2026 (flightreplay): level at 154 to 170 km at the first cut-off for circles of 450 to 900 km (Kuiper, BlueBird, Globalstar, CHORUS, Transporter), at 138 to 143 km for Starlink’s of about 290 km; 183 km on OneWeb 21 and on Iridium NEXT 3, 5 and 7',
+    falcon9: 'webcast overlays of 2025 and 2026 (flightreplay): level at the first cut-off at 150 to 161 km above the equatorial radius, from which the app counts, for circles of 450 to 900 km (Amazon, BlueBird, Globalstar, CHORUS), at 131 to 135 km for Starlink’s of about 290 km; 175 km on OneWeb 21. The overlay counts from the ground below, 3 to 8 km more there (S20-LV §18)',
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;
