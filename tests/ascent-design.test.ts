@@ -205,6 +205,11 @@ describe('S20-LV: an ascent designed for its mission', () => {
     for (const boostThrottle of [[], 0.8, [[46, 1], [46, 0.8]], [[50, 1], [46, 0.8]], [[46, 1.1]], [[46, 0.1]], [[-1, 1]], [[46]], [[46, NaN]], Array.from({ length: 21 }, (_, i) => [i, 1])]) {
       expect(ok({ boostThrottle }), JSON.stringify(boostThrottle)).toBe(false);
     }
+    const turn = [[100, 85.5], [180, 79.1], [2303, 25.9]];
+    expect(ok({ turnPitch: turn })).toBe(true);
+    for (const turnPitch of [[], 45, [[100, 85], [100, 80]], [[180, 80], [100, 85]], [[-1, 85]], [[7000, 20]], [[100, 91]], [[100, -11]], [[100]], [[100, NaN]], Array.from({ length: 61 }, (_, i) => [i, 45])]) {
+      expect(ok({ turnPitch }), JSON.stringify(turnPitch)).toBe(false);
+    }
     for (const noseUp of [8, null, [], { deg: 8 }, { belowQ: 12e3 }, { deg: -1, belowQ: 12e3 }, { deg: 21, belowQ: 12e3 }, { deg: 8, belowQ: 50e3 }, { deg: 8, belowQ: 12e3, more: 1 }]) {
       expect(ok({ noseUp }), JSON.stringify(noseUp)).toBe(false);
     }
@@ -353,7 +358,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(light.config!.guidance.design!.throttle).toBe(light.best!.throttle);
     // every throttle was tried, and the one kept left the most
     expect(new Set(light.candidates.map((c) => c.throttle))).toEqual(new Set([1, 0.92, 0.85, 0.78, 0.7]));
-    expect(light.best!.mass).toBe(Math.max(...light.candidates.filter((c) => c.reason === 'ok').map((c) => c.mass)));
+    const kept = light.candidates.find((c) => c.reason === 'ok' && c.kickAngle === light.best!.kickAngle && c.throttle === light.best!.throttle)!;
+    expect(kept.mass).toBe(Math.max(...light.candidates.filter((c) => c.reason === 'ok').map((c) => c.mass)));
     // off the poles its flights take two burns however light: CHORUS and Globalstar-2R
     expect(designAscent(mission('falcon9', 'cape', circle, 3000)).best).toMatchObject({ direct: false, onTarget: true });
     const heavy = designAscent(mission('falcon9', 'cape', circle, 17000));
@@ -428,6 +434,35 @@ describe('S20-LV: an ascent designed for its mission', () => {
     // in the throttle bucket the eight carry what the nine would have
     expect(shares.get(true)! / shares.get(false)!).toBeCloseTo(9 / 8, 2);
     expect(thrustAt.get(true)! / thrustAt.get(false)!).toBeCloseTo(1, 1);
+  }, 120_000);
+
+  it('flies Falcon 9\'s turn by the nominal flight\'s pitch at its speed, so that other air than the one searched in does not turn it over', () => {
+    const { config } = designAscent(mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 28.5 }, 5000, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
+    const design = config!.guidance.design!, turn = design.turnPitch!;
+    expect(turn.length).toBeGreaterThan(20);
+    expect(vehicleGuidanceFigureValid('design', design)).toBe(true);
+    const { turnPitch: _, ...free } = design;
+    /** The height at T+140 s, whether the flight lived to T+175 s, and how far the nose turned after the cut-off, deg. */
+    const fly = (d: AscentDesign, dynamics: MissionConfig['dynamics']) => {
+      const sim = new Simulation({ ...config!, guidance: { ...config!.guidance, design: d }, dynamics }, { headless: true, equations: false });
+      let height = 0, turned = 0, before: Vec3 | undefined;
+      while (!sim.done && sim.state.status !== 'failed' && sim.state.t < 175) {
+        sim.step(sim.suggestedDt());
+        if (sim.state.t < 140) height = sim.state.altitude;
+        if (!sim.events.some((e) => e.key === 'evt.meco')) continue;
+        if (before) turned += Math.acos(Math.min(1, dot(before, sim.state.dir))) * 180 / Math.PI;
+        before = { ...sim.state.dir };
+      }
+      return { height, turned, lived: sim.state.status !== 'failed' };
+    };
+    // the nominal flight is the one it was read from
+    expect(Math.abs(fly(design, config!.dynamics).height - fly(free, config!.dynamics).height)).toBeLessThan(400);
+    // a draw of the Monte Carlo set that breaks the free turn up after staging (S20-LV §19)
+    const drawn = { ...config!.dynamics!, model: 'sixDof' as const, wind: 'calm' as const, seed: 20260919, dispersion: { seed: 7, run: 1 } };
+    const held = fly(design, drawn), loose = fly(free, drawn);
+    expect(held.lived).toBe(true);
+    expect(held.turned).toBeLessThan(20);
+    expect(loose.lived && loose.turned < 60).toBe(false);
   }, 120_000);
 
   it('flies a first stage\'s throttle by its points of time, and its nose above the airflow once the air is thin', () => {
@@ -604,8 +639,10 @@ describe('S20-LV: an ascent designed for its mission', () => {
       while (sim.state.t < t && !sim.done) sim.step(sim.suggestedDt());
       return sim.state.altitude;
     };
-    const point: MissionConfig = { ...config!, guidance: { ...config!.guidance, kickAngle: found.kickAngle }, dynamics: { ...config!.dynamics!, model: 'pointMass' } };
-    const same: MissionConfig = { ...config!, guidance: { ...config!.guidance, kickAngle: found.kickAngle } };
+    // another pitch-over flies its own turn, not the one stored with the design
+    const { turnPitch: _, ...design } = config!.guidance.design!, other = { ...config!.guidance, kickAngle: found.kickAngle, design };
+    const point: MissionConfig = { ...config!, guidance: other, dynamics: { ...config!.dynamics!, model: 'pointMass' } };
+    const same: MissionConfig = { ...config!, guidance: other };
     // the end of the first stage's burn
     const path = heightAt(point, 144);
     expect(Math.abs(heightAt(config!, 144) / path - 1)).toBeLessThan(0.05);

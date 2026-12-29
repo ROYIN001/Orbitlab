@@ -1717,7 +1717,11 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
   holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`),
-  back on the airflow at the cut-off, because no engine steers from there to the next ignition. Electron's design carries the
+  back on the airflow at the cut-off, because no engine steers from there to the next ignition.
+  This design stores the turn of its nominal flight, the pitch against the speed over the ground every 80 m/s
+  (`AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
+  and in dispersed air it staged low and turned over ([S20-LV](development/plan/S20-LV.md) §19). A pitch-over set by hand drops it.
+  Electron's design carries the
   throttle read from its own webcasts, 69 to 84 % of full thrust, from the pad on, and cuts the first stage off with 10 % of its load left
   (`CORE_LEFT`); where the mission does not end on its target so, the search is made again with 7, 3 and 0 %, and in six-DOF
   also where the last stage would have too little left for the burns it owes. Such a throttle is a share of the whole stage's thrust: with an engine out

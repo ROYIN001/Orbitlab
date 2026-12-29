@@ -229,6 +229,8 @@ export class AscentGuidance {
   /** How far the gravity turn's pitch floor has been held up by lost engines, deg, and when it was last looked at, s. */
   private floorHeld = 0;
   private floorAt = -1;
+  /** The gravity turn's speed over the ground, m/s, and its pitch above the horizon, deg, before the nose is held off it (`AscentDesign.turnPitch`). */
+  turn?: readonly [number, number];
   private readonly params: GuidanceParams;
   private readonly azimuthRotating: number;
   private readonly ascentInclination: number;
@@ -463,6 +465,14 @@ export class AscentGuidance {
           const horiz = normalize(add(vDir, scale(nP, -dot(vDir, nP))));
           vDir = normalize(add(scale(horiz, Math.cos(pitchMinRad)), scale(nP, Math.sin(pitchMinRad))));
         }
+        // A designed turn is flown by the nominal flight's pitch at this speed: followed freely, a gravity turn grows away from its path.
+        const stored = inp.isFirstStage ? p.design?.turnPitch : undefined;
+        if (stored) {
+          // straight between its points, as the throttle is
+          const pitch = throttleAt(stored, turnSpeed) * DEG, horiz = normalize(add(vDir, scale(nP, -dot(vDir, nP))));
+          vDir = normalize(add(scale(horiz, Math.cos(pitch)), scale(nP, Math.sin(pitch))));
+        }
+        this.turn = [turnSpeed, Math.asin(Math.max(-1, Math.min(1, dot(vDir, nP)))) / DEG];
         // Blend toward the closed-loop command as the atmosphere thins out.
         const wQ = inp.t > 30 && height > 20e3 ? smoothstep((12000 - inp.q) / 8000) : 0;
         const blendWidth = 20e3;

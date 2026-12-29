@@ -601,6 +601,11 @@ export interface AscentDesign {
   throttle?: number;
   /** once the dynamic pressure has fallen below `belowQ`, Pa, the first stage flies its nose this far above the airflow, deg, until the hand-over */
   noseUp?: { deg: number; belowQ: number };
+  /**
+   * the pitch above the horizon of the first stage's gravity turn against its speed over the ground, [m/s, deg], straight between the points: that of the
+   * nominal flight the search flew. Flown in place of the turn's own, which carries every early departure from the nominal flight on and makes it larger.
+   */
+  turnPitch?: readonly (readonly [number, number])[];
   /** the first stage's throttle against mission time, [s, share of full thrust], straight between the points, in place of the vehicle's `maxQThrottle` */
   boostThrottle?: readonly (readonly [number, number])[];
   /** the first stage's thrust per mass at most, m/s², where its flights hold less than the vehicle's `maxAccel` */
