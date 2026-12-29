@@ -34,7 +34,8 @@
  *   hands them in (`designLessonKey`, the lifetime through the lifetime job's
  *   inline path): `class-power`'s first pass, its array sized to a margin
  *   2e-9 % over 10 % (borderline: within the closed forms' 1e-9 of the
- *   bound); its last, NAPA-2 as it flew, +7.25 % (a clear fail); and
+ *   bound); its last, the NAPA-2 design unchanged, +3.86 % (a clear fail,
+ *   +7.25 % until S20 Phase 5); and
  *   `class-theos`'s, the template as it is (a clear pass).
  * - `expected.json`: `checkResults` over them in Node, as the build
  *   `CHECKER_APP` (the records say `RECORD_APP`: another build, as a
@@ -51,6 +52,9 @@
  *   seed. Write the combined progress with resultsFile() at the original
  *   export time, verify its checksum, then run checkResults() for expected.json.
  *   The three discrepancies on class-theos remain visible.
+ * - S20 Phase 5 (2026-12-29) took the two class-power records from
+ *   buildRecheckFixtures() the same way, when the array came to be sized on
+ *   the hardest day of the year.
  */
 // the flight's data, as the tests' setup registers it (plan S20-WL, Task 2, item 5), so the records fly what the tests read
 import '../src/physics/flight-data';

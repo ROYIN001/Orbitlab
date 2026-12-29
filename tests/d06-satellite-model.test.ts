@@ -138,7 +138,7 @@ describe('every figure is the core\'s own (one number, one way)', () => {
       const rP = R_EARTH + hP, ad = d.adcs;
       expect(fig.attitude.gravityGradient.value).toBe(gravityGradientTorque(rP, Math.max(...ad.inertia), Math.min(...ad.inertia), GG_SIZING_ANGLE));
       const { width: w, height: h, depth: dp } = d.bus.size;
-      const sunlit = Math.max(w * h, w * dp, h * dp) + (pw.mount === 'tracking' ? pw.arrayArea : 0);
+      const sunlit = Math.max(w * h, w * dp, h * dp) + (['tracking', 'oneAxis', 'sunSide'].includes(pw.mount) ? pw.arrayArea : 0);
       expect(fig.attitude.solar.value).toBe(solarTorque(SOLAR_FLUX_1AU, sunlit, SUNLIT_REFLECTANCE, 0, ad.cpOffset));
       expect(fig.attitude.aero.value).toBe(aeroTorque(perigeeDensity(o, 'moderate'), d.bus.cd, dragArea(d), facts.vPerigee, ad.cpOffset));
       expect(fig.attitude.magnetic.value).toBe(magneticTorque(ad.residualDipole, dipoleField(rP)));

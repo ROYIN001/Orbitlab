@@ -1,6 +1,9 @@
 /**
- * The satellite builder's templates (roadmap D06; Phase 4 map §2.5, track B):
- * src/data/satellite-templates.ts, held to where each figure comes from.
+ * The satellite builder's first templates (roadmap D06; Phase 4 map §2.5,
+ * track B): src/data/satellite-templates.ts, held to where each figure comes
+ * from. Since S20 Phase 5 the picker starts from satellites that flew
+ * (tests/flown-satellites.test.ts) and these are kept, unchanged, for the
+ * lessons, drafts and exports that name them.
  *
  * Bounds, written here before this file's first run:
  * - the five catalogue templates take their class's mass, engine and size
@@ -31,7 +34,7 @@ import { describe, expect, it } from 'vitest';
 import { SATELLITES } from '../src/data/satellites';
 import { NAPA2 } from '../src/data/napa2';
 import { thaiSatelliteById } from '../src/data/thai-satellites';
-import { SATELLITE_TEMPLATES, SOURCE, THEOS2_CLASS_MASS, boxInertia, satelliteTemplateById } from '../src/data/satellite-templates';
+import { EARLIER_TEMPLATES, SOURCE, THEOS2_CLASS_MASS, boxInertia, satelliteTemplateById } from '../src/data/satellite-templates';
 import { SATELLITE_FIELDS, TEMPLATE_TEXT, designFromTemplate, fieldOrigin, presetDesignOrbit, valueAt } from '../src/design/satellite-model';
 import { designOrbit } from '../src/design/satellite-handoff';
 import { presetOrbit } from '../src/orbit/presets';
@@ -45,15 +48,15 @@ import { th } from '../src/i18n/th';
 const JD = 2461314.5; // 2026-10-01 00:00 UTC
 const rel = (x: number, ref: number): number => Math.abs(x / ref - 1);
 
-describe('the templates the builder starts from', () => {
+describe('the templates the builder started from until S20 Phase 5', () => {
   it('are the five classes of the map, NAPA-2 and a THEOS-2-class imager, and nothing the map excludes', () => {
-    expect(SATELLITE_TEMPLATES.map((t) => t.id)).toEqual(['napa2', 'theos2', 'earthObs', 'comsat', 'weather', 'navigation', 'science']);
-    for (const t of SATELLITE_TEMPLATES) expect(['cubesats', 'starlink', 'crew', 'sputnik1', 'vostok3ka', 'apollo']).not.toContain(t.derivedFrom);
+    expect(EARLIER_TEMPLATES.map((t) => t.id)).toEqual(['napa2', 'theos2', 'earthObs', 'comsat', 'weather', 'navigation', 'science']);
+    for (const t of EARLIER_TEMPLATES) expect(['cubesats', 'starlink', 'crew', 'sputnik1', 'vostok3ka', 'apollo']).not.toContain(t.derivedFrom);
     expect(satelliteTemplateById('cubesats')).toBeUndefined();
   });
 
   it('take a class\'s mass, engine and size from SATELLITES, never changing it', () => {
-    for (const t of SATELLITE_TEMPLATES.filter((x) => x.derivedFrom)) {
+    for (const t of EARLIER_TEMPLATES.filter((x) => x.derivedFrom)) {
       const c = SATELLITES.find((s) => s.id === t.derivedFrom)!;
       const d = t.design;
       expect(t.kind).toBe(c.kind);
@@ -68,7 +71,7 @@ describe('the templates the builder starts from', () => {
   });
 
   it('place a class on its preset as presetOrbit does', () => {
-    for (const t of SATELLITE_TEMPLATES.filter((x) => x.derivedFrom)) {
+    for (const t of EARLIER_TEMPLATES.filter((x) => x.derivedFrom)) {
       const mine = designOrbit(presetDesignOrbit(t.typicalOrbit), JD), theirs = presetOrbit(t.typicalOrbit, JD);
       expect(rel(mine.a, theirs.a)).toBeLessThan(1e-9);
       expect(Math.abs(mine.e - theirs.e)).toBeLessThan(1e-12);
@@ -113,7 +116,7 @@ describe('the templates the builder starts from', () => {
   });
 
   it('take the cores\' own sourced defaults, exactly', () => {
-    for (const t of SATELLITE_TEMPLATES) {
+    for (const t of EARLIER_TEMPLATES) {
       const p = t.design.power;
       expect(p.cellEff).toBe(0.295);
       expect(SOURCE.cell).toContain('29.5 %');
@@ -131,7 +134,7 @@ describe('the templates the builder starts from', () => {
 
   it('source or label as an estimate every figure of every template, with nothing left over', () => {
     const numbers = SATELLITE_FIELDS.map((f) => f.path);
-    for (const t of SATELLITE_TEMPLATES) {
+    for (const t of EARLIER_TEMPLATES) {
       const d = designFromTemplate(t.id, 'x', 'x');
       for (const path of numbers) {
         const v = valueAt(d, path);
@@ -157,7 +160,7 @@ describe('the templates the builder starts from', () => {
   });
 
   it('have a name and a description in all three languages', () => {
-    for (const t of SATELLITE_TEMPLATES) {
+    for (const t of EARLIER_TEMPLATES) {
       const text = TEMPLATE_TEXT[t.id];
       for (const dict of [en, ru, th] as Record<string, string>[]) {
         expect(dict[text.name], `${t.id} name`).toBeTruthy();

@@ -873,14 +873,17 @@ part of this section says what those estimates mean.
 
 ### Explore: design a satellite
 
-- **Where it starts.** Pick a template. Under "Thai satellites": **NAPA-2**, the Royal Thai Air
-  Force's 6U CubeSat (10 kg, on the orbit it flew), or a **THEOS-2-class** imager. Under "Classes
-  of satellite": communications and weather (in GEO), Earth observation, navigation and science,
-  each the Launch section's class with its typical mass, engine and size. **Start again from the
-  template** puts it back as it was.
+- **Where it starts.** Pick a satellite that flew. Under "Thai satellites": **NAPA-2**, the Royal
+  Thai Air Force's 6U CubeSat, or **THEOS-2**, GISTDA's imager. Under "Other satellites that flew":
+  **Sentinel-2** (Earth observation), **GOES-16** (weather), **Galileo** (navigation), **GSAT-10**
+  (communications) and **SMAP** (science). Each has the mass, orbit, size, engine, array and battery
+  its makers publish, and says in a line what is an estimate and what is expected to fall short.
+  **Start again from the template** puts it back as it was. A lesson, or a design saved before
+  2027, may start from one of the earlier teaching designs; the page then says so.
 - **What you change.** The orbit (perigee, apogee and inclination; with **Sun-synchronous** on,
-  the inclination follows the height), the design life, the dry mass, the loads, the cells' area and
-  how they are mounted (Sun-tracking wings, on the body, or on a spinning drum), the battery, the
+  the inclination follows the height), the design life, the dry mass, the loads, the solar panels' area and
+  how they are mounted (wings that track the Sun, that turn about one axis or that are fixed on the
+  sunlit side; panels on the body, looking straight up, or round a spinning drum), the battery, the
   propellant, the radio's power and data rate, and the camera's focal length and pixels. Each
   number carries a mark: **sourced** (point at the mark to read the source, or see the sources at
   the Engineer level), **estimate**, or **yours** once you have changed it.
@@ -988,8 +991,8 @@ its design orbit, it must come down within 25 years.
 the orbit and the satellite out from what the mission must do. **Back to the satellite bench**
 returns.
 
-- **Say what the mission needs.** A template with a camera (the THEOS-2 class, NAPA-2 or Earth
-  observation; its mass stays fixed, and is marked an estimate). The place to watch: Bangkok,
+- **Say what the mission needs.** A satellite with a camera to start from (Sentinel-2, THEOS-2 or
+  NAPA-2; its mass stays fixed). The place to watch: Bangkok,
   Chiang Mai, Hat Yai, Ubon Ratchathani, Saint Petersburg, Moscow, or your own coordinates. The
   coarsest detail on the ground (GSD), the longest wait between looks, and how far the camera may
   tilt. Daylight looks only, or not. Sun-synchronous at a local time (the descending node's time is
@@ -1022,8 +1025,8 @@ returns.
 - **Open a row.** **Open** puts the row's design on the bench (replacing the design there, without
   asking), where every figure is worked out again. Back on the page, the row stands beside the
   bench's figures, and each that differs says why: the eclipse (the table works it from a formula,
-  the bench by following the orbit), the array and the battery (the bench keeps every load on
-  through the shadow), and the highest rate (the table uses the template's transmitter, the bench
+  the bench by following the orbit), the array and the battery (sized by the same rule, each on its own eclipse),
+  and the highest rate (the table uses the template's transmitter, the bench
   the one the row sized). Run the bench's **Lifetime** to check the row's lifetime. If you change
   the design on the bench, the page says that its Bench column is the design as it was opened.
 - **What the page estimates:** the mass and bus stay the template's; the drag area is a tumbling
@@ -1033,11 +1036,12 @@ returns.
 
 ### What the satellite's estimates mean
 
-- **The class templates** carry their class's typical mass, engine and size, not any one
-  satellite's. **The THEOS-2 class** carries eoPortal's 425 kg, labelled an estimate, and an example
-  camera that gives THEOS-2's published 0.5 m and 10.3 km from 621 km, not its real design.
-  **NAPA-2** has its published mass, size and the orbit it flew; its radio is a CubeSat X-band
-  transceiver's and its camera one that gives its published 5 m: estimates, not its own.
+- **The satellites it starts from** carry published figures where there are any, each with its
+  source, and estimates marked as such where there are none. Where the published load and the
+  published array do not go together, the load is the estimate. **NAPA-2** weighs 7.6 kg in its
+  builder's paper and 10 kg in another catalogue. **THEOS-2**'s array, battery and loads are not
+  published. A satellite that shapes its beam over the Earth has, here, the round dish with the same
+  gain.
 - **The ground station** that receives the downlink is NASA's 11.28 m dish, far larger than a
   school's, so the data rates come out generous.
 - **The drag area** is the satellite tumbling: a quarter of the body's surface, plus half the
@@ -1045,9 +1049,10 @@ returns.
 - **Sized for the worst case:** the torques (the gravity gradient at a 45° tilt, the magnetic field
   over the pole), the loads (the same in sunlight and shadow), and a low orbit's end of life (a
   controlled re-entry, the perigee lowered to 50 km).
-- **Some templates do not close, and say so:** the communications satellite's tanks are 668 m/s
-  short of its fifteen years in its slot, the weather satellite's 632 m/s short of its ten, and the
-  science class's 26 m/s short of its controlled re-entry. That is what their classes' propellant holds, not a fault in the designer.
+- **Two of them do not close, and say so.** THEOS-2's and SMAP's fuel is some 35 and 13 m/s short of
+  the controlled re-entry the page counts, which no source says was planned for THEOS-2 and which
+  SMAP was never meant to make. SMAP's array comes out about 3 % short on the hardest day of the
+  year, which is less than this calculation can tell.
 - **Charge cycles a year** count an eclipse every revolution, so they read "at most".
 
 ## 0d. The Structure section: explore, assemble and modify (a pilot)

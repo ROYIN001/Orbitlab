@@ -27,9 +27,15 @@
  *   They are the record of what the verdict says of the templates today,
  *   not a tolerance: a change to any of them is a change to the planner, the
  *   verdict or a template, and is to be read, not re-pinned blindly.
+ * - The seven satellites that flew (S20 Phase 5) are pinned the same way,
+ *   from a probe of 2026-12-29 read before their pins were written. Where the
+ *   fleet has the rocket that launched one, the verdict must offer it: Falcon
+ *   9 for NAPA-2, Vega for THEOS-2 and Sentinel-2 (Vega-C here), Atlas V for
+ *   GOES-16 (the 541 flew it, the 551 is here), Soyuz-2.1b for Galileo. That
+ *   one is history, not a record of the app.
  */
 import { describe, expect, it } from 'vitest';
-import { SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
+import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
 import { VEHICLES, openTopVehicle, missionVehicle, vehicleById } from '../src/data/vehicles';
 import { missionSatellite } from '../src/data/satellites';
 import { siteById } from '../src/data/sites';
@@ -44,6 +50,8 @@ import { designMissionDocument, designMissionIssues, designSite, type DesignFlig
 import { designRockets, designVerdict } from '../src/design/satellite-verdict';
 import { t } from '../src/i18n';
 
+/** The satellites the designer starts from, and the ones it started from before. */
+const EVERY = [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES];
 const FROM = new Date(Date.UTC(2026, 9, 1, 12));
 /** The Launch section's default mission: Soyuz-2.1a from Baikonur (`defaultMissionState`). */
 const DEFAULT = defaultMissionState();
@@ -81,6 +89,13 @@ const ROCKETS: Record<string, DesignFlight> = {
 
 /** What the probe run read (see the header): level and cause, per template and rocket. */
 const PINNED: Record<string, Record<keyof typeof ROCKETS, `${Feasibility['level']} ${Feasibility['cause']}`>> = {
+  'rtaf-napa2': { soyuz21a: 'fail noRestart', electron: 'ok ready', falcon9: 'ok ready' },
+  'gistda-theos2': { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  sentinel2: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  goes16: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
+  galileo: { soyuz21a: 'fail burnBudget', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  gsat10: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
+  smap: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
   napa2: { soyuz21a: 'fail noRestart', electron: 'ok ready', falcon9: 'ok ready' },
   theos2: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
   earthObs: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
@@ -91,13 +106,19 @@ const PINNED: Record<string, Record<keyof typeof ROCKETS, `${Feasibility['level'
 };
 
 describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => {
-  it('pins exactly the templates offered by the designer', () => {
-    expect(Object.keys(PINNED).sort()).toEqual(SATELLITE_TEMPLATES.map((x) => x.id).sort());
+  it('pins exactly the templates offered by the designer, and those it offered before', () => {
+    expect(Object.keys(PINNED).sort()).toEqual(EVERY.map((x) => x.id).sort());
   });
+
+  it('offers each satellite the rocket that launched it', () => {
+    for (const [id, vehicle] of [['rtaf-napa2', 'falcon9'], ['gistda-theos2', 'vegac'], ['sentinel2', 'vegac'], ['goes16', 'atlasv551'], ['galileo', 'soyuz21b']] as const) {
+      expect(designVerdict(designFromTemplate(id, `s-${id}`, id), { vehicle: vehicleById(vehicle), from: FROM }).level, `${id} on ${vehicle}`).not.toBe('fail');
+    }
+  }, 60_000);
 
   // Keep the full set of checks and the original timeouts. Each template
   // gets its own test so unrelated insertion probes do not share one timer.
-  for (const tpl of SATELLITE_TEMPLATES) {
+  for (const tpl of EVERY) {
     it(`matches the setup panel after reading back ${tpl.id} on Soyuz-2.1a, Electron and Falcon 9`, () => {
       const design = designFromTemplate(tpl.id, `s-${tpl.id}`, `My ${tpl.id}`);
       for (const [rocket, flight] of Object.entries(ROCKETS)) {
@@ -124,7 +145,7 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
     expect(v.text).toContain('520 × 540 km');
   });
 
-  for (const tpl of SATELLITE_TEMPLATES) {
+  for (const tpl of EVERY) {
     it(`offers the rockets that can fly ${tpl.id} in the original order`, () => {
       const design = designFromTemplate(tpl.id, `s-${tpl.id}`, `My ${tpl.id}`);
       // as the designer offers them: the Launch section's own from its site, then the fleet
@@ -144,8 +165,9 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
   // `napa2` and `theos2` had a caution until 2026-12-28, for a Δv that ran the throttled core dry with its strap-ons (docs/VALIDATION.md, F20): 340 to 500 m/s of it was not missing.
   it('offers Angara-A5 for the satellites it carries', () => {
     const angara: DesignFlight = { vehicle: vehicleById('angaraa5'), from: FROM };
-    const states = SATELLITE_TEMPLATES.map((tpl) => [tpl.id, designVerdict(designFromTemplate(tpl.id, `s-${tpl.id}`, `My ${tpl.id}`), angara)] as const);
+    const states = EVERY.map((tpl) => [tpl.id, designVerdict(designFromTemplate(tpl.id, `s-${tpl.id}`, `My ${tpl.id}`), angara)] as const);
     expect(Object.fromEntries(states.map(([id, v]) => [id, `${v.level} ${v.cause}`]))).toEqual({
+      'rtaf-napa2': 'ok ready', 'gistda-theos2': 'ok ready', sentinel2: 'ok ready', goes16: 'warn inclination', galileo: 'ok ready', gsat10: 'warn inclination', smap: 'ok ready',
       napa2: 'ok ready', theos2: 'ok ready', earthObs: 'warn margin', comsat: 'fail overCapacity', weather: 'warn inclination', navigation: 'ok ready', science: 'warn margin',
     });
   }, 60_000);

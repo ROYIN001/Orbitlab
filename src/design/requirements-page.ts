@@ -95,10 +95,16 @@ export interface RequirementsForm {
   maxDays: number | null;
 }
 
-/** A form to start from: THEOS-2 over Bangkok, sun-synchronous with the descending node at 10:15, as THEOS-2 flies. */
+/**
+ * A form to start from: Sentinel-2 over Bangkok, sun-synchronous with the
+ * descending node at 10:30, as it flies. Of the satellites offered it is the
+ * one whose own orbits, some of them, meet what the form asks: THEOS-2's 0.5 m
+ * mirror is short of the 0.5 m its pixels take (a diffraction limit of 0.83 m
+ * from 621 km), and its fuel of a controlled re-entry.
+ */
 export const DEFAULT_FORM: Readonly<RequirementsForm> = {
-  template: 'gistda-theos2', target: 'bangkok', lat: 13.7563, lon: 100.5018,
-  gsd: 0.5, revisitDays: 5, daylightOnly: true, sso: true, ltan: 22.25, inclination: 51.6,
+  template: 'sentinel2', target: 'bangkok', lat: 13.7563, lon: 100.5018,
+  gsd: 10, revisitDays: 5, daylightOnly: true, sso: true, ltan: 22.5, inclination: 51.6,
   lifeYears: 5, activity: 'moderate', dataGbit: 100, stations: ['bangkok'], minElDeg: 10, disposal: '25y',
   tiltDeg: 30, minDays: 1, maxDays: null,
 };
@@ -195,6 +201,9 @@ export function missionRequirements(f: RequirementsForm): MissionRequirements {
 /** The node's local time at the other side of the orbit, h: a descending node at 10:15 is an ascending one at 22:15. */
 export const otherNode = (ltan: number): number => (((ltan + 12) % 24) + 24) % 24;
 
+/** The satellites that took the invented templates' places (S20 Phase 5): a form kept before then starts from its satellite's successor. */
+const SUCCESSOR: Readonly<Record<string, string>> = { napa2: 'rtaf-napa2', theos2: 'gistda-theos2', earthObs: 'sentinel2' };
+
 /**
  * Restore a form kept in this browser (a convenience: anything unreadable
  * gives the default back, field by field).
@@ -209,7 +218,10 @@ export function restoreForm(text: string | null): RequirementsForm {
   const num = (k: keyof RequirementsForm): void => { if (r[k] === null) (out as unknown as Record<string, unknown>)[k] = Number.NaN; else if (typeof r[k] === 'number' && Number.isFinite(r[k])) (out as unknown as Record<string, unknown>)[k] = r[k]; };
   for (const k of ['lat', 'lon', 'gsd', 'revisitDays', 'ltan', 'inclination', 'lifeYears', 'dataGbit', 'minElDeg', 'tiltDeg', 'minDays'] as const) num(k);
   if (r.maxDays === null || (typeof r.maxDays === 'number' && Number.isFinite(r.maxDays))) out.maxDays = r.maxDays as number | null;
-  if (typeof r.template === 'string' && REQ_TEMPLATES.includes(r.template)) out.template = r.template;
+  if (typeof r.template === 'string') {
+    const id = Object.hasOwn(SUCCESSOR, r.template) ? SUCCESSOR[r.template] : r.template;
+    if (REQ_TEMPLATES.includes(id)) out.template = id;
+  }
   if (typeof r.target === 'string' && (REQ_TARGETS as readonly string[]).includes(r.target)) out.target = r.target as TargetId;
   for (const k of ['daylightOnly', 'sso'] as const) if (typeof r[k] === 'boolean') out[k] = r[k] as boolean;
   if (typeof r.activity === 'string' && (DESIGN_ACTIVITY_LEVELS as readonly string[]).includes(r.activity)) out.activity = r.activity as EcssLevel;

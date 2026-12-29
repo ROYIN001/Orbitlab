@@ -309,7 +309,8 @@ describe('a row (D07)', () => {
   it('makes a design whose figures, worked out by designFigures, are the row\'s (integration: one number, one way)', () => {
     // flown day and night, so D07 and D06 size the battery for the same load through the eclipse
     const req: MissionRequirements = { ...THEOS2_REQ, daylightOnly: false, dataPerDay: 2e11 };
-    const templates: [string, SatelliteDesign][] = [['theos2', designFromTemplate('theos2', 'd07-theos2', 'THEOS-2 class')], ['test imager', IMAGER]];
+    // THEOS-2 as it flew too, for its power by both ways within 1 % (S20 Phase 5, bound B10): `at` holds it to 0.5 %
+    const templates: [string, SatelliteDesign][] = [['theos2', designFromTemplate('theos2', 'd07-theos2', 'THEOS-2 class')], ['test imager', IMAGER], ['gistda-theos2', designFromTemplate('gistda-theos2', 'd07-gistda', 'THEOS-2')]];
     for (const [name, template] of templates) {
       const row = tradeRow(req, template, { revs: 385, days: 26 }, { ...OPTS, tilt: 30 * DEG })!;
       const d = designFromRow(template, row, req)!;

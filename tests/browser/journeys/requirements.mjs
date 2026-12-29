@@ -1,7 +1,7 @@
 /**
  * D07's requirements page (roadmap D07; Phase 4 map §3), as a student meets
  * it: from the satellite bench's "Start from requirements" to
- * `#/build/engineer/requirements`, the form filled for Bangkok at 0.5 m and
+ * `#/build/engineer/requirements`, the form filled for Bangkok at 0.64 m and
  * 5 days, a run stopped and run again (the lifetime search and the table in
  * their workers), a row the bench cannot take saying why, a row that meets
  * every requirement opened on the bench, and back on the page that row set
@@ -30,9 +30,11 @@ export default async function requirements(t) {
     null, { timeout: 30_000 }).then(() => true, () => false);
   if (!t.check(opened, `"Start from requirements" did not open the page (hash ${await page.evaluate(() => location.hash)})`)) return;
 
-  // Bangkok, 0.5 m, 5 days
+  // THEOS-2 over Bangkok, 5 days, and the detail that shows both ends of the table: at 0.64 m its highest orbit needs a
+  // focal length just past the bench's 100 m, and its 0.5 m mirror still has an orbit low enough to meet everything
+  await page.selectOption('[data-k="rq:template"]', 'gistda-theos2');
   await page.selectOption('[data-k="rq:target"]', 'bangkok');
-  await page.fill('[data-k="rq:gsd"]', '0.5');
+  await page.fill('[data-k="rq:gsd"]', '0.64');
   await page.fill('[data-k="rq:revisitDays"]', '5');
   const cost = (await page.textContent('.brq-run')).replace(/\s+/g, ' ');
   t.check(/\b94\sorbits to try \(repeat cycles of 1 to 5\sdays\)/.test(cost), `the page does not say what the run will take: ${cost}`);
@@ -76,7 +78,7 @@ export default async function requirements(t) {
   t.check(name.includes(altitude), `the bench's design is not the row's (${altitude}): ${name}`);
   await page.click('#bsb-tab-camera');
   const gsd = await page.$$eval('.bsb-results .bsat-row', (rows) => rows.map((r) => r.textContent).find((s) => /straight down/.test(s)) ?? '');
-  t.check(/0\.50\s*m/.test(gsd), `the bench's ground sample is not the 0.5 m asked: ${gsd}`);
+  t.check(/0\.64\s*m/.test(gsd), `the bench's ground sample is not the 0.64 m asked: ${gsd}`);
 
   // back on the page, the row beside the bench
   await page.click('[data-k="sb:toRequirements"]');

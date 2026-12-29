@@ -85,7 +85,7 @@ const rtafNapa2: SatelliteTemplate = {
   design: {
     lifeYears: 3,
     bus: { dryMass: NAPA2_LAUNCH_MASS, size: napaSize, cd: 2.2, cr: 1.3 },
-    power: { payloadW: 1.4, busW: 3.3, payloadInEclipse: false, arrayArea: 0.103, cellEff: 0.295, mount: 'zenith', regulation: 'PPT', batteryWh: 40, dod: 0.3, ...array('leo', 3) },
+    power: { payloadW: 1.4, busW: 3.1, payloadInEclipse: false, arrayArea: 0.103, cellEff: 0.295, mount: 'zenith', regulation: 'PPT', batteryWh: 40, dod: 0.3, ...array('leo', 3) },
     propulsion: null,
     adcs: { mode: 'threeAxis', inertia: boxInertia(NAPA2_LAUNCH_MASS, napaSize), pointingDeg: 0.1, wheelH: 0.015, residualDipole: 0.02, cpOffset: 0.02 },
     comms: { txPowerW: 2, frequency: 2.25e9, txAntennaD: dishFor(6, 2.25e9), lineLoss: 0.5, dataRate: 4.3e6, requiredEbN0: 5.52, station: 'bangkok', minElDeg: 10, ...NEN_STATION },
@@ -98,8 +98,8 @@ const rtafNapa2: SatelliteTemplate = {
     'bus.dryMass': `${N2_PAPER}, p. 2: 7.6 kg. GCAT, which src/data/napa2.ts takes for the re-entry, has 10 kg`,
     'bus.size.width': SOURCE.napa2Size, 'bus.size.height': SOURCE.napa2Size, 'bus.size.depth': SOURCE.napa2Size,
     'power.arrayArea': `${N2_PAPER}, p. 2: 25 W at the most and 8.0 W on average. The area is the one whose cells give the 25 W with the Sun straight above them`,
-    'power.payloadW': `${N2_PAPER}, p. 2: 7.8 W used of 8.0 W made. The designer's regulator and battery lose more than that, so the load here is the most its array carries by this rule`,
-    'power.busW': `${N2_PAPER}, p. 2: 7.8 W used of 8.0 W made. The designer's regulator and battery lose more than that, so the load here is the most its array carries by this rule`,
+    'power.payloadW': `${N2_PAPER}, p. 2: 7.8 W used of 8.0 W made. The designer's regulator and battery lose more than that, so the load here is about the most its array carries on any day of the year`,
+    'power.busW': `${N2_PAPER}, p. 2: 7.8 W used of 8.0 W made. The designer's regulator and battery lose more than that, so the load here is about the most its array carries on any day of the year`,
     'power.cellEff': SOURCE.cell, 'power.Id': idSource(DEFAULT_PACKING), 'power.dod': SOURCE.dodLeo,
     'adcs.pointingDeg': `${N2_PAPER}, p. 14: better than 0.1°`,
     'comms.dataRate': `${N2_PAPER}, p. 2: 4.3 Mbit/s in S band`, 'comms.requiredEbN0': SOURCE.ebN0,
@@ -139,7 +139,7 @@ const gistdaTheos2: SatelliteTemplate = {
 };
 
 const s2Size = { width: 1.8, height: 3.4, depth: 2.35 };
-const s2Load = `${S2_ESA}, p. 65: 1.4 kW in its working mode. An array of 1700 W cannot give that all round the orbit, and the mean is not published, so the load here is the most the array carries by this rule`;
+const s2Load = `${S2_ESA}, p. 65: 1.4 kW in its working mode. An array of 1700 W cannot give that all round the orbit, and the mean is not published, so the load here is about the most the array carries on any day of the year`;
 const sentinel2: SatelliteTemplate = {
   id: 'sentinel2', group: 'world', derivedFrom: null, kind: 'earthObs', typicalOrbit: 'sso',
   orbit: { perigee: 786e3, apogee: 786e3, inclination: 98.62, sso: true, ltan: 22.5 },

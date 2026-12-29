@@ -36,12 +36,12 @@ export default async function satellite(t) {
   if (!t.check(await page.waitForSelector(`${grid} .bsat-summary`, { timeout: 60_000 }).catch(() => null), 'the satellite designer did not open')) return;
 
   // start from NAPA-2 (from another template first, so the pick is a change)
-  await page.selectOption(`${grid} [data-k="sx:template"]`, 'theos2');
-  await page.selectOption(`${grid} [data-k="sx:template"]`, 'napa2');
+  await page.selectOption(`${grid} [data-k="sx:template"]`, 'gistda-theos2');
+  await page.selectOption(`${grid} [data-k="sx:template"]`, 'rtaf-napa2');
   await page.fill(`${grid} [data-k="sx:name"]`, 'Journey NAPA-2');
   const glance = async () => page.locator(`${grid} .bsat-summary`).innerText();
   const before = await glance();
-  t.check(/10\.0\s*kg/.test(before), `NAPA-2's glance does not show its 10 kg: ${before}`);
+  t.check(/7\.6\d?\s*kg/.test(before), `NAPA-2's glance does not show its 7.6 kg: ${before}`);
 
   // the array: cells on wings that track the Sun, 0.1 m² of them
   await page.selectOption(`${grid} [data-k="sx:mount"]`, 'tracking');
@@ -89,7 +89,7 @@ export default async function satellite(t) {
     const shown = Number((await area.inputValue()).replace(',', '.'));
     t.check(Math.abs(shown - AREA) < 1e-9, `the lifetime dialog took ${shown} m², not the design's ${AREA}`);
     const values = await page.evaluate(() => [...document.querySelectorAll('.life-settings input')].map((i) => `${i.getAttribute('aria-label')}=${i.value}`));
-    t.check(values.some((v) => /=10$/.test(v)), `the lifetime dialog does not fly the design's 10 kg: ${values.join(' ')}`);
+    t.check(values.some((v) => /=7[.,]6$/.test(v)), `the lifetime dialog does not fly the design's 7.6 kg: ${values.join(' ')}`);
   }
   await page.keyboard.press('Escape');
 

@@ -72,7 +72,7 @@ export default async function buildUnsavedOpen(t) {
   const a = (await t.until(async () => (await kept(page))[0], { timeoutMs: 30_000 }));
   if (!t.check(a, 'Save kept nothing')) return;
   // B: THEOS-2, saved, then changed
-  await page.selectOption(`${SAT} [data-k="sx:template"]`, 'theos2');
+  await page.selectOption(`${SAT} [data-k="sx:template"]`, 'gistda-theos2');
   await page.click(`${SAT} [data-k="store:save"]`);
   const b = await t.until(async () => (await kept(page)).find((d) => d.id !== a.id), { timeoutMs: 30_000 });
   if (!t.check(b, 'the second design was not saved')) return;
@@ -183,7 +183,7 @@ export default async function buildUnsavedOpen(t) {
   const satHeadAsk = page.locator(`${SAT} .bx-store [role="alert"]`);
   const template = page.locator(`${SAT} [data-k="sx:template"]`);
   const was = await template.inputValue();
-  await template.selectOption(was === 'napa2' ? 'theos2' : 'napa2');
+  await template.selectOption(was === 'rtaf-napa2' ? 'gistda-theos2' : 'rtaf-napa2');
   const tplAsked = await satHeadAsk.waitFor({ timeout: 5_000 }).then(() => true, () => false);
   t.check(tplAsked, 'the template picker over unsaved changes did not ask');
   t.check(await area.inputValue() === '0.55', `the template picker replaced the design without asking: array ${await area.inputValue()}`);
