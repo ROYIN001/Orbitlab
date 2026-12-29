@@ -170,7 +170,7 @@ What follows from it:
 - the exams' flights on the branch: Falcon 9's 21 score 1.94 and 2.02 %, Electron's eight 8.55 and 10.49 % as a point mass and 8.26 and 10.17 % in six-DOF (8.25 and 10.18 before the mend), as the two threads print for their own versions;
 - 104 flights of eleven other vehicles on the branch and on main, each on an ascent searched for it: only Proton-M's differ, and two of Falcon Heavy's that the app doesn't fly, since it searches no ascent for Falcon Heavy;
 - Falcon 9 in three winds, in six-DOF: the nose turns by 238 to 262° with 5 t on main and by 4 to 7° on the branch, and by 49 to 51 and 10° with 16.5 t. On main the thread's own figures are 7 to 11 % higher; why wasn't found;
-- one engine lost at T+1 to T+40 s, 49 flights as a point mass: Falcon 9 with 5, 10 and 16 t and Electron with 50 to 200 kg all reach their orbit. @@EO6@@
+- one engine lost at T+1 to T+40 s, 49 flights as a point mass: Falcon 9 with 5, 10 and 16 t and Electron with 50 to 200 kg all reach their orbit. So do 12 in six-DOF, with 5 and 16 t and with 100 and 200 kg.
 
 The heavy and fleet suites have not run on the branch. They wait for the owner's word (§5).
 
