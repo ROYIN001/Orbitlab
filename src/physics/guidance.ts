@@ -107,7 +107,7 @@ export function planeNormalThrough(rHat: Vec3, inc: number, currentNormal: Vec3)
 /**
  * How long before the first stage's cut-off a nose held above the airflow (`AscentDesign.noseUp`) starts back to it, s. No engine steers between the cut-off
  * and the second stage's ignition, and the air there turns a stack over that is let go at an angle to it: Falcon 9 with 5 t swung its nose through 28° in
- * calm air and 512° in a cross-wind in the 40 s after the cut-off, 7 and 85° from a level nose (six-DOF, S20-LV §18).
+ * calm air in the 40 s after the cut-off, 7° from a level nose (six-DOF, S20-LV §18).
  */
 const NOSE_DOWN_TIME = 6;
 /** What is left of the burn under way, s. */

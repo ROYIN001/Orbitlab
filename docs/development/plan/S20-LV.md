@@ -635,20 +635,25 @@ On the clock as it stands nothing can be seen of the mending in height: most of 
 - On the clock as it stands the own guidance is nearer in height than the mended design on 13 of the 21. No term asked for it.
 - Without group 17-31, whose timeline had been seen, the means are 1.98 and 1.99 %.
 
-**After the exam: the nose at staging.** On main Falcon 9's designed ascents turned over in six-DOF between the first stage's cut-off and the second stage's ignition, when no engine steers: the nose was let go 8° above the airflow, and in strong wind the flight stages in thicker air. The mending above made it rarer. One more change cures it in calm air: the nose starts back to the airflow 6 s before the cut-off (`NOSE_DOWN_TIME`, src/physics/guidance.ts).
+**After the exam: the nose at staging.** On main Falcon 9's designed ascents turned over in six-DOF between the first stage's cut-off and the second stage's ignition, when no engine steers: the nose was let go 8° above the airflow. The mending above made it rarer. One more change cures it: the nose starts back to the airflow 6 s before the cut-off (`NOSE_DOWN_TIME`, src/physics/guidance.ts).
 
 | How far the nose turns in the 40 s after the cut-off, six-DOF | main `1fdf8023` | examined, `4ffb14d2` | now |
 |---|---|---|---|
 | 5 t to 500 km, drone ship, calm | 290° | 28° | 7° |
 | 16.5 t, the same | 60° | 20° | 10° |
 | 1 t, recovery without a named landing place, calm | 109° | 222° | 15° |
-| 5 t, drone ship, crosswind | breaks up | 512° | 85° |
-| 5 t, drone ship, shear | breaks up | 914° | 367° |
+| 5 t, drone ship, crosswind | 255° | not flown | 4° |
+| 5 t, drone ship, shear | 278° | not flown | 6° |
+| 16.5 t, drone ship, crosswind / shear | 61° / 57° | not flown | 10° / 10° |
+| 1 t, no named landing place, crosswind / shear | 673° / 731° | not flown | 21° / 14° |
+| 3 t, back to land, shear | 94° | not flown | 23° |
+
+Each row is searched in the wind it is flown in, as Launch does: a change of wind clears the design. All of them reach orbit, before and after.
 
 It moves the ascents by 0.6 km at most. The 21 flights come out at 1.94 and 2.02 %, the 23 and 21 open ones at 3.0 and 3.1 % and at 1.8 and 1.9 %. These figures come after the opening and are not proof; the exam is that of `4ffb14d2`.
 
 **What stays open.**
 
-- In the reference winds the first stage's gravity turn sinks 10 to 19 km below its calm path, so it stages in thick air. The own guidance closes its loop there and the design does not. It is the next work on this flight.
+- A design meets air it was not searched in only in dispersed flights (Monte Carlo). Of 12 draws (seed 7, runs 1 to 12, 5 t to a drone ship, calm, flown to T+230 s) main lost 3 and this version 1; on 5 more of main's and 2 more of this version's the nose turned by more than 60°. The own guidance lost none and turned on 1. The path of the design's gravity turn is not steered back when the air differs. It is the next work on this flight.
 - In the second stage's burn the model stays 100 to 170 m/s short of the flights until the cut-off. The published thrust and specific impulse are kept.
 - Light payloads are read from 23 open flights and proven by no closed one.
