@@ -1093,7 +1093,7 @@
     "legs": true,
     "length": 42,
     "name": "First stage (9× Merlin 1D)",
-    "propellantMass": 410900
+    "propellantMass": 409583
    },
    {
     "accentColor": "#222",
@@ -1114,7 +1114,7 @@
     "ignitionDelay": 8,
     "length": 15,
     "name": "Second stage (Merlin Vacuum)",
-    "propellantMass": 107500,
+    "propellantMass": 105664,
     "restartable": true,
     "sepDelay": 3
    }
@@ -1176,7 +1176,7 @@
       "id": "side",
       "length": 42,
       "name": "Side boosters",
-      "propellantMass": 410900,
+      "propellantMass": 408989,
       "sepDelay": 2
      }
     ],
@@ -1197,7 +1197,7 @@
     "legs": true,
     "length": 42,
     "name": "Center core",
-    "propellantMass": 410900,
+    "propellantMass": 408989,
     "throttleWithBoosters": 0.55
    },
    {
@@ -1219,7 +1219,7 @@
     "ignitionDelay": 8,
     "length": 15,
     "name": "Second stage (Merlin Vacuum)",
-    "propellantMass": 107500,
+    "propellantMass": 105664,
     "restartable": true,
     "sepDelay": 3
    }

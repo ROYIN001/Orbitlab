@@ -72,14 +72,14 @@ type ThrottleRow = { kg: number; points: Points };
 /**
  * The throttle a first stage flies, [s from lift-off, share of its thrust], where its flights show it, for a `light` payload and a `heavy` one (kg) and
  * between them for one between. Falcon 9's is worked out from the speed on the overlay: the thrust the vehicle's published masses need at each second to gain
- * what 42 flights gain. All of them fly the published full thrust, then about three quarters of it through the speed of sound, 94.5 % after it, and 96.5 % from
- * T+110 s. The payload moves only the bucket: it comes later, and is shorter, the heavier the payload is. The overlay's speed is read as 3 s late (S20-LV §18).
+ * what 42 flights gain. All of them fly the published full thrust, then about three quarters of it through the speed of sound, 93.5 % after it, and 95.5 % from
+ * T+110 s (94.5 and 96.5 % on the heavier second stage flown until 2026-12-29). The payload moves only the bucket: it comes later, and is shorter, the heavier the payload is. The overlay's speed is read as 3 s late (S20-LV §18).
  */
 export const BOOST_THROTTLE: Readonly<Record<string, { light: ThrottleRow; heavy: ThrottleRow; returning: Points }>> = {
   falcon9: {
-    light: { kg: 5e3, points: [[45, 1], [47.5, 0.74], [59, 0.74], [62.5, 0.945], [100, 0.95], [110, 0.965]] },
-    heavy: { kg: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.75], [60, 0.945], [100, 0.95], [110, 0.965]] },
-    returning: [[46, 1], [48.5, 0.74], [55.5, 0.75], [60, 0.945], [100, 0.95], [110, 0.965]],
+    light: { kg: 5e3, points: [[45, 1], [47.5, 0.74], [59, 0.74], [62.5, 0.935], [100, 0.94], [110, 0.955]] },
+    heavy: { kg: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.75], [60, 0.935], [100, 0.94], [110, 0.955]] },
+    returning: [[46, 1], [48.5, 0.74], [55.5, 0.75], [60, 0.935], [100, 0.94], [110, 0.955]],
   },
 };
 /** The throttle points for a payload of `kg`; `returns`: the booster flies back to land. */

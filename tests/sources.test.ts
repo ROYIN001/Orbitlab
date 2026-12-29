@@ -88,7 +88,7 @@ function partsOf(ids: readonly string[]): Part[] {
 }
 
 /** SI per unit, for the units the rows use. */
-const UNITS: Record<string, number> = { N: 1, kN: 1000, tf: 9806.65, lbf: 4.4482216152605, kg: 1, m: 1, mm: 0.001, s: 1, '%': 0.01 };
+const UNITS: Record<string, number> = { N: 1, kN: 1000, tf: 9806.65, lbf: 4.4482216152605, lb: 0.45359237, kg: 1, m: 1, mm: 0.001, s: 1, '%': 0.01 };
 
 /** Works out `3784 + 257` or `5600 * (343 / 311)`: numbers, + − * / and brackets, nothing else. */
 function arithmetic(text: string): number {
@@ -299,8 +299,8 @@ describe('KPI-20: the parts of the whole catalogue that cite nothing for some or
   /** Sources in words, without an address: read by hand on 2026-12-28, each says where its figures come from. */
   const IN_WORDS: Record<string, readonly string[]> = {
     engines: ['rutherford-vac', 'srba3', 'rd107-8d74ps', 'rd108-8d75ps', 'rd107-8d74k', 'rd108-8d75k', 'rd0109', 'f1', 'j2'],
-    stages: ['blokI-rd0124', 'core'],
-    strapons: ['side'],
+    stages: ['blokI-rd0124'],
+    strapons: [],
     fairings: ['soyuz21a', 'soyuz21a-crew', 'soyuz21b', 'electron'],
   };
 
