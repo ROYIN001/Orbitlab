@@ -226,6 +226,19 @@ A missing local time on a Sun-synchronous orbit is 22:30, marked.
 
 **Printed, not bounded:** the rows with the default packing apart from those with their own; main's rule on the same table; and, for every satellite that publishes both, the published ratio of the end of life to the beginning against the rule's. GOES-R's own is 0.92 to 0.93, where the rule has 0.80 of the peak power, and 0.88 with the voltage of §3.2.
 
+### 4.6 The first examination's result, and a second set
+
+**Result, 2026-12-29.** Two readers, a third seat for the 6 of 888 cells that differed, the tables committed (`cc8ace71`), then one run of the grader (`tests/fixtures/satellites/array-exam/verdict.md`): **outside class C.** All 19 counted satellites: mean +23.6 %, 11 within ±20 %, the largest +136.5 %, root mean square 54.3 % (main's rule on the same table: +84.4 % and 112.7 %). The ten read as triple-junction: +48.4 %, 4 within ±20 %. B4 failed (mean packing 0.849). B5 not tested. This stands, the page says it, and nothing is adjusted to it.
+
+**Seen after the grade, so no evidence of anything:** seven of those ten had no published cell type and got it, with 28 %, from their launch year alone. The grader prints the three whose type is published apart: −6.3 % and 10.2 %. In the designer nobody guesses: the cells' efficiency is a number the student types, and it shows its source.
+
+**So one more examination, of the same rule, on a narrower question:** how far off is the array's power when the cells are known? Written here before anything is collected:
+
+- The rule is the code of `8ba5850b`, unchanged. If it changes, both sets are spent.
+- **Admission.** An Earth satellite (eccentricity up to 0.1) launched in any year, in neither set and not seen before (§4.2, step 0), whose sources print: the array's area, as §4.3 reads one; an array power whose own quote names the array, generator, wings or panels and says beginning or end of life; the cells' number of junctions, model or material, or their efficiency; and the orbit. Every satellite found that meets it goes in, none is dropped for its figures, and the collectors neither compute a power from an area nor see this brief. Those looked at and refused are listed with the reason.
+- **Reading.** §4.3 and §4.2's seats and order, with two lines stricter: a cell type is only ever published, "by year" is left out as E5; a stage counts only if the quote itself says it, else E1.
+- **Bounds.** B1 to B4 and the counts of §4.5 as they stand. Passed: class C where the cells are known, said beside the first result, which stays on the page. Failed or not tested: outside class C, and the page prints both. There is no third set.
+
 ## 5. The templates
 
 Each is the satellite as flown. A figure is published, worked out from published ones (the source text says how), or an estimate with its label. Where the published figures do not give an array or battery load that the rule closes, the load is what is estimated, never the array. Sources with their quotes: `phase5-satellite/sources/` in the project's folder, 915 quotes checked by script against the saved texts.
