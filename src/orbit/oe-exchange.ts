@@ -174,9 +174,9 @@ export async function exchange(p: Request): Promise<Reply> {
       { station: 'N/A', within_m: r.within, radius_m: r.radius, screened: 'loaded catalogue' }) };
   let events: Fields[];
   if (p.action === 'near') {
-    events = p.result.list.map(({ other, approach: a }) => ({ ...identification(el), other: other.el.name || '',
+    events = p.result.list.map(({ other, approach: a, along }) => ({ ...identification(el), other: other.el.name || '',
       other_norad: other.el.satnum, other_group: other.source, other_elements_utc: elements(other.el),
-      closest_utc: utc(a.tca), miss_distance_m: a.miss, relative_speed_m_s: a.speed }));
+      closest_utc: utc(a.tca), miss_distance_m: a.miss, relative_speed_m_s: a.speed, flies_along: along }));
   } else if (p.action === 'over') {
     events = p.result.list.map(f => ({ ...identification(f.object.el), ...pass(f.pass), off_nadir_deg: deg(f.offNadir),
       ground_range_m: f.groundRange, daylight: f.daylight, solar_time_h: f.solarTime, northbound: f.northbound,

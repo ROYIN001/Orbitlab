@@ -74,9 +74,9 @@ export const TRACK3: readonly unknown[] = [
       th: 'ยานโซยุซมีมนุษย์ ที่ T+60 วินาที ใกล้ช่วงความดันพลวัตสูงสุด ผู้อำนวยการการบินสั่งยกเลิกการปล่อย หอหนีภัยดึงส่วนหัวออกจากจรวด แคปซูลกลับสู่โลกหลุดออกและลงด้วยร่มชูชีพ บินจนลูกเรือถึงพื้น แล้วอ่านค่าตัวประกอบภาระ (g) สูงสุดที่ลูกเรือได้รับระหว่างการหนีภัยแล้วพิมพ์คำตอบ',
     },
     debrief: {
-      en: 'The escape trades a moment of high load for distance from an exploding rocket: the tower\'s motor accelerates the head section at well over 10 g for about a second. Near max-Q the air helps and hurts at once — it brakes the head section quickly, and it makes the separation violent.',
-      ru: 'Спасение платит кратковременной большой перегрузкой за расстояние от взрывающейся ракеты: двигатель САС разгоняет головной блок с перегрузкой свыше 10 единиц около секунды. Вблизи максимального напора воздух и помогает, и мешает — быстро тормозит головной блок и делает отделение жёстким.',
-      th: 'การหนีภัยแลกภาระสูงชั่วครู่กับระยะห่างจากจรวดที่อาจระเบิด มอเตอร์ของหอหนีภัยเร่งส่วนหัวด้วยภาระมากกว่า 10 g ราวหนึ่งวินาที ใกล้ max-Q อากาศทั้งช่วยและเป็นอุปสรรค คือหน่วงส่วนหัวลงอย่างรวดเร็ว และทำให้การแยกตัวรุนแรง',
+      en: 'The escape trades a moment of high load for distance from an exploding rocket: the tower\'s motor accelerates the head section at well over 10 g for a second or two. Near max-Q the air helps and hurts at once — it brakes the head section quickly, and it makes the separation violent.',
+      ru: 'Спасение платит кратковременной большой перегрузкой за расстояние от взрывающейся ракеты: двигатель САС разгоняет головной блок с перегрузкой свыше 10 единиц одну-две секунды. Вблизи максимального напора воздух и помогает, и мешает — быстро тормозит головной блок и делает отделение жёстким.',
+      th: 'การหนีภัยแลกภาระสูงชั่วครู่กับระยะห่างจากจรวดที่อาจระเบิด มอเตอร์ของหอหนีภัยเร่งส่วนหัวด้วยภาระมากกว่า 10 g ราวหนึ่งถึงสองวินาที ใกล้ max-Q อากาศทั้งช่วยและเป็นอุปสรรค คือหน่วงส่วนหัวลงอย่างรวดเร็ว และทำให้การแยกตัวรุนแรง',
     },
     mission: missionDoc({
       vehicleId: 'soyuz21a', siteId: 'baikonur', satelliteId: 'crew', payloadMass: 7150, orbitId: 'iss',
@@ -86,7 +86,7 @@ export const TRACK3: readonly unknown[] = [
     locked: ['setup.vehicle', 'setup.site', 'setup.satellite', 'setup.payloadMass', 'setup.orbit', 'setup.failure', 'setup.dynamics.model'],
     endEvent: 'evt.abortCrewSafe',
     criteria: [
-      { id: 'crew', kind: 'hook', hook: 'crewSafe', label: { en: 'The crew lands safely', ru: 'Экипаж благополучно приземлился', th: 'ลูกเรือลงถึงพื้นอย่างปลอดภัย' } },
+      { id: 'crew', kind: 'hook', hook: 'crewSafe', label: { en: 'The crew comes down', ru: 'Экипаж приземлился', th: 'ลูกเรือลงถึงพื้น' } },
       {
         id: 'peak', kind: 'answer', measure: 'abort.maxG', tolPct: 10, unit: 'g',
         prompt: { en: 'Peak load factor on the crew (g)', ru: 'Максимальная перегрузка экипажа (ед.)', th: 'ตัวประกอบภาระสูงสุดที่ลูกเรือได้รับ (g)' },
@@ -95,7 +95,7 @@ export const TRACK3: readonly unknown[] = [
     hints: [
       { en: 'The load factor n is the specific force the crew feels, in units of g.', ru: 'Перегрузка n — удельная сила, которую ощущает экипаж, в единицах g.', th: 'ตัวประกอบภาระ n คือแรงจำเพาะที่ลูกเรือรู้สึก มีหน่วยเป็น g' },
       { en: 'The telemetry panel\'s load-factor chart shows it: look at the first seconds after the abort. Once the crew is down, the narration under the picture names the peak too.', ru: 'Его показывает график перегрузки на панели телеметрии: смотрите первые секунды после команды. После приземления пик называет и подпись под изображением.', th: 'กราฟตัวประกอบภาระในแผงโทรมาตรแสดงค่านี้ ดูช่วงวินาทีแรกหลังคำสั่งยกเลิก และเมื่อลูกเรือถึงพื้นแล้ว คำบรรยายใต้ภาพจะบอกค่าสูงสุดด้วย' },
-      { en: 'The tower\'s main motor burns for under a second; expect a peak between 10 and 18 g.', ru: 'Основной двигатель САС работает меньше секунды; ожидайте пик от 10 до 18 единиц.', th: 'มอเตอร์หลักของหอหนีภัยทำงานไม่ถึงหนึ่งวินาที คาดว่าค่าสูงสุดอยู่ระหว่าง 10 ถึง 18 g' },
+      { en: 'The tower\'s main motor burns for about a second and a half; expect a peak between 10 and 18 g.', ru: 'Основной двигатель САС работает около полутора секунд; ожидайте пик от 10 до 18 единиц.', th: 'มอเตอร์หลักของหอหนีภัยทำงานราวหนึ่งวินาทีครึ่ง คาดว่าค่าสูงสุดอยู่ระหว่าง 10 ถึง 18 g' },
     ],
   },
 ];

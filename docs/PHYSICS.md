@@ -784,10 +784,13 @@ ascent where q is small and α large.
   rate read backwards in all three units from lift-off: the vehicle breaks up at T+12.6 s, FDIR or
   not — three sensors wrong the same way outvote nothing.
 - **Ariane 501, 4 June 1996**: both inertial reference systems shut down on the same software
-  exception at H0+36.7 s and the on-board computer flew their diagnostic words. On Ariane 6 (the
-  fleet's nearest vehicle), all three IMUs failing at T+36.7 s: without the FDIR the nozzles go to
-  their stops and the vehicle breaks up at T+38.9 s (the real one at H0+39 s); with it, the loop is
-  opened and the vehicle — aerodynamically unstable — breaks up at T+41.4 s.
+  exception and the on-board computer flew their diagnostic words. The inquiry board counts from H0,
+  the main engine's ignition: the exception at H0+36.7 s, "approx. 30 seconds after lift-off", and
+  the break-up at about H0+39 s, 3.7 to 4 km up. A flight here counts from lift-off, so all three
+  IMUs of Ariane 6 (the fleet's nearest vehicle) fail at T+30 s: without the FDIR the nozzles go to
+  their stops and the vehicle breaks up at T+33.0 s, 4.65 km up; with it, the loop is opened and
+  the vehicle — aerodynamically unstable — breaks up at T+34.5 s, 5.1 km up. Until 29 December 2026
+  the preset struck at T+36.7 s, 6.7 s too late, and the vehicle broke up 6.6 km up.
 - **Vega VV17, 17 November 2020**: two cables of the AVUM's nozzle actuators swapped at
   integration. The AVUM+ nozzle wired backwards from stage 4: at its burn the stage tumbles (up
   to 168° off its attitude), and the orbit is 242 × 500 km instead of 500 × 500 km. The gimbal
@@ -3083,6 +3086,18 @@ at the model's 7.2 m/s its 5 min 13 s would need an apogee near 2 km; the model'
 3.0 m across since this pass (it was as wide as the 4.11 m fairing), climbs to 1.7 km. Its tower
 is still the Soyuz-T system that T-10-1 flew, chosen for its 14–17 g; today's ДУ САС 855М is
 KTRV's 45–73 tf for about 4 s, which the model does not yet fly.
+
+**The load on the crew** (`src/physics/crew-limits.ts`). At the landing the flight says which published
+limit the crew's loads kept within. It is the upper +Gx limit for a seated crew of NASA-STD-3001
+Volume 2, Revision F (14 July 2026), Table 6.5-1: for a crew that is not deconditioned (186 m/s² for
+0.5 s, 157 for 5 s, 73.5 for 300 s) and for an emergency (373 m/s² for 0.5 s, 86.3 for 120 s, 73.5 for
+300 s, 49 for 1 200 s), its points joined by straight lines on logarithmic scales as its Figure 6.5-2
+draws them. For each level the longest unbroken time at or above it is held against the time allowed.
+The whole load is taken as +Gx, the way the couches face it in the escape and in the entry; peaks under
+half a second are outside the standard. In calm air the pad fire and the aborts at T+20 to 160 s keep
+within the limit for a normal flight (up to 17.7 g, for under two seconds); those from T+300 s on pass it
+and keep within the emergency's (17 to 20 g for seconds, in the entry). It is a limit for a designer: it
+does not say that a crew is hurt or unhurt, and the event used to say "the crew is safe" at every landing.
 
 Limits: the fairing motors, the control motor, the fins' effect and the aerodynamics are
 estimates; the descent module flies a ballistic entry after every abort; the rocket left behind

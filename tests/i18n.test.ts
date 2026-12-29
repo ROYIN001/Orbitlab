@@ -230,6 +230,7 @@ const DYNAMIC_FAMILIES: ReadonlyArray<{ pattern: RegExp; from: string }> = [
   { pattern: /^ctl\.camera\.[a-zA-Z]+$/, from: 'ui/dialogs.ts: t(`ctl.camera.${mode}`)' },
   { pattern: /^cam\.phase\.[a-zA-Z]+$/, from: 'ui/dialogs.ts: t(`cam.phase.${phase}`)' },
   { pattern: /^orbit\.class\.[a-z]+$/, from: 'ui/panel.ts: t(`orbit.class.${cls}`)' },
+  { pattern: /^abort\.load\.(nominal|emergency|over)$/, from: 'ui/names.ts localizeEventParams and ui/watch.ts: `abort.load.${crewLoad}`' },
   { pattern: /^setup\.fail\.[a-zA-Z]+$/, from: 'ui/panel.ts: t(`setup.fail.${m}`)' },
   { pattern: /^tel\.range\.[a-zA-Z]+$/, from: 'ui/telemetry.ts: t(`tel.range.${mode}`)' },
   { pattern: /^tel\.burn\.[a-zA-Z]+$/, from: 'ui/telemetry.ts: t(`tel.burn.${b.kind}`)' },

@@ -1463,10 +1463,12 @@ export class RealSky {
       if (running) status.textContent = t('conj.running', { p: Math.round(run.progress * 100) });
       else if (run.state === 'stopped') status.textContent = t('conj.stopped');
       else {
-        const list = run.result ?? [];
+        // a craft docked to it, or one that shares its orbit, is beside it all the time: named apart, not counted
+        const list = (run.result ?? []).filter((c) => !c.along), beside = (run.result ?? []).filter((c) => c.along);
         const km = num(run.inputs!.within / 1000);
         status.textContent = list.length ? t('conj.found', { n: num(list.length), km, from: `${dayName(run.startedAt!)} ${clockTime(run.startedAt!)}` }) : t('conj.none', { km });
         if (list.length) results.append(this.approachList(o, list, engineer));
+        if (beside.length) results.append(this.besideNote(beside));
       }
       box.append(...provenance(run, this.screeningInputs(o), status, results));
     }
@@ -1544,6 +1546,14 @@ export class RealSky {
     const words = { miss: num(Math.hypot(plane.miss.x, plane.miss.y), 0), s1: num(plane.sigma[0], 0), s2: num(plane.sigma[1], 0), r: num(plane.radius, 1) };
     fig.append(holder, el('figcaption', 'pg-note', `${t('conj.planeNote', words)}${shown ? ` ${t('conj.planeShown')}` : ''}`));
     return fig;
+  }
+
+  /** The objects that fly together with the satellite (`fliesAlong`), each once, with the nearest their element sets bring them. */
+  private besideNote(list: Conjunction[]): HTMLElement {
+    const nearest = new Map<number, Conjunction>();
+    for (const c of list) if (!nearest.has(c.other.el.satnum)) nearest.set(c.other.el.satnum, c); // the list is nearest first
+    const names = [...nearest.values()].map((c) => `${c.other.el.name ?? t('sky.unnamed')} (${num(c.approach.miss / 1000, 2)} ${t('u.km')})`);
+    return el('p', 'pg-note pg-conj-along', t('conj.along', { names: names.join(', ') }));
   }
 
   private approachList(self: SkyObject, list: Conjunction[], engineer: boolean): HTMLElement {

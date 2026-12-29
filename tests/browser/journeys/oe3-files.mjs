@@ -88,7 +88,11 @@ export default async function files(t) {
         await page.locator('.pg-over-list li').first().waitFor();
         await page.locator('.pg-conj > summary').click();
         await page.locator('.pg-conj > button.watch-btn').click();
-        await page.locator('.pg-conj .pg-result .pg-conj-list li').first().waitFor({ timeout: 60_000 });
+        // the companion shares the station's orbit: named as flying with it, not listed as an approach
+        const along = page.locator('.pg-conj .pg-result .pg-conj-along');
+        await along.waitFor({ timeout: 60_000 });
+        t.check((await along.textContent()).includes('COMPANION'), 'the companion is not named as flying along');
+        t.check(!(await page.locator('.pg-conj .pg-conj-list').allTextContents()).join().includes('COMPANION'), 'the companion is listed as an approach');
         await trigger.click();
         for (const [option, column] of [['over', 'off_nadir_deg'], ['near', 'miss_distance_m']]) {
           await field('kind').selectOption(option);
@@ -96,6 +100,7 @@ export default async function files(t) {
           await field('include').check();
           const events = (await download(page, save)).buffer.toString();
           t.check(events.includes(column) && events.includes('COMPANION'), 'missing ' + option);
+          if (option === 'near') t.check(/,flies_along\r?\n/.test(events) && /COMPANION.*,true\r?\n/.test(events), 'near: the companion is not marked as flying along');
         }
       }
       app.checkErrors();

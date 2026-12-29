@@ -632,7 +632,10 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
   against the satellite picked, for 24 hours, 3 or 7 days from the moment on screen: each pass
   nearer than the limit you choose, when, how near, and an estimated probability of collision
   from both element sets' estimated error and the size you give the pair. Engineer adds the miss
-  split radial, along-track and cross-track, the relative speed and each set's uncertainty. It is
+  split radial, along-track and cross-track, the relative speed and each set's uncertainty. An
+  object that flies together with the satellite, such as a craft docked to a station or a second
+  satellite in the same slot, is named under the list and not counted: its element set is fitted
+  apart from the satellite's, and the kilometres between the two are the sets' error. It is
   what CelesTrak's SOCRATES does with the same data, and it shows traffic, not collisions: the
   page recalls that Iridium 33 and Cosmos 2251 were 152nd on the list the day they collided. The
   screening runs off the page's own thread, so a whole catalogue read from a file (some 30 000
@@ -1616,7 +1619,10 @@ high aborts, a drogue and then the 1 000 m² main parachute, the heat shield dro
 soft-landing motors a metre above the ground. The flight follows the crew — the telemetry,
 the g-load and the camera are theirs — while the rocket left behind falls or breaks up. The
 flight ends with the crew on the ground ("Crew landed after an abort"); the event log gives
-where and the highest g they took. The details and how the three historical aborts compare are
+where, the highest g they took, and which of NASA's published limits for a crew that load kept
+within, by how long it lasted: the one for a normal flight, the one for an emergency, or neither.
+The app does not work out injuries, and does not say whether the module came down on land or in
+the sea. The details and how the three historical aborts compare are
 in [PHYSICS.md §8.3](PHYSICS.md).
 
 ## 7. The flexible vehicle (Engineer mode)
@@ -1846,7 +1852,9 @@ thrust 1 %, specific impulse 0.3 %, propellant loaded 0.5 %, dry mass 0.5 % (eac
 per strap-on group), air density 5 %, a steady wind of 5 m/s per horizontal axis added to the
 mission's (with a new phase of its gusts), and — when the mission flies the inertial navigation
 (§13) — a fresh realisation of its IMU's errors. Draws are normal, clipped at 3σ. The mission is
-planned on the nominal vehicle; the dispersed one flies.
+planned on the nominal vehicle; the dispersed one flies. These 1σ are round figures assumed alike
+for every rocket, not a maker's data, so the share of runs that are lost is not the real rocket's
+failure rate.
 
 **Running.** *Start* spreads the runs over the computer's cores (all but one, at most 16); a
 six-DOF run takes about a minute (longer for a mission that coasts to a higher orbit), so 200

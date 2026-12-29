@@ -279,13 +279,20 @@ describe('accidents re-created (roadmap G08)', () => {
     const p = CONTROL_FAULT_PRESETS[key];
     return flyTo(new Simulation(mission(p.vehicleId, { faults: [...p.faults], fdir }), { headless: true }), until);
   };
-  it('Ariane 501: every IMU fails at T+36.7 s and the vehicle breaks up about two seconds later, FDIR or not', () => {
+  it('Ariane 501: every IMU fails 30 s after lift-off (H0+36.7 s) and the vehicle breaks up seconds later at about 4 km, FDIR or not', () => {
     for (const fdir of [false, true]) {
       const sim = fly('ariane501', fdir, 60);
       const breakup = sim.events.find((e) => e.key === 'evt.aeroBreakup');
       expect(breakup, `fdir ${fdir}`).toBeDefined();
-      expect(breakup!.t).toBeGreaterThan(37.5);
-      expect(breakup!.t).toBeLessThan(43);
+      expect(breakup!.t).toBeGreaterThan(30.8);
+      expect(breakup!.t).toBeLessThan(36.3);
+      // as it was flown, with nothing to vote the units out: the inquiry board has it breaking up at H0+39 s
+      // (T+32.3 s), 3.7 to 4 km up; the bound, 20 % outside that, was set before the run. With the FDIR, which
+      // opens the loop and which Ariane 501 had nothing like, it lasts 1.5 s longer and climbs to 5.1 km.
+      if (!fdir) {
+        expect(sim.state.altitude / 1e3).toBeGreaterThan(3.7 * 0.8);
+        expect(sim.state.altitude / 1e3).toBeLessThan(4 * 1.2);
+      }
       expect(sim.events.some((e) => e.key === 'evt.fdirImuLost')).toBe(fdir);
     }
   }, 60000);

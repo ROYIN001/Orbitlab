@@ -13,6 +13,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { FEATURED_WATCH_MISSION, WATCH_MISSIONS, daylightLaunchTime, isHistorical, localSolarHour, watchMissionById, watchMissionSettings } from '../src/ui/watch-missions';
+import { windowsFrom } from '../src/config/launch-windows';
 import { validateConfigInput } from '../src/config/validation';
 import { vehicleById } from '../src/data/vehicles';
 import { siteById } from '../src/data/sites';
@@ -79,6 +80,16 @@ describe('viewer missions', () => {
     const nightAtCape = new Date('2026-09-22T06:00:00Z');
     const t = daylightLaunchTime(orbitById('leo'), 'cape', nightAtCape);
     expect(localSolarHour(t, siteById('cape').longitude)).toBeCloseTo(10, 0);
+  });
+
+  it('launches the Sun-synchronous Electron on its own plane also in the minutes after a window', () => {
+    const { orbit, siteId } = watchMissionSettings('electronSso', new Date('2026-12-29T00:00:00Z')), site = siteById(siteId);
+    const [first, second] = windowsFrom(orbit, site, new Date('2026-12-29T00:00:00Z'), 2).map((w) => w.time.getTime());
+    // the window's own minute and the five after it: the next day's window, to the second (it was 4.4 minutes early, 1.1° off the plane)
+    for (let minutes = 0; minutes <= 5; minutes++) {
+      const t = daylightLaunchTime(orbit, siteId, new Date(first + minutes * 60e3)).getTime();
+      expect(Math.min(Math.abs(t - first), Math.abs(t - second)) / 1000, `${minutes} min`).toBeLessThan(1);
+    }
   });
 
   it('are each flown by exactly one of tests/watch-missions-flights-*.test.ts', () => {

@@ -35,7 +35,7 @@
  * stay responsive and stop it, and src/orbit/screening-job.ts runs it in a
  * worker. tests/conjunction.test.ts.
  */
-import { v3 } from '../physics/vec3';
+import { norm, sub, v3 } from '../physics/vec3';
 import { closeApproaches, collisionProbability, rtnAxes, rtnToFrame, type Approach, type Ephemeris, type Mat3, type Probability } from './conjunction';
 import { skyFacts, type SkyObject } from './real-sky';
 import { radiusBand, timeFilter } from './screening-filter';
@@ -97,8 +97,48 @@ export interface Conjunction {
   approach: Approach;
   /** each set's estimated uncertainty at the closest approach (R04) */
   sigma: { self: Sigma; other: Sigma };
-  /** the estimated probability of collision for a pair of that combined radius; null where the model does not apply (AF-8) */
+  /**
+   * the estimated probability of collision for a pair of that combined radius; null where the model does not apply:
+   * the two do not move relative to each other (AF-8), or they fly together
+   */
   probability: Probability | null;
+  /** the two fly together (`fliesAlong`): a craft docked to a station, or two sharing an orbit or a slot */
+  along: boolean;
+}
+
+/**
+ * How far apart, as seen from the Earth's centre, two objects that fly
+ * together stay over a whole revolution, degrees: the width of a
+ * geostationary slot, ±0.1° (ITU-R S.484-3). On the catalogues of 26
+ * September and 28 December 2026 the pairs that do fly together (craft docked
+ * to the ISS and Tiangong, TerraSAR-X and TanDEM-X, Himawari-8 and -9,
+ * Thaicom 6 and 8) keep within 0.12°; the closest of the others, two of one
+ * constellation drifting past each other, reach 0.40°.
+ */
+export const ALONG_ANGLE = 0.2;
+
+/** Above this relative speed, m/s, no pair keeps within `ALONG_ANGLE`: about twice what that takes in the lowest orbit. */
+const ALONG_SPEED = 120;
+/** Samples of the revolution about an approach. */
+const ALONG_STEPS = 16;
+
+/**
+ * Whether two objects fly together about an approach: they stay within
+ * `ALONG_ANGLE` of each other over the whole revolution round it. A craft
+ * docked to a station has an element set of its own, fitted apart from the
+ * station's, and the two sets part by kilometres: every revolution then has
+ * an "approach" that is only the sets' error. The probability's model, a
+ * short straight pass, does not hold for such a pair either.
+ */
+export function fliesAlong(a: Ephemeris, b: Ephemeris, approach: Approach, period: number): boolean {
+  if (approach.speed > ALONG_SPEED) return false;
+  const limit = 2 * Math.sin((ALONG_ANGLE / 2) * (Math.PI / 180));
+  for (let k = 0; k <= ALONG_STEPS; k++) {
+    const jd = approach.tca + ((k / ALONG_STEPS - 0.5) * period) / 86400;
+    const p = a(jd), q = b(jd);
+    if (!p || !q || norm(sub(q.r, p.r)) > limit * norm(p.r)) return false;
+  }
+  return true;
 }
 
 /**
@@ -120,7 +160,7 @@ export function cachedEphemeris(o: SkyObject): Ephemeris {
 }
 
 /**
- * One pair's approaches in the window, with their estimated probabilities;
+ * One pair's approaches in the window, with their estimated probabilities, and whether the two fly together;
  * `selfEph` and `step` shared across a screening. With `windows` (Julian
  * dates, from the time filter) only those stretches are searched; [] searches
  * nothing.
@@ -129,10 +169,14 @@ export function screenPair(self: SkyObject, other: SkyObject, jd0: number, jd1: 
   selfEph: Ephemeris = ephemerisOf(self), step = Math.min(300, skyFacts(self).period / 20, skyFacts(other).period / 20),
   windows?: ReadonlyArray<readonly [number, number]> | null): Conjunction[] {
   if (windows && windows.length === 0) return [];
-  return closeApproaches(selfEph, ephemerisOf(other), jd0, jd1, within, step, windows ?? undefined).map((approach) => {
+  const otherEph = ephemerisOf(other);
+  const found = closeApproaches(selfEph, otherEph, jd0, jd1, within, step, windows ?? undefined);
+  // one revolution together is enough for the pair: the two sets drift apart over the window, the craft do not
+  const period = skyFacts(self).period, along = found.some((approach) => fliesAlong(selfEph, otherEph, approach, period));
+  return found.map((approach) => {
     const sa = uncertaintyAt(self, approach.tca).sigma, sb = uncertaintyAt(other, approach.tca).sigma;
-    const probability = collisionProbability(approach.a, rtnToFrame(diag(sa), rtnAxes(approach.a)), approach.b, rtnToFrame(diag(sb), rtnAxes(approach.b)), radius);
-    return { other, approach, sigma: { self: sa, other: sb }, probability };
+    const probability = along ? null : collisionProbability(approach.a, rtnToFrame(diag(sa), rtnAxes(approach.a)), approach.b, rtnToFrame(diag(sb), rtnAxes(approach.b)), radius);
+    return { other, approach, sigma: { self: sa, other: sb }, probability, along };
   });
 }
 

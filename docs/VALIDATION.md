@@ -3190,6 +3190,19 @@ cross-track at Engineer), the relative speed, and an estimated probability of co
   normal axes, the normal along the angular momentum of the *inertial* orbit (CCSDS 508.0-B-1).
 - **The uncertainty** in the page is R04's estimate for each element set, and the combined radius
   is the user's. The result is labelled as an estimate.
+- **Objects that fly together** (`fliesAlong`, 29 December 2026). A craft docked to a station has an
+  element set of its own, and on the bundled snapshot the sets of the five ships at the ISS and the two at
+  Tiangong are up to 0.4 days older than the stations'. The screening then listed 35 and 54 approaches
+  within 10 km in three days, with probabilities up to about 10⁻⁴, for craft that were bolted on. A pair
+  that keeps within 0.2° of each other, seen from the Earth's centre, over the whole revolution about any
+  of its approaches is now marked as flying together: it is named apart, and gets no probability, because
+  the short straight pass of the two-dimensional model does not happen. 0.2° is the width of a
+  geostationary slot, ±0.1° (ITU-R S.484-3). Measured before the limit was set, over seven days from three
+  clocks on the catalogues of 26 September and 28 December, every satellite of five groups as the primary:
+  the docked craft, TerraSAR-X with TanDEM-X, Himawari-8 with -9, Thaicom 6 with 8 and CYGNSS 1 with 5
+  reach 0.006° to 0.121°, and the nearest of all other pairs, SkySat-C8 with -C10, 0.399°. The relative
+  speed alone does not part them: 27 m/s for a docked craft late in the window, 10 m/s for WorldView-3
+  passing Pléiades Neo 3.
 
 `tests/conjunction.test.ts` holds it to:
 
@@ -5494,6 +5507,12 @@ Another 1,049 of the 11,211 keep their level, a caution for a payload at 90 % of
 
 Taken again, each with its reason beside it: the four rows of the two vehicles in `tests/d01-fleet-fingerprint.test.ts` and two in `tests/heavy/sixdof-fingerprint.test.ts` (both with the new vehicle's own row), whose hashes hold the readout; Angara-A5's two
 in `tests/flex-golden-harness.ts`, which carry 300 kg and so fly to the higher first orbit; and `tests/fixtures/i18n/eo-i18n-1.json` (eleven new texts and four reworded in each language).
+
+### Phase 5's fix set (2026-12-29)
+
+`tests/fixtures/i18n/eo-i18n-1.json` was taken again: seven new texts and five reworded in each language, listed in its own
+`_recorded` ([S20-phase5](development/plan/S20-phase5.md) §3). No recorded flight moves: the changes touch the time of the Ariane 501
+preset, an event that only an abort raises, the list of close approaches, a note on the Monte Carlo page, and the time at which Watch launches Electron.
 
 ### Angara-A5 on its published figures (2026-12-25)
 

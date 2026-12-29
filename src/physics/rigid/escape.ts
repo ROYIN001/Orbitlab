@@ -31,6 +31,7 @@
  */
 import { atmosphere } from '../atmosphere';
 import { G0, OMEGA_EARTH } from '../constants';
+import { LoadMeter, type CrewLoad } from '../crew-limits';
 import type { FlightEarth } from '../flight-earth';
 import { stagnationHeatFlux } from '../sim/entry-heating';
 import { add, addScaled, clamp, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
@@ -665,6 +666,8 @@ export class EscapeFlight {
   private softAt?: number;
   private readonly events: EscapeEvent[] = [];
   private lastSpecificForce = 0;
+  /** how long the crew was held at each load */
+  private readonly meter = new LoadMeter();
   private quaternionError = 0;
   private alpha = 0;
   private beta = 0;
@@ -1165,10 +1168,14 @@ export class EscapeFlight {
       if (s.joint === 'tethered') this.updateTether();
     }
     if (this.lastSpecificForce > s.maxG) { s.maxG = this.lastSpecificForce; s.maxGT = t; }
+    this.meter.add(t, this.lastSpecificForce);
   }
 
   /** The specific force on the crew now, g. */
   get gLoad(): number { return this.lastSpecificForce; }
+
+  /** Which published limit the loads on the crew have kept within so far. */
+  get crewLoad(): CrewLoad { return this.meter.load; }
 
   /** The flying body as six-DOF telemetry, so the rest of the app can draw and log it like any rigid body. */
   telemetry(): RigidTelemetry {

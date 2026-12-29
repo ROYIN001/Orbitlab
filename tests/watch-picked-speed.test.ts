@@ -92,12 +92,13 @@ function viewer() {
   return { sim, recorder, live, warps, copies, root, view, update, button, flyToTheCard };
 }
 
-/** What the end card offers once the flight is over: the crew safe, and a copy of the launch to try. */
+/** What the end card says and offers once the flight is over: the crew down, the limit their load kept within, and a copy of the launch to try. */
 function expectCrewSafeCard(v: ReturnType<typeof viewer>) {
   const end = v.root.querySelector('.watch-end')!;
   expect(end.hidden).toBe(false);
   expect(flightEnding(v.recorder.recordNow(), v.recorder.events)).toBe('crewSafe');
   expect(end.all().find((n) => n.tagName === 'H2')?.textContent).toBe(en['watch.end.crewSafeTitle']);
+  expect(end.all().map((n) => n.textContent)).toContain(en['watch.end.crewLoad'].replace('{load}', en['abort.load.nominal']));
   const copy = end.querySelectorAll('.watch-btn').find((b) => b.textContent === en['watch.end.copy']);
   expect(copy, 'the end card has no "Try this launch yourself"').toBeDefined();
   copy!.click();

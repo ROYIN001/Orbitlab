@@ -18,7 +18,7 @@ import { getLang } from '../i18n';
 import { orbitById } from '../data/orbits';
 import { siteById } from '../data/sites';
 import { DEFAULT_FAILURE } from '../physics/defaults';
-import { launchWindows } from '../physics/mission';
+import { windowsFrom } from '../config/launch-windows';
 import { defaultDynamics } from '../physics/rigid/config';
 import type { FailureConfig, MissionConfig, OrbitSpec, RecoveryPlan } from '../types';
 import type { FlownRecord } from './flown';
@@ -408,7 +408,8 @@ export function daylightLaunchTime(orbit: OrbitSpec, siteId: string, from: Date)
     t.setUTCSeconds(0, 0);
     return t;
   }
-  const windows = launchWindows(orbit, site, start, 45);
+  // each window on its own plane, also when `from` is just past one (config/launch-windows.ts)
+  const windows = windowsFrom(orbit, site, start, 45);
   const day = windows.find((w) => isDaytime(w.time, site.longitude)) ?? windows[0];
   if (!day) throw new Error('No matching launch window was found');
   return new Date(day.time.getTime());

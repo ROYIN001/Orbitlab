@@ -135,6 +135,8 @@ export function localizeEventParams(
   const commandMode = params.mode === 'auto' || params.mode === 'manual' ? localized(`control.mode.${params.mode}`, params.mode) : null;
   // G06: which way out a launch abort took
   const abortMode = params.mode === 'tower' || params.mode === 'fairing' || params.mode === 'separation' ? localized(`abort.mode.${params.mode}`, params.mode) : null;
+  // G06: which limit for a crew an abort's loads kept within
+  const crewLoad = typeof params.crewLoad === 'string' ? localized(`abort.load.${params.crewLoad}`, params.crewLoad) : null;
   // G07: a rendezvous's burn, profile and port are ids
   const burn = typeof params.burn === 'string' ? rendezvousBurnName(params.burn) : null;
   const profile = typeof params.profile === 'string' ? localized(`rv.profile.${params.profile}`, params.profile) : null;
@@ -147,7 +149,7 @@ export function localizeEventParams(
   const fdirReason = params.fdirReason === 'flag' || params.fdirReason === 'vote' ? t(`fault.reason.${params.fdirReason}`) : null;
   if ((stage === null || stage === params.stage)
     && (name === null || name === params.name)
-    && (kind === null || kind === params.kind) && commandMode === null && abortMode === null && envelopeScope === null && testAxis === null
+    && (kind === null || kind === params.kind) && commandMode === null && abortMode === null && crewLoad === null && envelopeScope === null && testAxis === null
     && faultKind === null && fdirReason === null && params.engine === undefined && params.jet === undefined && params.units === undefined
     && burn === null && profile === null && port === null && !hide.length) return params;
   const out = { ...params };
@@ -155,6 +157,7 @@ export function localizeEventParams(
   if (name !== null) out.name = name;
   if (kind !== null) out.kind = kind;
   if (abortMode !== null) out.mode = abortMode;
+  if (crewLoad !== null) out.crewLoad = crewLoad;
   if (burn !== null) out.burn = burn;
   if (profile !== null) out.profile = profile;
   if (port !== null) out.port = port;

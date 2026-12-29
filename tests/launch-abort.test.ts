@@ -99,7 +99,7 @@ describe('a fire on the pad (Soyuz T-10-1)', () => {
     expect(abort?.params?.mode, log(sim)).toBe('tower');
     expect(abort!.t).toBeCloseTo(-5, 6);
     // the sequence, in order
-    const order = ['evt.escapeBurnout', 'evt.escapeFins', 'evt.escapeCapsule', 'evt.escapeMainLow', 'evt.escapeHeatShield', 'evt.escapeSoftLanding', 'evt.escapeLanded', 'evt.abortCrewSafe'];
+    const order = ['evt.escapeBurnout', 'evt.escapeFins', 'evt.escapeCapsule', 'evt.escapeMainLow', 'evt.escapeHeatShield', 'evt.escapeSoftLanding', 'evt.escapeLanded', 'evt.crewLoad', 'evt.abortCrewSafe'];
     const at = order.map((k) => keys(sim).indexOf(k));
     expect(at.every((i) => i >= 0), log(sim)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -114,6 +114,8 @@ describe('a fire on the pad (Soyuz T-10-1)', () => {
     expect(peak.maxG).toBeGreaterThan(13);
     expect(peak.maxG).toBeLessThan(17);
     expect(peak.maxGT).toBeLessThan(-5 + 2.5);
+    // for under two seconds: inside the limit for a crew on a normal flight (tests/crew-limits.test.ts)
+    expect(sim.events.find((e) => e.key === 'evt.crewLoad')).toMatchObject({ severity: 'info', params: { crewLoad: 'nominal' } });
     expect(apogee).toBeGreaterThan(1200);
     expect(apogee).toBeLessThan(2200);
     expect(sim.state.downrange).toBeGreaterThan(110); // the design requirement: 110 m aside
