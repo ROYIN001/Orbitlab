@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { collisionProbability, rtnAxes, rtnToFrame, type Approach, type Mat3 } from '../src/orbit/conjunction';
-import { NEAR_PASS, passOdds } from '../src/orbit/pass-odds';
+import { NEAR_PASS, passOdds, SLOWEST } from '../src/orbit/pass-odds';
 import type { Sigma } from '../src/orbit/uncertainty';
 import { v3 } from '../src/physics/vec3';
 
@@ -38,9 +38,14 @@ describe('the odds of a near pass', () => {
     expect(passOdds(crossing(miss), both(s), 10)!.near).toBeCloseTo(sum / (2 * Math.PI * su * sw), 3);
   });
 
-  it('says nothing where the two do not move against each other', () => {
-    const still = crossing(100);
-    expect(passOdds({ ...still, b: { ...still.b, v: still.a.v } }, both(round(500)), 10)).toBeNull();
+  it('says nothing of two that keep each other company, as TerraSAR-X and TanDEM-X do', () => {
+    const beside = (speed: number): Approach => {
+      const { a, b, ...c } = crossing(200);
+      return { ...c, speed, a, b: { ...b, v: v3(0, 7500, speed) } };
+    };
+    // within 2 km the whole time, where the straight line would give a third or so
+    for (const speed of [0, 0.5, 100, SLOWEST - 1]) expect(passOdds(beside(speed), both({ radial: 300, along: 5000, cross: 300 }), 10), `${speed} m/s`).toBeNull();
+    expect(passOdds(beside(SLOWEST), both(round(500)), 10)!.near).toBeGreaterThan(0.9);
   });
 });
 

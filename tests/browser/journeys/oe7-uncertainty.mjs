@@ -110,7 +110,8 @@ export default async function uncertainty(t) {
       check((await text('.info')).endsWith(first), 'the first sample is not the start');
       const start = await cards();
       check(start.every((m, i) => Math.abs(m / typed[i] - 1) < 2e-3), 'the start is not the typed figures: ' + start + ' against ' + typed);
-      check(last[1] > 3 * start[1], 'the slider did not move the figures: ' + start + ' to ' + last);
+      // how fast it grows is the object's own and changes with the day's data: a day of the growth typed, at the least
+      check(last[1] > start[1] && last[1] > 0.9 * Math.hypot(typed[1], typed[3]), 'the slider did not move the figures: ' + start + ' to ' + last + ' with ' + typed);
       await range.press('ArrowRight');
       check(Date.parse(await text('time')) - Date.parse(first) === 600_000 && await text('.elapsed') === '+00:10:00', 'sample step');
 

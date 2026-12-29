@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import json from './fixtures/gp/iss.json?raw';
-import { DRAG_SHARE, EPOCH_NAVIGATION, GROWTH, dragDisplacement, epochSigma, growthAt, uncertaintyAt } from '../src/orbit/uncertainty';
+import { alongPerDay, DRAG_SHARE, EPOCH_NAVIGATION, GROWTH, dragDisplacement, epochSigma, growthAt, uncertaintyAt } from '../src/orbit/uncertainty';
 import { readElementFile } from '../src/orbit/omm';
 import { skyFacts, skyObjects } from '../src/orbit/real-sky';
 import { DEG } from '../src/physics/constants';
@@ -42,12 +42,15 @@ describe('the growth with age (S20 Phase 5, docs/development/reports/S20-P5-unce
 
   it('adds, as squares, the usual growth of a low orbit in all three directions, either side of the epoch', () => {
     expect(GROWTH.low).toEqual({ radial: 38, along: 120, cross: 38 });
-    const u0 = uncertaintyAt(iss, epoch), u2 = uncertaintyAt(iss, epoch + 2), ub = uncertaintyAt(iss, epoch - 2);
+    // without drag, which adds to it (below)
+    const [calm] = skyObjects([{ ...iss.el, bstar: 0 }], 'stations');
+    const u0 = uncertaintyAt(calm, epoch), u2 = uncertaintyAt(calm, epoch + 2), ub = uncertaintyAt(calm, epoch - 2);
     expect(u0.sigma.radial).toBeCloseTo(107, 3);
     expect(u0.sigma.along).toBeCloseTo(308, 3);
     expect(u0.sigma.cross).toBeCloseTo(169, 3);
     expect(u0.total).toBeCloseTo(Math.hypot(107, 308, 169), 3);
     expect(u2.sigma.radial).toBeCloseTo(Math.hypot(107, 2 * 38), 2);
+    expect(u2.sigma.along).toBeCloseTo(Math.hypot(308, 2 * 120), 2);
     expect(u2.sigma.cross).toBeCloseTo(Math.hypot(169, 2 * 38), 2);
     expect(ub.sigma.radial).toBeCloseTo(u2.sigma.radial, 3);
     expect(u2.age).toBeCloseTo(2, 9);
@@ -80,8 +83,27 @@ describe('the growth with age (S20 Phase 5, docs/development/reports/S20-P5-unce
       const u = uncertaintyAt({ ...o, scatter: [3, 3, 3] }, epoch + 3);
       expect(u.sigma).toEqual({ ...at, along: expect.closeTo(at.along + 3 * 1500, 2) });
       expect(u.growth).toBe('elsewhere');
+      expect(alongPerDay({ ...o, scatter: [3, 3, 3] })).toBe(1500);
     }
     expect(uncertaintyAt(iss, epoch + 3).growth).toBe('usual');
+  });
+
+  it('gives a tool that takes one growth a day the first day\'s, with the object\'s own factor', () => {
+    expect(alongPerDay(iss)).toBe(growthAt(iss, 1)!.along);
+    const own = { ...iss, scatter: [1, 2, 1] as const }, at = (d: number) => uncertaintyAt(own, epoch + d).sigma.along;
+    expect(alongPerDay(own)).toBe(2 * growthAt(iss, 1)!.along);
+    expect(Math.hypot(at(0), alongPerDay(own)) / at(1)).toBeCloseTo(1, 6);
+  });
+
+  it('puts an object that comes down as wrong in height as its drag along the track says', () => {
+    // 260 km up: its height is lost at a rate that is 4/3 of the arc over the angle flown
+    const [low] = skyObjects([{ ...iss.el, noKozai: 16.05 * 2 * Math.PI / 1440, bstar: 1e-3 }], 'imported');
+    for (const d of [1, 3, 7]) {
+      const drag = 0.23 * dragDisplacement(low, d), angle = low.sat.no_unkozai * d * 1440;
+      expect(growthAt(low, d)!.radial).toBeCloseTo(Math.hypot(38 * d, 4 * drag / (3 * angle)), 6);
+      expect(growthAt(low, d)!.radial).toBeGreaterThan(2 * 38 * d);
+    }
+    expect(growthAt(iss, 0)!.radial).toBe(0);
   });
 
   it('never says more than not knowing where on its orbit it is', () => {

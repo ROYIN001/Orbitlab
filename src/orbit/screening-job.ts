@@ -8,6 +8,7 @@
  * index. Where no module worker is to be had, the same runs here, a few
  * objects at a time between frames.
  */
+import { passOdds, type PassOdds } from './pass-odds';
 import { screenInSlices, type Conjunction } from './screening';
 import { skyObjects, type SkyObject } from './real-sky';
 import type { ElementSet } from './tle';
@@ -23,8 +24,10 @@ export interface ScreeningRequest {
   radius: number;
 }
 
-/** A conjunction as it crosses from the worker: the other object by its index in the request. */
-export type ScreenedConjunction = Omit<Conjunction, 'other'> & { index: number };
+/** An approach with what it is worth, for the pair's combined radius as the screening was given it; null where the two do not pass each other. */
+export type RatedConjunction = Conjunction & { odds: PassOdds | null };
+/** One as it crosses from the worker: the other object by its index in the request. */
+export type ScreenedConjunction = Omit<RatedConjunction, 'other'> & { index: number };
 
 export type ScreeningReply =
   | { type: 'progress'; fraction: number }
@@ -38,14 +41,14 @@ export async function screenSets(req: ScreeningRequest, onProgress: (fraction: n
   [self, ...others].forEach((o, k) => { const f = req.scatter[k]; if (f) o.scatter = f; });
   const index = new Map<SkyObject, number>(others.map((o, k) => [o, k]));
   const list = await screenInSlices(self, others, req.jd0, req.jd1, req.within, req.radius, onProgress, yieldTo);
-  return list && list.map(({ other, ...c }) => ({ ...c, index: index.get(other)! }));
+  return list && list.map(({ other, ...c }) => ({ ...c, index: index.get(other)!, odds: c.probability && passOdds(c.approach, c.sigma, req.radius) }));
 }
 
 /** Screen `self` against `others` in a worker; resolves with the approaches, their others as objects again. */
 export function runScreeningJob(self: SkyObject, others: readonly SkyObject[], jd0: number, jd1: number, within: number, radius: number,
-  signal: AbortSignal, onProgress: (fraction: number) => void): Promise<Conjunction[]> {
+  signal: AbortSignal, onProgress: (fraction: number) => void): Promise<RatedConjunction[]> {
   const req: ScreeningRequest = { self: self.el, others: others.map((o) => o.el), scatter: [self, ...others].map((o) => o.scatter ?? null), jd0, jd1, within, radius };
-  const back = (list: ScreenedConjunction[]): Conjunction[] => list.map(({ index, ...c }) => ({ ...c, other: others[index] }));
+  const back = (list: ScreenedConjunction[]): RatedConjunction[] => list.map(({ index, ...c }) => ({ ...c, other: others[index] }));
   return new Promise((resolve, reject) => {
     let worker: Worker | null = null;
     try { worker = new Worker(new URL('./screening.worker.ts', import.meta.url), { type: 'module' }); } catch { worker = null; }

@@ -12,9 +12,10 @@
  * compare each object's sets. Only the factors are written. CelesTrak is not
  * asked for anything.
  *
- * Without a token, with too few builds, or when GitHub cannot be read, the
- * file already there stays and the run goes on, with a warning; the app gives
- * an object without a factor the usual growth.
+ * Without a token, with too few builds or factors (`FEWEST_FACTORS`), or when
+ * GitHub cannot be read, the file already there stays and the run goes on,
+ * with a warning; the app gives an object without a factor, or with one of
+ * other months, the usual growth. tests/verification/refresh-scatter.test.mjs.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -22,10 +23,15 @@ import { createServer } from 'vite';
 import { readZipEntry } from './zip-entry.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const FILE = 'data/satellites.json', OUT = new URL('../public/data/set-scatter.json', import.meta.url);
+/** The snapshots' folder: the repo's own, or another for the test. */
+const DATA = process.env.SCATTER_DATA ?? `${root}public/data`;
+const FILE = 'data/satellites.json', OUT = `${DATA}/set-scatter.json`;
 /** Builds looked back over (the comparison wants 30 days of sets), at most one in five hours, and the fewest that say anything. */
 const DAYS = 34, APART = 5 * 3600e3, FEWEST = 20;
 const repo = process.env.GITHUB_REPOSITORY ?? 'ROYIN001/Orbitlab';
+
+/** A warning on the run's page, on one line whatever the message holds. */
+const warn = (text: string): void => console.log(`::warning::setScatter: ${text.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')}`);
 
 type OmmRecord = Record<string, unknown> & { NORAD_CAT_ID: number; EPOCH: string };
 interface Artifact { id: number; created_at: string; expired: boolean; workflow_run: { head_branch: string; head_repository_id: number; repository_id: number } }
@@ -83,27 +89,30 @@ async function run(): Promise<string> {
       } catch (error) { failed = error instanceof Error ? error.message : String(error); }
     }
   }));
-  const read = got.filter(Boolean).length;
-  if (read < FEWEST) throw new Error(`only ${read} of ${list.length} earlier builds could be read${failed && ` (${failed})`}`);
+  const read = got.filter(Boolean).length, short = `${read} of ${list.length} earlier builds could be read${failed && ` (${failed})`}`;
+  if (read < FEWEST) throw new Error(`only ${short}`);
+  if (read < list.length) warn(`only ${short}`);
   // oldest first: of two sets of one epoch the later build's stands
   for (const sets of got.reverse()) if (sets) add(sets);
-  add(recordsOf(readFileSync(new URL('../public/data/satellites.json', import.meta.url), 'utf8')));
+  add(recordsOf(readFileSync(`${DATA}/satellites.json`, 'utf8')));
 
   const server = await createServer({ root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
   try {
     const { elementsFromRecord } = await server.ssrLoadModule('/src/orbit/omm.ts') as typeof import('../src/orbit/omm.ts');
     const { HISTORY_DAYS, scatterTable } = await server.ssrLoadModule('/src/orbit/set-scatter.ts') as typeof import('../src/orbit/set-scatter.ts');
-    const { validSetScatter } = await server.ssrLoadModule('/src/provider/set-scatter.ts') as typeof import('../src/provider/set-scatter.ts');
+    const { FEWEST_FACTORS, validSetScatter } = await server.ssrLoadModule('/src/provider/set-scatter.ts') as typeof import('../src/provider/set-scatter.ts');
     const epochs = [...histories.values()].flatMap((h) => [...h.keys()]).sort();
     const factors = scatterTable(new Map([...histories].map(([num, h]) => [num, [...h.values()].map((r) => elementsFromRecord(r))])));
+    const count = Object.keys(factors).length;
+    if (count < FEWEST_FACTORS) throw new Error(`factors for only ${count} of ${histories.size} objects`);
     const data = { to: new Date(`${epochs.at(-1)!.slice(0, 19)}Z`).toISOString(), days: HISTORY_DAYS, factors };
-    if (!validSetScatter(data) || !Object.keys(factors).length) throw new Error('the factors do not pass their own check');
+    if (!validSetScatter(data)) throw new Error('the factors do not pass their own check');
     const snapshot = {
       format: 'orbitlab.snapshot', version: 1, dataset: 'setScatter', asOf: data.to, fetched: new Date().toISOString(),
       source: { name: 'Orbitlab, from CelesTrak\'s element sets', url: 'https://celestrak.org/NORAD/elements/' }, data,
     };
     writeFileSync(OUT, `${JSON.stringify(snapshot)}\n`);
-    return `${Object.keys(factors).length} of ${histories.size} objects, from ${epochs.length} element sets in ${read} builds, to ${data.to}`;
+    return `${count} of ${histories.size} objects, from ${epochs.length} element sets in ${read} builds, to ${data.to}`;
   } finally {
     await server.close();
   }
@@ -112,5 +121,5 @@ async function run(): Promise<string> {
 try {
   console.log(`setScatter: ${await run()}`);
 } catch (error) {
-  console.log(`::warning::setScatter: kept the snapshot already in public/data/ (${error instanceof Error ? error.message : String(error)})`);
+  warn(`kept the snapshot already in public/data/ (${error instanceof Error ? error.message : String(error)})`);
 }

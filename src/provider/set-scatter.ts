@@ -19,6 +19,9 @@ export interface SetScatter {
 /** An element set more than this many days from the snapshot's last epoch is not judged by it. */
 export const SCATTER_VALID_DAYS = 45;
 
+/** Fewer factors than this are not a catalogue's (a build whose catalogue came short): the file before them stays. */
+export const FEWEST_FACTORS = 100;
+
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 export function validSetScatter(v: unknown): v is SetScatter {

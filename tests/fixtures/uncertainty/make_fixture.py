@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); TAU = 2 * math.pi; RAD = math
 FIELDS = ('OBJECT_NAME', 'OBJECT_ID', 'EPOCH', 'MEAN_MOTION', 'ECCENTRICITY', 'INCLINATION', 'RA_OF_ASC_NODE', 'ARG_OF_PERICENTER',
           'MEAN_ANOMALY', 'NORAD_CAT_ID', 'ELEMENT_SET_NO', 'REV_AT_EPOCH', 'BSTAR', 'MEAN_MOTION_DOT', 'MEAN_MOTION_DDOT')
 GROWTH = {'low': (38, 120, 38), 'mid': (88, 276, 34), 'high': (220, 1970, 690)}
-DRAG_SHARE, HISTORY, FROM, TO, POINTS, CAP = 0.23, 30, 0.5, 7.5, 8, 25
+DRAG_SHARE, HISTORY, FEWEST, FROM, TO, POINTS, CAP = 0.23, 30, 8, 0.5, 7.5, 8, 25
 
 
 class Set:
@@ -35,8 +35,10 @@ class Set:
         a = s.a * 6378135.0; perigee = a * (1 - s.ecco) - 6378135.0
         g = GROWTH['low' if perigee < 2e6 else 'mid' if perigee < 25e6 else 'high']
         drag = abs(a * s.no_unkozai * t * t * (s.t2cof + t * (s.t3cof + t * (s.t4cof + t * s.t5cof))))
-        d = abs(days)
-        return np.array([g[0] * d, math.hypot(g[1] * d, DRAG_SHARE * drag), g[2] * d])
+        d = abs(days); wrong = DRAG_SHARE * drag
+        # along = 3/4 n (da/dt) t^2 and the height then is (da/dt) t too low, so 4/3 along / (n t)
+        lower = 4 / 3 * wrong / (s.no_unkozai * abs(t))
+        return np.array([math.hypot(g[0] * d, lower), math.hypot(g[1] * d, wrong), g[2] * d])
 
 
 def difference(early, late):
@@ -53,6 +55,7 @@ def factor(sets):
     sets = sorted(sets, key=lambda x: x.t)
     sets = [x for x, after in zip(sets, sets[1:] + [None]) if after is None or after.t - x.t > 1e-6]    # of two of one epoch the later given
     last = sets[-1].t; sets = [x for x in sets if x.t >= last - HISTORY - 1e-9]
+    assert len(sets) - 1 >= FEWEST                      # before the last one
     total, weight, days = np.zeros(3), 0.0, set()
     for i, a in enumerate(sets):
         for b in sets[i + 1:]:

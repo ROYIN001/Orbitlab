@@ -48,10 +48,10 @@ import { apparentElevation, loadStandardMagnitudes, type StandardMagnitudes } fr
 import { compass, placeName, stationPicker, type StationChoice } from './applications-panel';
 import { stationOf } from '../../orbit/applications-setup';
 import { footprintAngle } from '../../orbit/applications';
-import { uncertaintyAt } from '../../orbit/uncertainty';
-import { passOdds } from '../../orbit/pass-odds';
-import { ephemerisOf, type Conjunction } from '../../orbit/screening';
-import { runScreeningJob } from '../../orbit/screening-job';
+import { alongPerDay, uncertaintyAt } from '../../orbit/uncertainty';
+import { ephemerisOf } from '../../orbit/screening';
+import { runScreeningJob, type RatedConjunction } from '../../orbit/screening-job';
+import { SLOWEST } from '../../orbit/pass-odds';
 import { cdmCovariances, cdmProbability, messageStart, parseCdm, type ConjunctionMessage } from '../../orbit/cdm';
 import { encounterPlane, encounterPlaneSvg } from '../../orbit/encounter-plane';
 import { rtnAxes, rtnToFrame, type Mat3 } from '../../orbit/conjunction';
@@ -176,7 +176,7 @@ export class RealSky {
   /** the screening running, to stop it */
   private screeningAbort: AbortController | null = null;
   /** P2.5: the close approach shown in the views and with its encounter plane */
-  private shownApproach: Conjunction | null = null;
+  private shownApproach: RatedConjunction | null = null;
   /** P2.5: the overflight drawn on the map, with its instrument's reach */
   private shownOverflight: Overflight | null = null;
   /** P2.5: the map's lines for what is shown, kept while it stays the same */
@@ -206,7 +206,7 @@ export class RealSky {
       ...(i.from === 'size' ? [`${num(i.mass)} ${t('u.kg')}`, t('result.area', { v: num(i.area, 2) }), `C_D ${num(i.cd, 2)}`] : []),
       epochText(i.epoch), dataText(i.data),
     ]),
-    screening: new ResultSlot<ScreenInputs, Conjunction[]>((i) => [
+    screening: new ResultSlot<ScreenInputs, RatedConjunction[]>((i) => [
       i.name, `< ${num(i.within / 1000)} ${t('u.km')}`, daysText(i.days), t('result.radius', { v: num(i.radius, 1) }), epochText(i.epoch), dataText(i.data),
       ...(i.file ? [t('result.file', { file: i.file.replace(/#\d+$/, '') })] : []),
     ]),
@@ -242,18 +242,22 @@ export class RealSky {
     const token = this.loads.next();
     // P2.5: the Earth's orientation, for placing the satellites over the ground; without it UT1 is taken for UTC
     const eop = this.host.provider().load('earthOrientation').catch(() => null);
-    // S20 Phase 5: how much each object's own sets scattered; without it every object has the usual growth of its error
-    const scatter = this.host.provider().load('setScatter').catch(() => null);
+    // S20 Phase 5: how much each object's own sets scattered; until it is in, and without it, every object has the usual growth of its error
+    void this.host.provider().load('setScatter').then((s) => s.data, () => null).then((table) => {
+      if (!this.loads.isLatest(token)) return;
+      this.scatter = table;
+      for (const list of this.bySource.values()) attachScatter(list, table);
+      if (this.status.state === 'ready') this.host.refreshFacts();
+    });
     loadStandardMagnitudes().then((m) => { this.magnitudes = m; }, () => { this.magnitudes = null; });
     this.asking = new AbortController();
     this.host.provider().load('satellites', this.asking.signal).then(
       async (set) => {
-        const orientation = await eop, own = await scatter;
+        const orientation = await eop;
         if (!this.loads.isLatest(token)) return;
         this.closeTool();
         setEarthOrientation(orientation?.data ?? null);
         this.orientationDate = orientation?.asOf ?? '';
-        this.scatter = own?.data ?? null;
         this.trajectory = undefined;
         this.status = { state: 'ready', set }; this.bySource.clear(); this.stale = true; this.lastGood = null; this.host.refresh(); settled();
       },
@@ -734,7 +738,7 @@ export class RealSky {
       const epoch = dateOf(o.el.jdEpoch + o.el.jdEpochFrac).toISOString();
       return {
         files: tool === 'oe3' ? this.fileInputs(o) : undefined,
-        estimate: (at: number) => uncertaintyAt(o, at).sigma, sets: this.setsOf(o), suns: () => this.suns(),
+        estimate: (at: number) => uncertaintyAt(o, at).sigma, growth: alongPerDay(o), sets: this.setsOf(o), suns: () => this.suns(),
         message: this.cdm?.msg ? messageStart(this.cdm.msg, o.el.satnum) : null,
         remember: (value?: Trajectory) => { if (!cancel.signal.aborted) this.trajectory = value; },
         openFiles: () => this.showTool(o, 'oe3', filesTitle[getLang()]),
@@ -904,11 +908,12 @@ export class RealSky {
     node('line', { x1: x(0), x2: x(0), y1: pad.t, y2: H - pad.b, class: 'pg-unc-epoch' });
     if (age >= d0 && age <= d1) node('line', { x1: x(age), x2: x(age), y1: pad.t, y2: H - pad.b, class: 'pg-unc-now' });
     for (const d of [0, 7, 14]) node('text', { x: x(d), y: H - 6, class: 'pg-unc-tick', 'text-anchor': 'middle' }, num(d));
-    node('text', { x: pad.l - 4, y: y(top / 1.08) + 4, class: 'pg-unc-tick', 'text-anchor': 'end' }, `±${num(top / 1.08, 0)}`);
+    node('text', { x: pad.l - 4, y: y(top / 1.08) + 4, class: 'pg-unc-tick', 'text-anchor': 'end' }, `±${num(top / 1.08, top < 10 ? 1 : 0)}`);
     box.append(svg, el('p', 'pg-unc-axes', t('unc.axes')));
     const [r, along, n] = (o.scatter ?? [1, 1, 1]).map((x) => num(x, x < 1 ? 2 : 1));
-    box.append(el('p', 'pg-note', t('unc.lead')),
-      el('p', 'pg-note', t(GROWTH_KEY[uncertaintyAt(o, epoch).growth], { days: this.scatter?.days ?? 0, r, t: along, n })));
+    const said = estimateWords(o);
+    box.append(el('p', 'pg-note', t(said.lead)), el('p', 'pg-note', t(said.growth, { days: this.scatter?.days ?? 0, r, t: along, n })));
+    if (said.check) box.append(el('p', 'pg-note', t(said.check)));
     const src = el('p', 'pg-note');
     const link = (title: string, url: string) => { const a = el('a', undefined, title); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
     src.append(t('unc.sources'), ' ',
@@ -1048,7 +1053,7 @@ export class RealSky {
         const h = Math.floor(f.solarTime), m = Math.floor((f.solarTime - h) * 60);
         li.append(el('div', 'pg-conj-more', t('over.more', {
           km: num(f.groundRange / 1000, 0), lst: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
-          s: num(uncertaintyAt(f.object, top.jd).timing, 1),
+          s: seconds(uncertaintyAt(f.object, top.jd).timing),
         })));
       }
       ol.append(li);
@@ -1414,7 +1419,7 @@ export class RealSky {
     const gen = slot.start(inputs, from);
     this.shownApproach = null;
     this.host.refreshFacts();
-    let list: Conjunction[] | null = null;
+    let list: RatedConjunction[] | null = null;
     try {
       list = await runScreeningJob(o, this.catalogue().filter((x) => x !== o), from, from + inputs.days, inputs.within, inputs.radius, abort.signal, (f) => {
         if (!slot.report(gen, f)) return;
@@ -1477,14 +1482,14 @@ export class RealSky {
         const list = run.result ?? [];
         const km = num(run.inputs!.within / 1000);
         status.textContent = list.length ? t('conj.found', { n: num(list.length), km, from: `${dayName(run.startedAt!)} ${clockTime(run.startedAt!)}` }) : t('conj.none', { km });
-        if (list.length) results.append(this.approachList(o, list, engineer));
+        if (list.length) results.append(this.approachList(o, list, run.inputs!.radius, engineer));
       }
       box.append(...provenance(run, this.screeningInputs(o), status, results));
     }
     const note = el('p', 'pg-note');
     const link = (title: string, url: string) => { const a = el('a', undefined, title); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
     note.append(t('conj.note'), ' ', link('Kelso, AAS 09-368, 2009', 'https://celestrak.org/publications/AAS/09-368/'), '.');
-    box.append(note, el('p', 'pg-note', t('conj.odds')));
+    box.append(note, el('p', 'pg-note', t('conj.odds')), el('p', 'pg-note', t('conj.oddsRange')));
     if (this.conj.days >= 7) box.append(el('p', 'pg-note', t('conj.week')));
     if (engineer) {
       const cs = el('p', 'pg-note');
@@ -1558,21 +1563,20 @@ export class RealSky {
     return fig;
   }
 
-  private approachList(self: SkyObject, list: Conjunction[], engineer: boolean): HTMLElement {
+  /** The approaches found, with the odds they were given for the pair's `radius`, m, that they were searched with. */
+  private approachList(self: SkyObject, list: RatedConjunction[], radius: number, engineer: boolean): HTMLElement {
     const ol = el('ol', 'pg-conj-list');
     for (const c of list.slice(0, CONJ_LIMIT)) {
-      const a = c.approach;
+      const { approach: a, odds } = c;
       const li = el('li');
       const head = el('div', 'pg-conj-head');
       head.append(el('span', 'pg-sky-name', c.other.el.name ?? t('sky.unnamed')), el('span', 'pg-sky-num', String(c.other.el.satnum)));
       li.append(head);
-      // the odds hold only for objects that pass each other: none where there is no probability
-      const odds = c.probability && passOdds(a, c.sigma, this.conj.radius);
       li.append(el('div', 'pg-conj-main', `${dayName(a.tca)} ${clockTime(a.tca)} · ${num(a.miss / 1000, 2)} ${t('u.km')} · ${t('conj.near', { p: odds ? share(odds.near) : '—' })}`));
       if (odds) {
         const [lo, hi] = odds.collision.map((x) => (tinyPc(x) ? t('conj.pcBelow') : sci(x).replaceAll(' ', '\u00a0')));
         li.append(el('div', 'pg-conj-more', tinyPc(odds.collision[1]) ? t('conj.pcTiny') : t('conj.range', { lo, hi })));
-      }
+      } else li.append(el('div', 'pg-conj-more', t('conj.slow', { v: num(SLOWEST) })));
       if (engineer) {
         const m = (x: number) => `${num(x, 0)} ${t('u.m')}`;
         li.append(el('div', 'pg-conj-more', t('conj.more', {
@@ -1591,7 +1595,7 @@ export class RealSky {
       }));
       if (shown) {
         const diag = (sg: { radial: number; along: number; cross: number }): Mat3 => [[sg.radial ** 2, 0, 0], [0, sg.along ** 2, 0], [0, 0, sg.cross ** 2]];
-        const plane = encounterPlane(a.a, rtnToFrame(diag(c.sigma.self), rtnAxes(a.a)), a.b, rtnToFrame(diag(c.sigma.other), rtnAxes(a.b)), this.conj.radius);
+        const plane = encounterPlane(a.a, rtnToFrame(diag(c.sigma.self), rtnAxes(a.a)), a.b, rtnToFrame(diag(c.sigma.other), rtnAxes(a.b)), radius);
         li.append(this.planeFigure(plane, self.el.name ?? String(self.el.satnum), c.other.el.name ?? String(c.other.el.satnum), true));
       }
       ol.append(li);
@@ -1810,7 +1814,7 @@ export class RealSky {
       const bright = standard !== undefined ? brightest(o, this.place.station, p, standard) : null;
       if (bright) seenText += ` · ${t('pass.bright', { mag: num(bright.magnitude, 1) })}`;
       // R04, Engineer: how early or late the pass may come, from the set's age at that time
-      const seenCell = el('td', undefined, engineer ? `${seenText} · ${t('unc.passTiming', { s: num(uncertaintyAt(o, p.top.jd).timing, 1) })}` : seenText);
+      const seenCell = el('td', undefined, engineer ? `${seenText} · ${t('unc.passTiming', { s: seconds(uncertaintyAt(o, p.top.jd).timing) })}` : seenText);
       seenCell.colSpan = 3;
       seen.classList.toggle('visible', !!p.visible);
       seen.append(seenCell);
@@ -1846,7 +1850,7 @@ export class RealSky {
     }
     if (L.error) {
       const u = uncertaintyAt(o, this.jd);
-      L.error.textContent = t('unc.value', { km: num(u.total / 1000, u.total < 10e3 ? 1 : 0), s: num(u.timing, u.timing < 10 ? 1 : 0) });
+      L.error.textContent = t('unc.value', { km: num(u.total / 1000, u.total < 10e3 ? 1 : 0), s: u.timing < 10 ? seconds(u.timing) : num(u.timing, 0) });
     }
     // A16: no position at this moment: every readout of it says so, not the last one it had
     if (L.state) {
@@ -1972,8 +1976,21 @@ const tinyPc = (log10: number): boolean => log10 < PC_FLOOR;
 /** A chance in per cent, no finer than its estimate allows: ≈ 37 %, ≈ 0.4 %, < 0.1 %, > 99 %. */
 const share = (p: number): string => (p < 0.001 ? `<\u00a0${num(0.1, 1)}\u00a0%` : p > 0.99 ? `>\u00a0${num(99)}\u00a0%` : `≈\u00a0${num(100 * p, p < 0.0095 ? 1 : 0)}\u00a0%`);
 
-/** Which words say where the growth of the error comes from. */
-const GROWTH_KEY = { own: 'unc.growth.own', usual: 'unc.growth.usual', elsewhere: 'unc.growth.elsewhere' } as const;
+/** How early or late, s, to a tenth: never 0.0, which would say no error at all. */
+const seconds = (s: number): string => (s < 0.05 ? `<\u00a0${num(0.1, 1)}` : num(s, 1));
+
+/** Which words say where the estimate of an object's error comes from: at the epoch, its growth, and how it did when it was checked on orbits of that kind. */
+export function estimateWords(o: SkyObject): { lead: string; growth: string; check: string | null } {
+  const { from, growth } = uncertaintyAt(o, o.el.jdEpoch + o.el.jdEpochFrac), navigation = from === 'navigation';
+  const lead = navigation ? 'unc.lead.navigation' : 'unc.lead';
+  // BeiDou's inclined satellites at 36 000 km are the one kind above 25 000 km that was compared
+  if (growth === 'elsewhere') {
+    const f = skyFacts(o), inclined = o.sat.ecco < 0.1 && f.perigeeAlt >= 25000e3 && f.inclination > Math.PI / 6;
+    return { lead, growth: inclined ? 'unc.growth.inclined' : 'unc.growth.elsewhere', check: null };
+  }
+  const check = navigation ? 'unc.check.navigation' : / DEB\b/.test(o.el.name ?? '') ? 'unc.check.debris' : growth === 'own' ? 'unc.check.low' : null;
+  return { lead, growth: growth === 'own' ? 'unc.growth.own' : 'unc.growth.usual', check };
+}
 
 const dateOf = (jd: number): Date => new Date((jd - 2440587.5) * 86400e3);
 /** A pass's time on the device's clock: 19:42:05. */

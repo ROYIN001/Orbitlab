@@ -610,8 +610,9 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
 - **Position error (estimate)** says how far off the satellite may be: an element set does not
   carry its own accuracy, so the page estimates it from the kind of orbit, the set's age and how far
   the object's own sets of the last 30 days scattered. **How far off it may be** draws the band
-  widening with that age, says how the estimate was made and how it did against real orbits, and
-  names the studies. At the Engineer level each pass gives its timing uncertainty.
+  widening with that age, says how the estimate was made and how it did against real orbits for that
+  kind of object (low satellites, debris, navigation satellites; for others it says that none was
+  checked), and names the studies. At the Engineer level each pass gives its timing uncertainty.
 - **Position uncertainty**, at the Engineer level, carries that uncertainty along the satellite's
   orbit instead of estimating it from the set's age. Choose where the starting values come from:
   **Typed values** (radial, along-track and cross-track sigmas in metres, and how fast the
@@ -633,9 +634,10 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
   against the satellite picked, for 24 hours, 3 or 7 days from the moment on screen: each pass
   nearer than the limit you choose, when, how near, and, from both element sets' estimated error,
   the chance that they pass within 2 km. Under it stands the probability of a collision for the size
-  you give the pair, as a range: what it is if the estimated error is half or twice as large. For
-  one approach it often changes a hundredfold from one day to another, so a small figure does not
-  mean safe. Engineer adds the miss
+  you give the pair, as a range: the lowest and the highest it gets if the estimated error is
+  anything from half to twice as large. Worked out 7 days and again 3 days ahead, it often differs
+  a hundredfold for the same approach, so a small figure does not mean safe. Two objects that meet
+  more slowly than 500 m/s get no odds: the estimate does not hold for them. Engineer adds the miss
   split radial, along-track and cross-track, the relative speed and each set's uncertainty. It is
   what CelesTrak's SOCRATES does with the same data, and it shows traffic, not collisions: the
   page recalls that Iridium 33 and Cosmos 2251 were 152nd on the list the day they collided. The

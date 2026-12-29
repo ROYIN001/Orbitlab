@@ -6,7 +6,7 @@ import { localText } from '../../lessons/text';
 import { button, el } from '../orbit/dom';
 import './classroom.css';
 
-const DATASETS = ['space-weather', 'satellites', 'earth-orientation'] as const;
+const DATASETS = ['space-weather', 'satellites', 'earth-orientation', 'set-scatter'] as const;
 
 export class ClassroomPanel {
   readonly root = el('section', 'classroom-panel');

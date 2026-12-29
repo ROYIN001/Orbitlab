@@ -14,8 +14,9 @@
  * counts as five standard deviations at most; a short history is drawn
  * towards 1.
  *
- * Frozen before it was judged, once, on satellites with precise orbits
- * (docs/development/reports/S20-P5-uncertainty.md). DOM-free;
+ * The rule was fixed before it was judged, once, on satellites with precise
+ * orbits; the report lists what differs here from the program that was judged
+ * (docs/development/reports/S20-P5-uncertainty.md §4). DOM-free;
  * tests/set-scatter.test.ts.
  */
 import { skyObjects, type SkyObject } from './real-sky';
@@ -26,7 +27,7 @@ import { growthAt, measured } from './uncertainty';
 /** Days of history looked at, and the ages of the differences taken from it. */
 export const HISTORY_DAYS = 30;
 const FROM = 0.5, TO = 7.5;
-/** The fewest sets in those days, and the days the whole history must span. */
+/** The fewest sets in those days before the last one. */
 const MIN_SETS = 8;
 /** Points of the revolution round the later epoch at which the two are compared. */
 const POINTS = 8;
@@ -62,13 +63,14 @@ function apart(early: SkyObject, late: SkyObject, days: number): [number, number
  * The factors on the growth of the error from an object's own sets up to its
  * last one; null where the history is too short to say (less than
  * `HISTORY_DAYS` from the first set to the last, or fewer than eight sets in
- * the last `HISTORY_DAYS`), and for an orbit on which no growth was measured.
+ * the `HISTORY_DAYS` before the last), and for an orbit whose growth was not
+ * judged. After a gap in the sets the factors may rest on a week or two.
  */
 export function ownScatter(sets: readonly ElementSet[]): [number, number, number] | null {
   const all = inOrder(sets), last = all.at(-1);
   if (!last || epochOf(last) - epochOf(all[0]) < HISTORY_DAYS) return null;
   const used = all.filter((e) => epochOf(e) >= epochOf(last) - HISTORY_DAYS - 1e-9);
-  if (used.length < MIN_SETS) return null;
+  if (used.length <= MIN_SETS) return null;
   const o = used.map((e) => skyObjects([e], 'imported')[0]), t = used.map(epochOf);
   if (!o.every(measured)) return null;
   const sum = [0, 0, 0], days = new Set<number>();

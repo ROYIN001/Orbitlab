@@ -207,6 +207,7 @@ npm run validate:science # record regression results and published-reference com
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck, then a static site in dist/
 npm run snapshots  # refresh the bundled data snapshots in public/data/ (needs the network)
+npm run scatter    # then how much each object's element sets scattered (needs GITHUB_TOKEN)
 ```
 
 Requires Node.js 22 (the version CI and the deploy use; Vite 8 needs 20.19+ or 22.12+) and a
@@ -640,7 +641,7 @@ public/lessons/ the placement test's vehicle photographs, the lesson packs and a
                 design lesson
 src/mcp.ts      WebMCP tools
 public/data/    bundled data snapshots, each dated
-scripts/        snapshot refresh (npm run snapshots)
+scripts/        snapshot refresh (npm run snapshots, npm run scatter)
 tests/          vitest suites (unit tests and full missions to orbit)
 tests/browser/  browser journeys on the production build (Playwright)
 ```

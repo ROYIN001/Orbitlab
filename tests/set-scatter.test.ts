@@ -12,8 +12,9 @@ import { elementsFromRecord } from '../src/orbit/omm';
 import { attachScatter, skyObjects } from '../src/orbit/real-sky';
 import { HISTORY_DAYS, ownScatter, scatterTable } from '../src/orbit/set-scatter';
 import { growthAt, uncertaintyAt } from '../src/orbit/uncertainty';
+import { passOdds } from '../src/orbit/pass-odds';
 import { screenSets } from '../src/orbit/screening-job';
-import { validSetScatter } from '../src/provider/set-scatter';
+import { FEWEST_FACTORS, validSetScatter } from '../src/provider/set-scatter';
 import type { ElementSet } from '../src/orbit/tle';
 
 type Id = keyof typeof expected;
@@ -46,12 +47,14 @@ describe('an object\'s own scatter, against Python', () => {
     expect(ownScatter([...sets].reverse().concat(sets.slice(0, 5)))).toEqual(ownScatter(sets));
   });
 
-  it('says nothing of a history shorter than its 30 days, or of fewer than eight sets', () => {
+  it('says nothing of a history shorter than its 30 days, or of fewer than eight sets before the last', () => {
     const sets = setsOf(58016), last = epoch(sets.at(-1)!);
     expect(HISTORY_DAYS).toBe(30);
     expect(ownScatter([])).toBeNull();
     expect(ownScatter(sets.filter((e) => epoch(e) > last - 29))).toBeNull();
-    expect(ownScatter([...sets.slice(0, 1), ...sets.slice(-6)])).toBeNull();
+    // the first is more than 30 days before the last
+    expect(ownScatter([...sets.slice(0, 1), ...sets.slice(-8)])).toBeNull();
+    expect(ownScatter([...sets.slice(0, 1), ...sets.slice(-9)])).not.toBeNull();
   });
 
   it('is drawn towards 1 when few differences can be made', () => {
@@ -105,6 +108,10 @@ describe('the table of factors', () => {
     expect(plain.length).toBeGreaterThan(0);
     expect(own[0].sigma.self).toEqual(plain[0].sigma.self);
     expect(own[0].sigma.other.along).toBeGreaterThan(plain[0].sigma.other.along);
+    // rated there, with the radius it was asked for: a page that asks for another size does not change the rows it has
+    for (const c of own) expect(c.odds).toEqual(passOdds(c.approach, c.sigma, 10));
+    const near = own.reduce((a, b) => (b.approach.miss < a.approach.miss ? b : a));
+    expect(near.odds!.collision[1]).toBeLessThan(passOdds(near.approach, near.sigma, 20)!.collision[1]);
   });
 });
 
@@ -112,7 +119,7 @@ describe('the dataset', () => {
   it('bundled: passes its check', () => {
     expect(bundled.dataset).toBe('setScatter');
     expect(validSetScatter(bundled.data)).toBe(true);
-    expect(Object.keys(bundled.data.factors).length).toBeGreaterThan(1000);
+    expect(Object.keys(bundled.data.factors).length).toBeGreaterThanOrEqual(FEWEST_FACTORS);
   });
 
   it('refuses what is not one', () => {

@@ -25,6 +25,8 @@ type Reading = {
   teme: import('../../../astro/base/frames').State | null;
   /** The app's estimate by orbit class at a Julian date: one standard deviation, m. */
   estimate: (jd: number) => { radial: number; along: number; cross: number };
+  /** The growth of its along-track part over the set's first day, m. */
+  growth: number;
   /** The object's element sets: several when a history was read from a file. */
   sets: UncertaintyRequest['el'][];
   /** What the conjunction message open in Sky says of this object, or null where none is open. */
@@ -100,10 +102,10 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   fromTyped.append(old);
   const epochOf = (s: Reading['elements']) => s.jdEpoch + s.jdEpochFrac;
   function defaults() {
-    const e = reading.estimate(epochOf(reading.elements)), day = reading.estimate(epochOf(reading.elements) + 1);
+    const e = reading.estimate(epochOf(reading.elements));
     old.hidden = Math.abs(reading.jd - epochOf(reading.elements)) < 2;
     [e.radial, e.along, e.cross].forEach((m, i) => { sigma[i].input.value = String(Math.round(m)); });
-    growth.input.value = String(Math.round(Math.sqrt(day.along ** 2 - e.along ** 2)));
+    growth.input.value = String(Math.round(reading.growth));
   }
   defaults();
 

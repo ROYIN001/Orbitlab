@@ -152,7 +152,8 @@ jobs:
           path: tests/browser/artifacts/verification
       - run: npm run snapshots
       # S20 Phase 5: how much each object's element sets scattered, out of this workflow's earlier builds
-      # (without them the committed factors stand: never a reason to stop a publish)
+      # (without them the committed factors stand, which serve element sets of up to 45 days from theirs and no others:
+      # never a reason to stop a publish)
       - run: npm run scatter
         timeout-minutes: 5
         continue-on-error: true
