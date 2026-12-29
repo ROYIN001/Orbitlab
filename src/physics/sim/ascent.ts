@@ -5,7 +5,7 @@
 import { MU_EARTH, R_EARTH, RAD } from '../constants';
 import { dot, norm, type Vec3 } from '../vec3';
 import type { OrbitalElements } from '../orbital';
-import { orbitResiduals, apsisTolerance, ORBIT_INSERTION_FLOOR } from '../mission';
+import { orbitResiduals, apsisTolerance, insertionFloor, ORBIT_INSERTION_FLOOR } from '../mission';
 import { CAPSULE_SEPARATION_DELAY } from './abort';
 import type { Simulation } from '../simulation';
 import { ASCENT_MIN_PERIAPSIS, FAIRING_Q_LIMIT, SINGLE_SHOT_CUTOFF_BAND } from './constants';
@@ -454,7 +454,7 @@ export class AscentMonitor {
       });
     };
     // G07: a flight to the station hands over to the rendezvous at the cut-off
-    if (this.sim.rendezvous.enabled && el.periapsisAlt >= ORBIT_INSERTION_FLOOR - 3e3) {
+    if (this.sim.rendezvous.enabled && el.periapsisAlt >= insertionFloor(this.sim.plan) - 3e3) {
       insertion();
       this.sim.rendezvous.onInsertion();
       return;
@@ -465,7 +465,7 @@ export class AscentMonitor {
     // its periapsis inside the air has already said `evt.lowPerigee`; calling
     // that a parking orbit too is how a decaying 107 km arc came to be
     // announced as an insertion.
-    if (el.periapsisAlt >= ORBIT_INSERTION_FLOOR - 3e3) insertion();
+    if (el.periapsisAlt >= insertionFloor(this.sim.plan) - 3e3) insertion();
     // The mission may already be over. A direct insertion that meets the
     // acceptance band at cut-off has nothing left to do, and the plan it was
     // given before liftoff must not be flown anyway: Falcon 9 to the ISS inserts

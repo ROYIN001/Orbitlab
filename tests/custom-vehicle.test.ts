@@ -18,7 +18,7 @@ import { DEFAULT_FAILURE } from '../src/physics/defaults';
 import { defaultDynamics, supportsRigid } from '../src/physics/rigid/config';
 import { orbitById } from '../src/data/orbits';
 import { satelliteById } from '../src/data/satellites';
-import { VEHICLES, isCatalogueVehicle, missionVehicle, vehicleById, vehicleDataId } from '../src/data/vehicles';
+import { VEHICLES, isCatalogueVehicle, missionVehicle, openTopVehicle, vehicleById, vehicleDataId } from '../src/data/vehicles';
 import { assertVehicleSpec, vehicleSpecProblems } from '../src/config/vehicle-spec';
 import { validateConfigInput, type ConfigInput } from '../src/config/validation';
 import { getRigidVehicleGeometry } from '../src/physics/rigid/vehicle-data';
@@ -58,7 +58,10 @@ describe('custom vehicles (S02): identical flights', () => {
     flush();
     for (let i = 0; i < 200; i++) { session.advance(2, 1e9); flush(); }
     const inWorker = (core as unknown as { sim: Simulation }).sim;
-    expect(inWorker.vehicleSpec).toEqual(renamed);
+    // what flies is the copy under its payload's own fairing rule (`openTopVehicle`), as on this side of the transport
+    const { satelliteId } = mission('falcon9', 'pointMass', renamed);
+    expect(inWorker.vehicleSpec).toEqual(openTopVehicle(renamed, satelliteById(satelliteId)));
+    expect({ ...inWorker.vehicleSpec, fairing: renamed.fairing }).toEqual(renamed);
     expect(session.sim.vehicleSpec.name).toBe('My first rocket');
     const mirrored = session.recorder.frames.map(({ vehicleName: _, ...frame }) => structuredClone(frame));
     expect(mirrored.length).toBeGreaterThan(50);

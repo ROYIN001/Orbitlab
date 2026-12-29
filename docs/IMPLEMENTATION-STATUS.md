@@ -514,7 +514,7 @@ Phase 3, the rocket builder (the Build section), on the same branch. No built-in
 
 | Item | |
 |---|---|
-| D01 parts catalogue | done: `src/data/parts.ts`, 55 engines, 49 stage bodies, 14 strap-on bodies and 18 fairings, from which the 22 vehicles are assembled, with interstages derived for the drawing and, for the builder, each engine's mass with its sources (none for the four whose mass is unpublished). The fleet it emits equals the literal one value for value and key for key (main's F11 included), and 27 point-mass and 21 six-DOF flights hash as they did before it ([VALIDATION.md](VALIDATION.md) §8) |
+| D01 parts catalogue | done: `src/data/parts.ts`, 55 engines, 49 stage bodies, 14 strap-on bodies and 18 fairings, from which the 22 vehicles are assembled, with interstages derived for the drawing and, for the builder, each engine's mass with its sources (none for the four whose mass is unpublished). For the parts of Soyuz-2.1a and 2.1b, Angara-A5, Falcon 9 and Electron the other numbers (engine counts apart) each have a row in `src/design/part-sources.json`: the document and page, or marked as an estimate or as a placeholder the model never uses (LV-1); for the rest a test holds the list of parts that still cite nothing. The fleet it emits equals the literal one value for value and key for key (main's F11 included), and 27 point-mass and 21 six-DOF flights hash as they did before it ([VALIDATION.md](VALIDATION.md) §8) |
 | D02 remix a real rocket | done, at Explore: stretch or shrink a stage's propellant (50–200 %), swap or re-count its engines for engines of the same propellant, add or take off strap-on groups, fit another fairing. Unchanged, a remix is the real rocket and flies as it does; a swap moves the dry mass by the engines' published masses exactly; a stretch moves the Δv as the rocket equation does; 630 random lists of edits give a valid vehicle or a refusal with its reason ([VALIDATION.md](VALIDATION.md) §8) |
 | D03 parts builder | done, at Explore: up to six stages from catalogue bodies or bodies of one's own, engines, strap-ons, a fairing; the design's warnings in plain words; payload ratings computed by flying it; save, export, import; **Fly it**, point-mass by default, six-DOF experimental. Every catalogue vehicle rebuilds from its own parts exactly; each warning is shown on constructed cases, "will not lift off" agrees with the flight in 85 flights, and no catalogue vehicle fails; computed ratings fell within 25 % of seven of eight published ones, Vega-C's LEO 31 % high (24 % since it carries the masses of its manual) ([VALIDATION.md](VALIDATION.md) §8). The Engineer level still lists designing from parts there as to come, with a link to Explore |
 | D04 test facilities | done, at Engineer: a test stand that fires any engine with the flights' own engine model, in a vacuum, at sea level or at a site's height; a wind tunnel of the six-DOF flight's aerodynamic tables over Mach and angle of attack; a flight readiness review. Thrust, Isp, impulse and the transients are held to the data and to closed forms, 20 published burn times fall within 10 %, the tunnel's zero-angle drag is the point-mass flight's, and the review gives the Launch panel's own verdict on 36 catalogue rows ([VALIDATION.md](VALIDATION.md) §8) |
@@ -821,8 +821,8 @@ end at a gate; PROGRESS's register holds each package's state.
 - D01's fingerprints (29 point-mass flights, 22 six-DOF) are exact hashes of floating-point
   flights: a Node or V8 upgrade could change them with no change to the code, as it could the older
   six-DOF goldens.
-- The physics has been compared with flight data for twelve of the 22 vehicles: Falcon 9
-  against webcast telemetry of five flights, the others against published timelines
+- The physics has been compared with flight data for thirteen of the 22 vehicles: Falcon 9
+  against webcast telemetry of five flights on its own guidance and, on the ascent Launch searches for, of 65 more of 2023 to 2026, the others against published timelines
   ([VALIDATION.md](VALIDATION.md)). No disagreement pointed at the equations. As a result,
   Falcon 9's first stage flies its published masses; its six-DOF pitch programme, fitted to the flights in
   September, was retired on 2026-12-24 ([VALIDATION.md](VALIDATION.md) §2). Among what is left and recorded:
@@ -836,8 +836,9 @@ end at a gate; PROGRESS's register holds each package's state.
     their operator's jettison rule.
   - Angara-A5 takes 5.1 t (5.0 t in six-DOF) to the high transfer orbit its 5.2 t is quoted for, 2.7 t (2.6 t) to geostationary orbit for the published 2.8, and
     23.7 t to 200 km without an upper stage where 24.5 and 24 are published ([VALIDATION.md](VALIDATION.md) §4, F17 and F20). It has not flown without one.
+  - Soyuz-2.1b's Fregat burns twice as long as two launch kits plan (F22).
 
-  Long March 2D, 3B/E and 5, Vulcan, Soyuz-2.1b and Starship are not compared; see
+  Long March 2D, 3B/E and 5, Vulcan and Starship are not compared; see
   "Assumptions and limitations" in [PHYSICS.md](PHYSICS.md). The three historical vehicles are
   flown on their own missions and set beside the orbits those reached
   ([SIXDOF-VEHICLE-DATA.md](SIXDOF-VEHICLE-DATA.md)).

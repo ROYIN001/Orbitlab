@@ -21,7 +21,7 @@
  * transitively and defeat the point of the split); instead `registerMcpTools`
  * is typed to accept anything with the same shape, which `App` already has.
  */
-import { clearGuidance } from './config/designed-ascent';
+import { clearGuidance, designSetByHand } from './config/designed-ascent';
 import type { FailureConfig, FailureMode, GuidanceParams, MissionConfig, OrbitSpec, RecoveryMode, RecoveryPlan, SatelliteSpec, VehicleSpec } from './types';
 import type { Simulation, SimEvent } from './physics/simulation';
 import type { VisualFrame, StageFrame } from './physics/frame';
@@ -469,6 +469,7 @@ function applyConfigureInput(host: McpAppHost, rawInput: unknown): { notices: st
     const given = parseGuidanceInput(input.guidance, missionVehicle(state));
     const own = guidanceForVehicle(payloadVehicle(missionVehicle(state), missionSatellite(state)), undefined, state.dynamics?.model, state.payloadMass);
     state.guidanceOverrides = { ...(given.kickAngle === undefined ? state.guidanceOverrides : withKickAngle(own, state.guidanceOverrides, given.kickAngle)), ...given };
+    for (const key of Object.keys(given)) state.guidanceOverrides = designSetByHand(state.guidanceOverrides, key as keyof GuidanceParams);
   }
   // --- P05: a vehicle, physics or wind edit keeps the flexible-body settings already chosen.
   const priorFlex = live.dynamics?.flex;

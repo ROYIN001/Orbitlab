@@ -45,7 +45,7 @@ import {
   planMission, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
 } from '../physics/mission';
 import { missesTarget, probeForVerdict, type InsertionProbe } from '../physics/autotune';
-import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
+import { clearGuidance, designedLaunchTime, designSetByHand, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
 import { runDesignJob, runTuneJob } from '../physics/tune-job';
 import { workspaceStorage } from '../workspace/storage';
 import { DEG, G0, RAD } from '../physics/constants';
@@ -1426,6 +1426,7 @@ export class SetupPanel {
     const set = (k: (typeof GUIDANCE_FIELDS)[string]['key'], v: number): void => {
       if (k === 'kickAngle') this.state.guidanceOverrides = withKickAngle(this.ownGuidance, this.state.guidanceOverrides, v);
       else this.state.guidanceOverrides[k] = v;
+      this.state.guidanceOverrides = designSetByHand(this.state.guidanceOverrides, k);
       // an explicit edit belongs to this mission too
       this.tunedFor = this.missionSignature();
       this.changed();
@@ -1497,7 +1498,9 @@ export class SetupPanel {
   private computedGuidance(gd: HTMLElement): void {
     const s = this.state;
     const vehicle = missionVehicle(s);
-    gd.append(this.el('p', 'field-note', t(s.vehicleSpec ? 'setup.auto.noteCustom' : 'setup.auto.note', { vehicle: vehicle.name })));
+    // a designed ascent is not the vehicle's own programme: its own note stands below the figures
+    const designed = s.guidanceOverrides.design !== undefined;
+    if (!designed) gd.append(this.el('p', 'field-note', t(s.vehicleSpec ? 'setup.auto.noteCustom' : 'setup.auto.note', { vehicle: vehicle.name })));
     const box = this.el('div', 'info auto-guidance');
     const line = (key: string, value: string, cls?: string): void => {
       const row = this.el('div', cls);
@@ -1506,11 +1509,10 @@ export class SetupPanel {
     };
     line(t('setup.dynamics.title'), t(s.dynamics?.model === 'sixDof' ? 'setup.dynamics.sixDof' : 'setup.dynamics.pointMass'), 'model');
     for (const row of autoGuidanceRows(this.guidance, s.guidanceOverrides)) {
-      const byHand = row.adjusted && s.guidanceOverrides.design === undefined;
+      const byHand = row.adjusted && !designed;
       line(t(`setup.${row.key}`), `${byHand ? '✎ ' : ''}${num(row.value, decimals(row.value))}`, byHand ? 'adjusted' : undefined);
     }
     gd.append(box);
-    const designed = s.guidanceOverrides.design !== undefined;
     if (designed) gd.append(this.el('p', 'field-note', t(this.designNote())));
     else if (Object.keys(s.guidanceOverrides).length > 0) gd.append(this.el('p', 'field-note warn', t('setup.auto.adjusted')));
     const engineer = engineerSettings(s.dynamics).filter((key) => !designed || key !== 'explicitGuidance');
