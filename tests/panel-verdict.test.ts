@@ -23,7 +23,7 @@ import { describe, expect, it } from 'vitest';
 import { missionVerdict, missionCapability, orbitClassOf, ratedPayload, reachableFromSite, type VerdictInput } from '../src/ui/panel';
 import { orbitGap } from '../src/config/verdict-core';
 import { siteById, type SiteExtra } from '../src/data/sites';
-import { vehicleById } from '../src/data/vehicles';
+import { missionLoads, vehicleById } from '../src/data/vehicles';
 import { satelliteById } from '../src/data/satellites';
 import { orbitById } from '../src/data/orbits';
 import { planMission, resolveTarget, launchWindows } from '../src/physics/mission';
@@ -171,13 +171,14 @@ describe('mission verdict', () => {
  * rather than imported so that this file keeps saying what the panel does
  * instead of agreeing with it by construction: the insertion is flown when the
  * ascent stages are short of the orbit they are aimed at, when the payload
- * is at 90 % of the rating or above, or when the core is held back beside its
- * strap-ons.
+ * is at 90 % of the rating or above, when the core is held back beside its
+ * strap-ons, or when the upper stage is loaded for a low orbit and counts as a
+ * stage of the ascent.
  */
 function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSpec, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}, boosterRecovery = false) {
-  const spec = vehicleById(vehicleId);
   const site = siteById(siteId);
   const orbit = typeof orbitId === 'string' ? orbitById(orbitId) : orbitId;
+  const spec = missionLoads(vehicleById(vehicleId), { siteId, orbit });
   const satellite = satelliteById(satelliteId);
   const payloadMass = mass ?? satellite.mass;
   const cfg: MissionConfig = {
@@ -191,7 +192,9 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSp
   const plan = planMission(cfg, site, spec);
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined;
+  const lowLoad = spec.lowOrbitLoad && spec.stages.find((s) => s.id === spec.lowOrbitLoad!.stage)!.propellantMass <= spec.lowOrbitLoad.propellant;
+  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined
+    || (!!lowLoad && !plan.weakFinalStage);
   const insertion = marginal ? probeInsertion(cfg) : null;
   return {
     plan,
@@ -349,7 +352,8 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    * decides it — how far 19.6 kN sinks closing the gap — is CUBIC in a shortfall
    * the loss allowance only knows to ±500 m/s. The ascent plan of December 2026
    * hands the Briz-M a climbing arc, and the 7.15 t mission flies: the line now
-   * lies between 9 and 10 t.
+   * lies between 8 and 8.25 t (9 and 10 t before Proton-M's first stage had its
+   * published thrust, docs/VALIDATION.md F21).
    *
    * So the verdict flies it. Both halves are asserted, because a red verdict
    * that is red for everything would be no better than an amber one that is
@@ -412,6 +416,23 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(insertion?.reachesOrbit).toBe(level !== 'fail');
     expect(verdict.level, verdict.text).toBe(level);
     expect(verdict.text).toContain(says);
+  });
+
+  /**
+   * Soyuz-2.1b's Fregat, loaded with 2 500 kg for a low orbit (docs/VALIDATION.md, F22), is light enough to count as a stage
+   * of the ascent, and the loss allowance is some 800 m/s short for one that slow: the budget alone calls 7.3 t to 500 km
+   * ready with 700 m/s to spare, and the Fregat runs dry on the way.
+   */
+  const circle1500: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: 1500e3, apogee: 1500e3, inclination: 70, raanMode: 'free' };
+  it.each([
+    ['baikonur', 'leo', 6700, 'ok'], ['baikonur', 'leo', 7300, 'warn'], ['plesetsk', 'polar', 5600, 'ok'], ['plesetsk', 'polar', 6200, 'warn'],
+    ['vostochny', circle1500, 5000, 'ok'], ['vostochny', circle1500, 5800, 'warn'],
+  ] as const)('flies Soyuz-2.1b with a Fregat loaded for a low orbit before it says yes: %s, %o, %i kg, %s', (site, orbit, mass, level) => {
+    const { plan, insertion, verdict } = verdictFor('soyuz21b', site, orbit, 'cubesats', mass);
+    expect(plan.weakFinalStage).toBe(false);
+    expect(plan.ascentMargin).toBeGreaterThan(700); // the budget alone calls every one of them ready
+    expect(insertion).not.toBeNull();
+    expect(verdict.level, verdict.text).toBe(level);
   });
 
   it('says when a spacecraft has to finish on its own engine: it can miss', () => {

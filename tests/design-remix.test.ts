@@ -120,6 +120,22 @@ describe('D02 remix: the mass rules', () => {
     }
   });
 
+  it('keeps what a rocket is loaded with for a low orbit, and its fairing times by site, through every change', () => {
+    const s = vehicleById('soyuz21b'), low = s.lowOrbitLoad!;
+    const longer = remix(s, [{ op: 'stretch', target: { stage: 2 }, factor: 1.2 }], 's-long', 'S').spec;
+    expect(longer.lowOrbitLoad).toEqual({ ...low, propellant: low.propellant * 1.2 });
+    // another stage's stretch leaves it alone
+    expect(remix(s, [{ op: 'stretch', target: { stage: 1 }, factor: 1.2 }], 's-third', 'S').spec.lowOrbitLoad).toEqual(low);
+    // a new engine gives the stage a new id, and the load follows it
+    const swapped = remix(s, [{ op: 'swapEngine', target: { stage: 2 }, part: 's598m', count: 1 }], 's-briz', 'S').spec;
+    expect(swapped.lowOrbitLoad).toEqual({ ...low, stage: swapped.stages[2].id });
+    const wider = remix(s, [{ op: 'fairing', part: 'ariane64' }], 's-wide', 'S').spec;
+    expect(wider.fairing!.sepTimeBySite).toEqual(s.fairing!.sepTimeBySite);
+    for (const spec of [longer, swapped, wider]) expect(vehicleSpecProblems(spec)).toEqual([]);
+    // the change is made on a copy
+    expect(vehicleById('soyuz21b').lowOrbitLoad).toEqual({ stage: 'fregat', propellant: 2500, apogee: 2000e3 });
+  });
+
   it('scales a length in proportion where the load would not fit the stage, and a solid’s whole case', () => {
     // Proton's first stage holds much of its load in six outboard tanks: at its 4.1 m core the volume needs more than its 21.2 m
     const p = remix(vehicleById('protonm'), [{ op: 'stretch', target: { stage: 0 }, factor: 1.1 }], 'p-long', 'P');

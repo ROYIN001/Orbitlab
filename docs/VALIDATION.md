@@ -35,7 +35,7 @@ Status on 2026-10-01:
 | Soyuz-2.1a | Soyuz MS-25 as flown (RussianSpaceWeb, quoting Roskosmos); Arianespace's and Starsem's user's manuals; SoyCOM | Published engines and loads, commanded cut-offs, a stored pitch programme with one fitted scalar for a crew and one for a Progress; held-out checks judged in both flight models (§3), 2026-12-25 |
 | Electron, Ariane 64 | Rocket Lab press kit, Arianespace launch kit (planned timelines) | Compared in both flight models (§3) |
 | Atlas V 551, PSLV-XL, H3, H-IIA 202, Vega-C, Proton-M, Falcon Heavy, Angara-A5 | ULA, ISRO, JAXA, Arianespace, ILS (primary); Spaceflight Now, RussianSpaceWeb (secondary) | Compared in both flight models (§4) |
-| Soyuz-2.1b | Starsem's launch kits of two flights for OneWeb (planned times and orbits) | Compared in both flight models (§4), 2026-12-29; the Fregat's first burn is twice as long as planned (F22) |
+| Soyuz-2.1b | Starsem's launch kits of two flights for OneWeb (planned times and orbits); the third stage's drawn path on five from Kourou | Compared in both flight models (§4), 2026-12-29; 14 of 16 rows agree, the first orbit's perigee does not (F22) |
 | Orbit playground (O01) | Published orbits: geostationary, GPS, Landsat WRS-2, Sentinel-2; closed forms | Kepler with J2 to the second order and the even zonals to degree 20 held to them (§5), 2026-12-22 |
 | Maneuver planner (O02) | Vallado's and Curtis's worked examples; closed forms | Transfers and Lambert held to them (§5), 2026-09-26 |
 | Continue in orbit (O03) | A recorded Soyuz flight's hand-off; the rocket equation | The playground's orbit is the flight's; the budget is Tsiolkovsky's (§5), 2026-09-26 |
@@ -1580,7 +1580,7 @@ documents say instead:
   `fairing.sepAfterIgnition`: ten seconds after the Proton third stage lights, nine after the
   URM-2 did (it lit a second after separation; since F17 it is flight 2's own 12 s after it lights). The rule comes from the operator's guide and
   from Angara's first flight; Telstar 14R and Angara flight 2 are the check. Proton comes off at
-  T+342.6 / 342.5 s against 347 s (−1 %), Angara at T+341.6 / 341.8 s against 340 s (T+342.2 / 342.4 s since F17, whose plan is that flight's). The Proton
+  T+342.6 / 342.5 s against 347 s (−1 %; T+341.2 / 341.0 s since F21), Angara at T+341.6 / 341.8 s against 340 s (T+342.2 / 342.4 s since F17, whose plan is that flight's). The Proton
   row is not fully independent of the guide's 348 s, since the model's third stage lights at
   332.6 s, near the flight's 327 s, but it is timed by the model's own staging.
 - *The early jettison had been hiding a Proton shortfall.* Carrying the 2 t fairing to T+339 s
@@ -1736,7 +1736,7 @@ with 2.5 t. From 3 t on the stage falls short of its zone at the rate flown, and
 *The Briz-M's tank.* The Briz-M carries 14.6 of its 19.8 t of propellant in a ring tank that it drops when it is empty
 ([RussianSpaceWeb](http://www.russianspaceweb.com/briz.html); the statement names the tank too), 1 000 kg
 (GCAT's stage list, "Briz-M DTB"). The app kept it aboard to the end. `StageSpec.dropTank` lets it go, on Angara-A5; Proton-M's Briz-M has the same tank
-and is left as it was, for a change of its own.
+and drops it since F21.
 
 *What it was checked with.* No figure was chosen to meet these; the drop zones above were not used again. The 5.2 t are no independent check all the same: missing them is what led to the turn by payload, and the dispersed flights
 carry that payload to that orbit. "Masses only" is the same vehicle before the programme, the pitch-over and the tank. The payloads are the point mass's, in steps of 0.1 t, and in all three columns with F18 mended, a fault of the
@@ -1798,7 +1798,7 @@ The model's 23.8 t lies between them. From Vostochny, at 51.7°, it takes the 24
 - The Briz-M keeps the app's 19 800 kg of propellant, the figure of ILS's Proton guide too. The statement has the same mass
   filled (22.16 t) but at most 18.8 t in the tanks, and the burns published for flights 1 and 2 add up to about 18.8 and 18.5 t. It moves little: with 18.8 t in the
   app's Briz-M the model takes 5.3 t to the high transfer orbit, being lighter under the URM-2, and 2.6 t to geostationary orbit. Both figures of the statement together would make the stage a ton heavier empty, and then
-  neither flight's payload (2.0 and 2.4 t) reaches geostationary orbit, as both did. Proton-M flies the same stage, so it is left for a change of its own.
+  neither flight's payload (2.0 and 2.4 t) reaches geostationary orbit, as both did. Proton-M flies the same stage (F21).
 - The final thrust stage: *Novosti Kosmonavtiki* 02/2015 names none for flight 1's core, and gives the URM-2 one of 2.5 s at T+730.9 s without its level. The core
   keeps the strap-ons', which costs 65 kg on three stages; the URM-2 has none.
 - The app launches to the lowest plane the pad gives (62.98° for a transfer orbit), 0.2 to 0.4° under the statement's, so there its stages
@@ -1952,28 +1952,75 @@ coming home and 21.7 t to 200 km, on 190 × 211 km with 1,235 m/s left. And Soyu
 In six-DOF the URM-2 has jets for roll only, as before, so after its cut-off nothing holds its nose. Left as it was, on eight of the fifteen vehicles with strap-ons: for the last 0.7 to 3 s before they
 separate, empty, the Δv readout has the core carry them to its end, and shows 2,000 to 4,000 m/s too little at half the rated payload (from 1,300 near the full one to 8,200 with next to nothing on top).
 
-**F21. Proton-M's Briz-M carries its empty tank to the end. Open.** It is the stage of Angara-A5 (F17): 14.6 of its 19.8 t of propellant are in an auxiliary tank around the core, and ILS's guide for Proton-M
-([Rev. 7, 2009](https://www.ilslaunch.com/wp-content/uploads/pdf/Proton-Mission-Planners-Guide-Revision-7-LKEB-9812-1990.pdf), §2.3.2 and p. A-4) has it jettisoned "following depletion". The app drops it on Angara-A5 since #368 and keeps it on Proton-M.
-So 3.25 t, the guide's rating to geostationary orbit, run dry before they reach it; the model's limit there is 2.90 t. Dropping the tank was flown on 29 December 2026 and is held back: the limit to geostationary orbit becomes 3.50 t, but the two transfer orbits that the guide rates
-(6.15 t to 4 120 × 35 786 km at 23.2°, 6.92 t to 2 175 × 35 786 km at 31.1°), where the model is 7 and 8 % over already, would be 14 and 13 % over. What makes it too strong there has to be found first.
+**F21. Proton-M was too strong below its Briz-M, which kept its empty tank. Mended on 2026-12-29.** Two errors that hid each other. 14.6 of the Briz-M's 19.8 t of propellant are in an auxiliary tank around the core, and ILS's guide for Proton-M
+([Rev. 7, 2009](https://www.ilslaunch.com/wp-content/uploads/pdf/Proton-Mission-Planners-Guide-Revision-7-LKEB-9812-1990.pdf), §2.3.2 and p. A-4) has it jettisoned "following depletion". The app dropped it on Angara-A5 (F17) and kept it here, so the 3.25 t that the guide rates
+to geostationary orbit ran dry. Dropped, and nothing else changed, it takes 3.50 t there; but the two transfer orbits, where the model was 7 and 8 % over the guide already, go to 14 and 13 %. What made it too strong was below:
 
-**F22. Soyuz-2.1b's Fregat burns twice as long as planned.** The two launch kits above are the first timelines of flights of its own. Up to the Fregat's first ignition every time is inside the tolerances but one, the fairing's from Baikonur. What misses, or only looks right:
+- *The first stage's thrust.* The RD-276 was flown at 1 745 and 1 915 kN, with no source. It is 1 671 and 1 832 ([lpre.de](https://www.lpre.de/energomash/RD-253/index.htm), 170.4 and 186.8 tf); the guide has 10.0 and 11.0 MN for the six (p. A-2). 4.5 % less.
+- *The propellant that is never burnt* was burnt. A Proton-K's first and second stage fall with 4 876 and 1 520 kg aboard ([Tomsk Polytechnic University, 2015](https://earchive.tpu.ru/jspui/bitstream/11683/16475/1/conference_tpu-2015-C105-024.pdf), p. 61), and the guide says that
+  Proton-M's are made to "reduce residuals by 50 %": half of each, 2 440 and 760 kg, counts as dry mass now. For the third stage it is 317 kg, what the guide's load has over its engines' flow in the guide's burn times.
+- *The other engines and the Briz-M.* The second stage has the guide's 2.4 MN (p. A-3), for 2.33: the maker's 582.1 kN an engine is the Proton-K's, and with it the stage ends 8 s later than ILS's mission overviews have it (T+327 s). The third has its maker's 613 kN at 324.6 s, for 613.8 at 325, and lights
+  2.4 s after it is free (the guide's table 2.3.1-1). The Briz-M weighs the guide's 2 500 kg empty here, for the 2 370 of the operator's page, which Angara-A5 keeps.
+- *The pitch-over.* With the first stage at its real thrust, the kick of 18° laid the climb down at 77 km (T+200 s). The nominal flight still arrived, but of 20 flights with the masses, the engines and the wind of a Monte Carlo run two fell back into the air with 7.65 t to 500 km, and as many with 3.5 to 4 t to
+  the sun-synchronous orbit. It is 14° now, and the climb is at 98 km there; the guide's typical one (Fig. 2.3.1-3) at 118.
 
-- *The Fregat's first burn* ends at T+1 182 s where the plan has 874 (ST27) and at 1 201 where it has 929 (ST29); in six-DOF 9 to 10 s later still. It lasts 587 to 615 s, for 251 and 307.
-- *The third stage lets go slower than planned.* The drawings give the path it leaves the Fregat on, −1 390 × 191 km (ST27) and −1 709 × 249 km (ST29), above 6 371 km. The model's is −2 487 × 221 and −2 529 × 224 km (six-DOF: −2 512 × 227 and −2 556 × 230), which is
-  0.50 to 0.52 km/s less speed at the same height on ST27 and 0.41 to 0.43 on ST29, 6 to 7 %. The Fregat has to make that up.
-- *The Fregat is heavier than theirs.* The model always fills it, with 5 250 kg. The three burns of its main engine that the kits print (pp. 9 and 10: 251, 34 and 46 s for ST27, 307, 32 and 30 s for ST29, the last to bring it down) use 2.0 and 2.2 t at its full flow of 6.07 kg/s; the short
-  firings of its small thrusters are not counted. Neither kit says how much was loaded.
-- *The third stage burns dry,* to T+590.4 s. The kits have it separate at 563 and 562 s, and Arianespace's manual cuts it off at 558.6 s.
-- *The wait before the Fregat.* The plans light it 60 s after the third stage has gone, the model 3 s after. The late separation hides most of that: with the third stage on time the Fregat would light 57 s early, just inside the tolerance of 62.
-- *The first orbit is another one.* The plans go straight to 140 × 425 and 150 × 427 km and round it off at the top. The app goes to a circle of 200 km first (F6), and leaves it for the target with a burn of its own.
-- *The fairing* goes at T+208.4 s from every pad, Arianespace's time for Kourou. It fits Vostochny (215 s) and not Baikonur (290 s, after the core).
+The heaviest payload that arrives, in kg (point mass, inert, steps of 50 kg):
 
-Nothing was changed, because the obvious mends do not do it (tried as a point mass). With 2.2 t in the Fregat and the third stage still burning dry, the first burn ends at T+684 s (ST27) and 696 s (ST29), 190 and 233 s before the plan. With the third stage cut off at 558.6 s as well, it lets go on
-−2 243 × 205 and −2 282 × 204 km, still slower than planned, and the Fregat runs dry before it reaches an orbit. So something below the Fregat is off too, and was not looked for here. A load of 3.2 to 4.0 t would bring the first cut-off inside the tolerance on both flights, but only by fitting it.
+| Orbit | Guide | Before | The tank alone | Now |
+| --- | --- | --- | --- | --- |
+| 4 120 × 35 786 km at 23.2° | 6 150 | 6 600 | 7 000 | 6 450 |
+| 2 175 × 35 786 km at 31.1° | 6 920 | 7 500 | 7 850 | 7 150 |
+| Geostationary | 3 250 | 2 900 | 3 500 | 3 200 |
+| Circle of 15 000 km at 15° | 4 049 | 3 900 | 4 400 | 4 050 |
+| Circle of 15 000 km at 51.5° | 6 580 | 7 250 | 7 600 | 6 950 |
+| Circle of 20 000 km at 28.6° | 4 908 | 5 100 | 5 550 | 5 100 |
+| Circle of 20 000 km at 51.5° | 5 843 | 6 350 | 6 750 | 6 200 |
+| Circle of 20 000 km at 63.4° | 5 575 | 6 050 | 6 450 | 5 850 |
+| 27 000 × 44 572 km at 45° | 5 055 | 5 600 | 6 050 | 5 600 |
+| 27 000 × 44 572 km at 55° | 5 150 | 5 600 | 6 050 | 5 550 |
+| Mean miss | | 8 % | 14 % | 5 % |
 
-The misses are pinned by name in both tests, so a change that brings a row inside its tolerance, or takes one out, fails them. For the Fregat's load that is below about 4.4 t or above about 6.1; a smaller change shows in the hashes of the vehicles' data and of the fleet's flights. The kits print no height
-and no speed of the climb itself, so the model's height at the core's separation, 148 to 156 km on these two flights, has nothing here to be compared with.
+(Tables 2.2-1, F.2-1 and F.3-1.) None was used to choose a figure but the pitch-over, whose last degrees they agree with. The guide's ratings hold back propellant for a 2.33 sigma flight, some 140 kg of payload to a transfer orbit, and the model's do not, so it should come out a little over.
+
+*What it costs.* The low orbits, which nobody rates with a Briz-M on top: 8.0 t to 500 km for 9.4, 6.3 t to 1 000 km at 72.6° for 7.6, 5.3 t to the polar and 4.7 t to the sun-synchronous orbit for 6.45 and 5.8. The guide has a Briz-M carry 7.65 t at most (p. F-1), so the first of these was never flown either.
+With the masses, engines and wind of a Monte Carlo run 20 of 20 arrive with 2.9 t to geostationary orbit, 40 of 40 with 6.15 t and 39 of 40 with 6.92 t to the two transfer orbits, and 56 of 60 with 7.65 t to 500 km, which is 96 % of what the model takes there. In six-DOF seven payloads to five orbits
+arrive in crosswind and in shear.
+
+*Still open.* The climb is lower than the guide's typical one, by 20 km at T+200 s and 13 km at 400 (179 for 211 at that time in the drawing's own reading, which is good to some 5 km). The two highest elliptical orbits stay 8 and 11 % over. Max Q comes at T+56 s for the planned 62.
+
+**F22. Soyuz-2.1b's third stage let go too slowly, and its Fregat burnt twice as long as planned. Mended on 2026-12-29, but for the first orbit.** The two launch kits above are the first timelines of flights of its own. The Fregat's first burn ended at T+1 182 s where the plan has 874 (ST27) and at 1 201 where it
+has 929 (ST29). Three things were behind it:
+
+- *The third stage burns less than it holds, and weighs more.* Arianespace's manual (Soyuz CSG User's Manual, 2018) prints 25 400 kg of propellant and 2 355 kg empty (Fig. 1.5.1a), and the model burnt all of the first, to T+590 s. The same manual cuts the stage off at T+558.6 s (Fig. 2.3.1a), and the kits have it away at 562 and 563 s.
+  At its engine's flow that is 22 760 kg. What is left stays aboard, and so does the 400 kg interstage under the Fregat. Together the stage is let go at 3 490 kg. The 735 kg of propellant in it is an estimate: no document prints it. It is set on the four flights from Kourou with a full Fregat whose kits draw the path the third
+  stage leaves it on (VS05, VS06, VS16 and VS18), where the model is −76 to +100 m/s off, 1 on average; before it was 250 to 470 m/s slow. The manual's own drawing of the acceleration (Fig. 3.2.1a) ends at a mass some 330 kg higher, and taken alone would leave the stage about 80 m/s slow.
+- *The Fregat is not filled for a low orbit.* The three burns of its main engine that the kits print use 2.0 and 2.2 t, and the model always lifted 5 250 kg. The third stage leaves the drawn path at the drawn speed with 2.2 t in it on ST27, 2.7 on ST29 and 2.5 on Metop-C (VS19). So it has 2 500 kg now for every orbit up to 2 000 km that the site launches straight into,
+  and is full for the others, where it turns the plane as well (`VehicleSpec.lowOrbitLoad`). An estimate, like the 2 000 km: from 1.8 to 3.6 t the heaviest payload to that height is nearly the same, and above it a full stage carries more.
+- *The sequence.* The Fregat is off 3.3 s after the third stage's cut-off and lights 60 s later (the manual's sequence), for 2 and 3 s. The fairing goes at T+290 s from Baikonur, after the core, and at 215 s from Vostochny (the kits; `FairingSpec.sepTimeBySite`), and at Arianespace's 208.4 s from Plesetsk, for which nothing was found.
+
+| | ST27, plan | before | now | ST29, plan | before | now |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fairing | 290 s | 208 | 290 | 215 s | 208 | 215 |
+| Third stage away | 563 s | 592 | 562 | 562 s | 592 | 562 |
+| Fregat's first ignition | 623 s | 595 | 622 | 622 s | 595 | 622 |
+| Fregat's first cut-off | 874 s | 1 182 | 934 | 929 s | 1 201 | 924 |
+| Third stage's path, above 6 371 km | −1 390 × 191 km | −2 487 × 221 | −1 556 × 161 | −1 709 × 249 km | −2 529 × 224 | −1 493 × 168 |
+| First orbit, perigee (above 6 378 km) | 133 km | 200 | 200 | 143 km | 200 | 200 |
+| First orbit, apogee | 418 km | 200 | 440 | 420 km | 200 | 440 |
+
+(Point mass; six-DOF ends the burn 11 s later on both.) 14 of the 16 rows agree in either model, 9 before. Most of them are the model's own inputs now and check the sequence only; what it works out is the Fregat's cut-off and the orbit after it. *The perigee stays open:* the plans go straight to 140 × 425 and 150 × 427 km and round
+the orbit off at the top, and the app does not leave a perigee under 200 km (F6).
+
+With the 6 638 kg and 902 kg of the Fregat flown from Kourou the same rocket takes 3 400 kg to the manual's transfer orbit (rated 3 250; 3 850 before), 4 400 to 820 km sun-synchronous (4 400; 5 150) and 1 800 to a circle of 23 222 km (1 645; 2 150). None of the three was used to choose a figure.
+
+*What it costs, and what was found on the way.* 407 missions of the two rockets were flown before and after. Those lost are at or over what the real ones lift: Soyuz-2.1b takes 7.0 t to 500 km at 51.6° for 7.4. Every one of 200 dispersed flights of it still arrives. Three things came up, two of which were there before:
+
+- *A plane change was given up half way, in two ways.* From Plesetsk to the station's inclination or the 53° shell the Fregat burns, trims the top of its orbit and then turns the plane. On an orbit all but round no speed at the trim's point puts the next top on the target, because the field moves it by more than the trim does. The burn was
+  then given up, and the plane change behind it with it: 2 950 kg to 550 km at 53° stopped at 61.6° with 1 728 m/s left. The trim is left out now and the plan goes on (`BurnSequencer.apexAdrift`). Or the plane change is flown at the top of that orbit, which lies far from a node, where it hardly turns the plane; after two tries the
+  rest was dropped, and 1 210 kg stopped at 62.8° with 3 689 m/s left. It goes to a node now (`planeToNode`). Of 80 payloads from 260 to 3 640 kg to the two orbits 45 arrived before and 76 do now; the last four, to the station, run dry. Both are taken only where the mission used to end, so no other flight changes: of 1 615 point-mass flights, all 22 vehicles
+  from each of their pads to eleven orbits with 10 to 90 % of their ratings, flown with and without them on the vehicles as they were before, 1 613 are the same to the last bit. The other two had been given up: 870 kg from Plesetsk to 53° arrives now, and 4 340 kg goes from 61.2 to 53.1° on the 1 083 m/s it had left.
+- *A Fregat with 2 500 kg counts as a stage of the ascent*, being light enough to push at 1.6 m/s² under up to 7.3 t, and the planner's allowance for losses is some 800 m/s short for a stage that slow: 7.1 to 7.4 t to 500 km were called ready with 700 to 800 m/s to spare, and miss. The panel flies its quick check for every such mission now (`marginalMission`), as it does for Falcon Heavy and Angara-A5, and 5.8 to 7.4 t to 800, 1 500 and 2 000 km, which were called ready too, are caught with them.
+- *Light payloads to a circle under 300 km from Plesetsk* end on 215 × 240 km, on the very edge of the tolerance of 25 km, because the third stage does the whole insertion. It happened under 2 t and happens under 4 t now. Left as it is.
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.
@@ -4016,6 +4063,10 @@ T02 re-check fixtures were written again with `--force` for the same reason: the
 aborted at T+60 s (`class-abort`) now peaks at 17.48 g instead of 15.27 g, and every other record
 came out bit for bit (tests/recheck-fixture-build.ts).
 
+**Proton-M and Soyuz-2.1b, re-recorded with their reasons (2026-12-29).** F21 and F22 changed both on purpose: `protonm/leo/50`, `protonm/gto/50`,
+`soyuz21b/leo/50` and `soyuz21b/gto/50` (point mass) and the two vehicles' six-DOF hashes, with the old hash beside each, and the identity fixture (33 142
+characters). Every other vehicle's hash is unchanged.
+
 **Point-mass flights** (`tests/d01-fleet-fingerprint.test.ts`, part of `npm test`). 29 fleet
 cases, flown as the fleet matrix flies them, each hashed (SHA-256, first 16 hex digits) over the
 state `[t, r, v]` once a second from T−10 s, the recorded telemetry and the event log:
@@ -4045,7 +4096,7 @@ with no change to the code, as it could the older six-DOF goldens.
 
 **The catalogue held to itself** (`tests/parts.test.ts`, every comparison exact):
 
-- 22 vehicles; 55 engine parts (49 single engines, 2 clusters, 4 lumped entries), 49 stage
+- 22 vehicles; 55 engine parts (49 single engines, 2 clusters, 4 lumped entries), 50 stage
   bodies, 14 strap-on bodies, 18 fairings.
 - Every stage, strap-on group and fairing of every vehicle is emitted, field for field, by exactly
   one part, and every part is used. This is found by value, not by asking the catalogue.
@@ -4067,12 +4118,12 @@ Falcon 9 59.294 m, Soyuz-2.1a 35.419 m (46.849 m with its fairing, the 46.85 m t
 drawn), Saturn V 90.15 m. Bound 1e-12 m, fixed before the first comparison. **Met.**
 
 **Findings, not filled in.** The old file recorded no source for many figures, and the parts say
-so (`UNCITED`) rather than borrow one. Counted again on 2026-12-28, after LV-1 (below).
+so (`UNCITED`) rather than borrow one. Counted again on 2026-12-29, after LV-1 (below) and F21.
 `tests/sources.test.ts` holds the lists by name, and they may only shrink:
 
-- 17 of 55 engine parts (29 at first, 27 after the RD-107A and RD-108A took Arianespace's figures
-  on 2026-10-01, §3), and 5 more solid motors that cite only their peak-to-mean thrust ratio;
-- 11 of 49 stage bodies; Falcon Heavy's 28 000 kg dry mass is still an estimate;
+- 14 of 55 engine parts (29 at first, 27 after the RD-107A and RD-108A took Arianespace's figures
+  on 2026-10-01, §3, 17 before F21), and 5 more solid motors that cite only their peak-to-mean thrust ratio;
+- 10 of 50 stage bodies; Falcon Heavy's 28 000 kg dry mass is still an estimate;
 - 3 of 14 strap-on bodies (7 before F11, 6 before Soyuz-2's strap-ons took Arianespace's figures);
 - 7 of 18 fairings.
 
@@ -4086,17 +4137,18 @@ estimates. The six-DOF model still reads the family by stage id, not from the pa
 `src/design/part-sources.json` has one row for each number of the 33 parts that make Soyuz-2.1a,
 Soyuz-2.1b, Angara-A5, Falcon 9 and Electron: 139 numbers (thrusts, specific impulses, lowest
 throttles, masses, sizes; not the engine counts, nor the engines' own masses, which carry their
-sources in `EngineMass`). For 98 of them the row has the document, the page and its words, and each
+sources in `EngineMass`). For 96 of them the row has the document, the page and its words, and each
 was checked against its document twice, by separate readers. The row also has what other documents
 print. The 51 documents carry the date and the SHA-256 of the copy that was read. **No number
-changed.**
+changed** then. Since 2026-12-29 the two masses of Soyuz-2.1b's third stage are estimates of what it burns and of what
+it is let go with, where they were the manual's filled and empty masses (F22); the counts are of today.
 
 | Mark | Numbers | |
 |---|---|---|
-| published | 62 | the maker, the operator, an agency or an official document prints it |
+| published | 61 | the maker, the operator, an agency or an official document prints it |
 | secondary | 20 | only somebody else does: Wikipedia, GCAT, russianspaceweb |
-| derived | 16 | arithmetic on printed numbers gives it, and the row has the arithmetic |
-| estimate | 25 | no document that could be opened prints it for this part, and the part's own source says so |
+| derived | 15 | arithmetic on printed numbers gives it, and the row has the arithmetic |
+| estimate | 27 | no document that could be opened prints it for this part, and the part's own source says so |
 | placeholder | 16 | the sea-level pair of an engine that only lights in vacuum; never used |
 
 `tests/sources.test.ts` finds the parts from the vehicles themselves and holds: one row for every
@@ -4599,7 +4651,7 @@ split optimally, and the stages' masses, engine counts and lengths follow.
   All **met**. Whole engines overshoot the T/W target (0.926 against 0.7 on the upper stage). The
   lengths come from the propellant's volume plus the catalogue's median length beyond the tanks,
   a recorded value: 1.466 diameters when it was written, 1.4648 since F11 filled Falcon Heavy's
-  core fuller, 1.4445 since the Soyuz-2 cores and strap-ons took their published loads (§3).
+  core fuller, 1.4445 since the Soyuz-2 cores and strap-ons took their published loads (§3), 1.4434 since F21 and F22.
 
 **Finding: the design Δv is not enough.** The plan expected a sized launcher to pass the readiness
 review at its design Δv. It does not. Flown point mass, the 1 t launcher runs out of propellant

@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { readiness, type ReadinessMission } from '../src/design/readiness';
 import { marginalMission, missionCapability, missionVerdict, orbitClassOf, ratedPayload, type VerdictInput } from '../src/ui/panel';
 import { siteById } from '../src/data/sites';
-import { vehicleById } from '../src/data/vehicles';
+import { missionLoads, vehicleById } from '../src/data/vehicles';
 import { satelliteById } from '../src/data/satellites';
 import { orbitById } from '../src/data/orbits';
 import { planMission, resolveTarget, launchWindows } from '../src/physics/mission';
@@ -28,9 +28,9 @@ import type { MissionConfig, VehicleSpec } from '../src/types';
 
 /** tests/panel-verdict.test.ts's `verdictFor`, as written there (the panel's probe gate spelled out). */
 function verdictFor(vehicleId: string, siteId: string, orbitId: string, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}) {
-  const spec = vehicleById(vehicleId);
   const site = siteById(siteId);
   const orbit = orbitById(orbitId);
+  const spec = missionLoads(vehicleById(vehicleId), { siteId, orbit });
   const satellite = satelliteById(satelliteId);
   const payloadMass = mass ?? satellite.mass;
   const cfg: MissionConfig = {
@@ -42,7 +42,9 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
   const plan = planMission(cfg, site, spec);
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined;
+  const lowLoad = spec.lowOrbitLoad && spec.stages.find((s) => s.id === spec.lowOrbitLoad!.stage)!.propellantMass <= spec.lowOrbitLoad.propellant;
+  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined
+    || (!!lowLoad && !plan.weakFinalStage);
   const insertion = marginal ? probeInsertion(cfg) : null;
   return {
     plan,

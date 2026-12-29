@@ -114,10 +114,10 @@ const BOOSTER_FIELDS = ['id', 'name', 'count', 'dryMass', 'propellantMass', 'eng
 const STAGE_FIELDS = ['id', 'name', 'dryMass', 'propellantMass', 'engine', 'diameter', 'length', 'restartable', 'sepDelay', 'ignitionDelay',
   'throttleWithBoosters', 'throttleWithBoostersAfter', 'throttleWithBoostersRamp', 'throttleUpAfterBoosters', 'finalThrust', 'dropTank', 'boosters', 'color', 'accentColor', 'profile', 'fins', 'gridFins', 'legs', 'flaps', 'nozzleLength', 'jettisons', 'engineEvents', 'cutoffAt',
   'hotStage'];
-const FAIRING_FIELDS = ['mass', 'diameter', 'length', 'sepAltitude', 'sepTime', 'sepAfterIgnition', 'adapter', 'noseLength', 'color'];
+const FAIRING_FIELDS = ['mass', 'diameter', 'length', 'sepAltitude', 'sepTime', 'sepTimeBySite', 'sepAfterIgnition', 'adapter', 'noseLength', 'color'];
 const VEHICLE_FIELDS = ['id', 'name', 'country', 'manufacturer', 'height', 'payloadLEO', 'payloadGTO', 'payloadSSO', 'fairing', 'escapeSystem',
   'stages', 'sites', 'maxQ', 'maxAccel', 'maxQThrottle', 'recoverable', 'recoveryReserve', 'returnReserve', 'guidanceDefaults',
-  'guidanceDefaultsSixDof', 'turnRateByPayload', 'dragArea', 'crewCapable', 'notes', 'derivedFrom', 'padBurnS', 'crewedProfile', 'cargoShipProfile'];
+  'guidanceDefaultsSixDof', 'turnRateByPayload', 'dragArea', 'crewCapable', 'notes', 'derivedFrom', 'padBurnS', 'lowOrbitLoad', 'crewedProfile', 'cargoShipProfile'];
 /** Guidance fields a vehicle's own programme may set, with their stored-unit bounds (validation.ts's GUIDANCE_FIELDS, widened to cover the catalogue). */
 const GUIDANCE_BOUNDS: Record<string, [number, number]> = {
   pitchOverAltitude: [0, 20000], kickAngle: [0, 60], kickDuration: [0, 120], maxTurnRate: [0, 10], loftAltitude: [0, 1e6],
@@ -391,7 +391,21 @@ export function vehicleSpecProblems(raw: unknown): VehicleSpecIssue[] {
   for (const key of ['guidanceDefaults', 'guidanceDefaultsSixDof']) checkGuidance(c, raw[key], key);
   checkTurnRates(c, raw.turnRateByPayload);
   for (const key of ['crewedProfile', 'cargoShipProfile']) if (raw[key] !== undefined) checkProfile(c, raw[key], key, raw.stages);
+  if (raw.lowOrbitLoad !== undefined) checkLowOrbitLoad(c, raw.lowOrbitLoad, raw.stages);
   return c.issues;
+}
+
+/** The ids of the stages a file lists, for the rules that name one. */
+const stageIdsOf = (stages: unknown): unknown[] => (Array.isArray(stages) ? stages.map((s) => (isObj(s) ? s.id : undefined)) : []);
+
+function checkLowOrbitLoad(c: Checker, load: unknown, stages: unknown): void {
+  const path = 'lowOrbitLoad';
+  if (!isObj(load)) { c.add(path, `must be { stage, propellant, apogee } (got ${describe(load)})`); return; }
+  c.known(load, path, ['stage', 'propellant', 'apogee']);
+  c.string(load, 'stage', path, { max: 32 });
+  c.number(load, 'propellant', path, 0, PART_LIMITS.stagePropellantMass, { exclusiveMin: true });
+  c.number(load, 'apogee', path, 0, 1e9, { exclusiveMin: true });
+  if (typeof load.stage === 'string' && !stageIdsOf(stages).includes(load.stage)) c.add(`${path}.stage`, `must name one of the vehicle's stages (got "${load.stage}")`);
 }
 
 function checkFairing(c: Checker, f: Obj, path: string, stages: unknown): void {
@@ -401,6 +415,15 @@ function checkFairing(c: Checker, f: Obj, path: string, stages: unknown): void {
   const length = c.number(f, 'length', path, 0, 40, { exclusiveMin: true });
   c.number(f, 'sepAltitude', path, 0, 3e5);
   c.number(f, 'sepTime', path, 0, 2000, { optional: true });
+  if (f.sepTimeBySite !== undefined) {
+    const bySite = f.sepTimeBySite, at = `${path}.sepTimeBySite`;
+    if (!isObj(bySite)) c.add(at, `must be the jettison times by site (got ${describe(bySite)})`);
+    else for (const site of Object.keys(bySite)) {
+      if (!SITES.some((s) => s.id === site)) c.add(`${at}.${site}`, 'must be a launch site\'s id');
+      c.number(bySite, site, at, 0, 2000);
+    }
+    if (f.sepTime === undefined) c.add(at, 'needs a jettison time for the other sites (sepTime)');
+  }
   const rule = f.sepAfterIgnition;
   if (rule !== undefined) {
     if (!isObj(rule)) c.add(`${path}.sepAfterIgnition`, `must be { stage, delay } (got ${describe(rule)})`);
@@ -408,8 +431,7 @@ function checkFairing(c: Checker, f: Obj, path: string, stages: unknown): void {
       c.known(rule, `${path}.sepAfterIgnition`, ['stage', 'delay']);
       c.string(rule, 'stage', `${path}.sepAfterIgnition`, { max: 32 });
       c.number(rule, 'delay', `${path}.sepAfterIgnition`, 0, 600);
-      const stageIds = Array.isArray(stages) ? stages.map((s) => (isObj(s) ? s.id : undefined)) : [];
-      if (typeof rule.stage === 'string' && !stageIds.includes(rule.stage)) {
+      if (typeof rule.stage === 'string' && !stageIdsOf(stages).includes(rule.stage)) {
         c.add(`${path}.sepAfterIgnition.stage`, `must name one of the vehicle's stages (got "${rule.stage}")`);
       }
     }

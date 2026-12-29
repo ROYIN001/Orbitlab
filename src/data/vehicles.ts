@@ -11,7 +11,8 @@
  *
  * FAIRING JETTISON. Ten vehicles carry a `fairing.sepTime`, a published
  * callout, because one is published and was flown: of VEHICLES, Soyuz-2.1a
- * crewed 153.3 s and cargo 183.2 s, 2.1b 208.4 s, Ariane 64 191 s, Long
+ * crewed 153.3 s and cargo 183.2 s, 2.1b 208.4 s (290 s from Baikonur and
+ * 215 s from Vostochny, `fairing.sepTimeBySite`), Ariane 64 191 s, Long
  * March 2D 220 s, Long March 3B/E 215 s, H-IIA 202 245 s, Electron 184 s,
  * Vostok-K 156 s; of HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s and Vostok-K
  * (`vostokk`) 156 s. Proton-M, Angara-A5 and Vega-C carry a
@@ -29,8 +30,9 @@
  * P120C keeps 2 s: its separation gap was burn duration, not delay, and was
  * fixed by the B22 mean-thrust correction on the motor itself.
  */
-import type { AscentDesign, BoosterGroupSpec, EngineSpec, SatelliteSpec, StageSpec, VehicleSpec, SatelliteKind } from '../types';
+import type { AscentDesign, BoosterGroupSpec, EngineSpec, MissionConfig, SatelliteSpec, StageSpec, VehicleSpec, SatelliteKind } from '../types';
 import { boosterSpec, fairingSpec, stageSpec, type StageInstall } from './parts';
+import { siteById } from './sites';
 
 // ---------------------------------------------------------------- the fleet
 //
@@ -134,7 +136,7 @@ const SOYUZ_STRAP_ON_PROGRAMME: [number, number][] = [
   [71, 51.6], [76, 48.71], [81, 45.89], [86, 43.32], [91, 40.85], [96, 38.73], [118, 33.73],
 ];
 /** Briz-M, on Proton-M and Angara-A5. */
-const briz = (install?: StageInstall): StageSpec => stageSpec('brizm', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8', ...install });
+const briz = (install?: StageInstall, body = 'brizm'): StageSpec => stageSpec(body, { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8', ...install });
 /** The RD-191 of a URM-1 before its cut-off, on Angara-A5's strap-ons and core. */
 const URM1_FINAL_THRUST = { level: 0.38, ramp: 8, hold: 3 };
 /**
@@ -289,7 +291,9 @@ export const VEHICLES: VehicleSpec[] = [
     height: 46.3, payloadLEO: 8670, payloadGTO: 1900, payloadSSO: 4900,
     // The fairing goes at T+208.4 s on Arianespace's 2.1b sequence (Soyuz CSG
     // User's Manual, Fig. 2.3.1a); it was the Soyuz-FG crewed flights' 157 s.
-    fairing: fairingSpec('soyuz21b', { sepAltitude: 95e3, sepTime: 208.4, color: '#e8e8e8' }),
+    // Starsem's launch kits have T+290 s from Baikonur (ST27), past the core's
+    // separation, and T+215 s from Vostochny (ST29).
+    fairing: fairingSpec('soyuz21b', { sepAltitude: 95e3, sepTime: 208.4, sepTimeBySite: { baikonur: 290, vostochny: 215 }, color: '#e8e8e8' }),
     stages: [
       // The 2.1a core (src/data/parts.ts), the strap-ons on Arianespace's own
       // 2.1b sequence (vernier cut-off T+117.7 s). The core is cut off at
@@ -301,9 +305,17 @@ export const VEHICLES: VehicleSpec[] = [
       // sequence, 14.06 s after the ignition here; the 2.1a skirt's mass.
       stageSpec('blokI-rd0124', { sepDelay: 1.02, hotStage: { leadS: 0.24 }, color: '#c9c7bd', profile: 'r7Upper',
         jettisons: [{ t: 14.06, mass: 430, part: 'aftSkirt' }] }),
-      stageSpec('fregat', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#b8b0a0' }),
+      // On the manual's sequence the Fregat is off 3.3 s after the third stage's
+      // cut-off and lights 60 s later, its settling thrusters 55 s before (not modelled).
+      stageSpec('fregat', { restartable: true, sepDelay: 3.3, ignitionDelay: 60, color: '#b8b0a0' }),
     ],
     sites: ['baikonur', 'plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 60,
+    // The load is what meets the published hand-over of the third stage on three
+    // flights to low orbits: 2.2 t (ST27), 2.7 t (ST29) and 2.5 t (Metop-C). An
+    // estimate, as is the limit: from 1.8 to 3.6 t the heaviest payload to 2 000 km
+    // is nearly the same, and above it a full stage carries more
+    // (docs/VALIDATION.md, F22).
+    lowOrbitLoad: { stage: 'fregat', propellant: 2500, apogee: 2000e3 },
     // The 2.1a engines' start on the pad.
     padBurnS: 2,
     // Its strap-ons fly 2.1a's stored pitch programme, unfitted, and the ascent plan takes over as they leave
@@ -331,8 +343,11 @@ export const VEHICLES: VehicleSpec[] = [
       // by nothing (audit item B39).
       stageSpec('p1', { color: '#d9d9d9', accentColor: '#7a7a7a' }),
       stageSpec('p2', { sepDelay: 0, ignitionDelay: 0, color: '#d9d9d9' }),
-      stageSpec('p3', { sepDelay: 1, ignitionDelay: 1, color: '#d9d9d9' }),
-      briz(),
+      // stage 2 off at 334.5 s, away at 335.2, the third stage's main engine at 337.6 (the guide, table 2.3.1-1)
+      stageSpec('p3', { sepDelay: 0.7, ignitionDelay: 2.4, color: '#d9d9d9' }),
+      // The auxiliary propellant tank goes once its 14.6 of the 19.8 t of propellant are burnt (ILS's guide, §2.3.2 and p. A-4),
+      // 1,000 kg empty (GCAT, "Briz-M DTB"), as on Angara-A5.
+      briz({ dropTank: { propellant: 14600, mass: 1000 } }, 'brizm-protonm'),
     ],
     sites: ['baikonur'], maxQ: 40e3, maxAccel: 55,
     // The 4.1 m core plus six 1.6 m outboard tanks, as a reference area rather
@@ -344,8 +359,11 @@ export const VEHICLES: VehicleSpec[] = [
     // Heavy and draggy: it needs a wide pitch-over or it climbs too steeply. The
     // plan sees the Briz-M (0.065-0.09 g) after the three strong stages and hands
     // it a climbing arc by itself; 25° of pitch keeps the plan from holding the
-    // third stage up instead.
-    guidanceDefaults: { kickAngle: 18, kickDuration: 18, maxTurnRate: 0.6, pitchMax: 25 },
+    // third stage up instead. 14° and not the 18° of before its first stage had its
+    // published thrust: with that the climb went flat at 77 km at T+200 s (98 km
+    // now; the guide's typical climb, Fig. 2.3.1-3, has 118), and a slightly weak
+    // vehicle fell back into the air on its way to a low orbit.
+    guidanceDefaults: { kickAngle: 14, kickDuration: 18, maxTurnRate: 0.6, pitchMax: 25 },
     notes: 'Hypergolic heavy-lift launcher; Briz-M performs multi-burn GTO/GEO insertions.',
   },
   {
@@ -357,7 +375,7 @@ export const VEHICLES: VehicleSpec[] = [
     fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 12 }, color: '#e8e8e8' }),
     stages: [
       ...angaraStages(),
-      // the ring tank the Briz-M drops: 14.6 of its 19.8 t of propellant (RussianSpaceWeb), 1,000 kg empty (GCAT, "Briz-M DTB")
+      // the ring tank the Briz-M drops: 14.6 of its 19.8 t of propellant (ILS's guide, p. A-4), 1,000 kg empty (GCAT, "Briz-M DTB")
       briz({ dropTank: { propellant: 14600, mass: 1000 } }),
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
@@ -1095,8 +1113,10 @@ export const vehicleDataId = (spec: VehicleSpec): string => spec.derivedFrom ?? 
  * that a payload flown in the open (Crew Dragon) takes the fairing's place, so
  * the fairing is left off and the payload's own shape is the nose (roadmap C01).
  */
-export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed' | 'crewed' | 'cargoShip'> & Partial<Pick<SatelliteSpec, 'kind'>>): VehicleSpec {
+export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed' | 'crewed' | 'cargoShip'> & Partial<Pick<SatelliteSpec, 'kind'>>,
+  mission?: Pick<MissionConfig, 'siteId' | 'orbit'>): VehicleSpec {
   v = payloadVehicle(v, sat);
+  if (mission) v = missionLoads(v, mission);
   if (!sat.exposed) return ownFairingRule(v, sat.kind);
   // one object per combination, so caches keyed by the spec (`stackLayout`) keep hitting
   const { diameter, length, noseLength } = sat.exposed;
@@ -1108,6 +1128,29 @@ export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed
   return open;
 }
 const OPEN_TOP = new WeakMap<VehicleSpec, Map<string, VehicleSpec>>();
+
+/**
+ * `v` as it is prepared for one mission: its fairing's time from that site (`FairingSpec.sepTimeBySite`) and its upper stage's
+ * load for a low orbit (`VehicleSpec.lowOrbitLoad`). `v` itself when neither applies; one object per combination.
+ */
+export function missionLoads(v: VehicleSpec, { siteId, orbit }: Pick<MissionConfig, 'siteId' | 'orbit'>): VehicleSpec {
+  const sepTime = v.fairing?.sepTimeBySite?.[siteId], low = v.lowOrbitLoad;
+  // below the site's lowest inclination the upper stage has the plane to turn as well: it goes full
+  const direct = typeof orbit.inclination !== 'number' || orbit.inclination >= siteById(siteId).minInclination;
+  const load = low && direct && orbit.apogee <= low.apogee ? low : undefined;
+  if (sepTime === undefined && !load) return v;
+  const key = `${sepTime}|${load?.propellant}`;
+  let byMission = LOADED.get(v);
+  if (!byMission) LOADED.set(v, byMission = new Map());
+  let out = byMission.get(key);
+  if (!out) byMission.set(key, out = {
+    ...v,
+    ...(sepTime !== undefined ? { fairing: { ...v.fairing!, sepTime } } : {}),
+    ...(load ? { stages: v.stages.map((s) => (s.id === load.stage ? { ...s, propellantMass: Math.min(s.propellantMass, load.propellant) } : s)) } : {}),
+  });
+  return out;
+}
+const LOADED = new WeakMap<VehicleSpec, Map<string, VehicleSpec>>();
 
 /**
  * The payloads whose owner has the fairing off sooner than the usual heating limit, which other payloads wait for. SpaceX prints it 19 to 23 s after the second

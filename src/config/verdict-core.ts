@@ -422,9 +422,14 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
  * Falcon Heavy runs dry with 26 t to the station at +830 m/s and is lost with
  * 28 t at +641, where 28 t to 500 km arrive at +805. The probe takes one to
  * three times what it takes for the app's default mission.
+ *
+ * So is a vehicle whose upper stage is loaded for a low orbit (`VehicleSpec.lowOrbitLoad`), while the planner counts
+ * that stage among those of the ascent. Soyuz-2.1b's Fregat makes up the end of it at 0.19 to 0.5 g, for up to seven minutes,
+ * and runs dry with 7.1 t to 500 km at +800 m/s and with 6.2 t to 800 km over the poles at +960.
  */
 export function marginalMission(spec: VehicleSpec, satellite: SatelliteSpec, payloadMass: number, plan: MissionPlan, orbit: OrbitSpec): boolean {
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  return capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined;
+  const low = spec.lowOrbitLoad, slowEnd = !!low && !plan.weakFinalStage && spec.stages.some((s) => s.id === low.stage && s.propellantMass <= low.propellant);
+  return capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined || slowEnd;
 }

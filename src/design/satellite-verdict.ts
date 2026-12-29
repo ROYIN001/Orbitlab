@@ -53,7 +53,7 @@ export function designVerdict(design: SatelliteDesign, f: DesignFlight): Feasibi
   const s = designMission(design, f);
   const cfg = missionConfigFromState(s);
   const satellite = missionSatellite(s);
-  const spec = openTopVehicle(missionVehicle(s), satellite);
+  const spec = openTopVehicle(missionVehicle(s), satellite, s);
   const site = siteById(s.siteId);
   let plan: MissionPlan | null = null;
   try { plan = planMission(cfg, site, spec); } catch { plan = null; }

@@ -64,6 +64,10 @@ export class BurnSequencer {
   rigidScheduledContext: string | null = null;
   rigidCoastIntervened = false;
   rigidApexCorrections = 0;
+  /** a trim of the physical apex had no solution on an orbit this round: the plan goes on without one */
+  apexAdrift = false;
+  /** a plane change flown at the top of an orbit this round got nowhere twice, away from the nodes: the rest of it goes to one */
+  planeToNode = false;
   finalCorrections = 0;
   /** How many times `apexOf` has asked the field for a raise burn's apex in this flight. */
   apexAsks = 0;
@@ -334,7 +338,7 @@ export class BurnSequencer {
     // kilometres. Never circularize below a perigee that has not been reached.
     // First raise the actual ballistic apex with a bounded physical impulse.
     let physicalApex: ReturnType<typeof nextApsis> = null;
-    if (burn.kind !== 'raiseApoapsis' && el.e < 1 && el.periapsisAlt > 120e3) {
+    if (burn.kind !== 'raiseApoapsis' && !this.apexAdrift && el.e < 1 && el.periapsisAlt > 120e3) {
       physicalApex = nextApsis(this.sim.earth, s, s.t, 'apoapsis', { includeInitial: true, forecast: true });
       if (!physicalApex) { this.failRigidOrbitPrediction(); return; }
       const perigee = burn.targetPeriapsis ?? this.sim.plan.target.perigee, apogee = this.sim.plan.target.apogee;
@@ -446,6 +450,10 @@ export class BurnSequencer {
       // the change made there left 1.5 to 5.3 of its 23 degrees to a third burn.
       else if (turns && el.e > 1e-3 && el.e <= NODE_START_MAX_E && Math.abs(burn.targetInclination! - el.i) > el.e
         && Math.abs(Math.cos(el.argp)) > NODE_BY_APOAPSIS) tGo = timeToArgumentOfLatitude(el, Math.cos(el.argp) < 0 ? 0 : Math.PI);
+      else if (turns && this.planeToNode && el.e <= NODE_START_MAX_E) {
+        atNode = true;
+        tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
+      }
       else tGo = el.e <= 1e-3 ? 0 : physicalApex ? physicalApex.timeS : timeToApoapsis(el);
     }
     if (burn.kind === 'raiseApoapsis' && tGo > 0 && !atNode && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
@@ -481,6 +489,16 @@ export class BurnSequencer {
     let dv = norm(sub(vDes, at.v));
     if (physicalTarget(burn)) {
       const shot = burn.physicalObjective ? this.physicalObjectiveShot(burn, at, s.t + tGo) : this.physicalApexShot(burn, at, s.t + tGo);
+      // On an orbit all but round the field moves the apex by more than this trim would, and no speed here puts the next one on the
+      // target. That is no reason to give up the plane change behind it, which used to end 8 to 11 degrees short with the tank half
+      // full (Soyuz-2.1b from Plesetsk to the 53 degree shell and to the station): the trim is left out and the plan goes on. Only
+      // when the prediction has failed, so every flight it did not fail is flown as before.
+      if (!shot && burn.physicalApoapsis !== undefined && this.sim.plan.burns.some((b) => !b.done && b !== burn)) {
+        burn.done = true;
+        this.apexAdrift = true;
+        this.scheduleNextBurn(el);
+        return;
+      }
       if (!shot) { this.failRigidOrbitPrediction(); return; }
       const correction = shot.speedMS - norm(at.v);
       burn.lowering = correction < 0; dv = Math.abs(correction);
@@ -666,7 +684,7 @@ export class BurnSequencer {
       // a failed automatic burn. Do not consume stall or correction allowances
       // merely by switching modes while the engines remain off.
       this.replans = 0; this.stalledReplans = 0; this.lastResidual = Infinity;
-      this.rigidApexCorrections = 0;
+      this.rigidApexCorrections = 0; this.apexAdrift = this.planeToNode = false;
       this.replanRemainingBurns(el);
       this.scheduleNextBurn(el);
     }
@@ -863,6 +881,14 @@ export class BurnSequencer {
     if (residual > this.lastResidual - 1e3) this.stalledReplans += noOpBurn && !planeLeft ? 2 : 1;
     else this.stalledReplans = 0;
     this.lastResidual = Math.min(this.lastResidual, residual);
+    // Given up with the plane still to be turned, on an orbit all but round: its top lies wherever the last trim left it, and a
+    // plane change flown there, far from a node, hardly turns it (Soyuz-2.1b from Plesetsk with 0.9 t to the 53 degree shell:
+    // two tries, 0.2 of 10 degrees, and the end with 4.2 km/s aboard). It is tried at a node, once. Only where the
+    // mission used to end, so every other flight is flown as before.
+    if (this.stalledReplans >= 2 && planeLeft && !this.planeToNode && el.e <= NODE_START_MAX_E) {
+      this.planeToNode = true;
+      this.stalledReplans = 0;
+    }
     if (this.replans >= MAX_REPLANS || this.stalledReplans >= 2) {
       for (const b of this.sim.plan.burns) b.done = true;
       return;
