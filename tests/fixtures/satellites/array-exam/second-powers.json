@@ -1,0 +1,1133 @@
+{
+ "reader": "second",
+ "powers": [
+  {
+   "name": "Terra (EOS AM-1)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 5000,
+   "leftOut": null,
+   "note": "The NASA technical paper comes before the array maker's estimate of 5100 W for year 5. A requirement, worst day, no season.",
+   "evidence": {
+    "watts": {
+     "quote": "power requirement was derived to be 5 kW at year 5, EOL worst day conditions",
+     "place": "PDF p. 4 | terra-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20000070467/downloads/20000070467.pdf"
+    }
+   }
+  },
+  {
+   "name": "Terra (EOS AM-1)",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 7500,
+   "leftOut": null,
+   "note": "The only figure labelled beginning of life. Without that label: 8200 W, flash test of the whole array at standard conditions (the maker), and about 8 kW (NASA paper).",
+   "evidence": {
+    "watts": {
+     "quote": "GaAs/Ge solar array (max of 7.5 kW @ 120 V at BOL)",
+     "place": "web page | eo-terra.txt | https://www.eoportal.org/satellite-missions/terra"
+    }
+   }
+  },
+  {
+   "name": "TRMM",
+   "graded": true,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 3914,
+   "leftOut": null,
+   "note": "No end-of-life figure in watts. The figure is a requirement at 28 degC, one sun normal to the panel. Without a label: 3833 W, flown average while peak power tracking.",
+   "evidence": {
+    "watts": {
+     "quote": "The solar array was required to provide 3914W at 58.9V at Beginning of Life (BOL) and 28°C with 1 sun normal to the panel and no shadowing",
+     "place": "PDF p. 2 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    }
+   }
+  },
+  {
+   "name": "MSX (Midcourse Space Experiment)",
+   "graded": true,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1200,
+   "leftOut": null,
+   "note": "The label BOL stands in eoPortal; the builder's paper gives the same 1200 W without a label. For the end of life the paper has only a figure whose axis runs from about 900 to 1060 W, curves not read off: not a published figure, so not taken.",
+   "evidence": {
+    "watts": {
+     "quote": "The solar array (1.2 kW BOL) consists of two wings",
+     "place": "web page | eo-msx.txt | https://www.eoportal.org/satellite-missions/msx"
+    }
+   }
+  },
+  {
+   "name": "TIMED",
+   "graded": true,
+   "stage": null,
+   "season": "none",
+   "light": "sunlight",
+   "watts": null,
+   "leftOut": "E1",
+   "note": "1250 W per wing (2500 W), no stage said: noted, not graded.",
+   "evidence": {
+    "leftOut": {
+     "quote": "When fully illuminated, each wing produces 1250 W of electrical power",
+     "place": "PDF p. 5 | timed-overview.txt | https://spdf.gsfc.nasa.gov/pub/data/timed/documentation/mdc/JHUAPL_TechDigest_2004_v24n2_TIMED-Kusnierkiewicz-SpacecraftOverview.pdf"
+    }
+   }
+  },
+  {
+   "name": "Hubble Space Telescope",
+   "variant": "third solar arrays (SA3), fitted 2002",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 5270,
+   "leftOut": null,
+   "note": "Labelled '6 years (predicted)', read as the end-of-life figure. 4730 W 'delivered' in another manual carries no label.",
+   "evidence": {
+    "watts": {
+     "quote": "5270 W at      24.75 ft x 8.0 ft",
+     "place": "PDF p. 110 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf",
+     "also": [
+      {
+       "quote": "the life the array power is quoted for (\"6 years (predicted)\" in the next lines of the table), not the telescope's life",
+       "place": "closed file, 'lifeYears' meaning of this entry (no source quote)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Hubble Space Telescope",
+   "variant": "second solar arrays (SA2), 1993 to 2002",
+   "graded": false,
+   "stage": "EOL",
+   "season": "december",
+   "light": "sunlight",
+   "watts": 4600,
+   "leftOut": null,
+   "note": "Second entry of the same satellite: written, not graded. Measured at 6 years, winter solstice, December 2000.",
+   "evidence": {
+    "watts": {
+     "quote": "4600 W at 39.67 ft x 9.75 ft 339 lb",
+     "place": "PDF p. 110 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf",
+     "also": [
+      {
+       "quote": "MEASURED in orbit at 6 years, winter solstice, December 2000, both wings",
+       "place": "closed file, 'power.eolW' conditions of this entry (no source quote)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "COSMO-SkyMed (first generation, each of 4)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 3600,
+   "leftOut": null,
+   "note": "'Minimum power', read as the number.",
+   "evidence": {
+    "watts": {
+     "quote": "provide a minimum power of 4 kW (BOL) and 3.6 kW (EOL, 5 years) using triple-junction solar cells",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    }
+   }
+  },
+  {
+   "name": "COSMO-SkyMed (first generation, each of 4)",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 4000,
+   "leftOut": null,
+   "note": "'Minimum power'; the same page also says the measured power at the beginning of life is above 4.5 kW.",
+   "evidence": {
+    "watts": {
+     "quote": "provide a minimum power of 4 kW (BOL) and 3.6 kW (EOL, 5 years) using triple-junction solar cells",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    }
+   }
+  },
+  {
+   "name": "EarthCARE",
+   "graded": true,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 6000,
+   "leftOut": null,
+   "note": "'Nearly 6000 W'. ESA's 1.7 kW 'end-of-life orbit average' is, by the file, the power for the loads, so not read.",
+   "evidence": {
+    "watts": {
+     "quote": "provides an output power of nearly 6000 W (BOL)",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    }
+   }
+  },
+  {
+   "name": "Aeolus (ADM-Aeolus)",
+   "graded": true,
+   "stage": null,
+   "season": "none",
+   "light": "sunlight",
+   "watts": null,
+   "leftOut": "E1",
+   "note": "'Over 2.4 kW', no stage said: noted, not graded.",
+   "evidence": {
+    "leftOut": {
+     "quote": "provided over 2.4 kW of power (with 1.4 kW of average power required)",
+     "place": "web page | eo-aeolus.txt | https://www.eoportal.org/satellite-missions/aeolus",
+     "also": [
+      {
+       "quote": "2.4 kW deployable solar array (2×3 panels) with GaAs cells",
+       "place": "web page | esa-aeolus.txt | https://www.esa.int/Applications/Observing_the_Earth/FutureEO/Aeolus/Facts_and_figures"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Envisat",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 6500,
+   "leftOut": null,
+   "note": "",
+   "evidence": {
+    "watts": {
+     "quote": "6.5 kW (EOL) with single sided solar arrays, size of solar panel: 5 m x 14 m",
+     "place": "web page | esa-envisat.txt | https://earth.esa.int/eogateway/missions/envisat/description"
+    }
+   }
+  },
+  {
+   "name": "MetOp-A/B/C (first generation)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 3828,
+   "leftOut": null,
+   "note": "ESA's page comes before eoPortal's 3890 W. eoPortal also has 2210 W from the panel as an orbit average at end of life.",
+   "evidence": {
+    "watts": {
+     "quote": "The solar array cant angle is 20° and the generated power capability is 3828 W end of life",
+     "place": "web page | esa-metop-epw.txt | https://www.esa.int/Applications/Observing_the_Earth/Meteorological_missions/MetOp/Electrical_power2"
+    }
+   }
+  },
+  {
+   "name": "SMOS (on the PROTEUS bus)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "mean",
+   "watts": 685,
+   "leftOut": null,
+   "note": "An orbit average. The quote itself does not say 'array'; the file lists it as the array's orbit average and warns that it may be the figure of the bus. ESA's 1065 W 'maximum power available for satellite' has no label and is not the array's.",
+   "evidence": {
+    "watts": {
+     "quote": "685 W orbital average after 3-year mission (EOL)",
+     "place": "web page | eo-smos.txt | https://www.eoportal.org/satellite-missions/smos"
+    }
+   }
+  },
+  {
+   "name": "ResourceSat-2",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1250,
+   "leftOut": null,
+   "note": "",
+   "evidence": {
+    "watts": {
+     "quote": "6 Solar panels (1.4 x 1.8 m2 each) generate 1250 W of power at EOL",
+     "place": "web page | eo-resourcesat-2.txt | https://www.eoportal.org/satellite-missions/resourcesat-2"
+    }
+   }
+  },
+  {
+   "name": "TOPEX/Poseidon",
+   "graded": true,
+   "stage": null,
+   "season": "none",
+   "light": "sunlight",
+   "watts": null,
+   "leftOut": "E1",
+   "note": "The source calls 3.4 kW (BOL) and 2.1 kW (after 5 years) 'Spacecraft power': a power of the satellite, not read. The file itself lists them as the array's.",
+   "evidence": {
+    "leftOut": {
+     "quote": "Spacecraft power 3.4 kW (BOL), 2.1 kW (after 5 years)",
+     "place": "web page | eo-topex-poseidon.txt | https://www.eoportal.org/satellite-missions/topex-poseidon"
+    }
+   }
+  },
+  {
+   "name": "ALOS (Daichi)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 7000,
+   "leftOut": null,
+   "note": "",
+   "evidence": {
+    "watts": {
+     "quote": "Its solar array (size 22 m x 3 m) generates power of 7 kW (EOL)",
+     "place": "web page | eo-alos.txt | https://www.eoportal.org/satellite-missions/alos"
+    }
+   }
+  },
+  {
+   "name": "EO-1 (Earth Observing-1)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 600,
+   "leftOut": null,
+   "note": "The quote says 'power= 600 W EOL (300 W orbit average)' without naming the array; the file lists it as the array's output. A stricter reading leaves it out, E1.",
+   "evidence": {
+    "watts": {
+     "quote": "power= 600 W EOL (300 W orbit average) and 50 Ah super NiCd battery",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    }
+   }
+  },
+  {
+   "name": "RADARSAT-2",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2400,
+   "leftOut": null,
+   "note": "",
+   "evidence": {
+    "watts": {
+     "quote": "power of 2.4 kW at EOL (two solar panels with dimensions: 3.73 m x 1.8 m, each)",
+     "place": "web page | eo-radarsat-2.txt | https://www.eoportal.org/satellite-missions/radarsat-2"
+    }
+   }
+  },
+  {
+   "name": "GIOVE-A",
+   "graded": true,
+   "stage": "EOL",
+   "season": "june",
+   "light": "sunlight",
+   "watts": 1334,
+   "leftOut": null,
+   "note": "2 wings x 667 W; one string counted as failed, not corrected. The table's '700 W at BOL, 600 W at EOL' does not name the array and the file reads it as the loads: not taken, though a table comes before prose.",
+   "evidence": {
+    "watts": {
+     "quote": "The total power output per wing at summer solstice, EOL is 667 W at 51.5 V (assuming one string failure)",
+     "place": "web page | eo-giove-a.txt | https://www.eoportal.org/satellite-missions/giove-a",
+     "also": [
+      {
+       "quote": "2 wings x 667 W = 1334 W",
+       "place": "closed file, 'power.eolW' derivation of this entry (no source quote)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Unnamed medium-orbit satellite, launched May 2018 (Aerospace 2025, 12, 633)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "june",
+   "light": "sunlight",
+   "watts": 2165,
+   "leftOut": null,
+   "note": "Summer solstice at the end of 10 years, at the bus voltage. The 'no less than 2000 W' at the end of life is the requirement, without a season.",
+   "evidence": {
+    "watts": {
+     "quote": "the output power of the double-wing solar array can reach 2165 W at this time",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633",
+     "also": [
+      {
+       "quote": "predicted, summer solstice at the end of 10 years, at the voltage the bus holds the array at (45-46 V), NOT at maximum power",
+       "place": "closed file, 'power.eolW' conditions of this entry (no source quote)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Unnamed medium-orbit satellite, launched May 2018 (Aerospace 2025, 12, 633)",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 3697.45,
+   "leftOut": null,
+   "note": "Flash test on the ground before launch, 25 degC, maximum power; the quote does not carry the words beginning of life, the file lists it so.",
+   "evidence": {
+    "watts": {
+     "quote": "Total Power of +Y and −Y Solar Wing 3697.45",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633",
+     "also": [
+      {
+       "quote": "ground flash test before launch, 1353 W/m2, 25 degC, at maximum power, both wings: NOT the operating temperature in orbit",
+       "place": "closed file, 'power.bolW' conditions of this entry (no source quote)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "ACTS",
+   "graded": true,
+   "stage": "EOL",
+   "season": "september",
+   "light": "sunlight",
+   "watts": 1508,
+   "leftOut": null,
+   "note": "Measured in 2003, 10 years after launch, day 266; read as the end-of-life figure although the design life was 4 years.",
+   "evidence": {
+    "watts": {
+     "quote": "output power available normal to the Sun measured 1508 W in the year 2003",
+     "place": "PDF p. 9 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf",
+     "also": [
+      {
+       "quote": "MEASURED in orbit after 10 years (not the 4-year design life), day 266 (just after the autumn equinox); divided by the cosine of the 35 deg offset",
+       "place": "closed file, 'power.eolW' conditions of this entry (no source quote)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "ACTS",
+   "graded": false,
+   "stage": "BOL",
+   "season": "september",
+   "light": "sunlight",
+   "watts": 1833,
+   "leftOut": null,
+   "note": "Measured on day 266 of 1993.",
+   "evidence": {
+    "watts": {
+     "quote": "Approximate total solar array power available to the spacecraft measured 1833 W normal to the Sun BOL on day 266, year 1993",
+     "place": "PDF p. 9 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+    }
+   }
+  },
+  {
+   "name": "GOES I-M (GOES-8 to GOES-12)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "june",
+   "light": "sunlight",
+   "watts": 1057,
+   "leftOut": null,
+   "note": "The NASA databook. A NASA paper of equal rank rounds it to 1050 W, same season; the file does not print the databook's date, so which is the later is not certain.",
+   "evidence": {
+    "watts": {
+     "quote": "The array is capable of generating an end-of-life, summer solstice power of 1057 watts",
+     "place": "PDF p. 1 | goesim-db10.txt | https://webarchive.library.unt.edu/eot2008/20080916033419/http://rsd.gsfc.nasa.gov/goes/text/databook/section10.pdf"
+    }
+   }
+  },
+  {
+   "name": "GOES I-M (GOES-8 to GOES-12)",
+   "graded": false,
+   "stage": "BOL",
+   "season": "september",
+   "light": "sunlight",
+   "watts": 1300,
+   "leftOut": null,
+   "note": "'(BOL) Equinox', no month: September.",
+   "evidence": {
+    "watts": {
+     "quote": "has an output of 1300 W at beginning of life",
+     "place": "PDF p. 2 | goesim-battery-singhal.txt | https://ntrs.nasa.gov/api/citations/19990017666/downloads/19990017666.pdf",
+     "also": [
+      {
+       "quote": "(BOL) Equinox and 1050 W at end of life",
+       "place": "PDF p. 2 | goesim-battery-singhal.txt | https://ntrs.nasa.gov/api/citations/19990017666/downloads/19990017666.pdf"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "COMS-1 (Chollian)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "june",
+   "light": "sunlight",
+   "watts": 2505,
+   "leftOut": null,
+   "note": "Table of the technical paper of 2006 (typed by hand from a page image), summer solstice, nominal line; the worst-case line has 2480 W in the same season. At the autumn equinox 2748 W. eoPortal: 2.5 kW (EOL).",
+   "evidence": {
+    "watts": {
+     "quote": "SA power(nominal) 2505W | 2748W | -",
+     "place": "p. 96-97 (JAKO200642872173329) / p. 221 (CFKO200636035491055), page images | coms-2006-transcribed-by-eye.txt | https://koreascience.kr/article/JAKO200642872173329.pdf",
+     "also": [
+      {
+       "quote": "end of life, SUMMER SOLSTICE, nominal, preliminary design",
+       "place": "closed file, 'power.eolW' conditions of this entry (no source quote)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "MTSAT-1R (Himawari-6)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2700,
+   "leftOut": null,
+   "note": "The table's 3 kW is, by the file, the 'S/C power' without a label.",
+   "evidence": {
+    "watts": {
+     "quote": "Power of 2.7 kW (EOL) is provided",
+     "place": "web page | eo-mtsat.txt | https://www.eoportal.org/satellite-missions/mtsat"
+    }
+   }
+  },
+  {
+   "name": "TDRS, first generation (F1 to F7)",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1700,
+   "leftOut": null,
+   "note": "",
+   "evidence": {
+    "watts": {
+     "quote": "providing 2 kW of beginning-of-life (BOL) power generation and 1.7 kW at end-of-life (EOL)",
+     "place": "web page | eo-tdrs.txt | https://www.eoportal.org/satellite-missions/tdrs"
+    }
+   }
+  },
+  {
+   "name": "TDRS, first generation (F1 to F7)",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2000,
+   "leftOut": null,
+   "note": "",
+   "evidence": {
+    "watts": {
+     "quote": "providing 2 kW of beginning-of-life (BOL) power generation and 1.7 kW at end-of-life (EOL)",
+     "place": "web page | eo-tdrs.txt | https://www.eoportal.org/satellite-missions/tdrs"
+    }
+   }
+  },
+  {
+   "name": "Solar Dynamics Observatory (SDO)",
+   "graded": true,
+   "stage": null,
+   "season": "none",
+   "light": "sunlight",
+   "watts": null,
+   "leftOut": "E1",
+   "note": "1500 W (press kit) and 1540 W (eoPortal), no stage said: noted, not graded.",
+   "evidence": {
+    "leftOut": {
+     "quote": "Total available power is 1,500 Watts (W) from 6.6 m2 of solar arrays",
+     "place": "PDF p. 8 | sdo-presskit.txt | https://www.nasa.gov/wp-content/uploads/2015/03/418329main_sdo_presskit_040810.pdf",
+     "also": [
+      {
+       "quote": "Total available power is 1540 W from 6.5 m2 of solar arrays",
+       "place": "web page | eo-sdo.txt | https://www.eoportal.org/satellite-missions/sdo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "EnMAP",
+   "graded": true,
+   "stage": null,
+   "season": "none",
+   "light": "sunlight",
+   "watts": null,
+   "leftOut": "E3",
+   "note": "Left out for the mount, line 6. The figures would be: table 800 W EOL, prose about 810 W 'of average power at EOL'.",
+   "evidence": {
+    "leftOut": {
+     "quote": "The panel of the body-mounted SG (4.6 m2)",
+     "place": "web page | eo-enmap.txt | https://www.eoportal.org/satellite-missions/enmap"
+    }
+   }
+  }
+ ],
+ "batteries": [
+  {
+   "name": "Terra (EOS AM-1)",
+   "loadW": 2530,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 6750,
+   "energyBy": "cells",
+   "depth": 0.3,
+   "depthKind": "limit",
+   "note": "Load: orbit average, sunlight and eclipse together. 2 x 50 Ah x 54 cells x 1.25 V.",
+   "evidence": {
+    "loadW": {
+     "quote": "The maximum average spacecraft load power requirement for the EOS TERRA spacecraft was defined at 2,530 Watts, excluding energy storage",
+     "place": "PDF p. 3 | terra-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20000070467/downloads/20000070467.pdf"
+    },
+    "energyWh": {
+     "quote": "two 50 Ampere-hour Nickel-Hydrogen batteries",
+     "place": "PDF p. 4 | terra-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20000070467/downloads/20000070467.pdf",
+     "also": [
+      {
+       "quote": "54 in series each",
+       "place": "closed file, 'power.batteryAh' cells of this entry (no source quote)"
+      }
+     ]
+    },
+    "depth": {
+     "quote": "keep the maximum normal orbit depth of discharge (DOD) of the batteries to 30%, or less, of nameplate capacity",
+     "place": "PDF p. 7 | terra-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20000070467/downloads/20000070467.pdf"
+    }
+   }
+  },
+  {
+   "name": "TRMM",
+   "loadW": 700,
+   "loadBy": "not said",
+   "eclipseMin": 36,
+   "energyWh": 2640,
+   "energyBy": "cells",
+   "depth": 0.15,
+   "depthKind": "reached",
+   "note": "Flown values: early load 700 W, maximum depth 14 to 16 %, middle taken. The paper also has 1100 W as the capability, a specified maximum of 25 % and 'under 30%'. 2 x 50 Ah x 22 cells x 1.2 V. Eclipse 26 to 36 minutes, the longest taken.",
+   "evidence": {
+    "loadW": {
+     "quote": "significantly greater than that which is required to provide energy balance for a 700W load",
+     "place": "PDF p. 7 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    },
+    "eclipseMin": {
+     "quote": "Eclipse 26 to 36 minutes of a 91.5 minute orbit (same paper).",
+     "place": "closed file, 'notes' of this entry (no source quote)"
+    },
+    "energyWh": {
+     "quote": "Two 50Ah nickel-cadmium (NiCd) batteries were required to keep the Depth-Of-Discharge (DOD) under 30%",
+     "place": "PDF p. 2 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf",
+     "also": [
+      {
+       "quote": "22 in series each",
+       "place": "closed file, 'power.batteryAh' cells of this entry (no source quote)"
+      }
+     ]
+    },
+    "depth": {
+     "quote": "The maximum DOD has been between 14%",
+     "place": "PDF p. 6 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    }
+   }
+  },
+  {
+   "name": "MSX (Midcourse Space Experiment)",
+   "loadW": 600,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 1375,
+   "energyBy": "cells",
+   "depth": 0.4,
+   "depthKind": "limit",
+   "note": "The 600 W is a steady value of the parked mode; the source does not name the shadow. 70 % in the infrequent track mode. 50 Ah x 22 cells x 1.25 V.",
+   "evidence": {
+    "loadW": {
+     "quote": "The load profile of the parked mode approximates a steady value of 600 W",
+     "place": "PDF p. 2 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+    },
+    "energyWh": {
+     "quote": "a 50-ampere-hour nickel–hydrogen battery",
+     "place": "PDF p. 1 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf",
+     "also": [
+      {
+       "quote": "22 in series",
+       "place": "closed file, 'power.batteryAh' cells of this entry (no source quote)"
+      }
+     ]
+    },
+    "depth": {
+     "quote": "Limiting the background mode to 40% DOD is acceptable",
+     "place": "PDF p. 6 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+    }
+   }
+  },
+  {
+   "name": "TIMED",
+   "loadW": 426,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Orbit average; the requirement is 'in excess of 400 W'. 50 Ah, nickel-hydrogen, number of cells not in the file, so no energy.",
+   "evidence": {
+    "loadW": {
+     "quote": "power = 426 W (solar panels, 50 Ah Ni-H2 battery)",
+     "place": "web page | eo-timed.txt | https://www.eoportal.org/satellite-missions/timed"
+    }
+   }
+  },
+  {
+   "name": "Hubble Space Telescope",
+   "variant": "third solar arrays (SA3), fitted 2002",
+   "loadW": 2100,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 14520,
+   "energyBy": "cells",
+   "depth": 0.1,
+   "depthKind": "expected",
+   "note": "Load: an average. Depth: 'nominal' in the table (before prose); the prose has a limit of 20 % over any 24 hours. 6 x 88 Ah x 22 cells x 1.25 V.",
+   "evidence": {
+    "loadW": {
+     "quote": "On average, Hubble uses 2,100 watts of power",
+     "place": "web page | hst-epower.txt | https://science.nasa.gov/mission/hubble/observatory/design/electrical-power/"
+    },
+    "energyWh": {
+     "quote": "The requirements are met by using six 88 Ah, NiH2 batteries",
+     "place": "PDF p. 100 | hst-cargo.txt | https://ibiblio.org/apollo/Shuttle/Payload/Hubble/Cargo%20Systems%20Manual%20Hubble%20Space%20Telescope%20Rev%20A.pdf",
+     "also": [
+      {
+       "quote": "22 in series each",
+       "place": "closed file, 'power.batteryAh' cells of this entry (no source quote)"
+      }
+     ]
+    },
+    "depth": {
+     "quote": "Depth-of-discharge (nominal), percent ......................... 10.0",
+     "place": "PDF p. 100 | hst-cargo.txt | https://ibiblio.org/apollo/Shuttle/Payload/Hubble/Cargo%20Systems%20Manual%20Hubble%20Space%20Telescope%20Rev%20A.pdf"
+    }
+   }
+  },
+  {
+   "name": "Hubble Space Telescope",
+   "variant": "second solar arrays (SA2), 1993 to 2002",
+   "loadW": 2100,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 14520,
+   "energyBy": "cells",
+   "depth": 0.1,
+   "depthKind": "expected",
+   "note": "Load: an average. Depth: 'nominal' in the table (before prose); the prose has a limit of 20 % over any 24 hours. 6 x 88 Ah x 22 cells x 1.25 V. The manual is of 2005 or later, after these arrays.",
+   "evidence": {
+    "loadW": {
+     "quote": "On average, Hubble uses 2,100 watts of power",
+     "place": "web page | hst-epower.txt | https://science.nasa.gov/mission/hubble/observatory/design/electrical-power/"
+    },
+    "energyWh": {
+     "quote": "The requirements are met by using six 88 Ah, NiH2 batteries",
+     "place": "PDF p. 100 | hst-cargo.txt | https://ibiblio.org/apollo/Shuttle/Payload/Hubble/Cargo%20Systems%20Manual%20Hubble%20Space%20Telescope%20Rev%20A.pdf",
+     "also": [
+      {
+       "quote": "22 in series each",
+       "place": "closed file, 'power.batteryAh' cells of this entry (no source quote)"
+      }
+     ]
+    },
+    "depth": {
+     "quote": "Depth-of-discharge (nominal), percent ......................... 10.0",
+     "place": "PDF p. 100 | hst-cargo.txt | https://ibiblio.org/apollo/Shuttle/Payload/Hubble/Cargo%20Systems%20Manual%20Hubble%20Space%20Telescope%20Rev%20A.pdf"
+    }
+   }
+  },
+  {
+   "name": "COSMO-SkyMed (first generation, each of 4)",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": 10886.4,
+   "energyBy": "cells",
+   "depth": 0.35,
+   "depthKind": "limit",
+   "note": "Only radar peaks are given as loads. 336 Ah x 9 cells x 3.6 V.",
+   "evidence": {
+    "energyWh": {
+     "quote": "Battery nominal capacity of 336 Ah",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed",
+     "also": [
+      {
+       "quote": "Li-ion, 9S-224P of Sony 18650",
+       "place": "closed file, 'power.batteryAh' chemistry of this entry (no source quote)"
+      }
+     ]
+    },
+    "depth": {
+     "quote": "Maximum depth of discharge of 35%",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    }
+   }
+  },
+  {
+   "name": "EarthCARE",
+   "loadW": 1700,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 9400,
+   "energyBy": "published",
+   "depth": null,
+   "depthKind": null,
+   "note": "'Only low variation over the orbit'; the source does not name the shadow.",
+   "evidence": {
+    "loadW": {
+     "quote": "The nominal S/C power demand is around 1700 W in science mode, with only low variation over the orbit",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    },
+    "energyWh": {
+     "quote": "Total capacity BOL: 324 Ah; BOL energy: 9.4 kWh",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    }
+   }
+  },
+  {
+   "name": "Aeolus (ADM-Aeolus)",
+   "loadW": 1400,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Average required. 64 Ah (eoPortal) or 84 Ah (ESA), number of cells not in the file, so no energy.",
+   "evidence": {
+    "loadW": {
+     "quote": "provided over 2.4 kW of power (with 1.4 kW of average power required)",
+     "place": "web page | eo-aeolus.txt | https://www.eoportal.org/satellite-missions/aeolus"
+    }
+   }
+  },
+  {
+   "name": "Envisat",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Only the payload's 1.9 kW average is given, not the satellite's load. 8 x 40 Ah nickel-cadmium, number of cells not in the file, so no energy.",
+   "evidence": {}
+  },
+  {
+   "name": "MetOp-A/B/C (first generation)",
+   "loadW": 1810,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Orbit average. 5 x 40 Ah, neither chemistry nor cells in the file, so no energy.",
+   "evidence": {
+    "loadW": {
+     "quote": "the average power over one orbit is 1.81 kW (EOL)",
+     "place": "web page | eo-metop.txt | https://www.eoportal.org/satellite-missions/metop"
+    }
+   }
+  },
+  {
+   "name": "SMOS (on the PROTEUS bus)",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Only a payload's consumption is given. 78 Ah lithium-ion, number of cells not in the file, so no energy.",
+   "evidence": {}
+  },
+  {
+   "name": "ResourceSat-2",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Only the cameras' loads. 2 x 24 Ah nickel-cadmium, number of cells not in the file, so no energy.",
+   "evidence": {}
+  },
+  {
+   "name": "TOPEX/Poseidon",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Three batteries of 50 Ah, neither chemistry nor cells in the file, so no energy.",
+   "evidence": {}
+  },
+  {
+   "name": "ALOS (Daichi)",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Nothing in the file but five nickel-cadmium batteries.",
+   "evidence": {}
+  },
+  {
+   "name": "EO-1 (Earth Observing-1)",
+   "loadW": 350,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "350 W average; the same page has 300 W orbit average. 50 Ah super nickel-cadmium, number of cells not in the file, so no energy.",
+   "evidence": {
+    "loadW": {
+     "quote": "350 W (average), nominal voltage = 28 V",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    }
+   }
+  },
+  {
+   "name": "RADARSAT-2",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "89 Ah nickel-hydrogen, number of cells not in the file, so no energy.",
+   "evidence": {}
+  },
+  {
+   "name": "GIOVE-A",
+   "loadW": 700,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 1950,
+   "energyBy": "published",
+   "depth": null,
+   "depthKind": null,
+   "note": "'Power demand', sunlight or shadow not said.",
+   "evidence": {
+    "loadW": {
+     "quote": "a power demand of 700 W provided by two wings of sun-tracking solar arrays each 1.74 m long",
+     "place": "web page | esa-giove-first.txt | https://www.esa.int/Applications/Satellite_navigation/Galileo/First_satellites_Galileo_In_Orbit_Validation_Element_GIOVE"
+    },
+    "energyWh": {
+     "quote": "battery capacity is 60 Ah or 1950 Wh",
+     "place": "web page | eo-giove-a.txt | https://www.eoportal.org/satellite-missions/giove-a"
+    }
+   }
+  },
+  {
+   "name": "Unnamed medium-orbit satellite, launched May 2018 (Aerospace 2025, 12, 633)",
+   "loadW": 2000,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "'Load demand', shadow not said.",
+   "evidence": {
+    "loadW": {
+     "quote": "which can fully meet the 2000 W load demand of the satellite",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633"
+    }
+   }
+  },
+  {
+   "name": "ACTS",
+   "loadW": 1113,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 1254,
+   "energyBy": "voltage",
+   "depth": 0.384,
+   "depthKind": "reached",
+   "note": "Load: the highest demand, in sunlight by the file; the load in the shadow is not published. Energy: 2 x 19 Ah x 33 V, the pack's published nominal voltage taken as its mean voltage; by 22 cells x 1.2 V it would be 1003.2 Wh. Depth: table of flown values of one battery, 38.4 % on day 080 and 30.6 % on day 264 of 1994, the deeper taken; the design limit is 50 %.",
+   "evidence": {
+    "loadW": {
+     "quote": "During the highest spacecraft power demand, ACTS uses approximately 1113 W of electrical power",
+     "place": "PDF p. 8 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+    },
+    "energyWh": {
+     "quote": "Each battery pack contains 22 series connected cells for a nominal voltage of 33 V",
+     "place": "PDF p. 12 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf",
+     "also": [
+      {
+       "quote": "The ACTS battery contains two parallel-connected 19 Ah nickel-cadmium battery packs",
+       "place": "PDF p. 12 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+      }
+     ]
+    },
+    "depth": {
+     "quote": "percent V C/D 080 (1994) 38.4",
+     "place": "PDF p. 14 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+    }
+   }
+  },
+  {
+   "name": "GOES I-M (GOES-8 to GOES-12)",
+   "loadW": 400,
+   "loadBy": "shadow",
+   "eclipseMin": 72,
+   "energyWh": 806.4,
+   "energyBy": "cells",
+   "depth": 0.6,
+   "depthKind": "limit",
+   "note": "2 x 12 Ah x 28 cells x 1.2 V.",
+   "evidence": {
+    "loadW": {
+     "quote": "2 NiCd batteries, each with 28 cells, 12 Ah, 400 W in eclipse",
+     "place": "web page | eo-goes-2nd-generation.txt | https://www.eoportal.org/satellite-missions/goes-2nd-generation"
+    },
+    "eclipseMin": {
+     "quote": "maximum, longest eclipse of 72 minutes",
+     "place": "closed file, 'power.dod' meaning of this entry (no source quote)"
+    },
+    "energyWh": {
+     "quote": "Two 12-Ah nickel cadmium batteries",
+     "place": "PDF p. 1 | goesim-db10.txt | https://webarchive.library.unt.edu/eot2008/20080916033419/http://rsd.gsfc.nasa.gov/goes/text/databook/section10.pdf",
+     "also": [
+      {
+       "quote": "28 in series each",
+       "place": "closed file, 'power.batteryAh' cells of this entry (no source quote)"
+      }
+     ]
+    },
+    "depth": {
+     "quote": "60% maximum depth of discharge",
+     "place": "PDF p. 1 | goesim-db10.txt | https://webarchive.library.unt.edu/eot2008/20080916033419/http://rsd.gsfc.nasa.gov/goes/text/databook/section10.pdf"
+    }
+   }
+  },
+  {
+   "name": "COMS-1 (Chollian)",
+   "loadW": 2040,
+   "loadBy": "shadow",
+   "eclipseMin": null,
+   "energyWh": 6930,
+   "energyBy": "cells",
+   "depth": 0.394,
+   "depthKind": "expected",
+   "note": "All from the budget of the 2006 paper (typed by hand from a page image). Energy: 5 x 38.5 Ah = 192.5 Ah x 10 cells x 3.6 V; the flown satellite's 154 Ah (eoPortal) would make 5544 Wh. Worst case depth 43.9 %. The length of the eclipse is not in the file.",
+   "evidence": {
+    "loadW": {
+     "quote": "Total S/C load with harness losses 2030W | 2071W | 2040W",
+     "place": "p. 96-97 (JAKO200642872173329) / p. 221 (CFKO200636035491055), page images | coms-2006-transcribed-by-eye.txt | https://koreascience.kr/article/JAKO200642872173329.pdf"
+    },
+    "energyWh": {
+     "quote": "Five 38.5Ah SAFT VES140 cells are connected to each cell-module in parallel",
+     "place": "p. 96-97 (JAKO200642872173329) / p. 221 (CFKO200636035491055), page images | coms-2006-transcribed-by-eye.txt | https://koreascience.kr/article/JAKO200642872173329.pdf",
+     "also": [
+      {
+       "quote": "Li-ion, 10 in series",
+       "place": "closed file, 'power.batteryAh' chemistry of this entry (no source quote)"
+      },
+      {
+       "quote": "energy is provided by a 154 Ah Li-ion battery",
+       "place": "web page | eo-coms-1.txt | https://www.eoportal.org/satellite-missions/coms-1"
+      }
+     ]
+    },
+    "depth": {
+     "quote": "Battery DOD(nominal) - | - | 39.4%",
+     "place": "p. 96-97 (JAKO200642872173329) / p. 221 (CFKO200636035491055), page images | coms-2006-transcribed-by-eye.txt | https://koreascience.kr/article/JAKO200642872173329.pdf"
+    }
+   }
+  },
+  {
+   "name": "MTSAT-1R (Himawari-6)",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Nickel-cadmium, 22 cells, capacity not in the file, so no energy.",
+   "evidence": {}
+  },
+  {
+   "name": "TDRS, first generation (F1 to F7)",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": 3456,
+   "energyBy": "cells",
+   "depth": null,
+   "depthKind": null,
+   "note": "Three batteries of 24 cells (NASA paper); the 40 Ah each is eoPortal's, which counts two batteries. 3 x 40 Ah x 24 x 1.2 V.",
+   "evidence": {
+    "energyWh": {
+     "quote": "three 24-cell, nickel-cadmium (NiCd)",
+     "place": "PDF p. 2 | tdrs1-eol.txt | https://ntrs.nasa.gov/api/citations/20110012816/downloads/20110012816.pdf",
+     "also": [
+      {
+       "quote": "as well as two 40 Ah nickel-cadmium batteries",
+       "place": "web page | eo-tdrs.txt | https://www.eoportal.org/satellite-missions/tdrs"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Solar Dynamics Observatory (SDO)",
+   "loadW": 1380,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "'Continuous power to the observatory', a requirement; the source does not name the shadow. 120 Ah, number of cells not in the file and only a bus voltage given, so no energy.",
+   "evidence": {
+    "loadW": {
+     "quote": "provide 1380 Watts of continuous power to the observatory (excluding battery charging) as well as 1500 Watts of peak power",
+     "place": "PDF p. 3 | sdo-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20090027804/downloads/20090027804.pdf"
+    }
+   }
+  },
+  {
+   "name": "EnMAP",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "note": "Only payload and bus powers, apart, none tied to the shadow. 132 Ah or 50 Ah on the same page, number of cells not in the file, so no energy.",
+   "evidence": {}
+  }
+ ]
+}
