@@ -47,7 +47,8 @@ export const ELLIPSE_IN_ONE_BURN: Readonly<Record<string, true>> = { pslvxl: tru
  * The path these launch vehicles leave the atmosphere on. Their published flights pass one height at one time whatever they carry and wherever they go
  * (`altitude`, m, at `t` s), so a light payload does not climb steeper there, as the most mass left in orbit would have it. A flight into a high ellipse
  * has a lower path of its own on PSLV (`transferAltitude`), and one whose booster flies back to the launch site a steeper one on Falcon 9
- * (`returnAltitude`). Not in it: Falcon Heavy and Electron, for which no two flights with heights were found.
+ * (`returnAltitude`). Not in it: Falcon Heavy, for which no two flights with heights were found,
+ * and Electron, whose flights were found on 28 December 2026 and whose climb is held back (#377).
  */
 export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number }>> = {
   falcon9: { t: 117, altitude: 37.7e3, returnAltitude: 43.4e3 },

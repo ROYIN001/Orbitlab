@@ -195,7 +195,7 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
   for (let n = 0; n < budget && sim.state.t < maxTime && !sim.done && sim.state.status !== 'failed' && !inserted(); n++) {
     // on its way back into the air: no orbit will come of it
     if (sim.state.t > 70 && sim.state.altitude < 8e3) break;
-    // turned over by the air after a cut-off (six-DOF): one searched in a wind from behind reached its orbit all the same (S20-LV §19); none is known since
+    // turned over by the air after a cut-off (six-DOF): an ascent of Electron's that is held back (#377), searched in a wind from behind, reached its orbit all the same; no mission of this version is known to need this (VALIDATION §10)
     if (rigid && sim.state.t > 70 && dot(sim.state.dir, sim.state.v) < 0) { over = true; break; }
     step();
   }

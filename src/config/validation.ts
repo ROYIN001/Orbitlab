@@ -45,7 +45,7 @@ const VEHICLE_GUIDANCE_FIGURES: Record<string, (value: unknown) => boolean> = {
   design: ascentDesignValid,
 };
 
-/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off, a throttle against time, a pitch against speed, a nose at most 20 deg up. */
+/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off, a throttle against time, a pitch against speed, an acceleration of the first stage held to 15 to 100 m/s², at most half of its load left for the way back, a nose at most 20 deg up. */
 function ascentDesignValid(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const d = value as Record<string, unknown>;
