@@ -341,7 +341,8 @@ flight's own throttle profile.
 **F4. MECO speed on the drone-ship flights varies from 1 642 to 2 259 m/s in reality. In the
 model it stays between 1 651 and 1 764 m/s.** SpaceX sizes the landing reserve for each mission
 from the payload and the landing distance. The model keeps a fixed 12 % of first-stage propellant
-for a drone ship (`recoveryReserve`) and 15 % to return to the pad (`returnReserve`). The
+for a drone ship (`recoveryReserve`) and 15 % to return to the pad (`returnReserve`); since 2026-12-28 an ascent the app designs keeps 7.6 % for a drone ship, as 33 flights of
+2025 and 2026 did (S20-LV §18). The
 lightest reserve in the set, Bangabandhu-1's to GTO, is where the model is furthest off
 (−27 %). This is a model assumption (a fixed reserve), stated in PHYSICS.md §8.1.
 
@@ -355,7 +356,7 @@ opens after max Q.
 **F6. SECO-1 altitude: the model parks at 200 km (250 km for GTO). The flights parked at
 164–207 km.** This comes from the model's guidance, which uses a fixed parking altitude
 (PHYSICS.md §6). It says nothing about the physics. The speed and the time of SECO-1 agree.
-Since 2026-12-25 Falcon 9 goes through 165 km on the way to an orbit with both ends high (§10), and GPS III SV01's height agrees; its geostationary
+Since 2026-12-25 Falcon 9 goes through 165 km (160 since 2026-12-28) on the way to an orbit with both ends high (§10), and GPS III SV01's height agrees; its geostationary
 transfer is still entered directly at 250 km.
 
 **Summary.** The comparison found no disagreement that points to wrong equations of motion,

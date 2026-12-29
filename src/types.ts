@@ -600,6 +600,10 @@ export interface AscentDesign {
   noseUp?: { deg: number; belowQ: number };
   /** the first stage's throttle against mission time, [s, share of full thrust], straight between the points, in place of the vehicle's `maxQThrottle` */
   boostThrottle?: readonly (readonly [number, number])[];
+  /** the first stage's thrust per mass at most, m/s², where its flights hold less than the vehicle's `maxAccel` */
+  boostMaxAccel?: number;
+  /** the share of its load a first stage that comes back is cut off with, in place of the vehicle's `recoveryReserve` or `returnReserve` */
+  recoveryLeft?: number;
   /** the coast before the last stage lights, s, in place of the vehicle's own ignition delay */
   coastS?: number;
   /** the share of its first stage's load the published cut-off leaves unburnt */

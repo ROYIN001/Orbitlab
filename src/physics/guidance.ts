@@ -104,6 +104,15 @@ export function planeNormalThrough(rHat: Vec3, inc: number, currentNormal: Vec3)
   return dot(n1, currentNormal) >= dot(n2, currentNormal) ? n1 : n2;
 }
 
+/**
+ * How long before the first stage's cut-off a nose held above the airflow (`AscentDesign.noseUp`) starts back to it, s. No engine steers between the cut-off
+ * and the second stage's ignition, and the air there turns a stack over that is let go at an angle to it: Falcon 9 with 5 t swung its nose through 28° in
+ * calm air and 512° in a cross-wind in the 40 s after the cut-off, 7 and 85° from a level nose (six-DOF, S20-LV §18).
+ */
+const NOSE_DOWN_TIME = 6;
+/** What is left of the burn under way, s. */
+const burnLeft = (burn: readonly PlanSegment[]): number => { let s = 0; for (const b of burn) { if (!b.a0) break; s += b.tb; } return s; };
+
 export interface GuidanceInputs {
   t: number;
   r: Vec3;
@@ -466,7 +475,7 @@ export class AscentGuidance {
           dir = aside ? turnLimited(vDir, cl, Infinity, up, w) : normalize(add(scale(vDir, 1 - w), scale(cl, w)));
         } else {
           const lift = p.design?.noseUp;
-          dir = lift && inp.t > 60 && inp.q < lift.belowQ ? slerpLimited(vDir, up, lift.deg * DEG) : vDir;
+          dir = lift && inp.t > 60 && inp.q < lift.belowQ ? slerpLimited(vDir, up, lift.deg * DEG * (inp.isFirstStage ? Math.min(1, burnLeft(inp.burnAhead()) / NOSE_DOWN_TIME) : 1)) : vDir;
         }
         pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, nP)))) / DEG;
         pitchUp = nP;
@@ -500,8 +509,9 @@ export class AscentGuidance {
     // The limit holds the commanded thrust and the thrust tailing off together under `maxAccel`; with none tailing off,
     // it is the commanded thrust alone, as it was.
     const tail = inp.thrustAccelTail ?? 0;
-    if (inp.thrustAccelFull + tail > inp.maxAccel && inp.maxAccel > 0 && inp.thrustAccelFull > 0) {
-      throttle = Math.min(throttle, Math.max(0, inp.maxAccel - tail) / inp.thrustAccelFull);
+    const own = inp.isFirstStage ? p.design?.boostMaxAccel : undefined, maxAccel = own !== undefined && inp.maxAccel > 0 ? Math.min(own, inp.maxAccel) : own ?? inp.maxAccel;
+    if (inp.thrustAccelFull + tail > maxAccel && maxAccel > 0 && inp.thrustAccelFull > 0) {
+      throttle = Math.min(throttle, Math.max(0, maxAccel - tail) / inp.thrustAccelFull);
     }
     this.lastPitch = pitchDeg;
     return { dir, throttle, pitchDeg, phase: this.phase, predictedApoapsis, ...(planned && { planned }) };
