@@ -1,0 +1,12 @@
+{
+  "note": "The overlap check of docs/development/plan/S20-P5-satellite.md, section 4.2, step 0, made on 2026-12-29 before the closed set was opened, by a seat that did not write the rule. Only the names of the closed file and whether each is counted were read. They were matched, with their other names, series and sister craft, against the Phase 5 survey, the open sources and the repository's src/ and docs/. 'array' lists the satellites whose array area and array power stand there, 'battery' those whose battery figures stand there; a satellite is not counted for the quantity it is listed under. Terra and Hubble: src/orbit/power.ts, FLOWN_BATTERIES (cells, ampere hours and depth of discharge); Terra's depth also stands in src/data/satellite-templates.ts and docs/VALIDATION.md. GPM Core: the open source science.json, scoring.readInPart (array area, array power, ampere hours); it is not one of the 26, so nothing is taken off by it. Not marked: the first-generation TDRS, because FLOWN_BATTERIES holds TDRS-H, a later generation by another builder. Marked by the author of the rule, on this seat's advice and before the opening: the unnamed medium-orbit satellite of Aerospace 2025, 12, 633. Its area and power do not stand in any of these places, but the rule took its yearly fluence in medium orbit from the same paper.",
+  "array": [
+    "GPM Core Observatory",
+    "Unnamed medium-orbit satellite, launched May 2018 (Aerospace 2025, 12, 633)"
+  ],
+  "battery": [
+    "Terra (EOS AM-1)",
+    "Hubble Space Telescope",
+    "GPM Core Observatory"
+  ]
+}
