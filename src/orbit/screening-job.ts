@@ -24,7 +24,7 @@ export interface ScreeningRequest {
   radius: number;
 }
 
-/** An approach with what it is worth, for the pair's combined radius as the screening was given it; null where the two do not pass each other. */
+/** An approach with what it is worth, for the pair's combined radius as the screening was given it; null for two that fly together or meet slowly (`passOdds`). */
 export type RatedConjunction = Conjunction & { odds: PassOdds | null };
 /** One as it crosses from the worker: the other object by its index in the request. */
 export type ScreenedConjunction = Omit<RatedConjunction, 'other'> & { index: number };

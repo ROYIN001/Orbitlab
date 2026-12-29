@@ -4,10 +4,10 @@
 > - หน้าเว็บบอกว่าดาวเทียมอาจคลาดจากตำแหน่งที่คำนวณได้เท่าใด โดยใช้ตารางปี 2008 กับการโตวันละ 1.5 กม. ตามแนวโคจร งานนี้เทียบตารางนั้นกับวงโคจรจริงที่วัดได้แม่นยำของดาวเทียม 18 ดวงเป็นครั้งแรก (4 ดวงใช้ชุดค่าของปี 2026 อีก 14 ดวงใช้ชุดค่าของปี 2012-13)
 > - ตารางเดิมใกล้ค่าจริงภายในสองเท่าเพียง 28 จาก 100 จุดตรวจ ส่วนวิธีใหม่ซึ่งดูจากชุดค่าย้อนหลัง 30 วันของวัตถุนั้นเองได้ 80 จาก 100 เฉพาะดาวเทียมปี 2026 ได้ 36 จาก 36 (ตารางเดิม 17 จาก 36)
 > - เศษซาก Fengyun-1C: ตามเกณฑ์ที่เขียนไว้ครั้งแรก (นับวันที่ 1 ด้วย) ไม่มีวิธีใดผ่าน ที่ 3 และ 7 วันวิธีใหม่ได้ 73 จาก 100 ตารางเดิม 48
-> - เกณฑ์ที่เขียนไว้ครั้งแรกต้องผ่านทั้งสองกลุ่ม **ถ้าตัดสินตามนั้นตรง ๆ คำตอบคือ "ยังไม่แสดงว่าดีกว่า" และงานต้องหยุดที่การบอกบนหน้าเว็บว่าตารางเดิมพลาดเท่าไร** งานเดินต่อเพราะข้อแก้ไขเกณฑ์ข้อที่ 4 ซึ่งเขียนหลังเห็นข้อมูลครึ่งที่เปิด แต่ก่อนเปิดครึ่งที่ปิดไว้ (เหตุผลอยู่ในข้อ 3) เจ้าของจึงควรตัดสินเรื่องนี้ก่อนรวม
+> - เกณฑ์ที่เขียนไว้ครั้งแรกต้องผ่านทั้งสองกลุ่ม **ถ้าตัดสินตามนั้นตรง ๆ คำตอบคือ "ยังไม่แสดงว่าดีกว่า" และงานต้องหยุดที่การบอกบนหน้าเว็บว่าตารางเดิมพลาดเท่าไร** งานเดินต่อโดยอ้างข้อแก้ไขเกณฑ์ข้อที่ 4 ซึ่งเขียนหลังเห็นข้อมูลครึ่งที่เปิด แต่ก่อนเปิดครึ่งที่ปิดไว้ (เหตุผลอยู่ในข้อ 3) ข้อแก้ไขนั้นไม่ได้เขียนว่ายกเลิกการหยุด การทำต่อเป็นการตีความของผู้ทำงานเอง เจ้าของจึงควรตัดสินเรื่องนี้ก่อนรวม
 > - วิธีใหม่ใกล้ค่าจริงกว่า แต่ไม่ได้แปลว่าเผื่อไว้ปลอดภัยกว่า และยังแคบกว่าความจริงอยู่บ้าง จึงคงชั้น D (ค่าประมาณ) ไว้
 > - ความน่าจะเป็นที่จะชนกันจากข้อมูลสาธารณะไม่นิ่ง การเข้าใกล้ครั้งเดียวกันที่คำนวณล่วงหน้า 7 วันกับ 3 วันต่างกันเกินสิบเท่าใน 84 % ของ 44 กรณี หน้าเว็บจึงให้ "โอกาสผ่านใกล้กว่า 2 กม." เป็นตัวเลขหลัก และบอกความน่าจะเป็นที่จะชนกันเป็นช่วง
-> - ยังไม่ได้ตรวจ: ดาวเทียมค้างฟ้า (รวมไทยคม) วงโคจรที่รีมาก สถานีอวกาศและดาวเทียมที่ต่ำกว่า 500 กม. ในปี 2026 วัตถุที่เพิ่งปล่อย และชุดค่าที่เก่ากว่าราวหนึ่งสัปดาห์
+> - ยังไม่ได้ตรวจ: ดาวเทียมค้างฟ้า (รวมไทยคม) วงโคจรที่รีมาก สถานีอวกาศและดาวเทียมที่ต่ำกว่า 890 กม. ในปี 2026 วัตถุที่เพิ่งปล่อย และชุดค่าที่เก่ากว่าราวหนึ่งสัปดาห์
 
 | Field | Value |
 |---|---|
@@ -44,7 +44,8 @@ stop there, and say on the page how far off the table was.
 | Low orbit, sets of 2026 | Jason-3, Sentinel-6A, Sentinel-6B, SWOT | first 24 hours of the operators' laser-ranging predictions (CPF) |
 | Low orbit, sets of October 2012 to April 2013 | Ajisai, Stella, Starlette, LARES, Larets, BLITS, Beacon-C, Jason-1 and 2, HY-2A (CPF); GRACE-A and B, TerraSAR-X, TanDEM-X (GFZ) | as named |
 | Debris of Fengyun-1C, sets of 2026 | 682 (648 at 3 and 7 days) | the object's own newer set: no precise orbit of debris exists, so an error that both sets share cannot be seen |
-| Navigation satellites (reported, not decisive) | 14 GPS, 16 BeiDou | ESA's final multi-GNSS orbits |
+| Navigation satellites (reported, not decisive) | 14 GPS and 14 BeiDou below 25,000 km; 2 BeiDou at 36,000 km | ESA's final multi-GNSS orbits |
+| Passive satellites higher up, sets of 2012-13 (reported, not decisive) | LAGEOS-1 and 2, Etalon-1 and 2 | CPF |
 
 - The sets of 2026 are the ones this site published: 144,456 sets of 2,466
   objects in the 270 builds that GitHub still keeps. From 3 to 23
@@ -92,8 +93,10 @@ below 450 km (7 objects), about right at 600 to 700 km, 6 times too wide above
   4, whose reason is this: a difference between two sets of one object does not
   hold the error both share, and one day after the epoch that is most of the
   box, so a box that is right about the real error must look too wide there.
-  The open half had shown the same failure. Whether that is reason enough is
-  the owner's to decide with the merge.
+  The open half had shown the same failure. The amendment says when "better than
+  the table on debris" may be said; it does not say that the stop is lifted.
+  Going on was a reading of it by those who did the work, and whether it is
+  right is the owner's to decide with the merge.
 - **History itself helps** on the 18 satellites (+15 points over the formula),
   chiefly on sets from before March 2013, when the archive's sets changed in
   kind. On the four satellites of 2026 the difference is too small to tell (a
@@ -102,7 +105,12 @@ below 450 km (7 objects), about right at 600 to 700 km, 6 times too wide above
   box came in 22 % of the cases with the own box, 42 % with the formula and
   12 % with the old, wider one.
 - **Navigation satellites** at the epoch are 2.8 / 2.4 / 1.4 times farther off
-  than the table says (closed half; 3.0 / 5.1 / 1.7 in the open one).
+  than the table says (closed half; 3.0 / 5.1 / 1.7 in the open one). The new
+  box is better for all 28 below 25,000 km: near 0.89 where the table has 0.29,
+  cover 0.97 where it has 0.69.
+- **LAGEOS and Etalon**, passive satellites at 5,900 and 19,100 km: near 0.53
+  against the table's 0.31, cover 0.89 against 0.71. The box is too wide in
+  height there and too narrow across the track.
 
 **Close approaches** (3,287 closed ones of satellites at 550 to 1,000 km with
 the debris, of 5 November to 21 December 2026, against the sets nearest the pass):
@@ -133,9 +141,16 @@ chances add up to 209, and 200 came true.
 - Between two satellites it said more than was seen: from 5 to 80 % 13 passes
   against 5 (59 predictions).
 - Pairs slower than 500 m/s against each other were left out, here and in the
-  approaches above, and the app gives them no odds: the integral takes the two
-  to pass in a straight line. TerraSAR-X and TanDEM-X, some 200 m apart at half
-  a metre a second, would have got 24 to 43 % for a distance they always keep.
+  approaches above, and for that reason the app gives them no odds. Some of
+  them fly together, and the integral takes the errors of the two as
+  independent: TerraSAR-X and TanDEM-X, 250 to 600 m apart, would have got 24
+  to 43 % for a distance they always keep. The straight line that the integral
+  takes holds for most of the others: against motion bent with the orbit (12,000
+  draws a case) it agrees down to 10 m/s for two in crossing planes, and fails
+  for two in one plane below some 100 m/s (0.09 where 0.14 is right, at 50 m/s
+  with 20 km of error along the track). In a week some 1,700 to 2,000
+  approaches within 10 km between some 200 low satellites hold 18 or 19 at 20 to
+  500 m/s.
 - The first draft of this report counted some passes twice (both satellites of
   a pair, and each of the three predictions as a pass): it said 223 of 3,303.
 
@@ -158,20 +173,34 @@ chances add up to 209, and 200 came true.
   rest on one to two weeks.
 - **Where nothing was judged** (geostationary, eccentric, perigee above
   25,000 km) the old 1.5 km a day stays, and the page says it is not checked.
-  Three inclined BeiDou satellites at 36,000 km were compared: the old box is 3
-  to 10 times too narrow for them and the new one did not fit either, so the
-  page says that it is too little there.
-- **What differs from the program that was judged:** the height that goes with
-  the drag (added after the opening, because objects coming down were off in
-  height by 4.7 times the box at 7 days, now 1.1; scored again with it, every
-  figure of §3 stands to the second decimal); along the track no wider than not knowing
-  where on the orbit the object is; no new growth above 25,000 km or at an
-  eccentricity of 0.1 and more, where the judged program had one; factors
-  rounded to two decimals.
+  Three inclined BeiDou satellites at 36,000 km were compared: the old box is
+  mostly 2 to 10 times too narrow for them in height and across the track, about
+  right along it from the third day, and the new one did not fit either (cover
+  0.72), so the page says that it is too small there.
+- **What differs from the program that was judged,** all of it added after the
+  opening:
+  - the height that goes with the drag, because objects with a perigee below
+    350 km were off in height by 6.7 times the box at 7 days (68.3 % of 423
+    cases, 20 objects); with it by 1.5 times, and by 1.2 with the object's own
+    factor (14 objects);
+  - the radial part of the history as a difference of heights, not along a
+    straight axis: on that axis two objects 100 km apart on one orbit differ by
+    700 m in height, and those coming down got a far too large factor. Never more
+    in height than the perigee's own height;
+  - along the track no wider than not knowing where on the orbit the object is;
+  - no new growth above 25,000 km or at an eccentricity of 0.1 and more, where
+    the judged program had one; factors rounded to two decimals.
+
+  Low orbit and debris were scored again with the app's code: no verdict of §3
+  changes and no figure moves by more than 0.002. Navigation satellites have no
+  drag term. The probabilities 7 and 3 days ahead were not worked out again; the
+  chance of passing within 2 km was, and stands as printed.
 - **The factors are made at publishing.** `npm run scatter` reads the
-  `data/satellites.json` of the last 34 days' builds from GitHub's own store,
+  `data/satellites.json` of the last 64 days' builds from GitHub's own store,
   one small range of each archive, and writes `data/set-scatter.json` (50 kB,
-  2,003 of 2,464 objects, half a minute). Nothing is kept between runs. When
+  2,011 of 2,466 objects, 45 seconds). It looks back twice as far as a factor
+  needs because of times without new sets: with 34 days, the hole of November
+  would have left 121 factors on the 8th. Nothing is kept between runs. When
   the store cannot be read, or gives fewer than 100 factors, the file already
   there stays. A factor is used only for a set within 45 days of it, and without
   one the usual growth stands: so it is in a build that keeps the committed
@@ -182,7 +211,9 @@ chances add up to 209, and 200 came true.
   was run with.
 - **Position uncertainty** (OE-7) starts from this estimate, with the growth of
   the first day; it takes one growth a day, so for a low orbit it falls behind
-  the page's estimate, which stands beside its result.
+  the page's estimate, which stands beside its result. For a geostationary or an
+  eccentric orbit it starts up to a fifth lower than before along the track,
+  because a day's growth is now added to the error at the epoch as squares.
 
 ## 5. Before and after
 
@@ -192,28 +223,30 @@ The catalogue of 28 December 2026. One sigma, m, R / T / N:
 |---|---|---|---|
 | THEOS-2 | 1 day | 115 / 2,017 / 137 | 122 / 534 / 138 |
 | | 7 days | 115 / 11,017 / 137 | 302 / 2,106 / 173 |
-| THEOS | 7 days | 91 / 10,928 / 114 | 234 / 4,308 / 237 |
-| Landsat 8 | 7 days | 115 / 11,017 / 137 | 270 / 1,814 / 178 |
-| ISS | 1 day | 107 / 1,808 / 169 | 114 / 1,011 / 221 |
-| | 7 days | 107 / 10,808 / 169 | 294 / 46,210 / 1,014 |
+| THEOS | 7 days | 91 / 10,928 / 114 | 234 / 4,297 / 241 |
+| Landsat 8 | 7 days | 115 / 11,017 / 137 | 270 / 1,755 / 178 |
+| ISS | 1 day | 107 / 1,808 / 169 | 114 / 1,006 / 221 |
+| | 7 days | 107 / 10,808 / 169 | 294 / 45,935 / 1,014 |
 | THAICOM 8 | 7 days | 357 / 10,932 / 83 | the same |
 
 THEOS-2's nearest approaches of the following week, radius 10 m:
 
 | | miss | before: probability of a collision | after: within 2 km | after: probability of a collision |
 |---|---|---|---|---|
-| COSMO-SkyMed 4, 4 January 13:33 (Bangkok time) | 2.08 km | below 10⁻¹⁰ | 10 % | below 10⁻¹⁰ to 6.9 × 10⁻⁷ |
-| Fengyun-1C debris 31384, 1 January | 2.66 km | below 10⁻¹⁰ | 2 % | below 10⁻¹⁰ to 2.1 × 10⁻⁸ |
-| COSMO-SkyMed 4, 4 January 11:07 (Bangkok time) | 2.87 km | below 10⁻¹⁰ | 17 % | 7.8 × 10⁻¹⁰ to 2.0 × 10⁻⁶ |
+| COSMO-SkyMed 4, 4 January 13:33 (Bangkok time) | 2.08 km | below 10⁻¹⁰ | 10 % | below 10⁻¹⁰ to 6.8 × 10⁻⁷ |
+| Fengyun-1C debris 31384, 1 January | 2.66 km | below 10⁻¹⁰ | 2 % | below 10⁻¹⁰ to 1.9 × 10⁻⁸ |
+| COSMO-SkyMed 4, 4 January 11:07 (Bangkok time) | 2.87 km | below 10⁻¹⁰ | 17 % | 7.2 × 10⁻¹⁰ to 2.0 × 10⁻⁶ |
 
 Which approaches are found, when and how near does not change.
 
 ## 6. Limits
 
 - Not checked at all: geostationary satellites, eccentric orbits, stations or
-  any satellite below 500 km with sets of 2026, rocket bodies, new objects,
+  any satellite below 890 km with sets of 2026, rocket bodies, new objects,
   other debris, GLONASS and Galileo, sets older than about a week (the chart
   runs to 14 days), times before the epoch, and correlation between the axes.
+- Two geostationary satellites get no odds: nearly every pair of them (95 %)
+  passes at less than 500 m/s, and their uncertainty was not checked.
 - The four satellites of 2026 are well-tracked, controlled ones; three share
   one height (1,336 km).
 - A satellite that manoeuvres is worse than its box. TerraSAR-X and TanDEM-X
@@ -226,9 +259,10 @@ Which approaches are found, when and how near does not change.
   law of the drag's share: at 7 days their difference along the track is 2.2
   times the box (68.3 %), and 34 % are beyond twice the box, against 3 % for
   other low objects. The page does not mark them.
-- For an object within weeks of re-entry the box is rough: by the mean height it
-  now fits (68.3 % within 1.1 times at 7 days), but a box with straight sides
-  does not bend with an orbit along which the error is thousands of kilometres.
+- For an object within weeks of re-entry the box is rough. Its height is read
+  as a height above the ground (68.3 % within 1.5 times at 7 days, §4), but the
+  odds of an approach use it as a box with straight sides, which does not bend
+  with an orbit along which the error is thousands of kilometres.
 - At an eccentricity near 0.1 the drag's displacement is up to 20 % off.
 - Space-Track's user agreement warns that a public element set "should not be
   used for conjunction assessment prediction", and NASA's handbook of 2026 says
@@ -253,8 +287,13 @@ Which approaches are found, when and how near does not change.
   the double count, the slow pairs, the height of objects coming down, the
   origin of the constants and the rule's consequence (§1, §3) are their findings.
   They found the app's boxes and factors equal to an independent computation
-  (2,048 boxes, 475 objects) and the chance within 2 km equal to a simulation
+  (2,048 boxes, 475 objects; before the height that goes with the drag was added,
+  which `tests/set-scatter.test.ts` holds) and the chance within 2 km equal to a simulation
   with 40,000 draws for 22 approaches faster than 750 m/s.
+- **What was mended after that** was reviewed by three more agents, and three
+  others checked their findings, which all stood: the radial part of the history,
+  the builds looked back over, the true reason for giving slow pairs no odds, the
+  wording on the amendment (§3), and gaps in the tests.
 - **The app's own code** is held by `tests/set-scatter.test.ts` to an independent
   Python program with the public `sgp4` package
   (`tests/fixtures/uncertainty/make_fixture.py`), by `tests/uncertainty.test.ts`

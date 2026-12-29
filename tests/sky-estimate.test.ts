@@ -44,28 +44,76 @@ describe('the words of the estimate', () => {
 });
 
 describe('the factors of the objects\' own sets', () => {
-  it('are taken when they come, without the catalogue waiting for them', async () => {
-    let send!: (v: Dataset<SetScatter>) => void, drawn = 0;
+  /** The panel with a catalogue and factors that answer when told to; `drawn`: how often it asked for its facts to be drawn again. */
+  const panel = () => {
+    let sendSets!: () => void, sendFactors!: (scale: number) => void, failSets!: () => void;
+    const factors = (scale: number): Dataset<SetScatter> => ({ id: 'setScatter', asOf: catalogue.asOf, from: 'snapshot', source: catalogue.source, data: { to: catalogue.asOf, days: 30, factors: { 58016: [1, scale, 1] } } });
     const provider: DataProvider = {
       mode: 'offline',
       load<K extends DatasetId>(id: K): Promise<Dataset<DatasetTypes[K]>> {
-        if (id === 'satellites') return Promise.resolve(catalogue as Dataset<DatasetTypes[K]>);
-        if (id === 'setScatter') return new Promise<Dataset<SetScatter>>((r) => { send = r; }) as Promise<Dataset<DatasetTypes[K]>>;
+        if (id === 'satellites') return new Promise<Dataset<SatelliteCatalog>>((r, no) => { sendSets = () => r(catalogue); failSets = () => no(new Error('not reached')); }) as Promise<Dataset<DatasetTypes[K]>>;
+        if (id === 'setScatter') return new Promise<Dataset<SetScatter>>((r) => { sendFactors = (scale) => r(factors(scale)); }) as Promise<Dataset<DatasetTypes[K]>>;
         return Promise.reject(new Error('not in this test'));
       },
     };
-    const sky = new RealSky({ level: () => 'explore', provider: () => provider, refresh: () => {}, refreshFacts: () => { drawn++; }, toPlayground: () => {} });
-    await sky.ready();
-    expect(sky.dataset).toBe(catalogue);
+    const count = { drawn: 0 };
+    const sky = new RealSky({ level: () => 'explore', provider: () => provider, refresh: () => {}, refreshFacts: () => { count.drawn++; }, toPlayground: () => {} });
     const thai = () => (sky as unknown as { objects(source: string): SkyObject[] }).objects('thai').find((o) => o.el.satnum === 58016)!;
-    const o = thai(), at = o.el.jdEpoch + o.el.jdEpochFrac + 3, usual = uncertaintyAt(o, at);
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    return { sky, thai, count, settle, sendSets: () => sendSets(), failSets: () => failSets(), sendFactors: (scale: number) => sendFactors(scale) };
+  };
+  const at = (o: SkyObject) => uncertaintyAt(o, o.el.jdEpoch + o.el.jdEpochFrac + 3);
+
+  it('are taken when they come, without the catalogue waiting for them', async () => {
+    const p = panel(), ready = p.sky.ready();
+    p.sendSets();
+    await ready;
+    expect(p.sky.dataset).toBe(catalogue);
+    const o = p.thai(), usual = at(o), before = p.sky.screeningInputs(o);
     expect(usual.growth).toBe('usual');
-    send({ id: 'setScatter', asOf: catalogue.asOf, from: 'snapshot', source: catalogue.source, data: { to: catalogue.asOf, days: 30, factors: { 58016: [1, 3, 1] } } });
-    await new Promise((r) => setTimeout(r, 0));
+    p.sendFactors(3);
+    await p.settle();
     // the list made before has them, and the facts are drawn again
-    expect(thai()).toBe(o);
-    expect(uncertaintyAt(o, at).growth).toBe('own');
-    expect(uncertaintyAt(o, at).sigma.along).toBeGreaterThan(usual.sigma.along);
-    expect(drawn).toBe(1);
+    expect(p.thai()).toBe(o);
+    expect(at(o).growth).toBe('own');
+    expect(at(o).sigma.along).toBeGreaterThan(usual.sigma.along);
+    expect(p.count.drawn).toBe(1);
+    // a screening made without them is one of other data
+    expect(p.sky.screeningInputs(o).data).not.toEqual(before.data);
+    expect({ ...p.sky.screeningInputs(o), data: null }).toEqual({ ...before, data: null });
+  });
+
+  it('are kept for a catalogue that comes after them', async () => {
+    const p = panel(), ready = p.sky.ready();
+    p.sendFactors(3);
+    await p.settle();
+    p.sendSets();
+    await ready;
+    expect(at(p.thai()).growth).toBe('own');
+  });
+
+  it('of a data mode left behind are not taken', async () => {
+    const p = panel(), first = p.sky.ready();
+    p.sendSets();
+    await first;
+    p.sky.reset();
+    // what the first request brings is for nobody now
+    p.sendFactors(9);
+    await p.settle();
+    const second = p.sky.ready();
+    p.sendSets();
+    await second;
+    expect(at(p.thai()).growth).toBe('usual');
+  });
+
+  it('draw the facts of an object from a file again when the catalogue could not be had', async () => {
+    const p = panel(), ready = p.sky.ready();
+    p.failSets();
+    await ready;
+    await p.sky.importFile(new File([JSON.stringify(snapshot.data.groups.find((g) => g.id === 'thai')!.sets.filter((r) => r.NORAD_CAT_ID === 58016))], 'theos2.json'));
+    p.count.drawn = 0;
+    p.sendFactors(3);
+    await p.settle();
+    expect(p.count.drawn).toBe(1);
   });
 });

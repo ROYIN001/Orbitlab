@@ -42,12 +42,12 @@ class Set:
 
 
 def difference(early, late):
-    """Mean squares over a revolution round the later epoch, in the earlier state's axes."""
+    """Mean squares over a revolution round the later epoch, in the earlier state's axes; the radial one of the distances from the Earth's centre."""
     dt = late.t - early.t; period = TAU / late.s.no_unkozai / 1440; out = np.zeros(3)
     for k in range(POINTS):
         h = (k / POINTS - 0.5) * period; r, v = early.at(dt + h); q, _ = late.at(h)
         R = r / np.linalg.norm(r); N = np.cross(r, v); N /= np.linalg.norm(N); T = np.cross(N, R)
-        out += np.array([(r - q) @ R, (r - q) @ T, (r - q) @ N]) ** 2 / POINTS
+        out += np.array([np.linalg.norm(r) - np.linalg.norm(q), (r - q) @ T, (r - q) @ N]) ** 2 / POINTS
     return out
 
 

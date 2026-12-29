@@ -247,7 +247,7 @@ export class RealSky {
       if (!this.loads.isLatest(token)) return;
       this.scatter = table;
       for (const list of this.bySource.values()) attachScatter(list, table);
-      if (this.status.state === 'ready') this.host.refreshFacts();
+      if (this.selected) this.host.refreshFacts();
     });
     loadStandardMagnitudes().then((m) => { this.magnitudes = m; }, () => { this.magnitudes = null; });
     this.asking = new AbortController();
@@ -1404,7 +1404,7 @@ export class RealSky {
     const file = this.imported ? `${this.imported.file}#${this.importCount}` : '';
     return {
       object: o.key, name: o.el.name ?? String(o.el.satnum), epoch: o.el.jdEpoch + o.el.jdEpochFrac,
-      within: this.conj.within, days: this.conj.days, radius: this.conj.radius, data: this.dataTag('stations'), file,
+      within: this.conj.within, days: this.conj.days, radius: this.conj.radius, data: { ...this.dataTag('stations'), scatter: this.scatter?.to ?? '' }, file,
     };
   }
 
@@ -1878,7 +1878,7 @@ export class RealSky {
 // ─── results and what they were found from (audit 2026-09-27 A4, A14, A15) ────
 
 /** The data a result rests on: the catalogue as loaded (its source, its newest reading, when it was fetched), or a file read. */
-type DataTag = { from: string; asOf: string; fetched: string; snapshot?: string; groups?: string[] };
+type DataTag = { from: string; asOf: string; fetched: string; snapshot?: string; groups?: string[]; scatter?: string };
 type PassInputs = { object: string; epoch: number; lat: number; lon: number; minEl: number; data: DataTag };
 type OverInputs = { source: SkySourceId; stationId: string; lat: number; lon: number; minEl: number; days: number; data: DataTag };
 type ScreenInputs = { object: string; name: string; epoch: number; within: number; days: number; radius: number; data: DataTag; file: string };

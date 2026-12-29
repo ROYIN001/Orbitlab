@@ -39,7 +39,7 @@ Status on 2026-10-01:
 | Continue in orbit (O03) | A recorded Soyuz flight's hand-off; the rocket equation | The playground's orbit is the flight's; the budget is Tsiolkovsky's (§5), 2026-09-26 |
 | Applications (O04) | Closed forms; THEOS and THEOS-2 as published (eoPortal); the satellite catalogue (CelesTrak) | Pointing, coverage, delay, link budget, swath held to them (§5), 2026-09-26 |
 | SGP4/SDP4 (R01) | The verification of AIAA 2006-6753 (SGP4-VER.TLE, tcppver.out); CelesTrak's documented element set | Every line of the reference output reproduced (§6), 2026-09-26 |
-| Uncertainty of an element set (R04) | Flohrer et al. 2008 (Tables 1–2) at the epoch; the growth judged on precise orbits of 18 low satellites and on 648 pieces of debris | Within a factor of two of the real error in 80 of 100 low-orbit checks (the estimate before: 28); still an estimate, a little too narrow there, and too wide for debris a day after the epoch (§6), 2026-12-29 |
+| Uncertainty of an element set (R04) | Flohrer et al. 2008 (Tables 1–2) at the epoch; the growth judged on precise orbits of 18 low satellites and on 648 pieces of debris | Within a factor of two of the real error in 80 of 100 low-orbit checks (the estimate before: 28); still an estimate, a little too narrow there; for debris a day after the epoch the object's own later sets cannot tell (§6), 2026-12-29 |
 | Passes (R03, P2.5) | Skyfield 1.55 with JPL DE421: 249 events of three satellites over two places; Skyfield's refraction | Every event found; times within 0.34 s, angles within 0.005°; refraction within 0.07′ (§6), 2026-09-27 |
 | Satellite catalogue (R02) | CelesTrak's six formats of one element set; published orbits of the ISS, Thaicom 8, THEOS-2, GPS | Every format read alike; the catalogue's satellites where they are published to be (§6), 2026-09-26 |
 | Re-entry prediction (M03, P2.5) | The four Long March 5B core stages' re-entries (GCAT); ESA's ±20 % window (Klinkrad 2013); seven spheres' known C_D A/m; 66 rocket stages of 2023–2025 and NAPA-2 (GCAT); 100 re-entries of 1985–2004 (GCAT) with NORAD's element sets (J. McDowell's archive) | All four Long March 5B inside the window; B fitted to two sets within 30 % for all seven spheres; the 66 stages 33 inside from their first sets, the criterion fixed before missed (a finding), 32 of 61 after a screen written after the results; the agencies' way, B fitted to two sets a week apart: 81 % inside at 30 days and 85 % at 10 (met), 79 % at 5 days (missed, 80 % fixed); NAPA-2 +8 % by its size, −28 % with B from its first set's decay (§7), 2026-09-27 |
@@ -2263,14 +2263,15 @@ its growth from a comparison made for this app:
 - **The object's own history** scales that growth, one factor for each axis: how far its own sets
   of the last 30 days, carried to the epochs of later ones, scattered against it
   (`src/orbit/set-scatter.ts`); 30 days of history and nine sets in them are asked for. The factors are made when the site is published
-  (`npm run scatter`), from the element sets that the site itself published in the last 34 days.
+  (`npm run scatter`), from the element sets that the site itself published in the last 64 days.
 - **Navigation satellites** (near-circular, 2,000 to 25,000 km) start from 264, 1,707 and 160 m,
   measured against ESA's precise orbits.
 - **Where nothing was judged** (geostationary, eccentric, perigee above 25,000 km) the growth
   stays at 1.5 km a day, the typical figure Levit and Marshall measured on four satellites from
   800 to 19 100 km ([Advances in Space Research 47, 2011](https://arxiv.org/abs/1002.2277)). It is
   put along the track, where Kelso found the error dominant. For the inclined ones among BeiDou's
-  satellites at 36,000 km it is three to ten times too narrow, and the page says so for them.
+  satellites at 36,000 km the estimate is mostly two to ten times too narrow in height and across
+  the track (three were compared), and the page says so for them.
 
 The estimate used before (Flohrer's table and 1.5 km a day for every orbit) and this one were
 judged once, by a rule written beforehand, on objects kept closed until then:
@@ -2281,6 +2282,7 @@ judged once, by a rule written beforehand, on objects kept closed until then:
 | of these, 4 with sets of 2026 | 47 %, 100 % | 84 %, 92 % |
 | of these, 14 with sets of 2012–13 | 23 %, 75 % | 63 %, 78 % |
 | 648 pieces of debris at 3 and 7 days, against their own newer sets | 48 %, 73 % | 87 %, 99 % |
+| 28 navigation satellites below 25,000 km (reported, not part of the rule) | 29 %, 89 % | 69 %, 97 % |
 
 With one day counted too, as the rule first had it, no estimate passed for the debris (within a
 factor of two in 54 of 100, where 67 were asked), and by that rule the old estimate would have
@@ -3226,13 +3228,14 @@ cross-track at Engineer), the relative speed, and an estimated probability of co
   is the user's. The result is labelled as an estimate.
 - **What the list says** (`src/orbit/pass-odds.ts`, S20 Phase 5) is first the chance of passing
   within 2 km, the same integral over a circle of that size. Of 3,142 past approaches of 25
-  November to 20 December 2026, 99 came that near. In the 5,580 predictions of them made 1, 3 and
+  November to 20 December 2026 predicted nearer than 10 km, 99 came that near. In the 5,580 predictions of them made 1, 3 and
   7 days ahead the chances added up to 209 such passes, and 200 were seen; between two satellites
   the predictions said more than was seen (13 against 5, from 5 to 80 %). This check was made after
   the registered one, on satellites at 550 to 1,000 km, most of it with debris. The probability of
   a collision follows as a range, the lowest and the highest over half to twice the estimated
-  uncertainty. Two that meet more slowly than 500 m/s get no odds: the straight line that the
-  integral takes does not hold for them.
+  uncertainty. Two that meet more slowly than 500 m/s get no odds, because such pairs were left out
+  of that check: satellites that fly together, whose errors are not independent, and nearly every
+  pair of geostationary satellites, whose own uncertainty was not checked.
   Element sets do not carry it any finer: worked out 7 and 3 days ahead, it differed more than
   tenfold for 84 % of 44 approaches. The range is not a bound
   ([the report](development/reports/S20-P5-uncertainty.md)).

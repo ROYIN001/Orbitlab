@@ -50,15 +50,16 @@ globalThis.fetch = async (url, { headers }) => {
 });
 after(() => { if (dir) rmSync(dir, { recursive: true, force: true }); });
 
-/** `count` builds of main, 17 hours apart, that carry `objects` objects; `more`: other artifacts of the name; `broken`: builds the store does not give. */
-function answers({ count = 40, objects = FEWEST_FACTORS, more = [], broken = [] } = {}) {
+/** `count` builds of main, 17 hours apart, that carry `objects` objects; `more`: other artifacts of the name; `broken`: builds the store does not give; `change`: what a build's sets say otherwise. */
+function answers({ count = 40, objects = FEWEST_FACTORS, more = [], broken = [], change = () => ({}) } = {}) {
   const now = Date.now(), artifacts = [], builds = {};
   for (let k = 0; k < count; k++) {
     const set = history[Math.round((history.length - 1) * (1 - k / (count - 1)))];
     artifacts.push({ id: k + 1, created_at: new Date(now - HOUR - 17 * HOUR * k).toISOString(), expired: false, workflow_run: { head_branch: 'main', head_repository_id: 7, repository_id: 7 } });
-    if (!broken.includes(k)) builds[k + 1] = catalogue(Array.from({ length: objects }, (_, i) => ({ ...set, NORAD_CAT_ID: 1000 + i })));
+    if (!broken.includes(k)) builds[k + 1] = catalogue(Array.from({ length: objects }, (_, i) => ({ ...set, NORAD_CAT_ID: 1000 + i, ...change(k, i) })));
   }
-  writeFileSync(join(dir, 'answers.json'), JSON.stringify({ artifacts: [...artifacts, ...more], builds: { ...builds, 900: '% not a\r\ncatalogue', 901: '{}', 902: '{}', 903: '{}' } }));
+  // newest first, as GitHub lists them
+  writeFileSync(join(dir, 'answers.json'), JSON.stringify({ artifacts: [...artifacts, ...more].sort((a, b) => b.created_at.localeCompare(a.created_at)), builds: { ...builds, 900: '% not a\r\ncatalogue', 901: '{}', 902: '{}', 903: '{}' } }));
 }
 /** One run; what it printed. The file starts as `old`. */
 function run(token = 'token') {
@@ -70,18 +71,58 @@ function run(token = 'token') {
 const kept = () => readFileSync(out, 'utf8') === 'old';
 const other = (id, hours, change) => ({ id, created_at: new Date(Date.now() - hours * HOUR).toISOString(), expired: false, workflow_run: { head_branch: 'main', head_repository_id: 7, repository_id: 7 }, ...change });
 
-test('the builds of main in the last 34 days give each object its factors', () => {
+const readBuilds = (said) => [...said.matchAll(/^read (\d+)$/gm)].map((m) => Number(m[1])).sort((a, b) => a - b);
+const upTo = (n) => Array.from({ length: n }, (_, k) => k + 1);
+const result = () => JSON.parse(readFileSync(out, 'utf8'));
+
+test('the builds of main in the last 64 days give each object its factors', () => {
   answers({ more: [
     other(901, 9, { workflow_run: { head_branch: 'main', head_repository_id: 8, repository_id: 7 } }), // a fork's branch called main
-    other(902, 10, { expired: true }), other(903, 35 * 24), other(904, 11, { workflow_run: { head_branch: 'next', head_repository_id: 7, repository_id: 7 } }),
+    other(902, 10, { expired: true }), other(903, 65 * 24), other(904, 11, { workflow_run: { head_branch: 'next', head_repository_id: 7, repository_id: 7 } }),
     other(905, 4), // less than five hours before a build that is read
+    other(906, 12, { workflow_run: null }),
+    // so many of another branch that the oldest builds stand on the list's second page
+    ...upTo(90).map((k) => other(1000 + k, 12 + k / 10, { workflow_run: { head_branch: 'next', head_repository_id: 7, repository_id: 7 } })),
   ] });
-  const said = run(), written = JSON.parse(readFileSync(out, 'utf8'));
-  assert.deepEqual([...said.matchAll(/^read (\d+)$/gm)].map((m) => Number(m[1])).sort((a, b) => a - b), Array.from({ length: 40 }, (_, k) => k + 1));
+  const said = run(), written = result();
+  assert.deepEqual(readBuilds(said), upTo(40));
   assert.match(said, /setScatter: 100 of 101 objects, from 4001 element sets in 40 builds/);
   assert.doesNotMatch(said, /::warning/);
   assert.equal(written.dataset, 'setScatter');
   assert.equal(Object.keys(written.data.factors).length, FEWEST_FACTORS);
+  // the date of the last set in them, but never one still to come
+  const last = Date.parse(history.at(-1).EPOCH.slice(0, 19) + 'Z');
+  assert.equal(Date.parse(written.data.to), Math.min(last, Date.parse(written.fetched)));
+  assert.equal(written.asOf, written.data.to);
+});
+
+test('of the weeks before the last month one build a day is read', () => {
+  // every 17 hours over 56 days
+  answers({ count: 80 });
+  const read = readBuilds(run()), at = (id) => 1 + 17 * (id - 1), recent = read.filter((id) => at(id) <= 34 * 24), before = read.filter((id) => at(id) > 34 * 24);
+  assert.deepEqual(recent, upTo(recent.length));
+  assert.ok(before.length > 10);
+  before.forEach((id, k) => { if (k) assert.ok(at(id) - at(before[k - 1]) >= 22); });
+});
+
+test('of two sets of one epoch the later build\'s counts, and a set dated ahead does not date the factors', () => {
+  // a build of the middle carries the last epoch, once with another place on the orbit than the newest build gives; and one object is dated far ahead
+  const factorsWith = (place) => {
+    answers({ objects: FEWEST_FACTORS + 1, change: (k, i) => (k === 25 && i === 0 ? { EPOCH: '2090-01-01T00:00:00' } : k === 20 ? { ...history.at(-1), NORAD_CAT_ID: 1000 + i, ...place } : {}) });
+    run();
+    return result();
+  };
+  const wrong = factorsWith({ MEAN_ANOMALY: 10 }), right = factorsWith({});
+  assert.ok(Date.parse(wrong.data.to) <= Date.parse(wrong.fetched));
+  assert.equal(Object.keys(wrong.data.factors).length, FEWEST_FACTORS);
+  assert.deepEqual(wrong.data.factors, right.data.factors);
+});
+
+test('factors for less than half of the objects are told', () => {
+  // the other objects are in the last ten builds alone
+  answers({ objects: 2 * FEWEST_FACTORS + 20, change: (k, i) => (k >= 10 && i >= FEWEST_FACTORS ? { NORAD_CAT_ID: 1000 } : {}) });
+  assert.match(run(), /::warning::setScatter: factors for only 100 of 221 objects\n/);
+  assert.equal(kept(), false);
 });
 
 test('builds that cannot be read are told, and the rest are used', () => {

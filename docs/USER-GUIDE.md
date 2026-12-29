@@ -610,9 +610,9 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
 - **Position error (estimate)** says how far off the satellite may be: an element set does not
   carry its own accuracy, so the page estimates it from the kind of orbit, the set's age and how far
   the object's own sets of the last 30 days scattered. **How far off it may be** draws the band
-  widening with that age, says how the estimate was made and how it did against real orbits for that
-  kind of object (low satellites, debris, navigation satellites; for others it says that none was
-  checked), and names the studies. At the Engineer level each pass gives its timing uncertainty.
+  widening with that age, says how the estimate was made and what it was checked on (precise orbits
+  for low and navigation satellites, only later element sets for debris; for most other orbits it
+  says that it was not checked), and names the studies. At the Engineer level each pass gives its timing uncertainty.
 - **Position uncertainty**, at the Engineer level, carries that uncertainty along the satellite's
   orbit instead of estimating it from the set's age. Choose where the starting values come from:
   **Typed values** (radial, along-track and cross-track sigmas in metres, and how fast the
@@ -637,7 +637,8 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
   you give the pair, as a range: the lowest and the highest it gets if the estimated error is
   anything from half to twice as large. Worked out 7 days and again 3 days ahead, it often differs
   a hundredfold for the same approach, so a small figure does not mean safe. Two objects that meet
-  more slowly than 500 m/s get no odds: the estimate does not hold for them. Engineer adds the miss
+  more slowly than 500 m/s get no odds, because such pairs were left out when the odds were checked
+  on past approaches; nearly every pair of geostationary satellites is one. Engineer adds the miss
   split radial, along-track and cross-track, the relative speed and each set's uncertainty. It is
   what CelesTrak's SOCRATES does with the same data, and it shows traffic, not collisions: the
   page recalls that Iridium 33 and Cosmos 2251 were 152nd on the list the day they collided. The

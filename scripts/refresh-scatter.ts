@@ -10,7 +10,8 @@
  * out of the builds of the last weeks (by HTTP ranges, not the whole build),
  * adds the catalogue now in public/data/, and lets src/orbit/set-scatter.ts
  * compare each object's sets. Only the factors are written. CelesTrak is not
- * asked for anything.
+ * asked for anything. The weeks before the last month are read as well, for a
+ * time in which few new sets came (3 to 23 November 2026).
  *
  * Without a token, with too few builds or factors (`FEWEST_FACTORS`), or when
  * GitHub cannot be read, the file already there stays and the run goes on,
@@ -26,15 +27,15 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 /** The snapshots' folder: the repo's own, or another for the test. */
 const DATA = process.env.SCATTER_DATA ?? `${root}public/data`;
 const FILE = 'data/satellites.json', OUT = `${DATA}/set-scatter.json`;
-/** Builds looked back over (the comparison wants 30 days of sets), at most one in five hours, and the fewest that say anything. */
-const DAYS = 34, APART = 5 * 3600e3, FEWEST = 20;
+/** Builds looked back over, days (each object wants 30 days of sets up to its own last); the last of them at most one in five hours, those before at most one a day; and the fewest that say anything. */
+const DAYS = 64, RECENT = 34, APART = 5 * 3600e3, APART_BEFORE = 22 * 3600e3, FEWEST = 20;
 const repo = process.env.GITHUB_REPOSITORY ?? 'ROYIN001/Orbitlab';
 
 /** A warning on the run's page, on one line whatever the message holds. */
 const warn = (text: string): void => console.log(`::warning::setScatter: ${text.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')}`);
 
 type OmmRecord = Record<string, unknown> & { NORAD_CAT_ID: number; EPOCH: string };
-interface Artifact { id: number; created_at: string; expired: boolean; workflow_run: { head_branch: string; head_repository_id: number; repository_id: number } }
+interface Artifact { id: number; created_at: string; expired: boolean; workflow_run: { head_branch: string; head_repository_id: number; repository_id: number } | null }
 
 async function api(path: string, token: string, redirect: 'follow' | 'manual' = 'follow'): Promise<Response> {
   const res = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
@@ -52,9 +53,9 @@ async function builds(token: string, now: number): Promise<Artifact[]> {
   for (let page = 1; page <= 20; page++) {
     const { artifacts } = await (await api(`actions/artifacts?name=pages-dist&per_page=100&page=${page}`, token)).json() as { artifacts: Artifact[] };
     for (const a of [...artifacts].sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at))) {
-      const at = Date.parse(a.created_at);
+      const at = Date.parse(a.created_at), apart = at < now - RECENT * 864e5 ? APART_BEFORE : APART;
       // a pull request from a fork can bring an artifact of this name, from a branch of its own called main
-      if (a.expired || a.workflow_run.head_branch !== 'main' || a.workflow_run.head_repository_id !== a.workflow_run.repository_id || at < now - DAYS * 864e5 || at > next - APART) continue;
+      if (a.expired || !a.workflow_run || a.workflow_run.head_branch !== 'main' || a.workflow_run.head_repository_id !== a.workflow_run.repository_id || at < now - DAYS * 864e5 || at > next - apart) continue;
       out.push(a); next = at;
     }
     if (artifacts.length < 100 || Date.parse(artifacts.at(-1)!.created_at) < now - DAYS * 864e5) break;
@@ -105,7 +106,9 @@ async function run(): Promise<string> {
     const factors = scatterTable(new Map([...histories].map(([num, h]) => [num, [...h.values()].map((r) => elementsFromRecord(r))])));
     const count = Object.keys(factors).length;
     if (count < FEWEST_FACTORS) throw new Error(`factors for only ${count} of ${histories.size} objects`);
-    const data = { to: new Date(`${epochs.at(-1)!.slice(0, 19)}Z`).toISOString(), days: HISTORY_DAYS, factors };
+    if (count < histories.size / 2) warn(`factors for only ${count} of ${histories.size} objects`);
+    // a set can be dated ahead of its build; the factors are not to be taken for another month's by it
+    const data = { to: new Date(Math.min(Date.parse(`${epochs.at(-1)!.slice(0, 19)}Z`), Date.now())).toISOString(), days: HISTORY_DAYS, factors };
     if (!validSetScatter(data)) throw new Error('the factors do not pass their own check');
     const snapshot = {
       format: 'orbitlab.snapshot', version: 1, dataset: 'setScatter', asOf: data.to, fetched: new Date().toISOString(),

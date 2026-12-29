@@ -109,6 +109,11 @@ describe('the growth with age (S20 Phase 5, docs/development/reports/S20-P5-unce
   it('never says more than not knowing where on its orbit it is', () => {
     const a = 6378.135e3 + (skyFacts(iss).perigeeAlt + skyFacts(iss).apogeeAlt) / 2;
     expect(uncertaintyAt(iss, epoch + 300).sigma.along).toBeCloseTo(Math.PI * a / Math.sqrt(3), 0);
+    // nor, in height, more than its own height: an old set of an object coming down
+    const [low] = skyObjects([{ ...iss.el, noKozai: 16.05 * 2 * Math.PI / 1440, bstar: 1e-3 }], 'imported'), up = skyFacts(low).perigeeAlt;
+    expect(growthAt(low, 60)!.radial).toBeGreaterThan(up);
+    expect(uncertaintyAt(low, epoch + 60).sigma.radial).toBe(up);
+    expect(uncertaintyAt(low, epoch + 1).sigma.radial).toBeLessThan(up / 100);
   });
 
   it('says it as time along the track', () => {

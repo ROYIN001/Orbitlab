@@ -38,12 +38,33 @@ describe('the odds of a near pass', () => {
     expect(passOdds(crossing(miss), both(s), 10)!.near).toBeCloseTo(sum / (2 * Math.PI * su * sw), 3);
   });
 
-  it('says nothing of two that keep each other company, as TerraSAR-X and TanDEM-X do', () => {
+  it('with two boxes of their own and a slanting crossing: a plain sum over the plane', () => {
+    // b flies at 150 degrees to a, 700 m higher; the plane square to the relative velocity is spanned by up and by `w`
+    const V = 7500, turn = 150 * Math.PI / 180, miss = 700, R = 2000;
+    const a = { r: v3(7e6, 0, 0), v: v3(0, V, 0) }, b = { r: v3(7e6 + miss, 0, 0), v: v3(0, V * Math.cos(turn), V * Math.sin(turn)) };
+    const self: Sigma = { radial: 300, along: 5000, cross: 400 }, other: Sigma = { radial: 120, along: 900, cross: 150 };
+    // half the turn from a's track, and as much from b's: how far each one's errors along and across count along w
+    const half = turn / 2, w2 = (s: Sigma) => (s.along * Math.cos(half)) ** 2 + (s.cross * Math.sin(half)) ** 2;
+    const su = Math.hypot(self.radial, other.radial), sw = Math.sqrt(w2(self) + w2(other)), h = 10;
+    let sum = 0;
+    for (let u = -R + h / 2; u < R; u += h) for (let w = -R + h / 2; w < R; w += h) {
+      if (u * u + w * w < R * R) sum += Math.exp(-((u - miss) ** 2) / (2 * su * su) - (w * w) / (2 * sw * sw)) * h * h;
+    }
+    const near = passOdds({ tca: 2461400, miss, speed: 2 * V * Math.sin(half), rtn: { radial: miss, along: 0, cross: 0 }, a, b }, { self, other }, 10)!.near;
+    expect(near).toBeCloseTo(sum / (2 * Math.PI * su * sw), 3);
+    expect(near).toBeGreaterThan(0.2);
+    expect(near).toBeLessThan(0.95);
+  });
+
+  it('says nothing of pairs slower than 500 m/s, which the check on past approaches left out', () => {
+    // both figures stand in the page's words
+    expect(NEAR_PASS).toBe(2000);
+    expect(SLOWEST).toBe(500);
     const beside = (speed: number): Approach => {
       const { a, b, ...c } = crossing(200);
       return { ...c, speed, a, b: { ...b, v: v3(0, 7500, speed) } };
     };
-    // within 2 km the whole time, where the straight line would give a third or so
+    // at 0 and 0.5 m/s two in company, as TerraSAR-X and TanDEM-X; the others cross
     for (const speed of [0, 0.5, 100, SLOWEST - 1]) expect(passOdds(beside(speed), both({ radial: 300, along: 5000, cross: 300 }), 10), `${speed} m/s`).toBeNull();
     expect(passOdds(beside(SLOWEST), both(round(500)), 10)!.near).toBeGreaterThan(0.9);
   });

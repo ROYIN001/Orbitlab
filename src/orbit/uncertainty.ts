@@ -26,18 +26,21 @@
  * October to December 2026; those of navigation satellites on precise orbits
  * (ESA). They were then judged once on objects kept closed until then: 18 low
  * satellites with precise orbits (4 with sets of 2026, 14 with sets of
- * 2012-13), 30 navigation satellites, and other debris of Fengyun-1C, 1 to 7
+ * 2012-13), 28 navigation satellites, and other debris of Fengyun-1C, 1 to 7
  * days from the epoch (docs/development/reports/S20-P5-uncertainty.md, with
  * where they fall short). The growth until then, 1.5 km a day along the track
  * alone (Levit and Marshall 2011), was several times too wide for a low
  * satellite of 2026 and lacked the other two directions; it stays for the
  * orbits that were not judged: geostationary, eccentric and other high ones.
- * For the inclined ones among BeiDou's satellites at 36 000 km it is three to
- * ten times too narrow (three were compared, too few to put another there).
+ * For the inclined ones among BeiDou's satellites at 36 000 km the estimate is
+ * mostly 2 to 10 times too narrow in height and across the track, and about
+ * right along it from the third day (three were compared, too few to put
+ * another there).
  *
- * Simplifications, stated as such: the same before and after the epoch
- * (Kelso, AAS 07-127, found it is not), no bias (he found one), no
- * correlation between the axes, and no manoeuvre after the epoch.
+ * Simplifications, stated as such: nearly the same before and after the epoch
+ * (Kelso, AAS 07-127, found it is not; the drag's share differs for objects
+ * coming down), no bias (he found one), no correlation between the axes, and
+ * no manoeuvre after the epoch.
  *
  * DOM-free; tests/uncertainty.test.ts, tests/set-scatter.test.ts.
  */
@@ -158,7 +161,8 @@ export function growthAt(o: SkyObject, age: number): Sigma | null {
   const band = measured(o);
   if (!band) return null;
   const g = GROWTH[band], d = Math.abs(age), drag = DRAG_SHARE * dragDisplacement(o, age);
-  // drag that puts it s along the track in a time in which it moves an angle q puts it 4 s / 3 q lower
+  // drag that puts it s along the track in a time in which it moves an angle q puts it 4 s / 3 q lower;
+  // to first order: up to a seventh too little for an object days from re-entry
   const lower = drag && 4 * drag / (3 * o.sat.no_unkozai * d * 1440);
   return { radial: Math.hypot(g.radial * d, lower), along: Math.hypot(g.along * d, drag), cross: g.cross * d };
 }
@@ -175,9 +179,9 @@ export function uncertaintyAt(o: SkyObject, jd: number): Uncertainty {
   const { sigma: s0, from } = measured(o) === 'mid' ? { sigma: EPOCH_NAVIGATION, from: 'navigation' as const }
     : epochSigma(f.perigeeAlt, f.apogeeAlt, o.sat.ecco, f.inclination);
   const age = elementAge(o.el, jd), g = growthAt(o, age), own = o.scatter ?? [1, 1, 1];
-  // along the track no wider than not knowing where on its orbit it is
+  // along the track no wider than not knowing where on its orbit it is, and in height no more than its own height
   const sigma: Sigma = g ? {
-    radial: Math.hypot(s0.radial, own[0] * g.radial),
+    radial: Math.min(Math.hypot(s0.radial, own[0] * g.radial), Math.max(s0.radial, f.perigeeAlt)),
     along: Math.min(Math.hypot(s0.along, own[1] * g.along), Math.PI * a / Math.sqrt(3)),
     cross: Math.hypot(s0.cross, own[2] * g.cross),
   } : { ...s0, along: s0.along + GROWTH_ELSEWHERE * Math.abs(age) };

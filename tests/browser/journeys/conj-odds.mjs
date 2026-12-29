@@ -56,7 +56,8 @@ export default async function conjOdds(t) {
       await run('CROSSING');
       const text = await rows('CROSSING').first().innerText();
       const chance = text.slice(text.indexOf(near) + near.length).split('\n')[0];
-      check(text.includes(near) && /^≈\u00a0\d+\u00a0%$/.test(chance), 'no chance of passing within 2 km: ' + text);
+      // with each object's own factors; without them it is 23
+      check(text.includes(near) && chance === '≈\u00a034\u00a0%', 'the chance of passing within 2 km: ' + text);
       check(text.includes(range) && /\s10⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(text.slice(text.indexOf(range))), 'no range for the probability of a collision: ' + text);
       check(await conj.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'horizontal overflow');
       await shot(lang + '-crossing');
@@ -66,6 +67,7 @@ export default async function conjOdds(t) {
       await radius.fill('60');
       await radius.press('Tab');
       check(await rows('CROSSING').first().innerText() === text, 'a size typed later changed a row already found: ' + await rows('CROSSING').first().innerText());
+      check(await conj.locator('.pg-result-stale').isVisible(), 'a size typed later did not mark the list as of before');
       await conj.locator('> button.watch-btn').click();
       check(await t.until(async () => (await rows('CROSSING').count()) > 0 && (await rows('CROSSING').first().innerText()) !== text, { timeoutMs: 90_000, intervalMs: 200 }), 'the new size did not reach the odds');
       check((await rows('CROSSING').first().innerText()).includes(near + chance), 'the size changed the chance of passing within 2 km');

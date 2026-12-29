@@ -2,7 +2,8 @@
  * How much an object's own element sets scattered (S20 Phase 5, topic 7):
  * each earlier set carried by SGP4 to the epoch of a later one, less that
  * later one, in the earlier's radial, along-track and cross-track axes — the
- * comparison Osweiler (AFIT 2006) and Kelso (AAS 07-127) make — against the
+ * comparison Osweiler (AFIT 2006) and Kelso (AAS 07-127) make, but with the
+ * radial part as a difference of heights (`apart`) — against the
  * growth that src/orbit/uncertainty.ts expects of an object of that orbit
  * and drag. The answer is a factor on that growth for each direction, near 1
  * for an ordinary object.
@@ -42,7 +43,12 @@ export function inOrder(sets: readonly ElementSet[]): ElementSet[] {
   return s.filter((e, i) => i + 1 === s.length || epochOf(s[i + 1]) - epochOf(e) > 1e-6);
 }
 
-/** The mean squares over a revolution of `early` less `late` at `late`'s epoch, m²: radial, along, cross; null where SGP4 refuses either. */
+/**
+ * The mean squares over a revolution of `early` less `late` at `late`'s epoch,
+ * m²: radial, along, cross; null where SGP4 refuses either. The radial part is
+ * the difference of the two distances from the Earth's centre: along a straight
+ * axis two objects 100 km apart on one orbit would differ by 700 m in height.
+ */
 function apart(early: SkyObject, late: SkyObject, days: number): [number, number, number] | null {
   const period = 2 * Math.PI / late.sat.no_unkozai, sum: [number, number, number] = [0, 0, 0];
   const ra = [0, 0, 0], va = [0, 0, 0], rb = [0, 0, 0], vb = [0, 0, 0];
@@ -51,10 +57,10 @@ function apart(early: SkyObject, late: SkyObject, days: number): [number, number
     if (sgp4(late.sat, t, rb, vb) !== 0 || sgp4(early.sat, days * 1440 + t, ra, va) !== 0) return null;
     const d = [ra[0] - rb[0], ra[1] - rb[1], ra[2] - rb[2]];
     const h = [ra[1] * va[2] - ra[2] * va[1], ra[2] * va[0] - ra[0] * va[2], ra[0] * va[1] - ra[1] * va[0]];
-    const r = Math.hypot(...ra), n = Math.hypot(...h);
+    const r = Math.hypot(...ra), n = Math.hypot(...h), up = r - Math.hypot(...rb);
     const u = ra.map((x) => x / r), w = h.map((x) => x / n);
     const s = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]];
-    [u, s, w].forEach((axis, k) => { sum[k] += (1e3 * (d[0] * axis[0] + d[1] * axis[1] + d[2] * axis[2])) ** 2 / POINTS; });
+    [up, ...[s, w].map((axis) => d[0] * axis[0] + d[1] * axis[1] + d[2] * axis[2])].forEach((x, k) => { sum[k] += (1e3 * x) ** 2 / POINTS; });
   }
   return sum;
 }
