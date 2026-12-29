@@ -1,7 +1,7 @@
 ## CHANGELOG
 
 - Launch: Falcon 9 climbs closer to its real flights. On 21 Starlink flights kept closed until the change was finished, the searched ascent is 2.0 % off in height and 2.0 % in speed on the mean, where it was 3.4 and 3.9 %. The throttle through the speed of sound follows the payload, the first stage holds 3.8 g at most and keeps 7.6 % of its load for a landing on a ship, and the first of two burns ends at 160 km, or at 135 km for low circles. With Starlink satellites the fairing goes 21 s after the second stage lights.
-- Launch: in six-DOF, Falcon 9's searched ascents no longer turn over between the first stage's cut-off and the second stage's ignition in calm air (5 t to a drone ship: 7° in place of 290°). In strong wind they still turn, less than before.
+- Launch: in six-DOF, Falcon 9's searched ascents no longer turn over between the first stage's cut-off and the second stage's ignition (5 t to a drone ship: 7° in place of 290° in calm air, 4° in place of 255° in the crosswind). In Monte Carlo runs, where the air differs from the one searched in, some still do.
 
 ## PROGRESS
 
