@@ -62,7 +62,9 @@ export interface SatelliteDesign {
     /** the payload's and the bus's loads, W */
     payloadW: number;
     busW: number;
-    /** the array, m²; cell efficiency and inherent degradation I_d, 0–1; output lost a year, 0–1 */
+    /** the payload draws its load in the Earth's shadow too; absent, it does (every design made before S20 Phase 5) */
+    payloadInEclipse?: boolean;
+    /** the array's panels, m²; cell efficiency and inherent degradation I_d (the packing of the cells in it), 0–1; output lost a year, 0–1 */
     arrayArea: number;
     cellEff: number;
     Id: number;
@@ -164,6 +166,8 @@ export interface SatelliteDesign {
  */
 export interface SatelliteTemplate {
   id: string;
+  /** where the picker lists it: Thailand's satellites, the world's, or a teaching design from before S20 Phase 5, which it no longer offers */
+  group: 'thai' | 'world' | 'earlier';
   /** the `SATELLITES` id whose mass, propulsion and size it takes, or null for one of its own (a 6U CubeSat from NAPA-2) */
   derivedFrom: string | null;
   kind: SatelliteKind;

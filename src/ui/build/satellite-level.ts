@@ -29,9 +29,9 @@
  */
 import { t } from '../../i18n';
 import { RAD } from '../../physics/constants';
-import { SATELLITE_TEMPLATES } from '../../data/satellite-templates';
+import { SATELLITE_TEMPLATES, satelliteTemplateById } from '../../data/satellite-templates';
 import {
-  SATELLITE_FIELDS, TEMPLATE_TEXT, designFromTemplate, designHandoff, estimateTexts, newSatelliteId, problemTexts, satelliteChecks,
+  SATELLITE_FIELDS, TEMPLATE_GROUP, TEMPLATE_TEXT, designFromTemplate, designHandoff, estimateTexts, newSatelliteId, problemTexts, satelliteChecks,
   type FieldGroup, type SatelliteFigures,
 } from '../../design/satellite-model';
 import type { SatelliteDesign } from '../../design/satellite-spec';
@@ -199,9 +199,10 @@ export class SatelliteLevel {
     const text = el('div', 'bx-head-text');
     text.append(eyebrow, title, el('p', 'bs-lead', t('build.sat.lead')));
 
-    const thai = SATELLITE_TEMPLATES.filter((x) => !x.derivedFrom);
-    const options = SATELLITE_TEMPLATES.map((x) => ({
-      value: x.id, label: t(TEMPLATE_TEXT[x.id].name), group: t(thai.includes(x) ? 'build.sat.tpl.group.thai' : 'build.sat.tpl.group.class'),
+    // a design from before S20 Phase 5 keeps its own template in the list, so that the picker says what it started from
+    const start = satelliteTemplateById(d.template), earlier = start?.group === 'earlier';
+    const options = [...SATELLITE_TEMPLATES, ...(earlier ? [start] : [])].map((x) => ({
+      value: x.id, label: t(TEMPLATE_TEXT[x.id].name), group: t(TEMPLATE_GROUP[x.group]),
     }));
     const picker = select(`${P}template`, options, d.template, (id) => this.pickTemplate(id));
     // T01: a design lesson starts where it says; "Start again" puts its start design back
@@ -219,7 +220,7 @@ export class SatelliteLevel {
     const row = el('div', 'bx-head-row');
     row.append(field(t('build.sat.template'), picker, 'bx-field bsat-template'), field(t('build.sat.name'), name, 'bx-field bx-name'), again,
       designDateField(this.ws, P));
-    const about = el('p', 'bsat-about', keepUnits(t(TEMPLATE_TEXT[d.template]?.about ?? 'build.sat.tpl.none')));
+    const about = el('p', 'bsat-about', keepUnits([t(TEMPLATE_TEXT[d.template]?.about ?? 'build.sat.tpl.none'), ...(earlier ? [t('build.sat.tpl.earlier')] : [])].join(' ')));
     this.head.replaceChildren(text, row, about, el('p', 'bx-note small', `${t('build.sat.origin.legend')} ${t('build.sat.date.note')}`));
     if (lesson) this.head.append(el('p', 'bx-note bsat-lesson-note', t('lesson.design.deskNote')));
   }

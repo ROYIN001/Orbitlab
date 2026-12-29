@@ -95,9 +95,9 @@ export interface RequirementsForm {
   maxDays: number | null;
 }
 
-/** A form to start from: the THEOS-2-class imager over Bangkok, sun-synchronous with the descending node at 10:15, as THEOS-2 flies. */
+/** A form to start from: THEOS-2 over Bangkok, sun-synchronous with the descending node at 10:15, as THEOS-2 flies. */
 export const DEFAULT_FORM: Readonly<RequirementsForm> = {
-  template: 'theos2', target: 'bangkok', lat: 13.7563, lon: 100.5018,
+  template: 'gistda-theos2', target: 'bangkok', lat: 13.7563, lon: 100.5018,
   gsd: 0.5, revisitDays: 5, daylightOnly: true, sso: true, ltan: 22.25, inclination: 51.6,
   lifeYears: 5, activity: 'moderate', dataGbit: 100, stations: ['bangkok'], minElDeg: 10, disposal: '25y',
   tiltDeg: 30, minDays: 1, maxDays: null,
@@ -509,8 +509,9 @@ export function benchDesign(template: SatelliteDesign, row: TradeRow, req: Missi
   };
   const first = refused();
   if (first) return first;
-  const sized = designFigures(d, jd, { level });
-  d.power = { ...d.power, arrayArea: sized.power.areaNeeded.value, batteryWh: sized.power.batteryNeeded.value / 3600 };
+  // the array first: a battery behind cells on the top face follows the array carried (`sizePowerOverYear`)
+  d.power.arrayArea = designFigures(d, jd, { level }).power.areaNeeded.value;
+  d.power.batteryWh = designFigures(d, jd, { level }).power.batteryNeeded.value / 3600;
   const second = refused();
   if (second) return second;
   return { ok: true, design: d, figures: designFigures(d, jd, { level }), txRaised };

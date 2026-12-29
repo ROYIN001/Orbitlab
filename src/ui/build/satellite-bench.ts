@@ -94,7 +94,7 @@ const YEAR = 365.25 * 86400;
 
 /** The sentences that belong to a tab, by the part of the design they are about. */
 const TAB_TEXTS: Record<BenchTab, readonly string[]> = {
-  power: ['build.sat.warn.power', 'build.sat.warn.battery', 'build.sat.warn.batteryDeep', 'build.sat.est.power', 'build.sat.est.cycles'],
+  power: ['build.sat.warn.mount', 'build.sat.warn.power', 'build.sat.warn.battery', 'build.sat.warn.batteryDeep', 'build.sat.est.power', 'build.sat.est.cycles'],
   propulsion: ['build.sat.warn.dv', 'build.sat.warn.geoNoEngine', 'build.sat.est.noEngine', 'build.sat.est.reentry', 'build.sat.est.geoKeeping'],
   attitude: ['build.sat.warn.wheel', 'build.sat.est.torques'],
   radio: ['build.sat.warn.linkNone', 'build.sat.warn.linkThin', 'build.sat.est.link'],
@@ -363,7 +363,7 @@ export class SatelliteBench {
     if (this.tab === 'propulsion') inputs.append(engine(this.ws, P));
     if (this.tab === 'camera') inputs.append(camera(this.ws, P));
     const grid = el('div', 'bsat-fields');
-    if (this.tab === 'power') grid.append(menu(this.ws, 'mount', P), menu(this.ws, 'regulation', P));
+    if (this.tab === 'power') grid.append(menu(this.ws, 'mount', P), menu(this.ws, 'regulation', P), menu(this.ws, 'payloadInEclipse', P));
     if (this.tab === 'attitude') grid.append(menu(this.ws, 'mode', P));
     if (this.tab === 'radio') grid.append(menu(this.ws, 'station', P));
     for (const f of this.tabFields()) grid.append(numberField(this.ws, f, P));

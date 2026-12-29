@@ -7,7 +7,7 @@
  * shows each subsystem's beside its inputs.
  */
 import { t } from '../../i18n';
-import type { DisposalPlan, SatelliteFigures } from '../../design/satellite-model';
+import { jdDate, type DisposalPlan, type SatelliteFigures } from '../../design/satellite-model';
 import { sayFig } from './satellite-text';
 
 export type Row = readonly [string, string, string?];
@@ -52,8 +52,10 @@ export function eclipseRows(f: SatelliteFigures): Row[] {
 export function powerRows(f: SatelliteFigures): Row[] {
   const p = f.power;
   return [
-    [t('build.sat.r.load'), sayFig(p.load)],
+    [t('build.sat.r.load'), p.eclipseLoad.value === p.load.value ? sayFig(p.load) : `${sayFig(p.load)} / ${sayFig(p.eclipseLoad)}`],
+    [t('build.sat.r.arrayDay'), `${jdDate(p.arrayJd)} (${sayFig(p.beta)})`],
     [t('build.sat.r.sunEclipse'), `${sayFig(p.daylight)} / ${sayFig(p.eclipse)}`],
+    [t('build.sat.r.sun'), `${sayFig(p.flux)} × ${sayFig(p.sun)}`],
     [t('build.sat.r.required'), sayFig(p.required)],
     [t('build.sat.r.pEol'), `${sayFig(p.pEol)} (${sayFig(p.lifeFactor, 1)})`],
     [t('build.sat.r.areaNeeded'), sayFig(p.areaNeeded)],

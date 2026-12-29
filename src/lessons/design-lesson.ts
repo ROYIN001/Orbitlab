@@ -16,6 +16,7 @@
  * the lesson, as a broken lock fails a flight.
  */
 import { answerMatches, verdictOf, wasRevealed, type LessonAnswers, type RevealedAnswers } from './grader';
+import { lossIsRules } from '../design/satellite-array';
 import type { SatelliteDesign } from '../design/satellite-spec';
 import type { DesignFigureOptions } from '../design/design-lesson-key';
 import type { CriterionGrade, DesignBound, DesignKey, DesignLesson, DesignLockKey, DesignMeasureId, LessonGrade } from './types';
@@ -109,6 +110,8 @@ export const lockGroupKeys = (g: DesignLockGroup): DesignLockKey[] =>
 /** What a locked part is in a design: a number, a word, or (for `propulsion`, `payload`) whether there is one. */
 export function lockValue(design: SatelliteDesign, key: DesignLockKey): unknown {
   if (key === 'propulsion' || key === 'payload') return design[key] !== null;
+  // nothing said: the payload works through the shadow
+  if (key === 'power.payloadInEclipse') return design.power.payloadInEclipse !== false;
   let at: unknown = design;
   for (const part of key.split('.')) {
     if (at === null || typeof at !== 'object') return undefined;
@@ -116,6 +119,9 @@ export function lockValue(design: SatelliteDesign, key: DesignLockKey): unknown 
   }
   return at;
 }
+
+/** The parts a lock holds: with the payload's load, whether it draws it in the Earth's shadow (a menu of its own on the bench, no lock of its own here). */
+export const locksWith = (key: DesignLockKey): DesignLockKey[] => (key === 'power.payloadW' ? [key, 'power.payloadInEclipse'] : [key]);
 
 /** Two numbers the same to the model's own 1e-9 (the satellite model's `fieldOrigin`), anything else by its JSON. */
 const sameValue = (a: unknown, b: unknown): boolean =>
@@ -125,11 +131,13 @@ const sameValue = (a: unknown, b: unknown): boolean =>
  * The locked parts `design` does not keep from the lesson's `start`. A
  * sun-synchronous orbit's inclination follows its size (the model works it
  * out; the student cannot type it), so a lock on it holds only while the
- * orbit is not sun-synchronous.
+ * orbit is not sun-synchronous. The yearly loss that is the array rule's own
+ * follows the life and the orbit the same way (`followLoss`).
  */
 export function brokenDesignLocks(locked: readonly DesignLockKey[], start: SatelliteDesign, design: SatelliteDesign): DesignLockKey[] {
-  return locked.filter((k) => {
+  return [...new Set(locked.flatMap(locksWith))].filter((k) => {
     if (k === 'orbit.inclination' && design.orbit.sso && start.orbit.sso) return false;
+    if (k === 'power.degPerYear' && lossIsRules(start) && lossIsRules(design)) return false;
     return !sameValue(lockValue(design, k), lockValue(start, k));
   });
 }

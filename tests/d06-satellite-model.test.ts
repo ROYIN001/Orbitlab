@@ -44,8 +44,8 @@ import { SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
 import { designOrbit } from '../src/design/satellite-handoff';
 import { ballisticCoefficient, dragArea, wetMass } from '../src/design/satellite-area';
 import { orbitFacts, stateAt } from '../src/orbit/kepler';
-import { betaAngle, eclipseDuration, sampledEclipse, worstEclipse } from '../src/orbit/eclipse';
-import { PATH_EFFICIENCY, SOLAR_FLUX_1AU, WORST_SUN_ANGLE, arrayArea, arrayPowerRequired, batteryCapacity, cyclesPerYear } from '../src/orbit/power';
+import { betaAngle, eclipseDuration, eclipseYear, sampledEclipse, worstEclipse } from '../src/orbit/eclipse';
+import { MOUNT_FACTOR, PATH_EFFICIENCY, SOLAR_FLUX_1AU, arrayArea, arrayPowerRequired, batteryCapacity, cyclesPerYear, sunOnMount } from '../src/orbit/power';
 import { dvAllocation, dragMakeupPerYear, graveyardRaise, nsskPerYear, perigeeLowerDv, propellantFor } from '../src/orbit/disposal';
 import { aeroTorque, dipoleField, gravityGradientTorque, magneticTorque, pointingLoss, solarTorque, wheelMomentumCyclic } from '../src/orbit/attitude';
 import { LINK_MARGIN_THRESHOLD, designControlTable, eirp, maxDataRate, maxPassDuration, slantRange } from '../src/orbit/link';
@@ -58,6 +58,7 @@ import { jd2 } from '../src/astro/base/time';
 import { DEG, R_EARTH } from '../src/physics/constants';
 
 const JD = 2461314.5; // 2026-10-01 00:00 UTC
+const near = (a: number, b: number): void => expect(Math.abs(a - b)).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(b)));
 
 describe('the air a design is read in', () => {
   it('is NRLMSISE-00 at the perigee, at a fixed ECSS level, moderate unless asked', () => {
@@ -92,18 +93,28 @@ describe('every figure is the core\'s own (one number, one way)', () => {
       expect(fig.eclipse.worstBeta.value).toBe(worst.beta);
       expect(fig.eclipse.cyclesPerYear.value).toBe(worst.duration > 0 ? cyclesPerYear(P) : 0);
       if (fig.eclipse.atBetaZero) expect(fig.eclipse.atBetaZero.value).toBe(eclipseDuration(o.a - R_EARTH, 0));
-      // power
-      const pw = d.power, load = pw.payloadW + pw.busW, Te = worst.duration;
+      // power: the array on the day of the year that asks the most cells of it, the battery for the longest eclipse (S20 Phase 5)
+      const pw = d.power, Te = worst.duration;
+      const load = pw.payloadW + pw.busW, dark = pw.payloadInEclipse === false ? pw.busW : load;
       const { Xd, Xe } = PATH_EFFICIENCY[pw.regulation];
-      const req = arrayPowerRequired({ dayLoad: load, eclipseLoad: load, Td: P - Te, Te, Xd, Xe });
-      expect(fig.power.required.value).toBe(req);
-      const sized = arrayArea({ Psa: req, flux: SOLAR_FLUX_1AU, cellEff: pw.cellEff, Id: pw.Id, sunAngle: pw.mount === 'tracking' ? 0 : WORST_SUN_ANGLE,
-        degPerYear: pw.degPerYear, years: d.lifeYears, mount: pw.mount });
-      expect(fig.power.areaNeeded.value).toBe(sized.area);
-      expect(fig.power.pEol.value).toBe(sized.pEol);
-      expect(fig.power.margin!.value).toBe(pw.arrayArea / sized.area - 1);
-      expect(fig.power.batteryNeeded.value).toBe(batteryCapacity({ eclipseLoad: load, Te, dod: pw.dod, eff: pw.batteryEff }));
-      expect(fig.power.depth.value).toBe(batteryCapacity({ eclipseLoad: load, Te, dod: 1, eff: pw.batteryEff }) / (pw.batteryWh * 3600));
+      if (pw.mount !== 'zenith') {
+        const byDay = eclipseYear(o, JD, 365).map((day) => {
+          const Td = P - day.eclipse, req = arrayPowerRequired({ dayLoad: load, eclipseLoad: dark, Td, Te: day.eclipse, Xd, Xe });
+          const k = sunOnMount(pw.mount, day.beta, Td / P) * MOUNT_FACTOR[pw.mount];
+          return { day, req, ...arrayArea({ Psa: req, flux: day.flux, cellEff: pw.cellEff, Id: pw.Id, sunAngle: Math.acos(Math.min(1, k)), degPerYear: pw.degPerYear, years: d.lifeYears, mount: pw.mount }) };
+        });
+        const hardest = byDay.reduce((a, b) => (b.area > a.area ? b : a));
+        expect(fig.power.arrayJd).toBe(hardest.day.jd);
+        expect(fig.power.required.value).toBe(hardest.req);
+        near(fig.power.areaNeeded.value, hardest.area);
+        near(fig.power.pEol.value, hardest.pEol);
+        near(fig.power.margin!.value + 1, pw.arrayArea / hardest.area);
+        expect(fig.power.batteryNeeded.value).toBe(batteryCapacity({ eclipseLoad: dark, Te, dod: pw.dod, eff: pw.batteryEff }));
+        expect(fig.power.depth.value).toBe(batteryCapacity({ eclipseLoad: dark, Te, dod: 1, eff: pw.batteryEff }) / (pw.batteryWh * 3600));
+      }
+      // what the design's array gives, rebuilt from the figures shown beside it
+      const q = fig.power;
+      near(q.eolPower.value, q.area.value * q.flux.value * pw.cellEff * pw.Id * q.lifeFactor.value * q.sun.value);
       // mass and drag
       expect(fig.mass.wet.value).toBe(wetMass(d));
       expect(fig.drag.area.value).toBe(dragArea(d));

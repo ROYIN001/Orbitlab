@@ -92,6 +92,7 @@ import {
 import type { MissionRequirements } from './requirements';
 import { designOrbit } from './satellite-handoff';
 import { lifetimeSpacecraft, wetMass } from './satellite-area';
+import { followLoss, loadsOf, restPayload } from './satellite-array';
 import type { SatelliteDesign } from './satellite-spec';
 
 /** A repeat cycle: the ground track repeats after `revs` revolutions in `days` days. */
@@ -180,7 +181,7 @@ export interface TradeRow extends RepeatCycle {
   /** W: the transmitter power that carries `requiredRate` at the margin */
   requiredTxPower: number;
   /** the longest eclipse of the year and what it sizes */
-  power: { beta: number; eclipse: number; arrayArea: number; batteryWh: number };
+  power: { beta: number; eclipse: number; arrayArea: number; batteryWh: number; unfit: boolean };
   /** null without the lifetime search */
   life: { lasts: boolean; holdDvPerYear: number; holdDv: number } | null;
   /** null without the lifetime search or with no disposal rule */
@@ -225,6 +226,12 @@ function stationsOf(ids: readonly string[]): GroundStation[] {
     if (!s) throw new RangeError(`not a station: ${id}`);
     return { lat: s.lat * DEG, lon: s.lon * DEG, h: 0 };
   });
+}
+
+/** The template's power system on a row's orbit: the life asked and its yearly loss (`followLoss`), and a payload that rests in the shadow when it works by day only. */
+function powerOfRow(template: SatelliteDesign, orbit: Pick<SatelliteDesign['orbit'], 'perigee' | 'apogee' | 'inclination'>, req: MissionRequirements): SatelliteDesign['power'] {
+  const next = followLoss(template, { ...template, orbit: { ...template.orbit, ...orbit }, lifeYears: req.lifeYears });
+  return restPayload(next, req.daylightOnly).power;
 }
 
 /** One row of the table, for one cycle (see the module's note). */
@@ -273,11 +280,8 @@ export function tradeRow(req: MissionRequirements, template: SatelliteDesign, cy
   }
 
   // the array and the battery: an optical camera that works by day only is off through the eclipse
-  const p = template.power;
-  const sizing = powerAtWorstBeta({
-    orbit, dayLoad: p.payloadW + p.busW, eclipseLoad: p.busW + (req.daylightOnly ? 0 : p.payloadW), regulation: p.regulation,
-    cellEff: p.cellEff, Id: p.Id, degPerYear: p.degPerYear, years: req.lifeYears, mount: p.mount, dod: p.dod, batteryEff: p.batteryEff,
-  });
+  const p = powerOfRow(template, { perigee: h, apogee: h, inclination: base.i / DEG }, req);
+  const sizing = powerAtWorstBeta({ ...p, ...loadsOf(p), orbit, years: req.lifeYears });
 
   // the tanks, the life and the end of it
   const prop = template.propulsion;
@@ -321,7 +325,7 @@ export function tradeRow(req: MissionRequirements, template: SatelliteDesign, cy
     focalLength, aperture, swath, reach, gsdAtTilt,
     revisit: { maxGap, meanGap: rv.meanGap, looks: rv.looks.length },
     contactPerDay: contact.perDay, maxRate, requiredRate, dataPerDay, requiredTxPower,
-    power: { beta: sizing.beta, eclipse: sizing.eclipse, arrayArea: sizing.array.area, batteryWh: sizing.batteryWh },
+    power: { beta: sizing.beta, eclipse: sizing.eclipse, arrayArea: sizing.array.area, batteryWh: sizing.batteryWh, unfit: sizing.unfit },
     life, disposal, dvAvailable, ratios, binds, unmet, meets,
   };
 }
@@ -368,7 +372,7 @@ export function designFromRow(template: SatelliteDesign, row: TradeRow, req: Mis
     ...template,
     orbit,
     lifeYears: req.lifeYears,
-    power: { ...template.power, arrayArea: row.power.arrayArea, batteryWh: row.power.batteryWh },
+    power: { ...powerOfRow(template, orbit, req), arrayArea: row.power.arrayArea, batteryWh: row.power.batteryWh },
     comms: {
       // a mission with no data to bring down keeps the template's transmitter: 0 W at 0 bit/s has no link budget
       ...template.comms, ...(row.requiredRate > 0 ? { txPowerW: row.requiredTxPower, dataRate: row.requiredRate } : {}),

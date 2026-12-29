@@ -47,6 +47,7 @@
  */
 import type { SatelliteKind } from '../types';
 import type { SatelliteDesign } from '../design/satellite-spec';
+import type { ArrayMount } from '../orbit/satellite-cores';
 import { CRAFT_LIMITS } from '../orbit/budget';
 import { STATIONS } from '../orbit/applications-setup';
 import { SATELLITE_LIMITS as SPEC_LIMITS } from './satellite-spec';
@@ -188,10 +189,11 @@ class Checker {
 }
 
 const L = SATELLITE_LIMITS;
+const MOUNTS: readonly ArrayMount[] = ['tracking', 'oneAxis', 'sunSide', 'body', 'zenith', 'spinner'];
 const DESIGN_FIELDS = ['id', 'name', 'template', 'kind', 'orbit', 'lifeYears', 'bus', 'power', 'propulsion', 'adcs', 'comms', 'payload', 'sources'];
 const ORBIT_FIELDS = ['perigee', 'apogee', 'inclination', 'sso', 'ltan', 'raan'];
 const BUS_FIELDS = ['dryMass', 'size', 'cd', 'cr'];
-const POWER_FIELDS = ['payloadW', 'busW', 'arrayArea', 'cellEff', 'Id', 'degPerYear', 'mount', 'regulation', 'batteryWh', 'dod', 'batteryEff'];
+const POWER_FIELDS = ['payloadW', 'busW', 'payloadInEclipse', 'arrayArea', 'cellEff', 'Id', 'degPerYear', 'mount', 'regulation', 'batteryWh', 'dod', 'batteryEff'];
 const PROPULSION_FIELDS = ['thrust', 'isp', 'propellant', 'insertionDv'];
 const ADCS_FIELDS = ['mode', 'inertia', 'pointingDeg', 'wheelH', 'residualDipole', 'cpOffset'];
 const COMMS_FIELDS = ['txPowerW', 'frequency', 'txAntennaD', 'lineLoss', 'dataRate', 'requiredEbN0', 'station', 'minElDeg', 'rxAntennaD', 'rxNoiseK', 'losses'];
@@ -218,7 +220,8 @@ function checkPower(c: Checker, p: Obj): void {
   c.number(p, 'cellEff', 'power', L.cellEff);
   c.number(p, 'Id', 'power', L.Id);
   c.number(p, 'degPerYear', 'power', L.degPerYear);
-  c.oneOf(p, 'mount', 'power', ['tracking', 'body', 'spinner']);
+  if (p.payloadInEclipse !== undefined && typeof p.payloadInEclipse !== 'boolean') c.add('power.payloadInEclipse', `must be true or false (got ${describe(p.payloadInEclipse)})`);
+  c.oneOf(p, 'mount', 'power', MOUNTS);
   c.oneOf(p, 'regulation', 'power', ['DET', 'PPT']);
   c.number(p, 'batteryWh', 'power', L.batteryWh);
   c.number(p, 'dod', 'power', L.dod);

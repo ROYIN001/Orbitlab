@@ -17,7 +17,9 @@ import {
   DIFFRACTION_WAVELENGTH, SHOWN, fieldOrigin, ssoInclinationDeg, todayDesignDate, valueAt, withCamera, withChoice, withEngine, withSso, withValue, type SatelliteField,
 } from '../../design/satellite-model';
 import { typedText } from '../../design/number-entry';
+import { lossIsRules } from '../../design/satellite-array';
 import type { SatelliteDesign } from '../../design/satellite-spec';
+import type { ArrayMount } from '../../orbit/satellite-cores';
 import { STATIONS } from '../../orbit/applications-setup';
 import { STATION_KEY } from '../orbit/applications-panel';
 import { button, el } from '../orbit/dom';
@@ -92,15 +94,20 @@ export const engine = (ws: SatelliteWorkspace, prefix: string): HTMLElement =>
 export const camera = (ws: SatelliteWorkspace, prefix: string): HTMLElement =>
   toggle(`${prefix}camera`, 'build.sat.camera', !!ws.design.payload, (on) => ws.change(withCamera(ws.design, on)), undefined, ws.locked('payload'));
 
-const MOUNT_KEY = { tracking: 'build.sat.mount.tracking', body: 'build.sat.mount.body', spinner: 'build.sat.mount.spinner' } as const;
+const MOUNT_KEY: Readonly<Record<ArrayMount, string>> = {
+  tracking: 'build.sat.mount.tracking', oneAxis: 'build.sat.mount.oneAxis', sunSide: 'build.sat.mount.sunSide',
+  body: 'build.sat.mount.body', zenith: 'build.sat.mount.zenith', spinner: 'build.sat.mount.spinner',
+};
+const SHADOW_KEY = { on: 'build.sat.payloadInEclipse.on', off: 'build.sat.payloadInEclipse.off' } as const;
 const REGULATION_KEY = { DET: 'build.sat.regulation.DET', PPT: 'build.sat.regulation.PPT' } as const;
 const MODE_KEY = { gravityGradient: 'build.sat.mode.gravityGradient', spin: 'build.sat.mode.spin', threeAxis: 'build.sat.mode.threeAxis' } as const;
 
 /** One of the design's menus, labelled and marked like a number field. */
-export function menu(ws: SatelliteWorkspace, which: 'mount' | 'regulation' | 'mode' | 'station', prefix: string): HTMLElement {
+export function menu(ws: SatelliteWorkspace, which: 'mount' | 'regulation' | 'payloadInEclipse' | 'mode' | 'station', prefix: string): HTMLElement {
   const d = ws.design;
   const [labelKey, path, options, value] = which === 'mount'
     ? ['build.sat.mount', 'power.mount', Object.entries(MOUNT_KEY), d.power.mount] as const
+    : which === 'payloadInEclipse' ? ['build.sat.payloadInEclipse', 'power.payloadInEclipse', Object.entries(SHADOW_KEY), d.power.payloadInEclipse === false ? 'off' : 'on'] as const
     : which === 'regulation' ? ['build.sat.regulation', 'power.regulation', Object.entries(REGULATION_KEY), d.power.regulation] as const
       : which === 'mode' ? ['build.sat.mode', 'adcs.mode', Object.entries(MODE_KEY), d.adcs.mode] as const
         : ['build.sat.station', 'comms.station', STATIONS.map((s) => [s.id, STATION_KEY[s.id]] as const), d.comms.station] as const;
@@ -115,8 +122,8 @@ export function menu(ws: SatelliteWorkspace, which: 'mount' | 'regulation' | 'mo
 /**
  * The controls already drawn, brought up to the design without a rebuild:
  * each mark, and a box whose number the model moved (a sun-synchronous
- * orbit's inclination follows its height). A box being typed in is left as
- * it is.
+ * orbit's inclination follows its height, the rule's yearly loss the life).
+ * A box being typed in is left as it is.
  */
 export function refreshControls(root: HTMLElement, design: SatelliteDesign, locked: (path: string) => boolean = () => false): void {
   for (const tag of root.querySelectorAll<HTMLElement>('[data-origin]')) tag.replaceWith(originTag(design, tag.dataset.origin!));
@@ -124,6 +131,11 @@ export function refreshControls(root: HTMLElement, design: SatelliteDesign, lock
   for (const box of inc) {
     box.disabled = inclinationFollows(design) || locked('orbit.inclination');
     if (document.activeElement !== box && Number.isFinite(design.orbit.inclination)) box.value = typedText(design.orbit.inclination, getLang());
+  }
+  if (!lossIsRules(design)) return;
+  for (const box of root.querySelectorAll<HTMLInputElement>('input[data-path="power.degPerYear"]')) {
+    const loss = design.power.degPerYear;
+    if (document.activeElement !== box) box.value = Number.isFinite(loss) ? typedText(loss * SHOWN.percent, getLang()) : '';
   }
 }
 

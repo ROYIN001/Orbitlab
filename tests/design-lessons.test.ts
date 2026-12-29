@@ -251,9 +251,9 @@ describe('a figure shown beside its bound (the strip)', () => {
   it('is shown to as many decimals as keep it on the side of the bound it was graded on', () => {
     const min10 = { id: 'c1', kind: 'design' as const, measure: 'sat.powerMargin' as const, min: 10 };
     const l = lesson([min10]);
-    // The W-L eclipse puts 0.07 m² over the threshold. Exercise the display just below 10 % too.
-    expect(gradeDesign(l, keyFor(l, at(napa, 'power.arrayArea', 0.07))).verdict).toBe('pass');
+    // Just above 10 % passes; exercise the display just below it too.
     const required = designFigures(napa, JD, { level: 'moderate' }).power.areaNeeded.value;
+    expect(gradeDesign(l, keyFor(l, at(napa, 'power.arrayArea', required * 1.1004))).verdict).toBe('pass');
     const near = at(napa, 'power.arrayArea', required * 1.0996);
     const margin = designValuesNow(near, { date: DATE, level: 'moderate', measures: [] }, lifetimeNow).values['sat.powerMargin']!;
     expect(gradeDesign(l, keyFor(l, near)).verdict).toBe('fail');

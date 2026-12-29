@@ -22,7 +22,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 /** The parts a lesson can lock that are not number fields, by the designer's own labels. */
 const CHOICE_KEY: Readonly<Record<string, string>> = {
-  'orbit.sso': 'build.sat.sso', 'power.mount': 'build.sat.mount', 'power.regulation': 'build.sat.regulation', 'adcs.mode': 'build.sat.mode',
+  'orbit.sso': 'build.sat.sso', 'power.mount': 'build.sat.mount', 'power.regulation': 'build.sat.regulation', 'power.payloadInEclipse': 'build.sat.payloadInEclipse', 'adcs.mode': 'build.sat.mode',
   'comms.station': 'build.sat.station', propulsion: 'build.sat.engine', payload: 'build.sat.camera',
 };
 

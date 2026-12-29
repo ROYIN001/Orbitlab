@@ -131,7 +131,7 @@ const COLUMNS: readonly Column[] = [
   { key: 'build.req.col.maxRate', cell: (r) => fig(r.maxRate, 'bit/s'), num: true },
   { key: 'build.req.col.data', cell: (r) => fig(r.dataPerDay, 'bit'), num: true },
   { key: 'build.req.col.eclipse', cell: (r) => fig(r.power.eclipse, 's'), num: true },
-  { key: 'build.req.col.array', cell: (r) => fig(r.power.arrayArea, 'm2'), num: true },
+  { key: 'build.req.col.array', cell: (r) => (r.power.unfit ? t('build.req.arrayUnfit') : fig(r.power.arrayArea, 'm2')), num: true },
   { key: 'build.req.col.battery', cell: (r) => fig(r.power.batteryWh * 3600, 'J'), num: true },
   {
     key: 'build.req.col.life', words: true, cell: (r, x) => {

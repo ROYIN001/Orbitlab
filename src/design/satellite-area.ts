@@ -39,6 +39,7 @@
 import { B_RANGE } from '../orbit/ballistic-range';
 import type { HandoffSpacecraft } from '../orbit/handoff';
 import { tumblingBoxArea } from '../orbit/reentry';
+import { hasWings } from './satellite-array';
 import type { SatelliteAreaCore, SatelliteDesign } from './satellite-spec';
 
 function positive(name: string, x: number): void {
@@ -57,8 +58,7 @@ export function wetMass(design: Pick<SatelliteDesign, 'bus' | 'propulsion'>): nu
  * The mean cross-section the satellite shows the air tumbling at random, m²
  * (an estimate, see above): the bus as a box of its edges, a quarter of its
  * surface, plus half the one-sided area of the arrays when they are wings
- * that track the Sun (`mount: 'tracking'`), which is the quarter of a plate's
- * two sides — the same as `tumblingBoxArea` of a box of no thickness.
+ * (`hasWings`), which is the quarter of a plate's two sides — the same as `tumblingBoxArea` of a box of no thickness.
  */
 export function dragArea(design: Pick<SatelliteDesign, 'bus' | 'power'>): number {
   const { width, height, depth } = design.bus.size;
@@ -66,7 +66,7 @@ export function dragArea(design: Pick<SatelliteDesign, 'bus' | 'power'>): number
   positive('bus.size.height', height);
   positive('bus.size.depth', depth);
   const body = tumblingBoxArea([width, height, depth]);
-  if (design.power.mount !== 'tracking') return body;
+  if (!hasWings(design.power.mount)) return body;
   const wings = design.power.arrayArea;
   if (!(Number.isFinite(wings) && wings >= 0)) throw new RangeError(`power.arrayArea must be zero or more: ${wings}`);
   return body + wings / 2;

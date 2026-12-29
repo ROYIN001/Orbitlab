@@ -15,6 +15,7 @@
  *
  * DOM-free and dictionary-free (the UI words it), like the satellite model.
  */
+import { hasWings } from './satellite-array';
 import type { SatelliteDesign } from './satellite-spec';
 
 /** The parts of the drawing, each the subsystem a bench tab is about. */
@@ -89,7 +90,7 @@ export function satelliteDrawing(d: SatelliteDesign): SatelliteDrawingResult {
   let cells: SatelliteDrawing['cells'] = null;
   if (area > 0) {
     parts.push('arrays');
-    if (d.power.mount === 'tracking') {
+    if (hasWings(d.power.mount)) {
       // two equal wings as tall as the bus: the design gives the area only
       const span = area / 2 / height;
       wings = { span, height, area: area / 2 };
