@@ -31,6 +31,12 @@ const NODE_START_MAX_E = 0.02;
 const NODE_BY_APOAPSIS = Math.cos(30 * DEG);
 /** Most corrections a six-DOF mission flies to bring its physical apsides into the band at the end. */
 const MAX_FINAL_CORRECTIONS = 2;
+/**
+ * How many passes of a satellite's own engine count towards a plane change left over. Each one costs perigee, and a long turn is given up
+ * half way. Flown on 77 missions to low orbits under their sites' lowest inclination: of the 27 that needed up to ten passes 6 arrive and
+ * 7 end lower than without the try, of the 50 that needed more 2 arrive and 36 end lower.
+ */
+const OWN_ENGINE_PASSES = 10;
 
 /** A burn sized by shooting in the flight's field and flown as a fixed impulse along the velocity (six-DOF, and the point mass from plan S20-WL's group (c)). */
 const physicalTarget = (b: BurnPlan): boolean => b.physicalApoapsis !== undefined || b.physicalObjective !== undefined;
@@ -911,12 +917,16 @@ export class BurnSequencer {
     // Given up with the plane still to be turned, on an orbit all but round: its top lies wherever the last trim left it, and a
     // plane change flown there, far from a node, hardly turns it (Soyuz-2.1b from Plesetsk with 1.21 t to the 53 degree shell:
     // two tries, and the end at 62.8 degrees with 3.7 km/s aboard). It is tried at a node, once, by a stage that has what the
-    // rest costs, the satellite's own engine counted: one that runs dry on the way there can lose the orbit it has. Only where
-    // the mission used to end, so every other flight is flown as before.
-    if (this.stalledReplans >= 2 && planeLeft && !this.planeToNode && el.e <= NODE_START_MAX_E
-      && this.sim.vehicle.deltaVRemaining() + this.sim.vehicle.spacecraftDeltaV() >= replanBurns(this.sim.plan.target, el).reduce((sum, b) => sum + b.dvEstimate, 0)) {
-      this.planeToNode = true;
-      this.stalledReplans = 0;
+    // rest costs, with what the satellite's own engine adds in ten passes: one that runs dry on the way there can lose the
+    // orbit it has. Only where the mission used to end, so every other flight is flown as before.
+    if (this.stalledReplans >= 2 && planeLeft && !this.planeToNode && el.e <= NODE_START_MAX_E) {
+      const rest = replanBurns(this.sim.plan.target, el), own = this.sim.vehicle.stages.find((st) => st.spec.isSpacecraft && st.attached);
+      const push = own ? own.spec.engine.count * own.spec.engine.thrustVac / (own.spec.dryMass + own.propellant) : 0;
+      const help = rest.length > 0 ? Math.min(this.sim.vehicle.spacecraftDeltaV(), OWN_ENGINE_PASSES * this.maxBurnDurationFor(rest[0], el) * push) : 0;
+      if (this.sim.vehicle.deltaVRemaining() + help >= rest.reduce((sum, b) => sum + b.dvEstimate, 0)) {
+        this.planeToNode = true;
+        this.stalledReplans = 0;
+      }
     }
     if (this.replans >= MAX_REPLANS || this.stalledReplans >= 2) {
       for (const b of this.sim.plan.burns) b.done = true;

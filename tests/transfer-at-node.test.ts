@@ -88,14 +88,22 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
   }, 30_000);
 
   // what the satellite's own engine can do counts: the Fregat has 1.6 km/s left for the 13.5 degrees that remain, a little less than they cost
-  it('goes on to the plane change with the satellite\'s own engine behind the stage: Soyuz-2.1b from Baikonur to 550 km at 38 degrees', () => {
-    const { reached, el } = fly('starlink', 'soyuz21b', 'baikonur', 3600, { satelliteId: 'navigation', orbit: { ...circle(550), inclination: 38, raanMode: 'free' }, launchTime: new Date(Date.UTC(2026, 8, 15, 12)) });
+  // (3.6 t), or nothing for the last 5 (3.9 t)
+  it.each([[38, 3600], [36, 3900]] as const)('goes on to the plane change with the satellite\'s own engine behind the stage: Soyuz-2.1b from Baikonur to 550 km at %i degrees with %i kg', (inclination, kg) => {
+    const { reached, el } = fly('starlink', 'soyuz21b', 'baikonur', kg, { satelliteId: 'navigation', orbit: { ...circle(550), inclination, raanMode: 'free' }, launchTime: new Date(Date.UTC(2026, 8, 15, 12)) });
     expect(reached).toBe(true);
-    expect(Math.abs(el.i * 180 / Math.PI - 38)).toBeLessThan(0.2);
+    expect(Math.abs(el.i * 180 / Math.PI - inclination)).toBeLessThan(0.2);
   }, 30_000);
 
-  // the trim was left out, and the plane change leaves the circle's middle on its height with the lowest and highest point 1 to 3 km outside the band: no correction of the middle could bring them in
-  it.each([[420, 48.6, 1700], [420, 45, 900], [380, 48.6, 2500]] as const)('takes a circle out of round back into its band: Soyuz-2.1b from Baikonur to %i km at %f degrees with %i kg', (km, inclination, kg) => {
+  // but only what it does in ten passes: this turn needs 32 of them, each costs perigee, and at 119 km the rest was given up
+  it('does not start on a plane change that the satellite\'s own engine is too weak to finish: Soyuz-2.1b from Vostochny to 250 km at 38 degrees', () => {
+    const { reached, el } = fly('leo', 'soyuz21b', 'vostochny', 6400, { satelliteId: 'comsat', orbit: { ...orbitById('leo'), perigee: 250e3, apogee: 250e3, inclination: 38, raanMode: 'free' }, launchTime: new Date(Date.UTC(2026, 8, 15, 12)) });
+    expect(reached).toBe(false);
+    expect(el.periapsisAlt).toBeGreaterThan(135e3);
+  }, 30_000);
+
+  // the trim was left out, and the plane change leaves the circle's middle on its height with the lowest and highest point 2 to 3 km outside the band: no correction of the middle could bring them in
+  it.each([[420, 48.6, 1700], [420, 45, 1700], [380, 48.6, 2500]] as const)('takes a circle out of round back into its band: Soyuz-2.1b from Baikonur to %i km at %f degrees with %i kg', (km, inclination, kg) => {
     const orbit = { ...orbitById('leo'), perigee: km * 1e3, apogee: km * 1e3, inclination, raanMode: 'free' as const };
     expect(fly('leo', 'soyuz21b', 'baikonur', kg, { orbit, launchTime: new Date(Date.UTC(2026, 8, 15, 12)) }).reached).toBe(true);
   }, 30_000);

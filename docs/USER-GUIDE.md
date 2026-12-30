@@ -1269,7 +1269,7 @@ with all but light payloads, Vega-C and Electron with heavy ones), the panel fli
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
 whatever the budget says; an orbit that is not the one asked for, with too little left to
 correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. Where the plane has to be
-turned on the way, a payload that leaves the stage less than those burns cost is refused as well (3.4 t to geostationary orbit on Proton-M). That is what separates Proton-M / Briz-M carrying the 7.15 t crew
+turned on the way, a payload that leaves the stage less than those burns cost is refused as well (3.4 t to geostationary orbit on Proton-M), but amber where little is missing and Launch looks for an ascent of the mission's own first. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
 cannot close the gap before the trajectory falls back into the atmosphere) — two

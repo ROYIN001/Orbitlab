@@ -1982,7 +1982,7 @@ orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcas
   indefinitely at 596 × 499 km. When two consecutive replans fail to improve the residual (or a
   generous backstop count is reached) the outstanding burns are dropped and the mission ends
   reporting what it actually achieved. With the plane still to be turned on a nearly round orbit (e up to 0.02) the rest is
-  tried once more, at a node, if the stage and the satellite's own engine have the Δv for it; and a trim of the orbit's top that has no solution in the
+  tried once more, at a node, if the stage has the Δv for it, with what the satellite's own engine adds in ten passes; and a trim of the orbit's top that has no solution in the
   field, when it is planned or when it is lit, is left out when a burn waits behind it, instead of ending the mission. A last burn whose orbit
   lies beside the target in the field gets a correction (`finalPhysicalCorrection`), at most two. For a circle it is aimed at the mean of the lowest and highest point; where that is inside the deadband below and the orbit still misses, out of round, the two start over once, the first of them taking the point that misses half way back into the band. A cut-off of the ascent does not, though the conic of that instant can be the target's as well and leave
   no burn to plan: only Soyuz-2.1b's does, whose Fregat may be loaded so light that the stage below makes the whole insertion (VALIDATION.md, F22).

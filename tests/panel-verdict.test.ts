@@ -470,6 +470,8 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     const own = verdictFor('h2a202', 'tanegashima', orbit, 'cubesats', 9350, { designable: true }).verdict;
     expect(own, own.text).toMatchObject({ level: 'warn', cause: 'inclination', standardMisses: true });
     expect(own.text).toContain('does not end in this orbit with this payload');
+    // 994 m/s short: the ascent that Launch finds misses too
+    expect(verdictFor('ariane64', 'kourou', 'geo', 'cubesats', 11500, { designable: true }).verdict).toMatchObject({ level: 'fail', cause: 'burnBudget' });
   });
 
   it('offers the site that needs no turn beside a lighter payload: Soyuz-2.1b from Plesetsk to the station with 5.2 t', () => {

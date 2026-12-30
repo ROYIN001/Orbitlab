@@ -240,6 +240,13 @@ const FLOWN_LOSS = 100;
 const LONG_BURN = 0.2;
 
 /**
+ * How short, m/s, what the standard ascent leaves for a plane change may be for the verdict to wait for an ascent of the
+ * mission's own (`VerdictInput.designable`). Searched for on 14 missions of five rockets: the three that were 3 to 21 m/s short arrive on
+ * the ascent found, and the eleven short by 187 and more miss on it too.
+ */
+const DESIGN_MAKES_UP = 100;
+
+/**
  * Pre-flight feasibility verdict (audit B12), from data and the mission plan.
  *
  * Ordering is by how badly the mission is broken: a Sun-synchronous orbit
@@ -353,10 +360,11 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   if (!reachable) {
     // The plane is turned on the way, which `orbitGap` leaves out; the plan's burns have it. What the check flight has left for
     // them is less than the stage's whole Δv when it finished the ascent (Proton-M with 3.4 t to geostationary orbit). Where
-    // Launch looks for the mission's own ascent it is only the standard one that leaves too little (H-IIA with 9.35 t to 28 degrees).
+    // Launch looks for the mission's own ascent a little too little is the standard one's (H-IIA with 9.35 t to 28 degrees).
     const turn = message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) });
-    if (capability?.relights && i.plan && i.insertion && i.insertion.dvLeft + capability.spacecraftDv < i.plan.dvEstimateBurns) {
-      if (i.designable) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true };
+    const short = capability?.relights && i.plan && i.insertion ? i.plan.dvEstimateBurns - i.insertion.dvLeft - capability.spacecraftDv : 0;
+    if (short > 0 && capability && i.plan && i.insertion) {
+      if (i.designable && short <= DESIGN_MAKES_UP) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true };
       return say('fail', 'burnBudget', message('setup.verdict.burnBudget', {
         dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(i.insertion.dvLeft + capability.spacecraftDv)),
       }), turn);
