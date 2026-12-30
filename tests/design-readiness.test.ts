@@ -42,9 +42,8 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
   const plan = planMission(cfg, site, spec);
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const lowLoad = spec.lowOrbitLoad && spec.stages.find((s) => s.id === spec.lowOrbitLoad!.stage)!.propellantMass <= spec.lowOrbitLoad.propellant;
   const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined
-    || (!!lowLoad && !plan.weakFinalStage);
+    || spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
   const insertion = marginal ? probeInsertion(cfg) : null;
   return {
     plan,
@@ -152,6 +151,18 @@ describe('readiness review · a vehicle of one’s own', () => {
     const rigid = readiness(spec, { ...missionFor(spec, 'cape', 'leo', 'cubesats', PAYLOAD), dynamics: { model: 'sixDof', wind: 'calm', seed: 1 } });
     expect(rigid.items.filter((i) => i.step === 'notice').map((i) => i.code)).toEqual(['sixDofExperimental', 'guidanceNotTuned']);
   });
+
+  /**
+   * Soyuz-2.1b's Fregat, full, pushes at 1.45 m/s² under 6 t, and the design alone gets a warning that the flight will not climb with it. To 500 km it goes
+   * up with 2.5 t of propellant, at 1.9, and does climb with it: no warning. To a transfer orbit it goes full, and the warning stands.
+   */
+  it('does not warn of a weak last stage that the mission loads light enough to climb with', () => {
+    const spec = vehicleById('soyuz21b');
+    const weak = (orbit: string, mass: number) => readiness(spec, missionFor(spec, 'baikonur', orbit, 'cubesats', mass)).items.filter((i) => i.code === 'weakUpperStage').length;
+    expect(weak('leo', 6000)).toBe(0);
+    expect(weak('gps', 6000)).toBe(1);
+    expect(readiness(spec, missionFor(spec, 'baikonur', 'leo', 'cubesats', 6000)).level).toBe('info');
+  }, 60_000); // three check flights
 
   /**
    * Falcon 9 with its sea-level thrust halved and its rating as typed: 5 t

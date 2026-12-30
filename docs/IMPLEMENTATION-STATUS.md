@@ -838,7 +838,7 @@ end at a gate; PROGRESS's register holds each package's state.
     their operator's jettison rule.
   - Angara-A5 takes 5.1 t (5.0 t in six-DOF) to the high transfer orbit its 5.2 t is quoted for, 2.7 t (2.6 t) to geostationary orbit for the published 2.8, and
     23.7 t to 200 km without an upper stage where 24.5 and 24 are published ([VALIDATION.md](VALIDATION.md) §4, F17 and F20). It has not flown without one.
-  - Soyuz-2.1b parks at 200 km where two launch kits plan a first orbit of 140 × 425 km (F22), and Proton-M climbs lower than its guide's typical ascent (F21).
+  - Soyuz-2.1b leaves a first orbit of 200 × 440 km where two launch kits plan 140 × 425 km (F22), and Proton-M climbs lower than its guide's typical ascent (F21).
 
   Long March 2D, 3B/E and 5, Vulcan and Starship are not compared; see
   "Assumptions and limitations" in [PHYSICS.md](PHYSICS.md). The three historical vehicles are

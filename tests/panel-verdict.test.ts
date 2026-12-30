@@ -172,8 +172,7 @@ describe('mission verdict', () => {
  * instead of agreeing with it by construction: the insertion is flown when the
  * ascent stages are short of the orbit they are aimed at, when the payload
  * is at 90 % of the rating or above, when the core is held back beside its
- * strap-ons, or when the upper stage is loaded for a low orbit and counts as a
- * stage of the ascent.
+ * strap-ons, or when a slow last stage has the end of the ascent to fly.
  */
 function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSpec, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}, boosterRecovery = false) {
   const site = siteById(siteId);
@@ -192,9 +191,8 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSp
   const plan = planMission(cfg, site, spec);
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const lowLoad = spec.lowOrbitLoad && spec.stages.find((s) => s.id === spec.lowOrbitLoad!.stage)!.propellantMass <= spec.lowOrbitLoad.propellant;
   const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined
-    || (!!lowLoad && !plan.weakFinalStage);
+    || spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
   const insertion = marginal ? probeInsertion(cfg) : null;
   return {
     plan,
@@ -308,7 +306,7 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
         if (verdict.level === 'ok') ready.push(`${key}: ${verdict.text}`);
       }
       expect(ready, `the suite excludes these, the verdict promises them:\n${ready.join('\n')}`).toEqual([]);
-    }, 30_000); // flies an insertion probe per marginal row: seconds, not the 5 s unit-test default
+    }, 60_000); // flies an insertion probe per marginal row: seconds, not the 5 s unit-test default
   }
 
   it('keeps the list of rows it cannot see honest', () => {
@@ -352,7 +350,7 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    * decides it — how far 19.6 kN sinks closing the gap — is CUBIC in a shortfall
    * the loss allowance only knows to ±500 m/s. The ascent plan of December 2026
    * hands the Briz-M a climbing arc, and the 7.15 t mission flies: the line now
-   * lies between 8 and 8.25 t (9 and 10 t before Proton-M's first stage had its
+   * lies between 8 and 8.1 t (9 and 10 t before Proton-M's first stage had its
    * published thrust, docs/VALIDATION.md F21).
    *
    * So the verdict flies it. Both halves are asserted, because a red verdict
@@ -423,6 +421,7 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    * of the ascent, and the loss allowance is some 800 m/s short for one that slow: the budget alone calls 7.3 t to 500 km
    * ready with 700 m/s to spare, and the Fregat runs dry on the way.
    */
+  const circleAt = (km: number, inclination: OrbitSpec['inclination'] = 'site'): OrbitSpec => ({ ...orbitById('leo'), id: 'custom', perigee: km * 1e3, apogee: km * 1e3, inclination, raanMode: 'free' });
   const circle1500: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: 1500e3, apogee: 1500e3, inclination: 70, raanMode: 'free' };
   it.each([
     ['baikonur', 'leo', 6700, 'ok'], ['baikonur', 'leo', 7300, 'warn'], ['plesetsk', 'polar', 5600, 'ok'], ['plesetsk', 'polar', 6200, 'warn'],
@@ -433,6 +432,31 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(plan.ascentMargin).toBeGreaterThan(700); // the budget alone calls every one of them ready
     expect(insertion).not.toBeNull();
     expect(verdict.level, verdict.text).toBe(level);
+  });
+
+  /**
+   * The same rocket with more on it than the light Fregat can climb with, and with a full one; and Proton-M, whose Briz-M has the end of
+   * the ascent to fly before its own burns. All are under 60 % of the rating but the first, with the sum in the black: ready, and lost.
+   */
+  it.each([
+    ['soyuz21b', circleAt(1500), 7600, 'fail', 'does not reach orbit'], ['soyuz21b', circleAt(1500), 5200, 'ok', ''],
+    ['soyuz21b', circleAt(3000), 5000, 'warn', 'm/s left, and this orbit is at least'], ['soyuz21b', circleAt(3000), 4000, 'ok', ''],
+    ['protonm', circleAt(3000), 8500, 'fail', 'does not reach orbit'], ['protonm', circleAt(3000), 6500, 'ok', ''],
+    ['protonm', orbitById('gps'), 6200, 'warn', 'm/s left, and this orbit is at least'], ['protonm', orbitById('gps'), 5000, 'ok', ''],
+  ] as const)('flies %s before it says yes wherever a slow last stage ends the ascent: %o, %i kg, %s', (vehicle, orbit, mass, level, says) => {
+    const { insertion, verdict } = verdictFor(vehicle, 'baikonur', orbit, 'cubesats', mass);
+    expect(insertion).not.toBeNull();
+    expect(verdict.level, verdict.text).toBe(level);
+    expect(verdict.text).toContain(says);
+  });
+
+  /** The plane is turned on the way there, which the least way (`orbitGap`) leaves out: the plan's burns have it, 4,884 m/s. */
+  it('refuses Proton-M to geostationary orbit when what the check flight has left does not cover the burns', () => {
+    const geo = (mass: number) => verdictFor('protonm', 'baikonur', 'geo', 'cubesats', mass).verdict;
+    expect(geo(3100), geo(3100).text).toMatchObject({ level: 'warn' });
+    expect(geo(3100).text).toContain('is unreachable from');
+    expect(geo(3400), geo(3400).text).toMatchObject({ level: 'fail' });
+    expect(geo(3400).text).toMatch(/4,?884/);
   });
 
   it('says when a spacecraft has to finish on its own engine: it can miss', () => {

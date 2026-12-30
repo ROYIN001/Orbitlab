@@ -29,7 +29,7 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   protonT14R: [],
   fhArabsat: ['maxQ/time', 'beco/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'ses1/time', 'fairing/time'],
   angaraF2: [],
-  // The app parks on a circle of 200 km first, where the Fregat's first burn was planned to leave a perigee of about 140 km (docs/VALIDATION.md §4, F6 and F22).
+  // The app keeps the first orbit's perigee at 200 km, where the Fregat's first burn was planned to leave one of about 140 km (docs/VALIDATION.md §4, F6 and F22).
   soyuzSt27: ['insertion/perigee'],
   soyuzSt29: ['insertion/perigee'],
 };

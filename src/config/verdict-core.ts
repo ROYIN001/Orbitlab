@@ -344,13 +344,20 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // see an ascent-loss shortfall, which is why the note it replaces was wrong —
   // "the upper stage has to make up the difference" is true of Proton-M/Briz-M
   // right up to the payload at which the upper stage cannot, and a 19.6 kN
-  // Briz-M stops being able to somewhere between 9 t and 10 t (to the ISS plane).
+  // Briz-M stops being able to between 8 t and 8.1 t (to the ISS plane).
   if (i.insertion && !i.insertion.reachesOrbit) {
     if (i.designable) return say('warn', 'noInsertion', message('setup.verdict.standardShort', { vehicle: i.spec.name }));
     return say('fail', 'noInsertion', message('setup.verdict.noInsertion', { vehicle: i.spec.name }));
   }
   const reachable = i.plan ? i.plan.inclinationReachable : corridor === 'ok';
   if (!reachable) {
+    // The plane is turned on the way, which `orbitGap` leaves out; the plan's burns have it. What the check flight has left for
+    // them is less than the stage's whole Δv when it finished the ascent (Proton-M with 3.4 t to geostationary orbit).
+    if (capability?.relights && i.plan && i.insertion && i.insertion.dvLeft + capability.spacecraftDv < i.plan.dvEstimateBurns) {
+      return say('fail', 'burnBudget', message('setup.verdict.burnBudget', {
+        dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(i.insertion.dvLeft + capability.spacecraftDv)),
+      }));
+    }
     return say('warn', 'inclination', message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) }));
   }
   if (i.siteReassigned) {
@@ -423,13 +430,14 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
  * 28 t at +641, where 28 t to 500 km arrive at +805. The probe takes one to
  * three times what it takes for the app's default mission.
  *
- * So is a vehicle whose upper stage is loaded for a low orbit (`VehicleSpec.lowOrbitLoad`), while the planner counts
- * that stage among those of the ascent. Soyuz-2.1b's Fregat makes up the end of it at 0.19 to 0.5 g, for up to seven minutes,
- * and runs dry with 7.1 t to 500 km at +800 m/s and with 6.2 t to 800 km over the poles at +960.
+ * So is a vehicle whose upper stage is loaded for the mission (`VehicleSpec.lowOrbitLoad`). Soyuz-2.1b's Fregat makes up the end of
+ * the ascent at 0.15 to 0.5 g, for up to seven minutes, and runs dry with 7.1 t to 500 km at +800 m/s, with 6.2 t to 800 km over the
+ * poles at +960 and, full, with 5.4 t to 2 001 km. And so is a kick stage that has the end of the ascent to fly before its own burns
+ * (`MissionPlan.ascentMakeUp`): Proton-M falls back with 8.5 t to 3 000 km, 41 % of its rating, which the sum called ready.
  */
 export function marginalMission(spec: VehicleSpec, satellite: SatelliteSpec, payloadMass: number, plan: MissionPlan, orbit: OrbitSpec): boolean {
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const low = spec.lowOrbitLoad, slowEnd = !!low && !plan.weakFinalStage && spec.stages.some((s) => s.id === low.stage && s.propellantMass <= low.propellant);
+  const slowEnd = spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
   return capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined || slowEnd;
 }

@@ -2403,8 +2403,8 @@ export class SetupPanel {
    * and costs nothing, so the probe is only run when that budget already says
    * the mission is marginal — the ascent stages short of the orbit they are
    * aimed at, or the payload at 90 % of the rating or above — and for a rocket
-   * whose core is held back beside its strap-ons or whose upper stage is loaded
-   * for a low orbit (`marginalMission`). The second is the
+   * whose core is held back beside its strap-ons or whose slow last stage has the
+   * end of the ascent to fly (`marginalMission`). The second is the
    * cache: a payload slider fires on every value, and the probe is 7-95 ms, so
    * it is flown once per distinct configuration rather than once per event.
    *

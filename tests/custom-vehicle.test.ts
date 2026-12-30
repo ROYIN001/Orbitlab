@@ -230,6 +230,9 @@ describe('custom vehicles (S02): validation', () => {
     expect(load({ stage: 's3', propellant: 2500, apogee: 2e6 })).toEqual(['lowOrbitLoad.stage must name one of the vehicle\'s stages (got "s3")']);
     expect(load({ stage: 's2', propellant: 0, apogee: 2e6 })).toEqual(['lowOrbitLoad.propellant must be more than 0 (got 0)']);
     expect(load(2500)).toEqual(['lowOrbitLoad must be { stage, propellant, apogee } (got 2500)']);
+    // a stage that drops a tank: the load does not say how much of it is in there
+    const briz = copyOf('protonm');
+    expect(vehicleSpecProblems({ ...briz, lowOrbitLoad: { stage: 'brizm', propellant: 5000, apogee: 2e6 } }).map((p) => `${p.path} ${p.message}`)).toEqual(['lowOrbitLoad.stage must name a stage without a dropTank']);
   });
 
   it('rejects ids, sites and fields it does not know', () => {

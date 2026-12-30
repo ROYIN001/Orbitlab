@@ -405,7 +405,10 @@ function checkLowOrbitLoad(c: Checker, load: unknown, stages: unknown): void {
   c.string(load, 'stage', path, { max: 32 });
   c.number(load, 'propellant', path, 0, PART_LIMITS.stagePropellantMass, { exclusiveMin: true });
   c.number(load, 'apogee', path, 0, 1e9, { exclusiveMin: true });
-  if (typeof load.stage === 'string' && !stageIdsOf(stages).includes(load.stage)) c.add(`${path}.stage`, `must name one of the vehicle's stages (got "${load.stage}")`);
+  if (typeof load.stage !== 'string') return;
+  if (!stageIdsOf(stages).includes(load.stage)) c.add(`${path}.stage`, `must name one of the vehicle's stages (got "${load.stage}")`);
+  // the load is one figure for the whole stage: how much of it a tank that is dropped would hold, it does not say
+  else if ((stages as unknown[]).some((s) => isObj(s) && s.id === load.stage && s.dropTank !== undefined)) c.add(`${path}.stage`, 'must name a stage without a dropTank');
 }
 
 function checkFairing(c: Checker, f: Obj, path: string, stages: unknown): void {

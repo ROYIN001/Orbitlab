@@ -262,6 +262,16 @@ export class BurnSequencer {
       && this.sim.vehicle.burnTimeFor(burn.dvEstimate, true) < 0.8 * this.maxBurnDurationFor(burn, el);
   }
 
+  /** Whether `burn` trims the physical apex ahead of a burn still to be flown: with no solution for it the plan can go on without. */
+  private trimBeforeAnother(burn: BurnPlan): boolean {
+    return burn.physicalApoapsis !== undefined && this.sim.plan.burns.some((b) => !b.done && b !== burn);
+  }
+
+  private leaveOutTrim(burn: BurnPlan): void {
+    burn.done = true;
+    this.apexAdrift = true;
+  }
+
   prepareRigidTransfer(burn: BurnPlan): boolean {
     const s = this.sim.state, aim = this.rigidAim;
     if (burn.physicalObjective && aim?.burn === burn) {
@@ -270,6 +280,15 @@ export class BurnSequencer {
       return true;
     }
     const shot = burn.physicalObjective ? this.physicalObjectiveShot(burn, s, s.t) : this.physicalApexShot(burn, s, s.t);
+    if (!shot && this.trimBeforeAnother(burn)) {
+      // the same trim, whose solution was lost on the way to its ignition
+      this.leaveOutTrim(burn);
+      if (this.sim.vehicle.active) this.sim.vehicle.cutoffStage(this.sim.vehicle.active, s.t);
+      s.currentBurn = null; s.burnPlaneNormal = null;
+      s.status = 'coast'; s.note = 'coast';
+      this.scheduleNextBurn(elementsFromState(s.r, s.v));
+      return false;
+    }
     if (!shot) { this.failRigidOrbitPrediction(); return false; }
     const dv = shot.speedMS - norm(s.v);
     burn.lowering = dv < 0;
@@ -450,7 +469,7 @@ export class BurnSequencer {
       // the change made there left 1.5 to 5.3 of its 23 degrees to a third burn.
       else if (turns && el.e > 1e-3 && el.e <= NODE_START_MAX_E && Math.abs(burn.targetInclination! - el.i) > el.e
         && Math.abs(Math.cos(el.argp)) > NODE_BY_APOAPSIS) tGo = timeToArgumentOfLatitude(el, Math.cos(el.argp) < 0 ? 0 : Math.PI);
-      else if (turns && this.planeToNode && el.e <= NODE_START_MAX_E) {
+      else if (turns && this.planeToNode && el.e <= NODE_START_MAX_E && Math.abs(burn.targetInclination! - el.i) > INCLINATION_TOLERANCE) {
         atNode = true;
         tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
       }
@@ -493,9 +512,8 @@ export class BurnSequencer {
       // target. That is no reason to give up the plane change behind it, which used to end 8 to 11 degrees short with the tank half
       // full (Soyuz-2.1b from Plesetsk to the 53 degree shell and to the station): the trim is left out and the plan goes on. Only
       // when the prediction has failed, so every flight it did not fail is flown as before.
-      if (!shot && burn.physicalApoapsis !== undefined && this.sim.plan.burns.some((b) => !b.done && b !== burn)) {
-        burn.done = true;
-        this.apexAdrift = true;
+      if (!shot && this.trimBeforeAnother(burn)) {
+        this.leaveOutTrim(burn);
         this.scheduleNextBurn(el);
         return;
       }
@@ -882,10 +900,12 @@ export class BurnSequencer {
     else this.stalledReplans = 0;
     this.lastResidual = Math.min(this.lastResidual, residual);
     // Given up with the plane still to be turned, on an orbit all but round: its top lies wherever the last trim left it, and a
-    // plane change flown there, far from a node, hardly turns it (Soyuz-2.1b from Plesetsk with 0.9 t to the 53 degree shell:
-    // two tries, 0.2 of 10 degrees, and the end with 4.2 km/s aboard). It is tried at a node, once. Only where the
-    // mission used to end, so every other flight is flown as before.
-    if (this.stalledReplans >= 2 && planeLeft && !this.planeToNode && el.e <= NODE_START_MAX_E) {
+    // plane change flown there, far from a node, hardly turns it (Soyuz-2.1b from Plesetsk with 1.21 t to the 53 degree shell:
+    // two tries, and the end at 62.8 degrees with 3.7 km/s aboard). It is tried at a node, once, by a stage that has what the
+    // rest costs: one that runs dry on the way there can lose the orbit it has. Only where the mission used to end, so every
+    // other flight is flown as before.
+    if (this.stalledReplans >= 2 && planeLeft && !this.planeToNode && el.e <= NODE_START_MAX_E
+      && this.sim.vehicle.deltaVRemaining() >= replanBurns(this.sim.plan.target, el).reduce((sum, b) => sum + b.dvEstimate, 0)) {
       this.planeToNode = true;
       this.stalledReplans = 0;
     }

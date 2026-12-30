@@ -340,6 +340,7 @@ export function remix(origin: VehicleSpec, ops: readonly RemixOp[], id: string, 
         taken.delete(part.id);
         part.id = newPartId(taken, part.id);
         if (spec.lowOrbitLoad?.stage === was) spec.lowOrbitLoad.stage = part.id;
+        if (spec.fairing?.sepAfterIgnition?.stage === was) spec.fairing.sepAfterIgnition.stage = part.id;
         part.name = engineName(next, n);
         within(part, op.target.group !== undefined);
         break;

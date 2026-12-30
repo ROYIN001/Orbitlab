@@ -1344,8 +1344,9 @@ square root of what is left of it. A stage may drop a tank it has emptied (`drop
 burns; the model lets it go on the step after it is empty, burning or not.
 
 What a stage is let go with counts as its dry mass: on Angara-A5, Proton-M and Soyuz-2.1b the propellant is what is burnt, and what is judged to stay in the tanks at a commanded cut-off is
-in `dryMass` (VALIDATION.md, F17, F21, F22). An upper stage may be loaded for the mission: Soyuz-2.1b's Fregat has 2 500 of its 5 250 kg for an orbit up to 2 000 km that the
-site launches straight into, and is full for any other (`VehicleSpec.lowOrbitLoad`, an estimate). `openTopVehicle` gives a mission its vehicle, with that load and with the fairing's time from
+in `dryMass` (VALIDATION.md, F17, F21, F22). An upper stage may be loaded for the mission: Soyuz-2.1b's Fregat has 2 500 of its 5 250 kg for an orbit up to 2 000 km that lies
+no more than half a degree under the site's lowest inclination, and is full for any other (`VehicleSpec.lowOrbitLoad`, an estimate). In six-DOF the tanks are taken as made for
+that load, full at the start: for the half-empty real ones the stage's own centre of mass is 0.12 m too high at the first ignition, and the liquid that sloshes 12 % too little. `openTopVehicle` gives a mission its vehicle, with that load and with the fairing's time from
 that site, and the plan, the flight, the pre-flight verdict and the ratings all read that one.
 
 Stages are burned serially; strap-on boosters burn in parallel with the core (the core may
@@ -1981,8 +1982,10 @@ orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcas
   indefinitely at 596 × 499 km. When two consecutive replans fail to improve the residual (or a
   generous backstop count is reached) the outstanding burns are dropped and the mission ends
   reporting what it actually achieved. With the plane still to be turned on a nearly round orbit (e up to 0.02) the rest is
-  tried once more, at a node; and a trim of the orbit's top that has no solution in the field is left out when a burn waits
-  behind it, instead of ending the mission (VALIDATION.md, F22).
+  tried once more, at a node, by a stage that has the Δv for it; and a trim of the orbit's top that has no solution in the
+  field, when it is planned or when it is lit, is left out when a burn waits behind it, instead of ending the mission. A last burn whose orbit
+  lies beside the target in the field gets a correction (`finalPhysicalCorrection`). A cut-off of the ascent does not, though the conic of that instant can be the target's as well and leave
+  no burn to plan: only Soyuz-2.1b's does, whose Fregat may be loaded so light that the stage below makes the whole insertion (VALIDATION.md, F22).
 - **Burn deadband.** A burn whose velocity-to-be-gained would not move the apsis it aims at by a
   fifth of the acceptance band is skipped: it would ignite and report `evt.burnComplete` inside
   a single integration step without moving anything, and be re-planned next revolution. The
@@ -2430,7 +2433,7 @@ Two of the rows were failures until the ascent plan (§5.1), and capability limi
 
 - **Proton-M/Briz-M with the 7.15 t crew ship** is the case this section was written for. Its
   three stages carry a 22.3 t Briz-M as well as the payload and leave it several hundred m/s short of
-  the 7 784 m/s a 200 km circular orbit needs, and a 19.6 kN Briz-M under 29.3 t (0.64 m/s²) takes the
+  the 7 784 m/s a 200 km circular orbit needs, and a 19.6 kN Briz-M under 29.45 t (0.67 m/s²) takes the
   better part of twenty minutes to close that. The law before the plan handed the Briz-M over level, and the stack fell
   through the insertion floor: broken up at 46 kPa in the first version, abandoned at T+1 458 s in the
   last. The plan flies the Briz-M's burn as well and hands it a climbing arc, and 7.15 t reaches the
@@ -2653,7 +2656,7 @@ which the new enforcement test found in the same condition.
 ### Insertion accuracy
 
 Circular targets are met to a few kilometres. On a transfer (GTO) target the apogee lands within
-75 km of 35 786 km (Proton-M's with a quarter of its payload 149 km low) and the plane within 0.1°, and the perigee — which the
+75 km of 35 786 km (Proton-M's with a quarter of its payload 50 km low) and the plane within 0.1°, and the perigee — which the
 ascent does not control, because cut-off happens when the osculating apoapsis reaches its target
 wherever the vehicle happens to be — lands within −1 … +13 km of the 250 km reference across
 every GTO row of the matrix that is an acceptance case (2026-12-24).
@@ -3657,7 +3660,7 @@ The first two differ by about 21.4 km × sin²(latitude).
     - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue
       thrust curves miss the planned speed ([VALIDATION §10](VALIDATION.md#10-re-running)).
     - H3's first stage flies far flatter than JAXA's plan.
-    - Soyuz-2.1b parks at 200 km where its launch kits plan a first orbit of 140 × 425 km, and Proton-M climbs lower than its guide's typical ascent, by 20 km at T+200 s.
+    - Soyuz-2.1b leaves a first orbit of 200 × 440 km where its launch kits plan 140 × 425 km, and Proton-M climbs lower than its guide's typical ascent, by 20 km at T+200 s and 32 km at T+400 s.
     - The heating placard drops Atlas V's and Falcon Heavy's fairings 17–27 % early.
   - Falcon 9's modelled max-Q peak is ~20 s early and ~25 % low, because its throttle bucket
     starts at 22 kPa (§6a).

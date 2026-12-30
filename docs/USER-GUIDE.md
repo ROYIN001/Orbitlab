@@ -1257,11 +1257,15 @@ reported, alongside whatever else the verdict says. It reads *ok* (green) otherw
 computed from data and the mission plan, not by flying the mission first — so it can tell you
 a mission will not fly before you spend the time watching it try.
 
+The rocket is prepared for the mission it flies. Soyuz-2.1b's Fregat is loaded with 2.5 of its 5.25 t of propellant for an orbit up to
+2,000 km (the propellant readouts count from that load), and full for a higher one; its fairing goes at the time of its launch kits from Baikonur and Vostochny, which the fairing's card in Build lists.
+
 There is one exception, and it exists because of the one thing a static budget cannot see:
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
 marginal — the ascent stages short of the orbit they are aimed at, or the payload at 90 % of
 the rating or above — and always for Falcon Heavy and Angara-A5, whose centre core is held back
-beside its strap-ons, and for a low orbit with Soyuz-2.1b, whose last stage is slow, the panel flies the ascent and the insertion headlessly and asks a
+beside its strap-ons, and where a slow last stage has the end of the ascent to fly (Soyuz-2.1b, Proton-M
+with all but light payloads, Vega-C and Electron with heavy ones), the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
 whatever the budget says; an orbit that is not the one asked for, with too little left to
 correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. That is what separates Proton-M / Briz-M carrying the 7.15 t crew

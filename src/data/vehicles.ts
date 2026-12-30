@@ -1130,13 +1130,19 @@ export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed
 const OPEN_TOP = new WeakMap<VehicleSpec, Map<string, VehicleSpec>>();
 
 /**
+ * How far under its site's lowest inclination an orbit may lie for the low-orbit load, degrees: the station is 0.06 under Vostochny's, and with
+ * a full Fregat the crew ship did not reach it. Half a degree costs little: over it the full one carries more to the highest of these orbits.
+ */
+const LOW_LOAD_PLANE_TURN = 0.5;
+
+/**
  * `v` as it is prepared for one mission: its fairing's time from that site (`FairingSpec.sepTimeBySite`) and its upper stage's
  * load for a low orbit (`VehicleSpec.lowOrbitLoad`). `v` itself when neither applies; one object per combination.
  */
 export function missionLoads(v: VehicleSpec, { siteId, orbit }: Pick<MissionConfig, 'siteId' | 'orbit'>): VehicleSpec {
   const sepTime = v.fairing?.sepTimeBySite?.[siteId], low = v.lowOrbitLoad;
-  // below the site's lowest inclination the upper stage has the plane to turn as well: it goes full
-  const direct = typeof orbit.inclination !== 'number' || orbit.inclination >= siteById(siteId).minInclination;
+  // well below the site's lowest inclination the upper stage has the plane to turn as well: it goes full
+  const direct = typeof orbit.inclination !== 'number' || orbit.inclination >= siteById(siteId).minInclination - LOW_LOAD_PLANE_TURN;
   const load = low && direct && orbit.apogee <= low.apogee ? low : undefined;
   if (sepTime === undefined && !load) return v;
   const key = `${sepTime}|${load?.propellant}`;

@@ -30,9 +30,11 @@ describe('what a rocket is prepared with for one mission', () => {
     expect(load('baikonur', circle(2000))).toBe(2500);
     expect(load('baikonur', circle(2001))).toBe(5250);
     for (const id of ['gto', 'geo', 'gps', 'molniya']) expect(load('baikonur', preset(id)), id).toBe(5250);
-    // Plesetsk launches to 62.8° at the least: to the 53° shell the Fregat turns the plane as well, and goes full
+    // Plesetsk launches to 62.8° at the least: to the 53° shell the Fregat turns the plane as well, and goes full. Half a degree under it does not count
     const lowest = siteById('plesetsk').minInclination;
-    expect([load('plesetsk', circle(550, lowest)), load('plesetsk', circle(550, lowest - 0.1)), load('plesetsk', preset('starlink'))]).toEqual([2500, 5250, 5250]);
+    expect([load('plesetsk', circle(550, lowest)), load('plesetsk', circle(550, lowest - 0.4)), load('plesetsk', circle(550, lowest - 0.6)), load('plesetsk', preset('starlink'))]).toEqual([2500, 2500, 5250, 5250]);
+    // the station is 0.06° under Vostochny's
+    expect(load('vostochny', preset('iss'))).toBe(2500);
   });
 
   it('leaves the catalogue’s own rocket as it is, and gives one object for one combination', () => {

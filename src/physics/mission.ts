@@ -612,10 +612,10 @@ export const insertionFloor = (plan: { insertionAltitude: number }): number =>
  * The longest a flight is followed to its end, s, where nothing else ends it.
  * The slowest are the satellites that finish the job on an engine of their own:
  * with the catalogue's communications satellite of 5.5 t Angara-A5 from Plesetsk
- * is on its geostationary orbit 74 h after launch, and Proton-M with one of 6.5 t
- * after 84 h. An inert payload takes up to 40.
+ * is on its geostationary orbit 74 h after launch, and Proton-M with one of 6.85 t
+ * after 104 h. An inert payload takes up to 40.
  */
-export const LONGEST_MISSION = 96 * 3600;
+export const LONGEST_MISSION = 110 * 3600;
 
 /**
  * The orbit Soyuz-2.1a puts a Soyuz MS into for the station: perigee and apogee above the equatorial radius, m, as every
