@@ -37,7 +37,8 @@
 
 - No launch flies differently: `src/data/satellites.ts` and the flights' fixtures are untouched.
 - The earlier seven designs keep their stored figures. Their margins move by −1 to −4 points, all of it the Sun's distance on the hardest day; the lesson built on one of them (`ipst-physics` P6) was worked through again and its key passes.
-- Two re-check records of a design lesson were built again (`tests/recheck-fixture-build.ts` says why). The journey that repeats them in Chromium is held with the teaching tools since 2026-10-17, so the agreement of Node and Chromium is not measured again.
+- The answers of the built app's workers were compared with main's in Chromium (`tests/browser/t1/worker-digests.mjs --wl`, two builds): flight, ascent search, attitude tuning, Monte Carlo, ratings, readiness, re-entry, screening and both lifetime workers are the same digest for digest. The requirements page's trades and the re-check's two satellite designs differ, as they should.
+- Those two re-check records were built again (`tests/recheck-fixture-build.ts` says why); Node and Chromium agree on them within 5e-15. A design handed in in October with a margin of 10.4 % against a floor of 10 % is 6.9 % today, so a re-check now says that it differs and fails. The re-check is among the teaching tools held since 2026-10-17.
 
 ## 4. What it does not do
 

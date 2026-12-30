@@ -15,17 +15,21 @@ import { createHash } from 'node:crypto';
 // October flights (T+3240 s and T+560 s) neither of today's is over: its goals are pending and its verdict open.
 // And for Soyuz-2.1a's programme read in its own frame (2026-12-25, VALIDATION.md §10): the peak load the re-check of the
 // abort expects moves by 5e-7 g, and nothing else (a6407617… and 666550b2… before; the requests as they were).
+// And for S20 Phase 5's solar array (2026-12-30, docs/development/reports/S20-P5-satellite.md §3): the array is sized for
+// the day of the year that asks the most of it, so the mass margins of the two satellite designs fall (1359ed7b… and
+// ec4e395c… before; recheck-wl's request, with those two results built again, 2ccf4b16…), and nothing else moves. The
+// October file's first design, 10.4 % against a floor of 10 %, is 6.9 % today: it differs, and its verdict turns to fail.
 const pins = {
   recheck: {
     input: '16b08d6a2cc4c93bec9b833c7c866003ff762f02aa2996fa8c7af3af6cea2109',
-    output: '1359ed7b9da937ee9a4d25e55d4c7a357f803899430e8fb74de1d050e8c9a151',
+    output: '8c066a0e865c201f0ab0a503164c73a93c9d1115377e314da40ca900143b329a',
     states: ['differs', 'differs', 'differs', 'differs', 'differs', 'differs'],
-    open: [0, 1],
+    verdicts: { 0: 'open', 1: 'open', 3: 'fail' }, // where today's is not the recorded one
   },
   'recheck-wl': {
-    input: '2ccf4b165dce4965a36717b7247dd03c30ff716517adc7318f7a929268441f26',
-    output: 'ec4e395c2fc0b1c31214e8a3f5fb2494d4ed99e81484998481bbd4743d7816bd',
-    states: ['borderline', 'match', 'match', 'differs', 'differs', 'differs'],
+    input: '3af9b0b5e9c500b9107bb046e247a29ade318d23fc32a0469db29b781da56cb6',
+    output: 'b8436a461dc4556a628c8b38b76a47cec6078eb5d98e4a46489cb420218a84c4',
+    states: ['borderline', 'match', 'match', 'borderline', 'match', 'differs'],
   },
 };
 
@@ -35,7 +39,7 @@ export function wlCondition(row, messages, reply, records) {
   const statuses = records?.map(r => r.status);
   const holds = messages.length === 1 && input === pin.input && reply === pin.output
     && records?.length === 6 && records.every((r, i) => r.status === pin.states[i]
-      && r.recheckedVerdict === (r.status === 'cannotRefly' ? null : pin.open?.includes(i) ? 'open' : r.recordedVerdict) && r.missing.length === 0);
+      && r.recheckedVerdict === (r.status === 'cannotRefly' ? null : pin.verdicts?.[i] ?? r.recordedVerdict) && r.missing.length === 0);
   return { what: 'W-L ' + row + ' exact request and all replies, verdicts as pinned', input, statuses, holds };
 }
 

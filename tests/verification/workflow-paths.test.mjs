@@ -7,7 +7,8 @@ import { browserGates } from '../../scripts/verification/create-plan.mjs';
 
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
 const pages = readFileSync('.github/workflows/deploy.yml', 'utf8');
-const consumed = ['docs/ROADMAP-PART2-3.md', 'docs/SIXDOF-VEHICLE-DATA.md', 'docs/history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md'];
+const consumed = ['docs/ROADMAP-PART2-3.md', 'docs/SIXDOF-VEHICLE-DATA.md', 'docs/history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md',
+  'docs/development/plan/S20-P5-satellite.md', 'tests/fixtures/satellites/array-exam-2/verdict.md', 'tests/fixtures/satellites/array-exam/verdict.md'];
 
 function eventPaths(source, event) {
   const lines = source.split('\n');
