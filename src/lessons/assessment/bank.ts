@@ -32,12 +32,12 @@ export const BUILTIN_QUESTIONS: readonly Question[] = [...BASICS, ...ORBITS, ...
  * lessons a question points to stay current, as the advice follows the live lessons; tests/
  * assessment-revision.test.ts pins exactly these fields per revision.
  */
-export const BANK_REVISION = 4;
+export const BANK_REVISION = 5;
 
 /**
  * Each grading change, oldest first: the last revision the old grading belongs to, and every item it
  * changed as that revision had it, whole and in the bank's own format (null: not in the bank then).
- * W-L, then S20-LV's sourced Falcon 9 data, then the ascent planned on the whole burn, changed the two numeric
+ * W-L, then S20-LV's sourced Falcon 9 data, then the ascent planned on the whole burn, then the FAA's propellant, changed the two numeric
  * keys read from the recorded Falcon 9 flight. Keep the original answers for earlier attempts, sharing the current wording and figures as agreed in M-LEARNING-027.
  */
 export const BANK_HISTORY: ReadonlyArray<{ upTo: number; items: Readonly<Record<string, unknown>> }> = [
@@ -52,6 +52,10 @@ export const BANK_HISTORY: ReadonlyArray<{ upTo: number; items: Readonly<Record<
   { upTo: 3, items: {
     [READ_MAXQ.id]: { ...READ_MAXQ, answer: '22.21' },
     [READ_MECO.id]: { ...READ_MECO, answer: '157.1' },
+  } },
+  { upTo: 4, items: {
+    [READ_MAXQ.id]: { ...READ_MAXQ, answer: '22.61' },
+    [READ_MECO.id]: { ...READ_MECO, answer: '158.4' },
   } },
 ];
 

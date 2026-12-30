@@ -5591,6 +5591,8 @@ Why the masses were wrong, and how the ascent that Launch designs stands beside 
   thrust little above its weight, and 1.8 t less to lift is worth more there than the propellant it lost. Expended, or with a light payload, it is the other way round.
 - **Records taken again**, each for these four numbers alone: the fleet's fingerprints and the identity of the vehicles' data (D01), the six-DOF and flexible-body fingerprints of the two rockets, the
   assessment's reference flights, the re-check's fixtures with the two digests of their browser jobs, and the figures of the lessons, the readiness verdicts and the integrator's convergence that fly them.
+- **The placement test** asks for two readings of its recorded Falcon 9 flight: max-Q 22.78 kPa (22.61 before) and the first cut-off at T+158.5 s (158.4). Its bank is revision 5 for that, so a test
+  taken before keeps its score. Its texts follow the flight: max-Q at T+55 s, the fairing at T+192 s, the second cut-off at T+492 s.
 
 ### Falcon 9's search in still air, and an engine lost (2026-12-29)
 

@@ -3,6 +3,7 @@
 - Launch: Falcon 9 and Falcon Heavy carry the propellant the FAA prints for them (409.6 t and 105.7 t on Falcon 9, 409.0 t in each core of Falcon Heavy) in place of a magazine's figures. The second stage was 1.8 t too heavy, which made it 100 to 170 m/s slow in the middle of its burn; on the flights it is now within about 40 m/s. The most a flight can carry falls by up to 1.1 % on Falcon 9 and 1.7 % on Falcon Heavy, but a Falcon Heavy whose boosters come home carries more: 31 t to 500 km, 28 before.
 - Launch: with a heavy payload the second stage of a searched Falcon 9 ascent throttles down to 92 % from T+445 to 490 s, as its flights do, and cuts off at about T+519 s.
 - Launch: Falcon 9's own guidance pitches over by 3.2° and not 3°, so that its nose does not swing after staging with a light payload.
+- Lessons: the placement test reads its Falcon 9 flight as it now flies (max-Q 22.8 kPa at T+55 s). Tests already taken keep their scores.
 
 ## PROGRESS
 

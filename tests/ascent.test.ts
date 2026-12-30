@@ -106,12 +106,12 @@ describe('guidance resolution', () => {
 
   it('a tuning result reports the guidance it flew, and re-flying it reproduces the trajectory', () => {
     // 2.5 deg is exactly DEFAULT_GUIDANCE.kickAngle, so for a vehicle whose own
-    // default is 3 deg the merge replaces it. The tuner must report 3 (what
+    // default is 3.2 deg the merge replaces it. The tuner must report 3.2 (what
     // it measured), not 2.5 (what it was asked for) — otherwise writing the
     // result back into the panel changes the trajectory that was measured.
     const cfg = mk({ payloadMassOverride: 5000 });
     const r = runAscent(cfg, 2.5, 0.3);
-    expect(r.kickAngle).toBe(3);
+    expect(r.kickAngle).toBe(3.2);
     expect(r.kickAngle).toBe(guidanceForVehicle(vehicleById('falcon9')).kickAngle);
     const replay = new Simulation({ ...cfg, guidance: r.guidance, guidanceResolved: true }, { headless: true });
     let guard = 0;
