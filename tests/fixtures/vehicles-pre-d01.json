@@ -2286,11 +2286,11 @@
     "accentColor": "#333",
     "color": "#111",
     "diameter": 1.2,
-    "dryMass": 850,
+    "dryMass": 1100,
     "engine": {
      "count": 9,
-     "ispSL": 311,
-     "ispVac": 343,
+     "ispSL": 282,
+     "ispVac": 311,
      "minThrottle": 0.5,
      "name": "Rutherford",
      "thrustSL": 24910,
@@ -2299,12 +2299,12 @@
     "id": "e1",
     "length": 12.1,
     "name": "First stage (9× Rutherford)",
-    "propellantMass": 9700
+    "propellantMass": 9500
    },
    {
     "color": "#111",
     "diameter": 1.2,
-    "dryMass": 220,
+    "dryMass": 160,
     "engine": {
      "count": 1,
      "ispSL": 260,
@@ -2320,8 +2320,8 @@
       "mixture": {
        "ispSL": 260,
        "ispVac": 343,
-       "thrustSL": 13000,
-       "thrustVac": 18600
+       "thrustSL": 12500,
+       "thrustVac": 17900
       },
       "t": 0
      },
@@ -2329,10 +2329,10 @@
       "mixture": {
        "ispSL": 260,
        "ispVac": 343,
-       "thrustSL": 10700,
-       "thrustVac": 15300
+       "thrustSL": 10500,
+       "thrustVac": 15100
       },
-      "t": 230
+      "t": 234
      }
     ],
     "id": "e2",
@@ -2341,7 +2341,7 @@
      {
       "mass": 30,
       "part": "batteries",
-      "t": 230
+      "t": 234
      }
     ],
     "length": 2.4,

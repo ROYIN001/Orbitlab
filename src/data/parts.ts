@@ -492,17 +492,20 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       note: 'Not published: LPSC gives thrust, burn time and propellant load, and astronautix and Spaceflight101 only the stage’s 920 kg inert mass.' } },
   // --- Electron
   // Rutherford: the guide gives 5 600 lbf (24.9 kN) at sea level and 311 s, without
-  // saying at what pressure (Wikipedia calls it the sea-level value), and no
-  // vacuum figure for the first stage's version; 27.5 kN follows from the vacuum
-  // version's 343 s, an estimate. The nine burn the 9.7 t first stage in 134 s,
-  // against a cut-off at T+144 s (No Time Toulouse press kit) and T+155 s with the
-  // separation (the guide's example): the published figures disagree unless the
-  // stage throttles. No throttle is published; the webcasts show 69 to 84 % (2026-12-28),
+  // saying at what pressure. It is taken as the vacuum value (since 2026-12-29; as the
+  // sea-level one before, with the vacuum version's 343 s for the vacuum): the two versions
+  // differ by the nozzle alone, the guide says, and it prints 343 s for the one with the large
+  // nozzle; by a nozzle calculation from those 343 s the small one gives 302 to 332 s in vacuum, and
+  // with 343 s in vacuum over 1 t would stay unburnt on every flight the webcasts show.
+  // The sea-level value follows from the thrust: 311 s times 24.91 over 27.47 kN, 282 s; those
+  // 27.47 kN are themselves an estimate, 5 600 lbf times 343 / 311. The nine burn 9.5 t in 117 s at full thrust, against a cut-off at T+144 s (No Time
+  // Toulouse press kit) and T+155 s with the separation (the guide's example): the stage
+  // throttles. No throttle is published; the webcasts show 58 to 80 % (2026-12-29),
   // and the ascent searched for a mission flies that (`BOOST_THROTTLE`,
   // src/data/insertion-practice.ts). The engine here keeps its full thrust, which
   // is what the vehicle's own guidance flies.
-  { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 24.91 * kN, thrustVac: 27.47 * kN, ispSL: 311, ispVac: 343, minThrottle: 0.5,
-    source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf at sea level, 311 s); sea-level specific impulse: ${W}Rutherford_(rocket_engine) ; vacuum thrust and specific impulse by the vacuum version’s 343 s, and the lowest throttle (estimates)`,
+  { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 24.91 * kN, thrustVac: 27.47 * kN, ispSL: 282, ispVac: 311, minThrottle: 0.5,
+    source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf at sea level, and 311 s, taken as the vacuum value); the same 311 s as the sea-level value: ${W}Rutherford_(rocket_engine) ; vacuum thrust, sea-level specific impulse and the lowest throttle are estimates`,
     mass: { kg: 35, basis: 'published', what: 'one Rutherford (“Weighing just 35 kg each”); whether the battery is included is not said, taken as the engine alone',
       sources: ['https://web.archive.org/web/20250405081142id_/https://www.rocketlabusa.com/updates/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://spacenews.com/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://en.wikipedia.org/w/index.php?title=Rutherford_(rocket_engine)&action=raw'],
       note: 'Rocket Lab’s own release (Wayback copy); SpaceNews and the Wikipedia infobox agree.' } },
@@ -829,12 +832,12 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'hps3', count: 1 }, source: `${W}Polar_Satellite_Launch_Vehicle (7 600 kg in 126.7 s)` },
   { id: 'ps4', stageId: 'ps4', name: 'PS4 (2× L-2-5)', dryMass: 920, propellantMass: 2500, diameter: 1.3, length: 2.6,
     engine: { part: 'l25', count: 2 }, source: UNCITED },
-  { id: 'e1', stageId: 'e1', name: 'First stage (9× Rutherford)', dryMass: 850, propellantMass: 9700, diameter: 1.2, length: 12.1,
-    engine: { part: 'rutherford', count: 9 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (1.2 m across); length: ${W}Rocket_Lab_Electron ; both masses are estimates` },
-  { id: 'e2', stageId: 'e2', name: 'Second stage (Rutherford Vacuum)', dryMass: 220, propellantMass: 2000, diameter: 1.2, length: 2.4,
-    engine: { part: 'rutherford-vac', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.13 (about 2 000 kg of propellant, 1.2 m across); length: ${W}Rocket_Lab_Electron ; dry mass an estimate` },
+  { id: 'e1', stageId: 'e1', name: 'First stage (9× Rutherford)', dryMass: 1100, propellantMass: 9500, diameter: 1.2, length: 12.1,
+    engine: { part: 'rutherford', count: 9 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (1.2 m across); length: ${W}Rocket_Lab_Electron ; both masses are estimates: the 1 000 kg Rocket Lab gives a stage back from a flight and 100 kg that never burn, and a load that makes 13 000 kg at lift-off` },
+  { id: 'e2', stageId: 'e2', name: 'Second stage (Rutherford Vacuum)', dryMass: 160, propellantMass: 2000, diameter: 1.2, length: 2.4,
+    engine: { part: 'rutherford-vac', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.13 (about 2 000 kg of propellant, 1.2 m across); length: ${W}Rocket_Lab_Electron ; dry mass an estimate, from the speed its webcasts show` },
   { id: 'curie', stageId: 'curie', name: 'Curie kick stage', dryMass: 40, propellantMass: 20, diameter: 1.2, length: 0.5,
-    engine: { part: 'curie', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry, 1.2 m across); length: ${GCAT_STAGES} ; propellant an estimate: with it and 120 kg aboard the rocket weighs the guide’s 13 000 kg at lift-off, and the second stage gains the speed its webcasts show` },
+    engine: { part: 'curie', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry, 1.2 m across); length: ${GCAT_STAGES} ; propellant an estimate: with it the second stage gains the speed its webcasts show` },
   { id: 'superheavy', stageId: 'superheavy', name: 'Super Heavy (33× Raptor)', dryMass: 220000, propellantMass: 3500000, diameter: 9, length: 71,
     engine: { part: 'raptor2', count: 33 }, source: UNCITED },
   { id: 'ship', stageId: 'ship', name: 'Ship (3× Raptor + 3× RVac)', dryMass: 130000, propellantMass: 1500000, diameter: 9, length: 52,

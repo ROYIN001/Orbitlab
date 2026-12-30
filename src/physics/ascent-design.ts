@@ -70,6 +70,8 @@ const PATH_TOLERANCE = 0.02;
  * What the stage that cut off has left counts too: it pays for that stage's own shortfall, and is dropped before the burns after it.
  */
 const REMAINDER_RESERVE = 100;
+/** Whether a flight with a published remainder has enough left for it, m/s, and, on a vehicle with a kick stage, came to its orbit without that stage's engine (`CORE_LEFT`). */
+const affords = (c: Pick<DesignCandidate, 'spare' | 'reserve'>, kickStage?: boolean): boolean => (c.spare ?? 0) >= REMAINDER_RESERVE && (!kickStage || c.reserve === 1);
 /** An upper stage that cannot hold its height at this acceleration, m/s², gains from coasting up first. */
 const WEAK_STAGE = 4.8;
 
@@ -239,7 +241,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     if (!outcome.candidates.some((c) => c.onTarget)) continue;
     if (!outcome.config && shares.length) passed.push(share);
     if (outcome.config && (!kept || spare(outcome) > spare(kept))) kept = outcome;
-  } while (shares.length && !(kept && spare(kept) >= REMAINDER_RESERVE) && outcome.reason !== 'suborbital' && outcome.reason !== 'published');
+  } while (shares.length && !(kept && affords(kept.best!, left?.kickStage)) && outcome.reason !== 'suborbital' && outcome.reason !== 'published');
   // a remainder that the six-DOF was not given, for too little to spare, is better than no ascent: the smallest such first
   while (!kept && !outcome.config && passed.length) outcome = designWith(cfg, count, maxTime, passed.pop(), false);
   return kept ?? outcome;
@@ -252,6 +254,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
  */
 function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxTime: number, coreLeft: number | undefined, more: boolean, inWind = false): DesignOutcome {
   const vehicle = missionVehicle(cfg), satellite = missionSatellite(cfg), stores = STORED_TURN.includes(vehicleDataId(vehicle));
+  const kickStage = CORE_LEFT[vehicleDataId(vehicle)]?.kickStage;
   const { navigation, controlFaults, dispersion, ...asked } = cfg.dynamics ?? POINT_MASS as DynamicsConfig;
   const flown: DynamicsConfig = stores && !inWind && asked.model === 'sixDof' ? { ...asked, wind: 'calm' } : asked;
   const own = guidanceForVehicle(vehicle, undefined, flown.model, cfg.payloadMassOverride ?? satellite.mass);
@@ -449,13 +452,13 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     }
     for (const f of factors) {
       const { c } = fly({ ...choice, kickAngle: Math.min(DESIGN_MAX_KICK, Math.round(kickAngle * f * 100) / 100) }, rigid, flown);
-      if (more && (c.spare ?? 0) < REMAINDER_RESERVE) continue;
+      if (more && !affords(c, kickStage)) continue;
       if (c.reason === 'ok') return found.nodeShiftDeg ? { ...c, nodeShiftDeg: found.nodeShiftDeg } : c;
     }
     return null;
   };
   if (best && flown.model === 'sixDof') {
-    const short = more && (best.spare ?? 0) < REMAINDER_RESERVE;
+    const short = more && !affords(best, kickStage);
     best = short ? null : asRigid(best);
     // where it does not hold on that path, the way not looked at yet
     while (!best && !short && left.length) {

@@ -193,6 +193,8 @@ export const RATING_ORBITS: Record<string, RatingOrbit[]> = {
   vegac: [
     { rating: 'SSO', perigeeKm: 700, apogeeKm: 700, inclinationDeg: 98.2, siteId: 'kourou', source: 'https://www.esa.int/Enabling_Support/Space_Transportation/Vega/Vega-C' },
   ],
+  // The guide prints no orbit beside its 300 kg; its curve for an ellipse from 180 km up at 39 deg reads 300 kg at 500 km (Payload User Guide 8.0, p. 36).
+  electron: [{ rating: 'LEO', perigeeKm: 180, apogeeKm: 500, inclinationDeg: 39.3, siteId: 'mahia', source: 'https://rocketlabcorp.com/assets/Rocket-Lab-Electron-Payload-User-Guide-8.0.pdf' }],
   angaraa5leo: [{ rating: 'LEO', perigeeKm: 200, apogeeKm: 200, inclinationDeg: 63, siteId: 'plesetsk', source: 'https://mirniy.ru/engine/download.php?id=15257' }],
   longmarch2d: [
     { rating: 'LEO', perigeeKm: 200, apogeeKm: 200, inclinationDeg: 41, siteId: 'jiuquan', source: 'http://www.astronautix.com/c/changzheng2d.html' },
@@ -730,11 +732,11 @@ export const VEHICLES: VehicleSpec[] = [
     stages: [
       stageSpec('e1', { color: '#111', accentColor: '#333' }),
       // The guide's 2 000 kg over the 373 s of its own example flight are 70 % of the engine's rated thrust on average, and the webcasts show the two
-      // levels: 18.6 kN (72 %) on the first two batteries and 15.3 kN (59 %) on the third, once they have dropped off, near T+385 s (VALIDATION.md, F7).
-      // The batteries' 30 kg are an estimate: no document prints a mass. They are part of the stage's 220 kg empty.
+      // levels: 17.9 kN (69 %) on the first two batteries and 15.1 kN (59 %) on the third, once they have dropped off, near T+385 s (VALIDATION.md, F7).
+      // The batteries' 30 kg are an estimate: no document prints a mass. They are part of the stage's 160 kg empty.
       stageSpec('e2', { sepDelay: 4, ignitionDelay: 3, color: '#111',
-        engineEvents: [{ t: 0, mixture: { thrustVac: 18600, thrustSL: 13000, ispVac: 343, ispSL: 260 } }, { t: 230, mixture: { thrustVac: 15300, thrustSL: 10700, ispVac: 343, ispSL: 260 } }],
-        jettisons: [{ t: 230, mass: 30, part: 'batteries' }] }),
+        engineEvents: [{ t: 0, mixture: { thrustVac: 17900, thrustSL: 12500, ispVac: 343, ispSL: 260 } }, { t: 234, mixture: { thrustVac: 15100, thrustSL: 10500, ispVac: 343, ispSL: 260 } }],
+        jettisons: [{ t: 234, mass: 30, part: 'batteries' }] }),
       stageSpec('curie', { restartable: true, sepDelay: 4, ignitionDelay: 3, color: '#222' }),
     ],
     sites: ['mahia', 'wallops'], maxQ: 50e3, maxAccel: 60,

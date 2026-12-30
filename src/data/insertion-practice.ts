@@ -61,13 +61,14 @@ export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; 
 
 /**
  * The share of the first stage's load still in it at the published cut-off. The app's H3 core burns its largest load to T+315 to 321 s at the published thrust
- * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time. Electron's first stage, on the thrust of
- * `BOOST_THROTTLE`, still has 12 to 5 % of the app's load at the cut-off of its webcasts, T+145 to 157 s, and 10 % at their mean. A payload that does not reach its orbit with
- * `share` left, or with too little to spare, goes to the next of `less`: one flight with one so heavy was found, F34 with 224 kg.
+ * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time. Electron's first stage gains the same ideal speed on every
+ * flight read off its webcasts, 3 568 m/s (44 m/s either way over 16 flights with 11 to 224 kg), which leaves about 5 % of the app's load. A payload that does not reach its orbit with
+ * `share` left, or with too little to spare, goes to the next of `less`: a hundredth of the load is worth some 70 m/s. So does one that its second stage does not
+ * put into the insertion orbit by itself, where the last stage is a `kickStage`: its engine lifts a satellite from there, and on no flight ended the climb.
  */
-export const CORE_LEFT: Readonly<Record<string, { share: number; less?: readonly number[] }>> = {
+export const CORE_LEFT: Readonly<Record<string, { share: number; less?: readonly number[]; kickStage?: true }>> = {
   h3: { share: 0.051 },
-  electron: { share: 0.1, less: [0.07, 0.05, 0.03, 0] },
+  electron: { share: 0.05, less: [0.04, 0.03, 0.02, 0.01, 0], kickStage: true },
 };
 
 type Points = readonly (readonly [number, number])[];
@@ -77,25 +78,30 @@ type ThrottleRow = { kg: number; points: Points };
  * between them for one between. Falcon 9's is worked out from the speed on the overlay: the thrust the vehicle's published masses need at each second to gain
  * what 42 flights gain. All of them fly the published full thrust, then about three quarters of it through the speed of sound, 94.5 % after it, and 96.5 % from
  * T+110 s. The payload moves only the bucket: it comes later, and is shorter, the heavier the payload is. The overlay's speed is read as 3 s late (S20-LV §18).
- * Electron's is one row of `points` for every payload, worked out from the speed and height of its own overlay: it leaves the pad on three quarters of its nine
- * engines' rated thrust, flies at 84 % at most, near T+100 s, and comes down to 70 % before the cut-off (4.1 to 4.9 g on the app's masses, by the payload).
+ * Electron's is worked out from the speed on its own overlay. It leaves the pad on three quarters of its nine engines' rated thrust. With 150 kg and more it holds 80 % through
+ * the speed of sound and cuts off at T+145 s, as Rocket Lab's press kits plan it; light payloads fly one of several programmes, slower on average and longer, and which one
+ * no document says beforehand: their row is the middle of them. Both come down to 60 % before the cut-off.
  */
-export const BOOST_THROTTLE: Readonly<Record<string, { points: Points } | { light: ThrottleRow; heavy: ThrottleRow; returning: Points }>> = {
+export const BOOST_THROTTLE: Readonly<Record<string, { points: Points } | { light: ThrottleRow; heavy: ThrottleRow; returning?: Points }>> = {
   falcon9: {
     light: { kg: 5e3, points: [[45, 1], [47.5, 0.74], [59, 0.74], [62.5, 0.945], [100, 0.95], [110, 0.965]] },
-    heavy: { kg: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.75], [60, 0.945], [100, 0.95], [110, 0.965]] },
+    heavy: { kg: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.74], [60, 0.945], [100, 0.95], [110, 0.965]] },
     returning: [[46, 1], [48.5, 0.74], [55.5, 0.75], [60, 0.945], [100, 0.95], [110, 0.965]],
   },
-  electron: { points: [[0, 0.74], [30, 0.76], [55, 0.8], [65, 0.82], [100, 0.84], [110, 0.83], [120, 0.8], [130, 0.765], [140, 0.72], [147, 0.69]] },
+  electron: {
+    light: { kg: 100, points: [[0, 0.77], [20, 0.765], [40, 0.755], [60, 0.745], [80, 0.745], [100, 0.74], [110, 0.725], [120, 0.705], [130, 0.665], [140, 0.62], [150, 0.58]] },
+    heavy: { kg: 150, points: [[0, 0.77], [20, 0.77], [40, 0.78], [60, 0.79], [80, 0.795], [100, 0.78], [110, 0.755], [120, 0.72], [130, 0.67], [140, 0.625], [150, 0.58]] },
+  },
 };
 /** The throttle points for a payload of `kg`; `returns`: the booster flies back to land. */
 export function boostThrottleFor(vehicleId: string, kg: number, returns: boolean): Points | undefined {
   const row = BOOST_THROTTLE[vehicleId];
   if (!row) return undefined;
   if ('points' in row) return row.points;
-  if (returns) return row.returning;
+  if (returns && row.returning) return row.returning;
   const share = Math.min(1, Math.max(0, (kg - row.light.kg) / (row.heavy.kg - row.light.kg)));
-  return row.light.points.map(([t, a], i) => [Math.round((t + share * (row.heavy.points[i][0] - t)) * 100) / 100, a]);
+  const between = (a: number, b: number, digits: number): number => Math.round((a + share * (b - a)) * digits) / digits;
+  return row.light.points.map(([t, level], i) => [between(t, row.heavy.points[i][0], 100), between(level, row.heavy.points[i][1], 1e4)]);
 }
 
 /**
