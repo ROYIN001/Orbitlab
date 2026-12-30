@@ -33,6 +33,8 @@
 
 **The review** found 65 points, some of them by two readers, and four more seats confirmed them. Three more reviewers read what came after the second examination and found 31 points more, some of them twice, which a fourth seat could not refute: all of them words, records or tests, and no figure of the rule. The worst on the page: a warning about a mount named a day with the Sun far behind the panels and said that it lay almost in their plane; the page gave the second result without saying that silicon cells had been allowed a loss the page does not count; and a Thai sentence could be read the wrong way round. The worst of the first 65 were wrong answers on the page: a box emptied and typed again left the design refused for good; a rounding of 1e-16 called up to a third of the designs opened from the requirements page short of power; an orbit whose mount cannot power the satellite was said to meet every requirement; NAPA-2's battery was said to be sized for the longest eclipse, which it is not; and no page said that the array had failed its examination. All are mended, each with a test where one can hold it.
 
+**The runs on `138a447f`**, the last commit before this line: CI run [1484](https://github.com/ROYIN001/Orbitlab/actions/runs/52750631172), all 12 jobs; and the topic's one heavy and fleet run, made by hand in the cloud container: 320 of 320 heavy tests in 37 files, 173 of 173 six-DOF fleet tests in 6 files. What came after that commit is this paragraph and the changelog fragment.
+
 ## 3. What stays as it was
 
 - No launch flies differently: `src/data/satellites.ts` and the flights' fixtures are untouched.
