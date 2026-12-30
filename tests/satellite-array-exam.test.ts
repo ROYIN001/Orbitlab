@@ -26,7 +26,7 @@ import { nodeLocalTime } from '../src/orbit/kepler';
 import { arrayLife, solarFlux } from '../src/orbit/power';
 import {
   CLOSED_SET_SHA256, SECOND_SET_SHA256, batteryResult, compareReadings, comparisonReport, coverageProblems, examOrbit, examReport, examVerdict, gradeExam,
-  joinTables, meanTimeNode, outputLeft, rowKey, satelliteResults, seasonDate, spread, tableProblems, voltageLeft,
+  joinTables, meanTimeNode, otherReadings, otherReport, outputLeft, rowKey, satelliteResults, seasonDate, spread, tableProblems, voltageLeft,
   type ArrayTable, type BatteryRow, type CellKind, type ExamMount, type InputRow, type PowerRow, type VerdictInput,
 } from './satellite-array-exam.helper';
 
@@ -385,6 +385,25 @@ describe('the readers’ tables', () => {
     expect(tableProblems(t({ cellBy: 'published' }, { leftOut: 'E5' }), true)).toEqual([expect.stringMatching(/but one is written/)]);
     expect(gradeExam(left, { array: [], battery: [] }, true)).toMatchObject({ rows: [], leftOut: [{ key: 'x', why: 'E5' }] });
     expect(() => gradeExam(byYear, { array: [], battery: [] }, true)).toThrow(/second set/);
+    // one that was never launched has no date to walk a year from, and 4.6 does not admit it
+    const never = t({ launch: null, cellBy: 'published' }, { leftOut: 'E0' });
+    expect([tableProblems(never), tableProblems(never, true)]).toEqual([[expect.stringMatching(/only the second set/)], []]);
+    expect(tableProblems(t({ cellBy: 'published' }, { leftOut: 'E0' }), true)).toEqual([expect.stringMatching(/but a launch is written/)]);
+    expect(tableProblems(t({ launch: null, cellBy: 'published' }), true)).toEqual([expect.stringMatching(/the launch date is not/)]);
+  });
+
+  it('reads a doubt the other way without touching the settled table', () => {
+    const t: ArrayTable = { inputs: [input('x'), input('y')], powers: [power('x'), power('y')], batteries: [] }, before = structuredClone(t), seen = { array: [], battery: [] };
+    const [half, out] = otherReadings(t, seen, [
+      { reading: 'half the power', powers: { x: { watts: power('x').watts! / 2 } } }, { reading: 'no area', inputs: { x: { areaM2: null } }, powers: { x: { leftOut: 'E2' } } },
+    ]);
+    const settled = gradeExam(t, seen).verdict;
+    // twice the ratio of x, none of y: (1 + 2e₀ + 1)/2 for the mean, where both had e₀
+    expect(half.verdict.all.mean!).toBeCloseTo(settled.all.mean! + (1 + settled.all.mean!) / 2, 12);
+    expect([out.verdict.all.n, out.reading]).toEqual([1, 'no area']);
+    expect(t).toEqual(before);
+    expect(() => otherReadings(t, seen, [{ reading: 'a name it has not', powers: { z: { watts: 1 } } }])).toThrow(/no z/);
+    expect(otherReport(settled, [half, out]).split('\n').filter((l) => l.startsWith('| '))).toHaveLength(5);
   });
 
   it('finds nothing wrong with the open set', () => {

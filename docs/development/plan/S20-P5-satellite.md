@@ -245,6 +245,11 @@ A missing local time on a Sun-synchronous orbit is 22:30, marked.
 
 This line and the digest are committed before the file is opened. The overlap's list is `tests/fixtures/satellites/array-exam-2/seen.json`.
 
+**Read and settled, 2026-12-30, before the grader is run.** Two readers, each alone with the sheet and the closed file, then a third seat for the 23 of 1,456 cells that differed, 16 of them in the reading and 7 in the rounding. The tables are in `tests/fixtures/satellites/array-exam-2/`. Left out by the sheet: AlSat-1 (E1), INTELSAT VI (E2), BILSAT-1, LAPAN-A3, SAC-B and SAC-C (E3), INSAT-2E, DEMETER, HJ-1C, SAMPEX, SAR-Lupe, VRSS-1 and YouthSat (E5).
+
+- **One ruling by the author, made on the third seat's question and on nothing else:** KOMPSAT-6's source says it "has not been launched yet". The admission above asks for a launched satellite, and without a launch there is no year to walk. It is left out as E0, a reason the grader has gained for it; no other cell of the settled table was touched.
+- **What is printed beside the verdict and binds nothing:** the same grade with one of the readers' open doubts at a time decided the other way, KOMPSAT-6 counted among them. The list, `other-readings.json`, is written and committed with the tables, before anything is computed.
+
 ## 5. The templates
 
 Each is the satellite as flown. A figure is published, worked out from published ones (the source text says how), or an estimate with its label. Where the published figures do not give an array or battery load that the rule closes, the load is what is estimated, never the array. Sources with their quotes: `phase5-satellite/sources/` in the project's folder, 915 quotes checked by script against the saved texts.

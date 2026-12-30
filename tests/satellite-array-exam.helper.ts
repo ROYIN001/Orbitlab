@@ -53,8 +53,11 @@ export const SECOND_SET_SHA256 = '403ccc69600840c77f24b3f87b80f7c613c1527e325630
 export type CellKind = 'Si' | 'GaAs' | 'dual' | 'triple';
 export type ExamMount = 'tracking' | 'oneAxis' | 'sunSide' | 'spinner';
 export type Season = 'march' | 'june' | 'september' | 'december' | 'none';
-/** No labelled array power; no area; no mount of the list; an eccentricity above 0.1; in the second set (4.6) no published cell type. */
-export type LeftOut = 'E1' | 'E2' | 'E3' | 'E4' | 'E5';
+/**
+ * No labelled array power; no area; no mount of the list; an eccentricity above 0.1. In the second set (4.6) also no published
+ * cell type, and E0: its sources say it has not been launched, and 4.6 admits launched satellites.
+ */
+export type LeftOut = 'E0' | 'E1' | 'E2' | 'E3' | 'E4' | 'E5';
 
 export interface Evidence {
   quote: string;
@@ -228,6 +231,7 @@ export function tableProblems(t: ArrayTable, second = false): string[] {
     const p = graded.get(key), mine = t.powers.filter((q) => rowKey(q) === key);
     if (!mine.length) out.push(`${key}: no power row`);
     if (p?.leftOut === 'E5' && (!second || i.cellBy === 'published')) out.push(`${key}: left out for no published cell type (E5), ${second ? 'but one is written' : 'which only the second set does'}`);
+    if (p?.leftOut === 'E0' && (!second || i.launch !== null)) out.push(`${key}: left out as never launched (E0), ${second ? 'but a launch is written' : 'which only the second set does'}`);
     if (p?.leftOut) {
       if (p.leftOut === 'E1' && p.watts !== null) out.push(`${key}: left out for no power (E1), but a power is written`);
       if (p.leftOut === 'E2' && i.areaM2 !== null) out.push(`${key}: left out for no area (E2), but an area is written`);
@@ -503,7 +507,7 @@ export interface Verdict {
 }
 
 export interface VerdictInput {
-  /** one graded error a satellite: what remains after E1 to E5 and "seen" */
+  /** one graded error a satellite: what remains after E0 to E5 and "seen" */
   rows: readonly { name: string; cell: CellKind; e: number }[];
   /** satellites taken out of `rows` because they are marked "seen" */
   seen: number;
@@ -626,11 +630,38 @@ export function gradeExam(t: ArrayTable, seen: SeenList, second = false): ExamRe
   };
 }
 
+/** A settled cell read another way: the columns it changes, by the satellite's name; of the powers, those of its graded row. */
+export interface OtherReading {
+  reading: string;
+  inputs?: Record<string, Partial<InputRow>>;
+  powers?: Record<string, Partial<PowerRow>>;
+}
+
+/** The verdict of the settled table with one doubt at a time decided the other way. Printed and bound to nothing (4.6). */
+export function otherReadings(t: ArrayTable, seen: SeenList, list: readonly OtherReading[], second = false): { reading: string; verdict: Verdict }[] {
+  return list.map((o) => {
+    for (const n of [...Object.keys(o.inputs ?? {}), ...Object.keys(o.powers ?? {})]) if (!t.inputs.some((i) => i.name === n)) throw new Error(`${o.reading}: the table has no ${n}`);
+    const read = {
+      ...t, inputs: t.inputs.map((i) => ({ ...i, ...o.inputs?.[i.name] })), powers: t.powers.map((p) => (p.graded ? { ...p, ...o.powers?.[p.name] } : p)),
+    };
+    return { reading: o.reading, verdict: gradeExam(read, seen, second).verdict };
+  });
+}
+
 // ─── the report ─────────────────────────────────────────────────────────────
 
 const table = (head: string[], body: string[][]): string => [head, head.map(() => '---'), ...body].map((r) => `| ${r.join(' | ')} |`).join('\n');
 const num = (x: number | null, digits: number): string => (x === null ? '-' : x.toFixed(digits));
 const dateOf = (jd: number | null): string => (jd === null ? '1 AU, best angle' : new Date((jd - JD_1970) * 86400e3).toISOString().slice(0, 10));
+
+/** `otherReadings` as Markdown, the settled reading first. */
+export function otherReport(settled: Verdict, others: readonly { reading: string; verdict: Verdict }[]): string {
+  const of = (s: Spread): string[] => [String(s.n), pct(s.mean), num(s.rms === null ? null : s.rms * 100, 1), `${s.within20} of ${s.n}`, num(s.worst === null ? null : s.worst * 100, 1)];
+  return ['# The settled table with one doubt at a time read the other way', '',
+    'The list was written before the grader was run (docs/development/plan/S20-P5-satellite.md, 4.6). It changes no verdict: it shows how much of the result hangs on a reading.', '',
+    table(['Read the other way', 'Class', 'n', 'Mean', 'Root mean square, %', 'Within ±20 %', 'Largest, %', 'Triple-junction: n', 'Mean', 'Root mean square, %', 'Within ±20 %', 'Largest, %', 'Mean packing'],
+      [{ reading: 'as settled', verdict: settled }, ...others].map(({ reading, verdict: v }) => [reading, v.arrayClass, ...of(v.all), ...of(v.triple), v.bounds.B4.measured.replace('mean packing ', '')])), ''].join('\n');
+}
 
 /** The examination as Markdown: the verdict, every row with main's rule beside it, and what section 4.5 prints without a bound. */
 export function examReport(t: ArrayTable, x: ExamResult, o: { title: string; heading: string[]; graded: boolean }): string {

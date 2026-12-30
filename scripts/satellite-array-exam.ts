@@ -14,6 +14,8 @@
  * the closed file is not touched. `--seen <file>` names another overlap list
  * than tests/fixtures/satellites/array-exam-seen.json; for the second closed
  * set (section 4.6 of the brief), known by its digest, it must be given.
+ * `--other <file>` prints, in place of the report, the verdict with each doubt
+ * of that list read the other way.
  *
  * The tables' shape and the grading are in
  * tests/satellite-array-exam.helper.ts, which its test holds. A table that
@@ -27,14 +29,14 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createServer } from 'vite';
-import type { ArrayTable, SeenList } from '../tests/satellite-array-exam.helper.ts';
+import type { ArrayTable, OtherReading, SeenList } from '../tests/satellite-array-exam.helper.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixtures = join(root, 'tests/fixtures/satellites');
 const firstSeen = join(fixtures, 'array-exam-seen.json');
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { open: { type: 'boolean' }, closed: { type: 'string' }, seen: { type: 'string', default: firstSeen } },
+  options: { open: { type: 'boolean' }, closed: { type: 'string' }, seen: { type: 'string', default: firstSeen }, other: { type: 'string' } },
 });
 const sha256 = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex');
 const stop = (why: string): never => {
@@ -67,7 +69,9 @@ try {
   const problems = [...(names ? exam.coverageProblems(table, names) : []), ...exam.tableProblems(table, second)];
   if (problems.length) stop(`Nothing was computed. The table does not follow section ${second ? '4.6' : '4.3'}:\n${problems.map((p) => `- ${p}`).join('\n')}`);
   const result = exam.gradeExam(table, seen, second);
-  console.log(exam.examReport(table, result, {
+  if (values.other) {
+    console.log(exam.otherReport(result.verdict, exam.otherReadings(table, seen, JSON.parse(readFileSync(values.other, 'utf8')) as OtherReading[], second)));
+  } else console.log(exam.examReport(table, result, {
     title: values.open ? 'The solar array’s rule on the open set' : `The solar array’s rule on the ${second ? 'second ' : ''}closed set`, heading, graded: !values.open,
   }));
 } finally {

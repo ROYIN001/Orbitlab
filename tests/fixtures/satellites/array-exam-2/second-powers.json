@@ -1,0 +1,1534 @@
+{
+ "reader": "second",
+ "powers": [
+  {
+   "name": "GOES-13",
+   "graded": true,
+   "stage": "EOL",
+   "season": "june",
+   "light": "sunlight",
+   "watts": 1900,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "EOL summer solstice ... 1900 ... 1759",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section19.pdf, PDF p. 3",
+     "also": [
+      {
+       "quote": "The solar array can produce an end-of-life, (EOL) summer solstice power of 1900 watts",
+       "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section10.pdf, PDF p. 2"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "GOES-13",
+   "graded": false,
+   "stage": "BOL",
+   "season": "june",
+   "light": "sunlight",
+   "watts": 2313,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "BOL summer solstice ... 2313 ... 1751",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section19.pdf, PDF p. 3"
+    }
+   }
+  },
+  {
+   "name": "Hispasat 36W-1",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 7222,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Table 7 provides the calculated SMALL-GEO Solar Array currents and performances for all Versions at 53.5 V/ EOL, and for all seasons ... C (3P) ... 7222 W",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2011ESASP.690E.105P, PDF p. 7"
+    }
+   }
+  },
+  {
+   "name": "INSAT-2E",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2143,
+   "leftOut": "E5",
+   "evidence": {
+    "watts": {
+     "quote": "Single-sided deployable solar array (GaAs/Ge cells) on the south side of the S/C with four panels of size: 2.7 m x 1.9 m ... EOL power of 2143 W",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    }
+   }
+  },
+  {
+   "name": "INSAT-4CR",
+   "graded": true,
+   "stage": "EOL",
+   "season": "september",
+   "light": "sunlight",
+   "watts": 3300,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Array power generation ... 3300 W at EOL Equinox",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 4"
+    }
+   }
+  },
+  {
+   "name": "INTELSAT IV",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 450,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Each main panel is conservatively designed to provide approximately 200 watts to the load and 25 additional watts for battery charging after seven years in orbit",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 33",
+     "also": [
+      {
+       "quote": "two cylindrical solar panels which form the spinning \"skin\" of the satellite",
+       "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 9"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "INTELSAT IV-A",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 450,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Each main solar array panel is conservatively designed to meet load requirements of approximately 200 W, as well as to provide 25 W for battery charging after 7 years in orbit",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201987,%20V.17-2,%20.PDF, PDF p. 64",
+     "also": [
+      {
+       "quote": "two cylindrical spinning solar panels",
+       "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201987,%20V.17-2,%20.PDF, PDF p. 64"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "INTELSAT VI",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2249,
+   "leftOut": "E2",
+   "evidence": {
+    "watts": {
+     "quote": "= ARRAY POWER ... ,249 ... BOL EOL",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Spring%201991,%20INT-VI%20S-craft%20Design,%20V.21-1,%20.PDF, PDF p. 18"
+    }
+   }
+  },
+  {
+   "name": "INTELSAT VI",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2600,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "The Intelsat VI solar panel output provides more than 2600 Watts of dc power at the beginning of life",
+     "place": "https://space.skyrocket.de/doc_sdat/intelsat-6.htm, web page"
+    }
+   }
+  },
+  {
+   "name": "Meteosat-8",
+   "graded": true,
+   "stage": "EOL",
+   "season": "september",
+   "light": "sunlight",
+   "watts": 720,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "The array is dimensioned to deliver about 720 W of power at equinox after seven years in orbit",
+     "place": "https://www.esa.int/Applications/Observing_the_Earth/Meteorological_missions/Meteosat/Satellite_Architecture, web page"
+    }
+   }
+  },
+  {
+   "name": "Meteosat-8",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 740,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "The solar network utilizes 7854 Silicon High Eta cells delivering a beginning of life power of 740 W",
+     "place": "https://www.eoportal.org/satellite-missions/meteosat-second-generation, web page"
+    }
+   }
+  },
+  {
+   "name": "AlSat-1",
+   "graded": true,
+   "stage": null,
+   "season": "none",
+   "light": "sunlight",
+   "watts": null,
+   "leftOut": "E1",
+   "evidence": {}
+  },
+  {
+   "name": "ASTRO-H",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 3500,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "paddles (SAPs) - Generated power: 3,500 W or more at EOL",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+    }
+   }
+  },
+  {
+   "name": "ATV",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 3800,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Generated power: ... 3,800 W after 6 months in orbit",
+     "place": "http://www.capcomespace.net/dossiers/ISS/europe/ATV/fs003_12_atv.pdf, PDF, Specifications"
+    }
+   }
+  },
+  {
+   "name": "ATV",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 4800,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Solar array (4 wings – Dutch Space ) ... 22 meters span ... 4,8 kW beginning of life",
+     "place": "https://academieairespace.com/wp-content/uploads/2018/05/atv.pdf, slide 9"
+    }
+   }
+  },
+  {
+   "name": "BILSAT-1",
+   "graded": true,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 232,
+   "leftOut": "E3",
+   "evidence": {
+    "watts": {
+     "quote": "S/C power is provided by body-mounted solar panels with single-junction GaAs cells. Each panel provides 58 W at BOL.",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page",
+     "also": [
+      {
+       "quote": "cm, (150 W) ...4 GaAs @ 60 × 60 cm (58 W)",
+       "place": "https://cdn.intechopen.com/pdfs/72311.pdf, PDF page 3"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CBERS-2B",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1100,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Electrical power (1.1 kW at EOL) is provided by a deployable solar panel of size 6.4 m x 2.6 m (the solar panel is continuously articulated into the sun)",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-1-2, web page"
+    }
+   }
+  },
+  {
+   "name": "CBERS-2B",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1500,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "com 15.000 células solares de silício que geravam 1.500 W no começo de vida do satélite",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 43"
+    }
+   }
+  },
+  {
+   "name": "CBERS-4",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2700,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "The CBERS 3&4 solar array design is based on a chinese triple-junction solar cells ... shall generate 2700 W during three years life in orbit ... The SG1 was designed to supply a minimum End-Of-Life (EOL) output power of 1300 W at 59.5 V ... The SG2 was designed to supply a minimum EOL output power of 1400 W at 31.5 V",
+     "place": "https://www.abcm.org.br/anais/cobem/2009/pdf/COB09-2644.pdf, PDF p. 2"
+    }
+   }
+  },
+  {
+   "name": "CBERS-4",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2941,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Table 1. The CBERS 3&4 SAG electrical characteristics for each SAG power circuit ... BOL ... SAG TOTAL ... 1316 1384.0 25.2 1557.0 52.8 2941.0 78.0",
+     "place": "https://www.abcm.org.br/anais/cobem/2009/pdf/COB09-2644.pdf, PDF p. 4"
+    }
+   }
+  },
+  {
+   "name": "Compton Gamma Ray Observatory",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 3980,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "arrays generating 4300 w BOLJ3980 w EOL with ... 396 if: area",
+     "place": "https://ntrs.nasa.gov/api/citations/20010072227/downloads/20010072227.pdf, PDF page 3"
+    }
+   }
+  },
+  {
+   "name": "Compton Gamma Ray Observatory",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 4300,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "arrays generating 4300 w BOLJ3980 w EOL with ... 396 if: area",
+     "place": "https://ntrs.nasa.gov/api/citations/20010072227/downloads/20010072227.pdf, PDF page 3"
+    }
+   }
+  },
+  {
+   "name": "DEMETER",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 200,
+   "leftOut": "E5",
+   "evidence": {
+    "watts": {
+     "quote": "S/C power (200 W EOL) is provided by a steerable sun array (2 panels) using AsGa solar cells with an efficiency of 26%",
+     "place": "https://www.eoportal.org/satellite-missions/demeter, web page"
+    }
+   }
+  },
+  {
+   "name": "DEMETER",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 180,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Une fois déployé en orbite, ce générateur d'une surface de 0,8 m², génère une puissance électrique de 180 watts environ en début de vie",
+     "place": "https://cnes.fr/projets/myriade/plateforme, web page"
+    }
+   }
+  },
+  {
+   "name": "GOCE",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1600,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "solar array using the state of art triple-junction Ga-As, delivering 1.6 kW EOL, 75 Ah battery, providing energy in eclipse and covering power peaks",
+     "place": "https://www.eucass.eu/component/docindexer/?task=download&id=6077, PDF page 10"
+    }
+   }
+  },
+  {
+   "name": "HJ-1C",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 800,
+   "leftOut": "E5",
+   "evidence": {
+    "watts": {
+     "quote": "- Use of GaAS/Ge solar cells; power of 1.1 kW (BOL), 0.8 kW EOL) - Solar array size: ~ 7.5 m2",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    }
+   }
+  },
+  {
+   "name": "HJ-1C",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1100,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "- Use of GaAS/Ge solar cells; power of 1.1 kW (BOL), 0.8 kW EOL) - Solar array size: ~ 7.5 m2",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    }
+   }
+  },
+  {
+   "name": "Jason-1",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 450,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "solar panels with an area of 9.5 m2, with one degree of freedom and providing 450 watts (Jason-1) to 550 watts (Jason-3) at the theoretical end of life",
+     "place": "https://en.wikipedia.org/wiki/Proteus_(satellite), web page"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-2",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 955,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "the power is 955 W (EOL) provided by two solar arrays (GaAs cell technology)",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-2, web page"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-5",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1400,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "The Design of the Solar Array for LEO Satellite ... c. Power : 1.4 kW average @ EOL",
+     "place": "https://koreascience.kr/article/CFKO200835738813218.pdf, PDF p. 1"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-5",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1800,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "BOL을 가정할 때, 약 1.8KW의 전력 생산이 요구되며",
+     "place": "https://koreascience.kr/article/CFKO200835738813218.pdf, PDF p. 1"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-6",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2258,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Predicted Pmp at EOL (72 degrees C) ... 2,258 W",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-6",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2874,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Predicted Pmp at BOL (28 degrees C) ... 2,874 W ... Table 5: Predicted solar array power",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    }
+   }
+  },
+  {
+   "name": "Landsat 7",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1658,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "The L7 solar array (S/A) is an assembly of four rigid aluminum honeycomb panels ... At CDR, the end of life power requirement with one ... lost string at the least favorable beta angle was 1658 W",
+     "place": "https://ntrs.nasa.gov/api/citations/20000054272/downloads/20000054272.pdf, PDF page 2"
+    }
+   }
+  },
+  {
+   "name": "LAPAN-A3",
+   "graded": true,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 37,
+   "leftOut": "E3",
+   "evidence": {
+    "watts": {
+     "quote": "- 5 GaAs solar arrays @ 46.5 cm x 26.2 cm, 30 cells in series; max power of 37 (BOL)",
+     "place": "https://www.eoportal.org/satellite-missions/lapan-a3, web page"
+    }
+   }
+  },
+  {
+   "name": "Oceansat-2",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1360,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "- Solar panels: 3 on either side of S/C, sun-tracking, area = 15.12 m2 - Power: 1360 W, EOL, oriented normal to sun",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    }
+   }
+  },
+  {
+   "name": "SAC-B",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 215,
+   "leftOut": "E3",
+   "evidence": {
+    "watts": {
+     "quote": "The solar array is made up of 4 deployable panels, embodying approximately 1,000 LPE GaAs solar cells (30 {times} 41 mm{sup 2}), capable of providing 215 W at 28 V at E.O.L.",
+     "place": "https://www.osti.gov/biblio/191176, web page"
+    }
+   }
+  },
+  {
+   "name": "SAC-C",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 360,
+   "leftOut": "E3",
+   "evidence": {
+    "watts": {
+     "quote": "Two fixed solar panels provide 360 W of EOL power (average power consumption of 221 W, solar cells: GaAs, 65 m2) and two redundant 12 Ah NiH batteries providing 100 W during eclipse phases of the orbit.",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    }
+   }
+  },
+  {
+   "name": "SAC-D",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1600,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "A solar array able to generate during daylight time a minimum power of 1600 W after 3 years mission, with a Sun pointing angle of 31.4◦ in the worst-case season, and having lost one module",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 4"
+    }
+   }
+  },
+  {
+   "name": "SAC-D",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1600,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Solar array size 5.2 m2, 3.25 m x 1.6 m Solar cell type multi-junction GaAs Solar cell efficiency 27% Power generation BOL=1.6 kW EOL=1.48 kW",
+     "place": "https://www.eoportal.org/satellite-missions/sac-d, web page"
+    }
+   }
+  },
+  {
+   "name": "SAMPEX",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "mean",
+   "watts": 102,
+   "leftOut": "E5",
+   "evidence": {
+    "watts": {
+     "quote": "The on-orbit average output power of the system is 102 W using a GaAs (Gallium Arsenide) solar array with no shadowing and minimum solar intensity at end of minimum mission life (3 years)",
+     "place": "https://www.eoportal.org/satellite-missions/sampex, web page"
+    }
+   }
+  },
+  {
+   "name": "SAOCOM-1A",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 3232,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Three solar arrays were generated using different classiﬁcation criteria for the solar cells: I mpp , I sc and P mpp . Table 1 shows the mean power at EOL and 70 ◦ C obtained for each case ... 3268 3241 3232",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 3"
+    }
+   }
+  },
+  {
+   "name": "SAR-Lupe",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 550,
+   "leftOut": "E5",
+   "evidence": {
+    "watts": {
+     "quote": "features a solar panel of 2.4 m2 of GaAs solar cells providing 550 W of power at EOL",
+     "place": "https://www.eoportal.org/satellite-missions/sar-lupe, web page"
+    }
+   }
+  },
+  {
+   "name": "SARAL",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 850,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "- Solar array power @ EOL - Platform power - Payload power | 850 W 200 W 250 W",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    }
+   }
+  },
+  {
+   "name": "SCD-1",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 76,
+   "leftOut": "E3",
+   "evidence": {
+    "watts": {
+     "quote": "Potência máxima (W) 76 (EOL) 76 (EOL) Aspecto 90 o",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 121"
+    }
+   }
+  },
+  {
+   "name": "SCD-1",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 88,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Potência máxima (W) 88 (BOL) 90 (BOL) Aspecto 90 o",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 121"
+    }
+   }
+  },
+  {
+   "name": "SCD-2",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 76,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Potência máxima (W) 76 (EOL) 76 (EOL) Aspecto 90 o",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 121"
+    }
+   }
+  },
+  {
+   "name": "SCD-2",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 90,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Potência máxima (W) 88 (BOL) 90 (BOL) Aspecto 90 o",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 121"
+    }
+   }
+  },
+  {
+   "name": "Sentinel-1A",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 5900,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "The satellite is equipped with two solar array wings capable of producing 5 900 W (at end of life) to be stored in a modular battery",
+     "place": "https://sentiwiki.copernicus.eu/web/s1-mission, web page"
+    }
+   }
+  },
+  {
+   "name": "SNOE",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "mean",
+   "watts": 42,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Assuming one-year degradation of 10% and 30 degree solar beta angle, the solar arrays will generate greater than 42 watts orbit average power at EOL.",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page"
+    }
+   }
+  },
+  {
+   "name": "SPOT-4",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2100,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Solar panel span, power 8.14 m, 1.1 kW (EOL) 8.032 m, 2.1 kW (EOL) 2.40 kW (EOL)",
+     "place": "https://www.eoportal.org/satellite-missions/spot-5, web page",
+     "also": [
+      {
+       "quote": "2,400 W 2,100 W 1,100 W (end of life)",
+       "place": "http://www.pancroma.com/downloads/SPOT%20Technical%20Data.pdf, PDF page 2"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "SPOT-5",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2400,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Solar panel span, power 8.14 m, 1.1 kW (EOL) 8.032 m, 2.1 kW (EOL) 2.40 kW (EOL)",
+     "place": "https://www.eoportal.org/satellite-missions/spot-5, web page",
+     "also": [
+      {
+       "quote": "2,400 W 2,100 W 1,100 W (end of life)",
+       "place": "http://www.pancroma.com/downloads/SPOT%20Technical%20Data.pdf, PDF page 2"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "TerraSAR-X",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "mean",
+   "watts": 800,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "The solar array is of size 5.25 m2, and triple-junction GaAs type solar cells provide an average orbital power of 800 W EOL.",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+    }
+   }
+  },
+  {
+   "name": "UAE-813",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 750,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "two deployable solar arrays with an area of 1.4 square meters each that generate approximately 750 W (end of life)",
+     "place": "https://www.eoportal.org/satellite-missions/uae-813, web page"
+    }
+   }
+  },
+  {
+   "name": "VRSS-1",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1100,
+   "leftOut": "E5",
+   "evidence": {
+    "watts": {
+     "quote": "Output power of solar array: 1100 W (EOL)",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    }
+   }
+  },
+  {
+   "name": "YouthSat",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 220,
+   "leftOut": "E5",
+   "evidence": {
+    "watts": {
+     "quote": "- Two body fixed panels, which are capable of generating 220 W at EOL",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    }
+   }
+  }
+ ],
+ "batteries": [
+  {
+   "name": "GOES-13",
+   "loadW": 1950,
+   "loadBy": "shadow",
+   "eclipseMin": 72,
+   "energyWh": 3690.0,
+   "energyBy": "cells",
+   "depth": 0.75,
+   "depthKind": "limit",
+   "evidence": {
+    "loadW": {
+     "quote": "Eclipse load supported ... 1950 W, 72-minute eclipse",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section19.pdf, PDF p. 3"
+    },
+    "eclipseMin": {
+     "quote": "Eclipse load supported ... 1950 W, 72-minute eclipse",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section19.pdf, PDF p. 3"
+    },
+    "energyWh": {
+     "quote": "24 (8 cells/pack) ... Capacity ... 123 A-hr",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section19.pdf, PDF p. 3"
+    },
+    "depth": {
+     "quote": "Depth of discharge ... 75% maximum with eclipse",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section19.pdf, PDF p. 3"
+    }
+   }
+  },
+  {
+   "name": "Hispasat 36W-1",
+   "loadW": 4500,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "< 5000 W (BOL) and 4500 W (EOL) without EPPS operation in GEO",
+     "place": "https://www.eoportal.org/satellite-missions/smallgeo, web page"
+    }
+   }
+  },
+  {
+   "name": "INSAT-2E",
+   "loadW": 1800,
+   "loadBy": "shadow",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "Two 60 Ah NiH2 batteries provide the eclipse requirement of 1800 W for full communication payload operation",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    }
+   }
+  },
+  {
+   "name": "INSAT-4CR",
+   "loadW": 2650,
+   "loadBy": "shadow",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "Watt during equinox sunlit and 2650 Watt during eclipse",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 1"
+    }
+   }
+  },
+  {
+   "name": "INTELSAT IV",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": 70,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": 0.522,
+   "depthKind": "expected",
+   "evidence": {
+    "eclipseMin": {
+     "quote": "70-minutes duration each",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 9"
+    },
+    "depth": {
+     "quote": "Depth of Discharge (%) 14,431 17.3 36 48 15, 561 18.8 36 52.2",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 37"
+    }
+   }
+  },
+  {
+   "name": "INTELSAT IV-A",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "INTELSAT VI",
+   "loadW": 1947,
+   "loadBy": "shadow",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "SUNLIGHT LOADS ... ECLIPSE LOADS ... 1,9451.947",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Spring%201991,%20INT-VI%20S-craft%20Design,%20V.21-1,%20.PDF, PDF p. 18"
+    }
+   }
+  },
+  {
+   "name": "Meteosat-8",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": 1200,
+   "energyBy": "published",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "energyWh": {
+     "quote": "Two NiCd batteries provide 1200 Wh for ecliptic operations support",
+     "place": "https://www.eoportal.org/satellite-missions/meteosat-second-generation, web page"
+    }
+   }
+  },
+  {
+   "name": "AlSat-1",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": 33,
+   "energyWh": 105.6,
+   "energyBy": "cells",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "eclipseMin": {
+     "quote": "Eclipse period < 33 minutes",
+     "place": "http://files.aiscience.org/journal/article/pdf/70180004.pdf, PDF page 2"
+    },
+    "energyWh": {
+     "quote": "Twenty two 4Ah Nickel Cadmium cells will be used to power the satellite during eclipse.",
+     "place": "https://dergipark.org.tr/en/download/article-file/148364, PDF page 1"
+    }
+   }
+  },
+  {
+   "name": "ASTRO-H",
+   "loadW": 1840,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 8640.0,
+   "energyBy": "cells",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "1. 電力要求： 観測系負荷（890 W）＋バス（950W）＋充電電力（1.4kW）",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+    },
+    "energyWh": {
+     "quote": "- Total capacity: 200 Ah at BOL",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1",
+     "also": [
+      {
+       "quote": "- Configuration: 12 cells in series×2 systems",
+       "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "ATV",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "BILSAT-1",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": 105.6,
+   "energyBy": "cells",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "energyWh": {
+     "quote": "A single NiCd battery pack of 22 cells (with 4 Ah capacity) provides an unregulated 28 V power bus to all subsystems.",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    }
+   }
+  },
+  {
+   "name": "CBERS-2B",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "CBERS-4",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "Compton Gamma Ray Observatory",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "DEMETER",
+   "loadW": 90,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "- > 90 W total permanent in SSO - 60 W permanent-even during eclipse- for payload",
+     "place": "https://www.eoportal.org/satellite-missions/myriade, web page"
+    }
+   }
+  },
+  {
+   "name": "GOCE",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": 30,
+   "energyWh": 2246.4,
+   "energyBy": "cells",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "eclipseMin": {
+     "quote": "two eclipse phases per year with maximum eclipses that lasted up to 30 minutes",
+     "place": "https://www.esa.int/Applications/Observing_the_Earth/FutureEO/GOCE/Satellite, web page"
+    },
+    "energyWh": {
+     "quote": "- Li-ion battery, made of 52 strings with 8 cells each; battery storage capacity of 78 Ah (BOL)",
+     "place": "https://www.eoportal.org/satellite-missions/goce, web page"
+    }
+   }
+  },
+  {
+   "name": "HJ-1C",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "Jason-1",
+   "loadW": 450,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 1152.0,
+   "energyBy": "cells",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "ments will be 450 watts, 280 watts for the platform and 170 watts for the payload.",
+     "place": "https://www.jpl.nasa.gov/news/press_kits/jason1launch.pdf, PDF page 28"
+    },
+    "energyWh": {
+     "quote": "Power is also provided during eclipses by a 24-cell 40-amp-hour nickel cadmium bat-",
+     "place": "https://www.jpl.nasa.gov/news/press_kits/jason1launch.pdf, PDF page 28"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-2",
+   "loadW": 431.04,
+   "loadBy": "not said",
+   "eclipseMin": 34.6,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": 0.25,
+   "depthKind": "expected",
+   "evidence": {
+    "loadW": {
+     "quote": "519.4 570.17 431.04 ... 417.53 447.62 366.38",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 3"
+    },
+    "eclipseMin": {
+     "quote": "- 34.6 minutes eclipse ... - 63.8 minutes sunlight",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 2"
+    },
+    "depth": {
+     "quote": "Eagle-Picher - 37AH ... 25%",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 5"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-5",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "KOMPSAT-6",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": 0.35,
+   "depthKind": "limit",
+   "evidence": {
+    "depth": {
+     "quote": "The maximum battery depth of discharge (DOD) shall not exceed 35 % for one day in case of one cell package failure",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    }
+   }
+  },
+  {
+   "name": "Landsat 7",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "LAPAN-A3",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": 274.5,
+   "energyBy": "voltage",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "energyWh": {
+     "quote": "- 3 packs of Li-ion batteries, 4 cells per pack, 15 V nominal voltage, 6.1 Ah capacity",
+     "place": "https://www.eoportal.org/satellite-missions/lapan-a3, web page"
+    }
+   }
+  },
+  {
+   "name": "Oceansat-2",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "SAC-B",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "SAC-C",
+   "loadW": 100,
+   "loadBy": "shadow",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "Two fixed solar panels provide 360 W of EOL power (average power consumption of 221 W, solar cells: GaAs, 65 m2) and two redundant 12 Ah NiH batteries providing 100 W during eclipse phases of the orbit.",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    }
+   }
+  },
+  {
+   "name": "SAC-D",
+   "loadW": 699,
+   "loadBy": "not said",
+   "eclipseMin": 19,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "Average power consumption | 699 W",
+     "place": "https://www.eoportal.org/satellite-missions/sac-d, web page"
+    },
+    "eclipseMin": {
+     "quote": "variable eclipse periods during 4 months each year at southern latitudes with a maximum duration of 19 minutes on June",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 4"
+    }
+   }
+  },
+  {
+   "name": "SAMPEX",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "SAOCOM-1A",
+   "loadW": 1400,
+   "loadBy": "not said",
+   "eclipseMin": 19,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": 0.18,
+   "depthKind": "expected",
+   "evidence": {
+    "loadW": {
+     "quote": "The satellite will have a base consumption of about 1.4 kW and a maximum consumption of approximately 4.9 kW during antenna operations",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 3"
+    },
+    "eclipseMin": {
+     "quote": "each year at northern latitudes, and a maximum duration of 19 minutes on December",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 2"
+    },
+    "depth": {
+     "quote": "For the consumption proﬁle used, the maximum DOD is under 18% (reached on December 20th), with a mean DOD less than 7%",
+     "place": "https://nuclea.cnea.gob.ar/server/api/core/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/content, PDF page 4"
+    }
+   }
+  },
+  {
+   "name": "SAR-Lupe",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "SARAL",
+   "loadW": 450,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "loadW": {
+     "quote": "- Solar array power @ EOL - Platform power - Payload power 850 W 200 W 250 W",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    }
+   }
+  },
+  {
+   "name": "SCD-1",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": 35,
+   "energyWh": 153.6,
+   "energyBy": "cells",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "eclipseMin": {
+     "quote": "condições, durante os 100 minutos da órbita, 65 minutos são iluminados pelo Sol",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 30"
+    },
+    "energyWh": {
+     "quote": "nos painéis solares que é armazenada numa bateria de níquel-cádmio formada por dezesseis células de 8Ah",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 58"
+    }
+   }
+  },
+  {
+   "name": "SCD-2",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": 35,
+   "energyWh": 153.6,
+   "energyBy": "cells",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "eclipseMin": {
+     "quote": "condições, durante os 100 minutos da órbita, 65 minutos são iluminados pelo Sol",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 30"
+    },
+    "energyWh": {
+     "quote": "nos painéis solares que é armazenada numa bateria de níquel-cádmio formada por dezesseis células de 8Ah",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 58"
+    }
+   }
+  },
+  {
+   "name": "Sentinel-1A",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "SNOE",
+   "loadW": 35,
+   "loadBy": "not said",
+   "eclipseMin": null,
+   "energyWh": 211.2,
+   "energyBy": "cells",
+   "depth": 0.1,
+   "depthKind": "expected",
+   "evidence": {
+    "loadW": {
+     "quote": "Total orbit average power required is 35 watts.",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page"
+    },
+    "energyWh": {
+     "quote": "is stored in two 22-cell 4-Amp-hour Nickel Cadmium (NiCd) battery packs",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page"
+    },
+    "depth": {
+     "quote": "This power usage produces a battery depth of discharge (DOD) of less than 10%",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page"
+    }
+   }
+  },
+  {
+   "name": "SPOT-4",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "SPOT-5",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "TerraSAR-X",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "UAE-813",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  },
+  {
+   "name": "VRSS-1",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": 55,
+   "energyBy": "published",
+   "depth": null,
+   "depthKind": null,
+   "evidence": {
+    "energyWh": {
+     "quote": "Battery: NiCd Capacity: 55 Wh",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    }
+   }
+  },
+  {
+   "name": "YouthSat",
+   "loadW": null,
+   "loadBy": null,
+   "eclipseMin": null,
+   "energyWh": null,
+   "energyBy": null,
+   "depth": null,
+   "depthKind": null,
+   "evidence": {}
+  }
+ ]
+}
