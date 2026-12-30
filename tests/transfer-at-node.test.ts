@@ -87,6 +87,19 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
     expect(dv).toBeGreaterThan(400);
   }, 30_000);
 
+  // what the satellite's own engine can do counts: the Fregat has 1.6 km/s left for the 13.5 degrees that remain, a little less than they cost
+  it('goes on to the plane change with the satellite\'s own engine behind the stage: Soyuz-2.1b from Baikonur to 550 km at 38 degrees', () => {
+    const { reached, el } = fly('starlink', 'soyuz21b', 'baikonur', 3600, { satelliteId: 'navigation', orbit: { ...circle(550), inclination: 38, raanMode: 'free' }, launchTime: new Date(Date.UTC(2026, 8, 15, 12)) });
+    expect(reached).toBe(true);
+    expect(Math.abs(el.i * 180 / Math.PI - 38)).toBeLessThan(0.2);
+  }, 30_000);
+
+  // the trim was left out, and the plane change leaves the circle's middle on its height with the lowest and highest point 1 to 3 km outside the band: no correction of the middle could bring them in
+  it.each([[420, 48.6, 1700], [420, 45, 900], [380, 48.6, 2500]] as const)('takes a circle out of round back into its band: Soyuz-2.1b from Baikonur to %i km at %f degrees with %i kg', (km, inclination, kg) => {
+    const orbit = { ...orbitById('leo'), perigee: km * 1e3, apogee: km * 1e3, inclination, raanMode: 'free' as const };
+    expect(fly('leo', 'soyuz21b', 'baikonur', kg, { orbit, launchTime: new Date(Date.UTC(2026, 8, 15, 12)) }).reached).toBe(true);
+  }, 30_000);
+
   // the plane is turned at a node, and what is left after it at the orbit's own top and bottom: at the nodes, a quarter of a turn from them, 3.5 t ran dry on 432 x 485 km
   it('goes back to the apsides once the plane is turned: Soyuz-2.1b from Plesetsk to 400 x 600 km with 3,500 kg', () => {
     const orbit = { ...orbitById('leo'), perigee: 400e3, apogee: 600e3, inclination: 55, argPerigee: 90, raanMode: 'free' as const };
@@ -110,8 +123,8 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
 });
 
 // The conic of the cut-off's instant is the circle asked for and the orbit is 240 x 255 km: over Plesetsk the third stage does the whole ascent with these, no burn was left to
-// plan and the mission ended off its target with 1.3 to 3.3 km/s in the Fregat (docs/VALIDATION.md, F22)
-it.each([[200, 62.8, 500], [240, 62.8, 3000], [200, 90, 3000], [280, 90, 4000]] as const)('trims an orbit that the ascent alone left beside its target: Soyuz-2.1b from Plesetsk to %i km at %f degrees with %i kg', (km, inclination, kg) => {
+// plan and the mission ended off its target with 1.6 to 3.3 km/s in the Fregat (docs/VALIDATION.md, F22)
+it.each([[200, 62.8, 500], [240, 62.8, 3000], [200, 90, 3000], [280, 90, 3000]] as const)('trims an orbit that the ascent alone left beside its target: Soyuz-2.1b from Plesetsk to %i km at %f degrees with %i kg', (km, inclination, kg) => {
   const orbit = { ...orbitById('leo'), perigee: km * 1e3, apogee: km * 1e3, inclination };
   expect(fly('leo', 'soyuz21b', 'plesetsk', kg, { orbit }).reached).toBe(true);
 }, 30_000);

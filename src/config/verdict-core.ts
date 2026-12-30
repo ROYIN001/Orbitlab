@@ -352,13 +352,16 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   const reachable = i.plan ? i.plan.inclinationReachable : corridor === 'ok';
   if (!reachable) {
     // The plane is turned on the way, which `orbitGap` leaves out; the plan's burns have it. What the check flight has left for
-    // them is less than the stage's whole Δv when it finished the ascent (Proton-M with 3.4 t to geostationary orbit).
+    // them is less than the stage's whole Δv when it finished the ascent (Proton-M with 3.4 t to geostationary orbit). Where
+    // Launch looks for the mission's own ascent it is only the standard one that leaves too little (H-IIA with 9.35 t to 28 degrees).
+    const turn = message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) });
     if (capability?.relights && i.plan && i.insertion && i.insertion.dvLeft + capability.spacecraftDv < i.plan.dvEstimateBurns) {
+      if (i.designable) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true };
       return say('fail', 'burnBudget', message('setup.verdict.burnBudget', {
         dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(i.insertion.dvLeft + capability.spacecraftDv)),
-      }));
+      }), turn);
     }
-    return say('warn', 'inclination', message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) }));
+    return say('warn', 'inclination', turn);
   }
   if (i.siteReassigned) {
     return say('warn', 'siteChanged', message('setup.verdict.siteChanged', { site: siteName(i.site) }));
@@ -433,7 +436,7 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
  * So is a vehicle whose upper stage is loaded for the mission (`VehicleSpec.lowOrbitLoad`). Soyuz-2.1b's Fregat makes up the end of
  * the ascent at 0.15 to 0.5 g, for up to seven minutes, and runs dry with 7.1 t to 500 km at +800 m/s, with 6.2 t to 800 km over the
  * poles at +960 and, full, with 5.4 t to 2 001 km. And so is a kick stage that has the end of the ascent to fly before its own burns
- * (`MissionPlan.ascentMakeUp`): Proton-M falls back with 8.5 t to 3 000 km, 41 % of its rating, which the sum called ready.
+ * (`MissionPlan.ascentMakeUp`): Proton-M falls back with 8.5 t to 3 000 km, 37 % of its rating, which the sum called ready.
  */
 export function marginalMission(spec: VehicleSpec, satellite: SatelliteSpec, payloadMass: number, plan: MissionPlan, orbit: OrbitSpec): boolean {
   const capability = missionCapability(spec, satellite, payloadMass, plan);

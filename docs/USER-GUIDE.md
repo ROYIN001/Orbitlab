@@ -1258,7 +1258,7 @@ computed from data and the mission plan, not by flying the mission first — so 
 a mission will not fly before you spend the time watching it try.
 
 The rocket is prepared for the mission it flies. Soyuz-2.1b's Fregat is loaded with 2.5 of its 5.25 t of propellant for an orbit up to
-2,000 km (the propellant readouts count from that load), and full for a higher one; its fairing goes at the time of its launch kits from Baikonur and Vostochny, which the fairing's card in Build lists.
+2,000 km that the site can launch into (the propellant readouts count from that load), and full for a higher one or where the plane has to be turned on the way (from Plesetsk to the station); its fairing goes at the time of its launch kits from Baikonur and Vostochny, which the fairing's card in Build lists.
 
 There is one exception, and it exists because of the one thing a static budget cannot see:
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
@@ -1268,7 +1268,8 @@ beside its strap-ons, and where a slow last stage has the end of the ascent to f
 with all but light payloads, Vega-C and Electron with heavy ones), the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
 whatever the budget says; an orbit that is not the one asked for, with too little left to
-correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
+correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. Where the plane has to be
+turned on the way, a payload that leaves the stage less than those burns cost is refused as well (3.4 t to geostationary orbit on Proton-M). That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
 cannot close the gap before the trajectory falls back into the atmosphere) — two

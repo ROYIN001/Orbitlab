@@ -176,4 +176,23 @@ describe('J2-consistent six-DOF burn planning', () => {
     expect(sim.vehicle.active!.propellant).toBe(fuel);
     expect(sim.events.some(e => e.key === 'evt.burnPredictionUnavailable')).toBe(false);
   });
+
+  it('nor as one of the two last corrections: the stage below that leaves after the cut-off changes the context as well', () => {
+    const sim = highApexFixture();
+    // 505 x 517 km in the field for a circle of 500 km, with no burn of the plan left
+    const r = scale(normalize(sim.state.r), R_EARTH + 505e3), rp = norm(r);
+    sim.state.r = r; sim.state.v = scale(normalize(cross(cross(r, sim.state.v), r)), Math.sqrt(MU_EARTH * (2 / rp - 2 / (rp + R_EARTH + 526e3))));
+    sim.state.elements = elementsFromState(sim.state.r, sim.state.v);
+    sim.plan.burns = []; sim.plan.target = { ...sim.plan.target, inclination: sim.state.elements.i };
+    vi.spyOn(sim.burns, 'replanRemainingBurns').mockImplementation(() => { sim.plan.burns = []; });
+    boundary(sim).scheduleNextBurn(sim.state.elements);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      expect(sim.state.status, `${attempt}`).toBe('coast');
+      expect(sim.state.currentBurn?.physicalObjective, `${attempt}`).toBeDefined();
+      expect(boundary(sim).finalCorrections).toBe(1);
+      sim.setRigidCommand({ mode: 'manual', rates: v3(), throttle: 0 });
+      sim.setRigidCommand({ mode: 'auto', rates: v3(), throttle: 0 });
+      boundary(sim).checkCoast(sim.state.elements);
+    }
+  });
 });

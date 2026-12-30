@@ -486,7 +486,7 @@ export class AscentMonitor {
     } else if (this.sim.vehicle.spec.lowOrbitLoad !== undefined && this.canReigniteAfterCutoff()) {
       // The conic of the cut-off's instant is the target's and the orbit the mission is judged on is not: the correction that a
       // last burn gets (`finalPhysicalCorrection`) is flown for this cut-off too. With its Fregat loaded for a low orbit Soyuz-2.1b
-      // leaves the whole insertion to the stage below, and ended there: 3 t to 240 km over Plesetsk on 240 x 255 km, with 2 km/s
+      // leaves the whole insertion to the stage below, and ended there: 3 t to 240 km over Plesetsk on 240 x 255 km, with 1.6 km/s
       // in the Fregat. Other vehicles end beside a circle under 300 km in the same way and are left as they were (VALIDATION, F22).
       s.status = 'coast';
       s.note = 'coast';

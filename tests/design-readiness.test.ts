@@ -107,8 +107,12 @@ describe('readiness review · the catalogue gets the setup panel’s verdict', (
       ['falcon9', 'cape', 'leo', 'cubesats', 30000],
       ['soyuz21a', 'baikonur', 'gto', 'cubesats', 1000],
       ['falcon9', 'cape', 'geo', 'cubesats', 1000],
+      // flown only because a slow last stage has the end of the ascent to fly: under 90 % of the rating and nothing short on paper
+      ['protonm', 'baikonur', 'gps', 'cubesats', 5000],
+      ['protonm', 'baikonur', 'gps', 'cubesats', 6200],
+      ['soyuz21b', 'baikonur', 'gps', 'cubesats', 1500],
     ];
-    expect(rows.length).toBe(22 + 12 + 3);
+    expect(rows.length).toBe(22 + 12 + 3 + 3);
     const causes = new Set<string>();
     const started = performance.now();
     for (const [vehicle, site, orbit, satellite, mass] of rows) {
@@ -154,7 +158,7 @@ describe('readiness review · a vehicle of one’s own', () => {
 
   /**
    * Soyuz-2.1b's Fregat, full, pushes at 1.45 m/s² under 6 t, and the design alone gets a warning that the flight will not climb with it. To 500 km it goes
-   * up with 2.5 t of propellant, at 1.9, and does climb with it: no warning. To a transfer orbit it goes full, and the warning stands.
+   * up with 2.5 t of propellant, at 1.8, and does climb with it: no warning. To a transfer orbit it goes full, and the warning stands.
    */
   it('does not warn of a weak last stage that the mission loads light enough to climb with', () => {
     const spec = vehicleById('soyuz21b');

@@ -69,6 +69,8 @@ export class BurnSequencer {
   /** a plane change flown at the top of an orbit this round got nowhere twice, away from the nodes: the rest of it goes to one */
   planeToNode = false;
   finalCorrections = 0;
+  /** a circle came out of round about the right mean height, for which a correction of the mean does nothing: the corrections started over, aimed at the point that misses first */
+  private outOfRound = false;
   /** How many times `apexOf` has asked the field for a raise burn's apex in this flight. */
   apexAsks = 0;
   /** `apexOf` asks the field at every call, as before K2's Q (`Simulation`'s option `apexEveryStep`). */
@@ -230,10 +232,12 @@ export class BurnSequencer {
     const perigeeMiss = res.misses.some((m) => m.param === 'perigee');
     // A circular target is aimed at its middle: an orbit in the field rises and
     // falls by kilometres whatever the speed, and only the mean of its lowest and
-    // highest point can always be put on the target.
-    const circular = Math.abs(target.apogee - target.perigee) < 1e3;
-    const physicalObjective = circular ? { measure: 'mean' as const, altitudeM: (target.apogee + target.perigee) / 2 }
-      : perigeeMiss ? { measure: 'lowest' as const, altitudeM: target.perigee } : { measure: 'highest' as const, altitudeM: target.apogee };
+    // highest point can always be put on the target. With the mean there already and the
+    // orbit out of round (`outOfRound`), the point that misses is taken half way back into
+    // the band first, and the mean after it.
+    const circular = Math.abs(target.apogee - target.perigee) < 1e3, inside = circular ? 0.5 * apsisTolerance(target.apogee) : 0;
+    const physicalObjective = circular && !(this.outOfRound && this.finalCorrections === 1) ? { measure: 'mean' as const, altitudeM: (target.apogee + target.perigee) / 2 }
+      : perigeeMiss ? { measure: 'lowest' as const, altitudeM: target.perigee - inside } : { measure: 'highest' as const, altitudeM: target.apogee + inside };
     const rA = R_EARTH + judged.apoapsisAlt, rP = R_EARTH + judged.periapsisAlt;
     const correction: BurnPlan = perigeeMiss
       ? { id: `physical-perigee-${this.finalCorrections}`, kind: 'shapeAtApoapsis', atU: 0, targetPeriapsis: target.perigee,
@@ -583,6 +587,11 @@ export class BurnSequencer {
     if (dv < deadband) {
       burn.done = true;
       s.currentBurn = null;
+      // The correction of a mean that is right already: nothing flown will change it, and the mission used to end here, off its target.
+      if (this.finalCorrections > 0 && !this.outOfRound && burn.physicalObjective?.measure === 'mean') {
+        this.outOfRound = true;
+        this.finalCorrections = 0;
+      }
       // On to the next burn, or round again with nothing planned:
       // `scheduleNextBurn` flies a physical correction if the orbit still
       // misses the band (six-DOF, and the point mass since plan S20-WL's
@@ -702,7 +711,7 @@ export class BurnSequencer {
       // a failed automatic burn. Do not consume stall or correction allowances
       // merely by switching modes while the engines remain off.
       this.replans = 0; this.stalledReplans = 0; this.lastResidual = Infinity;
-      this.rigidApexCorrections = 0; this.apexAdrift = this.planeToNode = false;
+      this.finalCorrections = 0; this.outOfRound = false; this.rigidApexCorrections = 0; this.apexAdrift = this.planeToNode = false;
       this.replanRemainingBurns(el);
       this.scheduleNextBurn(el);
     }
@@ -902,10 +911,10 @@ export class BurnSequencer {
     // Given up with the plane still to be turned, on an orbit all but round: its top lies wherever the last trim left it, and a
     // plane change flown there, far from a node, hardly turns it (Soyuz-2.1b from Plesetsk with 1.21 t to the 53 degree shell:
     // two tries, and the end at 62.8 degrees with 3.7 km/s aboard). It is tried at a node, once, by a stage that has what the
-    // rest costs: one that runs dry on the way there can lose the orbit it has. Only where the mission used to end, so every
-    // other flight is flown as before.
+    // rest costs, the satellite's own engine counted: one that runs dry on the way there can lose the orbit it has. Only where
+    // the mission used to end, so every other flight is flown as before.
     if (this.stalledReplans >= 2 && planeLeft && !this.planeToNode && el.e <= NODE_START_MAX_E
-      && this.sim.vehicle.deltaVRemaining() >= replanBurns(this.sim.plan.target, el).reduce((sum, b) => sum + b.dvEstimate, 0)) {
+      && this.sim.vehicle.deltaVRemaining() + this.sim.vehicle.spacecraftDeltaV() >= replanBurns(this.sim.plan.target, el).reduce((sum, b) => sum + b.dvEstimate, 0)) {
       this.planeToNode = true;
       this.stalledReplans = 0;
     }

@@ -20,7 +20,7 @@
  * majors #2 and #3).
  */
 import { describe, expect, it } from 'vitest';
-import { missionVerdict, missionCapability, orbitClassOf, ratedPayload, reachableFromSite, type VerdictInput } from '../src/ui/panel';
+import { marginalMission, missionVerdict, missionCapability, orbitClassOf, ratedPayload, reachableFromSite, SetupPanel, type VerdictInput } from '../src/ui/panel';
 import { orbitGap } from '../src/config/verdict-core';
 import { siteById, type SiteExtra } from '../src/data/sites';
 import { missionLoads, vehicleById } from '../src/data/vehicles';
@@ -30,7 +30,8 @@ import { planMission, resolveTarget, launchWindows } from '../src/physics/missio
 import { probeInsertion } from '../src/physics/autotune';
 import { guidanceForVehicle, DEFAULT_FAILURE } from '../src/physics/defaults';
 import { RAD } from '../src/physics/constants';
-import { tFor } from '../src/i18n';
+import { t, tFor } from '../src/i18n';
+import { siteName } from '../src/ui/names';
 import { allCases, caseKey, fleetCases, BEYOND_CAPABILITY, ARCHITECTURE, LAUNCH_TIME } from './fleet-harness';
 import type { MissionConfig, OrbitSpec, VehicleSpec } from '../src/types';
 
@@ -172,7 +173,8 @@ describe('mission verdict', () => {
  * instead of agreeing with it by construction: the insertion is flown when the
  * ascent stages are short of the orbit they are aimed at, when the payload
  * is at 90 % of the rating or above, when the core is held back beside its
- * strap-ons, or when a slow last stage has the end of the ascent to fly.
+ * strap-ons, or when a slow last stage has the end of the ascent to fly. That
+ * it is the product's gate is checked on every mission asked about here.
  */
 function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSpec, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}, boosterRecovery = false) {
   const site = siteById(siteId);
@@ -193,6 +195,7 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSp
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
   const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined
     || spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
+  expect(marginalMission(spec, satellite, payloadMass, plan, orbit), `${vehicleId} ${payloadMass} kg: the gate of the product`).toBe(marginal);
   const insertion = marginal ? probeInsertion(cfg) : null;
   return {
     plan,
@@ -457,6 +460,32 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(geo(3100).text).toContain('is unreachable from');
     expect(geo(3400), geo(3400).text).toMatchObject({ level: 'fail' });
     expect(geo(3400).text).toMatch(/4,?884/);
+    expect(geo(3400).text).toContain('is unreachable from');
+  });
+
+  /** H-IIA's standard ascent leaves 319 m/s for a turn that costs 335; the ascent that Launch searches for leaves 605 and brings the same payload to 28.0 degrees. */
+  it('does not refuse it where Launch looks for an ascent of the mission\'s own: H-IIA with 9.35 t to 28 degrees', () => {
+    const orbit = circleAt(500, 28);
+    expect(verdictFor('h2a202', 'tanegashima', orbit, 'cubesats', 9350).verdict).toMatchObject({ level: 'fail', cause: 'burnBudget' });
+    const own = verdictFor('h2a202', 'tanegashima', orbit, 'cubesats', 9350, { designable: true }).verdict;
+    expect(own, own.text).toMatchObject({ level: 'warn', cause: 'inclination', standardMisses: true });
+    expect(own.text).toContain('does not end in this orbit with this payload');
+  });
+
+  it('offers the site that needs no turn beside a lighter payload: Soyuz-2.1b from Plesetsk to the station with 5.2 t', () => {
+    const { plan, verdict } = verdictFor('soyuz21b', 'plesetsk', 'iss', 'cubesats', 5200);
+    expect(verdict).toMatchObject({ level: 'fail', cause: 'burnBudget' });
+    const buttons = (planCache: unknown): string[] => {
+      const said: string[] = [];
+      const panel = Object.assign(Object.create(SetupPanel.prototype), {
+        state: { vehicleId: 'soyuz21b', siteId: 'plesetsk', orbit: orbitById('iss'), launchTime: LAUNCH_TIME }, planCache, tuneMessage: '', fixMessage: '', nextWindow: () => null,
+        isValid: () => true, fixesEl: { replaceChildren: () => {}, append: () => {} }, el: (_tag: string, _cls: string, text: string) => { said.push(text); return { addEventListener: () => {} }; },
+      }) as { updateFixes(v: unknown): void };
+      panel.updateFixes(verdict);
+      return said;
+    };
+    expect(buttons(plan)).toEqual([t('setup.fix.site', { site: siteName(siteById('baikonur')) }), t('setup.fix.payload')]);
+    expect(buttons({ ...plan, inclinationReachable: true })).toEqual([t('setup.fix.payload')]);
   });
 
   it('says when a spacecraft has to finish on its own engine: it can miss', () => {

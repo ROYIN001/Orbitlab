@@ -350,7 +350,7 @@ export interface VehicleSpec {
   padBurnS?: number;
   /**
    * What its upper stage is loaded with, kg, for an orbit whose apogee is no higher than `apogee`, m, and that the site launches
-   * straight into: more would only be weight on the way up, and is not loaded. Its full load for every other orbit. Taken by
+   * into with no more than half a degree of its plane left to turn: more would only be weight on the way up, and is not loaded. Its full load for every other orbit. Taken by
    * `openTopVehicle`.
    */
   lowOrbitLoad?: { stage: string; propellant: number; apogee: number };

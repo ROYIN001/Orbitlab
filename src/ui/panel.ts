@@ -1239,7 +1239,8 @@ export class SetupPanel {
         this.changed();
       });
     }
-    if (v.cause === 'corridor' || v.cause === 'inclination') {
+    // a plane that has to be turned on the way is what a burn budget runs out on: from another site it may not have to be
+    if (v.cause === 'corridor' || v.cause === 'inclination' || (v.cause === 'burnBudget' && this.planCache?.inclinationReachable === false)) {
       const site = this.siteForOrbit();
       const here = siteById(s.siteId);
       if (site) {
