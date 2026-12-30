@@ -314,7 +314,9 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     return { c, near };
   };
   // Where the vehicle's published flights all leave the atmosphere on one path, whatever they carry, the pitch-over is the one that takes this payload along it.
-  const boost = BOOST_PATH[id], leaves = (returns ? boost?.returnAltitude : undefined) ?? (reachable ? undefined : boost?.transferAltitude) ?? boost?.altitude;
+  const boost = BOOST_PATH[id], heavier = boost?.heavier;
+  const heavierBy = heavier ? Math.min(1, Math.max(0, (probe.payloadMass - heavier.from) / (heavier.kg - heavier.from))) * (heavier.altitude - boost.altitude) : 0;
+  const leaves = (returns ? boost?.returnAltitude : undefined) ?? (reachable ? undefined : boost?.transferAltitude) ?? (boost && boost.altitude + heavierBy);
   const alongBoostPath = (choice: Omit<DesignChoice, 'kickAngle'>): number | undefined => {
     if (!boost || leaves === undefined) return undefined;
     const over = (kickAngle: number): number => (onPath(steered(nominal, nominal.dynamics!, { ...choice, kickAngle }), boost.t)?.altitude ?? 0) - leaves;

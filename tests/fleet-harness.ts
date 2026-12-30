@@ -543,13 +543,13 @@ export const KNOWN_GUIDANCE_FAILURES: Record<string, string> = {};
 // (docs/PHYSICS.md §5.1, §5.2) their own guidance reaches every one of them again,
 // so they are accepted rows; `the rows of the designed ascents` keeps flying
 // what that search finds for them (searched again on the plan, 2026-12-24; Electron's on
-// the throttle and the masses of its webcasts, 2026-12-29, 33, 16.2 and 33° before).
+// the throttle, the masses and the heights of its webcasts, 2026-12-30, 33, 16.2 and 33° before).
 // ---------------------------------------------------------------------------
 const designed = (kickAngle: number): DesignSettings => ({
   guidance: { kickAngle, kickDuration: kickAngle, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 const electronDesigned = (kickAngle: number, coreLeft: number): DesignSettings => ({
-  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft, noseDown: true, boostThrottle: boostThrottleFor('electron', 150, false) } }, explicitGuidance: { law: 'peg', cycleS: 4 },
+  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, parkingAltitude: 190e3, design: { handoverQ: 500, coreLeft, noseDown: true, boostThrottle: boostThrottleFor('electron', 150, false) } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/leo/90': designed(12.02),
@@ -557,9 +557,9 @@ export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/iss/90': designed(12.44),
   'ariane64/sso/50': designed(13.79),
   'ariane64/sso/90': designed(13.55),
-  'electron/leo/90': electronDesigned(2.47, 0),
-  'electron/iss/90': electronDesigned(2.44, 0),
-  'electron/sso/90': electronDesigned(2.57, 0.02),
+  'electron/leo/90': electronDesigned(2.28, 0),
+  'electron/iss/90': electronDesigned(2.25, 0),
+  'electron/sso/90': electronDesigned(2.34, 0.02),
   'h2a202/iss/90': designed(8.39),
 };
 

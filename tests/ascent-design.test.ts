@@ -18,6 +18,7 @@ import { insertionTarget } from '../src/physics/explicit-guidance';
 import { launchWindows, planMission } from '../src/physics/mission';
 import { Simulation } from '../src/physics/simulation';
 import { cross, dot, norm, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
+import { NoseWatch } from './nose-swing';
 
 /** A mission in the point mass, on the vehicle's own guidance. */
 function mission(vehicleId: string, siteId: string, orbit: Partial<OrbitSpec>, payload: number, more: Partial<MissionConfig> = {}): MissionConfig {
@@ -646,6 +647,24 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(rated.best!.reserve).toBe(1);
     expect(rated.best!.spare).toBeGreaterThan(100);
   }, 600_000);
+
+  it('takes a heavier Electron up on a higher path, as its flights go, so that no engine has to lift the nose again after the first stage', () => {
+    const { t, altitude, heavier } = BOOST_PATH.electron, [low] = LOW_INSERTION.electron.altitudes;
+    // with 150 kg on the light flights' 60 km, and the second stage's burn ending 10 km higher, the nose fell and rose again by 10.6 deg
+    for (const [payload, height] of [[80, altitude], [125, (altitude + heavier!.altitude) / 2], [150, heavier!.altitude]] as const) {
+      const { config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, payload));
+      expect(config!.guidance.parkingAltitude).toBe(low);
+      let at = 0, nose: NoseWatch | undefined;
+      const sim = toInsertion(config!, (flown) => {
+        (nose ??= new NoseWatch(flown)).sample();
+        if (flown.state.t < t) at = flown.state.altitude;
+      });
+      expect(Math.abs(at - height)).toBeLessThan(600);
+      expect(Math.abs(norm(sim.state.r) - R_EARTH - low)).toBeLessThan(3e3);
+      expect(nose!.swings()).toHaveLength(1);
+      for (const swing of nose!.swings()) expect(swing.deg).toBeLessThan(6.5);
+    }
+  }, 120_000);
 
   it('gives a six-DOF Electron the remainder its point mass reaches the target with', () => {
     const cfg = mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 100, { dynamics: { model: 'sixDof', wind: 'calm', seed: 1 } });

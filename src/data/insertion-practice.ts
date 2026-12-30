@@ -47,16 +47,17 @@ export const ELLIPSE_IN_ONE_BURN: Readonly<Record<string, true>> = { pslvxl: tru
  * The path these launch vehicles leave the atmosphere on. Their published flights pass one height at one time whatever they carry and wherever they go
  * (`altitude`, m, at `t` s), so a light payload does not climb steeper there, as the most mass left in orbit would have it. A flight into a high ellipse
  * has a lower path of its own on PSLV (`transferAltitude`), and one whose booster flies back to the launch site a steeper one on Falcon 9
- * (`returnAltitude`). Not in it: Falcon Heavy, for which no two flights with heights were found.
+ * (`returnAltitude`). Electron's flights climb higher with more on board: the height goes from `altitude`, at `heavier.from` kg and below, to
+ * `heavier.altitude` at `heavier.kg` and above. Not in it: Falcon Heavy, for which no two flights with heights were found.
  */
-export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number }>> = {
+export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number; heavier?: { from: number; kg: number; altitude: number } }>> = {
   falcon9: { t: 117, altitude: 37.7e3, returnAltitude: 43.4e3 },
   h2a202: { t: 108, altitude: 54.5e3 },
   h3: { t: 116, altitude: 43e3 },
   vegac: { t: 145, altitude: 63e3 },
   ariane64: { t: 143, altitude: 86e3 },
   pslvxl: { t: 109, altitude: 69e3, transferAltitude: 57e3 },
-  electron: { t: 140, altitude: 60e3 },
+  electron: { t: 140, altitude: 60e3, heavier: { from: 100, kg: 150, altitude: 62e3 } },
 };
 
 /**
@@ -140,6 +141,7 @@ export const STORED_TURN: readonly string[] = ['falcon9', 'electron'];
 export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number }>> = {
   vegac: { altitudes: [276e3, 231e3], heaviest: [1800] },
   falcon9: { altitudes: [160e3], ...LOW_TARGET.falcon9 },
+  electron: { altitudes: [190e3] },
 };
 
 /** Where each table's rows come from. Nothing in the app reads it, so the build leaves it out; `tests/ascent-design.test.ts` checks that every row has one. */
@@ -170,7 +172,7 @@ export const INSERTION_SOURCES = {
     vegac: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t',
     ariane64: 'Arianespace, launch kits of VA267 and VA268: 87 and 86 km at booster separation, T+145 and 143 s',
     pslvxl: 'ISRO, brochures: 68 to 69 km at PS1 separation, T+108 to 111 s, on PSLV-C40, C52, C54 and C61 to low circles; 56 to 58 km on C39, C57 and C59 to high ellipses',
-    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): 51 to 64 km at T+140 s, 59 in the middle, on 24 flights of 2022 to 2026 with 15 to 224 kg; 71 km on two with 11 kg, F36 and F37',
+    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): 51 to 62 km at T+140 s, 57 in the middle, on 15 flights of 2022 to 2026 with 15 to 105 kg, nearest over the whole climb on 59 to 60; 60 to 64 km on five with 150 kg and more, nearest on 62; 71 km on two with 11 kg, F36 and F37',
   },
   CORE_LEFT: {
     h3: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)',
@@ -192,5 +194,6 @@ export const INSERTION_SOURCES = {
   LOW_INSERTION: {
     vegac: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)',
     falcon9: 'webcast overlays of 2025 and 2026 (flightreplay): level at the first cut-off at 150 to 161 km above the equatorial radius, from which the app counts, for circles of 450 to 900 km (Amazon, BlueBird, Globalstar, CHORUS), at 131 to 135 km for Starlink’s of about 290 km; 175 km on OneWeb 21. The overlay counts from the ground below, 3 to 8 km more there (S20-LV §18)',
+    electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends at 203 to 210 km over the ground on 9 of 10 flights to sun-synchronous orbits, 6 to 12 km under a burn of the model that ends 200 km above the equatorial radius, from which the app counts',
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;
