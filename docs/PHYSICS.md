@@ -1343,7 +1343,7 @@ then `hold` s there. No clock starts it but the tanks: it begins when what is le
 square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank, on Angara-A5 and Proton-M). The real one leaves between two
 burns; the model lets it go on the step after it is empty, burning or not.
 
-What a stage is let go with counts as its dry mass: on Angara-A5, Proton-M and Soyuz-2.1b the propellant is what is burnt, and what stays in the tanks at a commanded cut-off is
+What a stage is let go with counts as its dry mass: on Angara-A5, Proton-M and Soyuz-2.1b the propellant is what is burnt, and what is judged to stay in the tanks at a commanded cut-off is
 in `dryMass` (VALIDATION.md, F17, F21, F22). An upper stage may be loaded for the mission: Soyuz-2.1b's Fregat has 2 500 of its 5 250 kg for an orbit up to 2 000 km that the
 site launches straight into, and is full for any other (`VehicleSpec.lowOrbitLoad`, an estimate). `openTopVehicle` gives a mission its vehicle, with that load and with the fairing's time from
 that site, and the plan, the flight, the pre-flight verdict and the ratings all read that one.
@@ -2429,7 +2429,7 @@ flown in the fleet matrix (its `sso` rows) rather than here.
 Two of the rows were failures until the ascent plan (§5.1), and capability limits as the document then had it:
 
 - **Proton-M/Briz-M with the 7.15 t crew ship** is the case this section was written for. Its
-  three stages carry a 22.17 t Briz-M as well as the payload and leave it several hundred m/s short of
+  three stages carry a 22.3 t Briz-M as well as the payload and leave it several hundred m/s short of
   the 7 784 m/s a 200 km circular orbit needs, and a 19.6 kN Briz-M under 29.3 t (0.64 m/s²) takes the
   better part of twenty minutes to close that. The law before the plan handed the Briz-M over level, and the stack fell
   through the insertion floor: broken up at 46 kPa in the first version, abandoned at T+1 458 s in the

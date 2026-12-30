@@ -1261,7 +1261,7 @@ There is one exception, and it exists because of the one thing a static budget c
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
 marginal — the ascent stages short of the orbit they are aimed at, or the payload at 90 % of
 the rating or above — and always for Falcon Heavy and Angara-A5, whose centre core is held back
-beside its strap-ons, the panel flies the ascent and the insertion headlessly and asks a
+beside its strap-ons, and for a low orbit with Soyuz-2.1b, whose last stage is slow, the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
 whatever the budget says; an orbit that is not the one asked for, with too little left to
 correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
