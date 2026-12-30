@@ -104,6 +104,8 @@ export default async function r3BenchDrawings(t) {
   }
   await page.locator('.bsb-sources summary').click();
   t.check(/7[.,]8 W/.test(await page.locator('.bsb-source-list').innerText()), 'the list of sources does not say what NAPA-2\'s load rests on');
+  await page.locator('.bsb-sources summary').click();
+  await page.locator('.bsb-preview').scrollIntoViewIfNeeded();
   const mount = page.locator('[data-k="sb:mount"]');
   if (await mount.count()) await mount.selectOption('tracking');
   const stowBtn = page.locator('.bsb-pose[data-k$="pose-stowed"]');

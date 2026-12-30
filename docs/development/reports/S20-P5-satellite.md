@@ -1,0 +1,50 @@
+# S20 Phase 5, topic 5: the satellite designer on real satellites
+
+**2026-12-29.** Brief, with the bounds written before the code: [S20-P5-satellite.md](../plan/S20-P5-satellite.md). Base main `cce2aa9b`, branch `claude/project-thread-thtlfn`. Registry rows it touches: M-ORBIT-046 (one satellite model, and its known misses), M-ORBIT-047 (which starting satellites close), M-PHYSICS-028 (the node's convention: the notes on the Sun's direction only).
+
+## สรุปสำหรับเจ้าของ
+
+- **หน้าออกแบบดาวเทียมเริ่มจากดาวเทียมจริงแล้ว** เจ็ดดวงคือ NAPA-2, THEOS-2, Sentinel-2, GOES-16, Galileo, GSAT-10 และ SMAP ทุกตัวเลขบอกว่าเป็นค่าที่ผู้สร้างเผยแพร่ ค่าที่คำนวณจากค่าที่เผยแพร่ หรือค่าประมาณ แบบเพื่อการสอนเจ็ดแบบเดิมยังอยู่สำหรับบทเรียนและแบบร่างเก่า แต่ไม่อยู่ในรายการให้เลือก
+- **กำลังไฟของแผงโซลาร์คำนวณจากส่วนประกอบจริง** คือพื้นที่เซลล์ในแผง อุณหภูมิ รังสีตลอดอายุ มุมของแสง และวันที่หนักที่สุดของปี แทนค่ารวมค่าเดียวที่เคยใช้
+- **แผงโซลาร์สอบไม่ผ่านระดับ C** ดาวเทียมจริง 19 ดวงที่ปิดไว้จนกว่ากฎจะเขียนเสร็จ ให้ค่าสูงเกินจริงเฉลี่ย 23.6 % (กฎเดิม 84.4 %) และ 11 ดวงคลาดไม่เกิน 20 % @@SECOND-TH@@ หน้าเว็บบอกความคลาดนี้ข้างแผงทั้งสามภาษา
+- **ดาวเทียมสองดวงขาดเล็กน้อยและหน้าเว็บบอกไว้** THEOS-2 และ SMAP มีเชื้อเพลิงไม่พอสำหรับการกลับสู่โลกแบบควบคุมที่หน้านี้คิดให้เสมอ และแผงของ SMAP ขาดราว 3 % ในวันที่หนักที่สุด
+- **ตัวเลขหนึ่งไม่เข้าเกณฑ์ที่เขียนไว้ก่อน** เชื้อเพลิงของการเผาครั้งแรกของ GSAT-10 พิมพ์ไว้ 362 กก. แต่แรงขับกับเวลาในเอกสารเดียวกันให้ 983 กก. จึงถือว่าพิมพ์ผิดและไม่ใช้ เรื่องนี้ต้องให้เจ้าของทราบก่อนรวม
+
+## 1. What changed on the site
+
+- **Where a design starts.** The picker had seven teaching designs, two of them close to a Thai satellite and five of a class. It now offers seven satellites that flew. An old draft, a lesson or a worksheet still opens the design it names, marked "earlier teaching design".
+- **The array and the battery.** One function sizes both pages (`sizePowerOverYear`, `src/orbit/power.ts`): the array for the day of the year that asks the most of it, the battery for the longest eclipse, or, for cells that look straight up, for the day that draws the most near dawn and dusk and in the shadow. New mounts: a wing that turns about one axis, a fixed wing of a dawn–dusk orbit, cells on the top face. A payload may rest in the shadow.
+- **What the page says.** Each satellite's text names its estimates and what falls short; the array carries the error its examination measured; the list of sources at the Engineer level prints what an estimate rests on.
+- **The requirements page** starts from Sentinel-2, since THEOS-2 as published cannot meet its own 0.5 m there (its mirror's diffraction), and an orbit whose array mount cannot power the satellite no longer counts as meeting the requirements.
+
+## 2. How it was checked
+
+| # | what | result |
+| --- | --- | --- |
+| B1 to B5 | the array's rule on 19 satellites kept closed | **outside class C**: [VALIDATION §9](../../VALIDATION.md), [verdict.md](../../../tests/fixtures/satellites/array-exam/verdict.md) |
+| 4.6 | the same rule on satellites whose cells are published | @@SECOND@@ |
+| B6 | NAPA-2's 25 W at the peak against 8.0 W round the orbit (±20 %) | met: 6.85 W, −14 % |
+| B7 | NAPA-2's re-entry (±25 %) | met: −16 % at 7.6 kg, +18 % at 10 kg |
+| B8 | fuel against a published Δv or burn (±5 %) | GOES-16 met (−1.3 %); **GSAT-10 missed as written** and set aside as a misprint; SMAP's figure is of another design; the others publish none |
+| B9 | which satellites close | GOES-16, Galileo, GSAT-10, Sentinel-2 and NAPA-2 without a shortfall, whatever month they start in; THEOS-2 and SMAP short of a controlled re-entry, and SMAP of 3 % of its array, each named on the page |
+| B10 | the requirements page against the bench on THEOS-2 (1 %) | met: array 0.0002 %, battery 0.12 % |
+
+**Seats.** One agent collected the closed set, another checked the overlap and wrote the grader, two read and one settled, one wrote the reference tests (`tests/satellite-array.test.ts`) from the brief, and four reviewers read the whole change after it was written. None of them wrote the rule. The second set had seats of its own.
+
+**The review** found 65 points, some of them by two readers, and four more seats confirmed them. The worst were wrong answers on the page: a box emptied and typed again left the design refused for good; a rounding of 1e-16 called up to a third of the designs opened from the requirements page short of power; an orbit whose mount cannot power the satellite was said to meet every requirement; NAPA-2's battery was said to be sized for the longest eclipse, which it is not; and no page said that the array had failed its examination. All are mended, each with a test where one can hold it.
+
+## 3. What stays as it was
+
+- No launch flies differently: `src/data/satellites.ts` and the flights' fixtures are untouched.
+- The earlier seven designs keep their stored figures. Their margins move by −1 to −4 points, all of it the Sun's distance on the hardest day; the lesson built on one of them (`ipst-physics` P6) was worked through again and its key passes.
+- Two re-check records of a design lesson were built again (`tests/recheck-fixture-build.ts` says why). The journey that repeats them in Chromium is held with the teaching tools since 2026-10-17, so the agreement of Node and Chromium is not measured again.
+
+## 4. What it does not do
+
+- The array's error is measured, not mended. The rule is not changed after its examination, and nothing was tuned to the result.
+- The battery's class stays as it was: too few satellites publish a load in the shadow, a capacity and a depth together.
+- Satellite mass and heat budgets, strength, radiation on parts and cost are outside the phase, by the owner's choice.
+
+## 5. Size
+
+One pull request, above the usual 400 lines, for the reason the brief gives: the session may push one branch, and the rule, the satellites and the words describe one another. About half of the added lines are the readers' tables of the two closed sets. The commits are kept apart so that each can be read alone.

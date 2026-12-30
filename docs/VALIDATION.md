@@ -5476,9 +5476,12 @@ a fail for each measure; `tests/recheck-design.test.ts` and the journey re-check
   forms (the plan's); 2e-4 min for the sampled eclipse (edges bisected to 1 ms, ten edges' worth);
   1e-7 day for the revisit (a look refined to 1 ms, kept to the Julian date's 40 µs); 1e-6 relative
   for the data a day; 0.1 % for the lifetime (the plan's); the 25-year flag exact.
-- **Node against Chromium:** 0 on every design measure of the fixtures' designs (two lessons with
-  their design date 2026-10-05; the pass and the fail built again with S20 Phase 5's array rule; a pass, a fail, and a borderline record whose array is the need ×
-  (1.1 + 2e-11), on its 10 % bound). In review, 8 more designs on all 14 measures in the production
+- **Node against Chromium, measured in October 2026:** 0 on every design measure of the fixtures'
+  designs (two lessons with their design date 2026-10-05: a pass, a fail, and a borderline record
+  whose array is the need × (1.1 + 2e-11), on its 10 % bound). S20 Phase 5 changed the array's rule
+  and built the pass and the fail again in Node; the journey that repeats them in Chromium is held
+  with the teaching tools, so the 0 is of the earlier records and is not measured on the new ones.
+  In review, 8 more designs on all 14 measures in the production
   build: 0 for the revisit, the data a day, the eclipse, mass, power, battery, link, GSD, wheel and
   torquer; at most 2.2e-15 relative for the swath, 5.4e-15 for the lifetime and 9.6e-16 for the Δv
   margin. The implementer's "0 on every measure" therefore held for the fixtures' designs only. The
