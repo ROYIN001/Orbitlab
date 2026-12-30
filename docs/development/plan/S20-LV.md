@@ -763,3 +763,6 @@ With it the first cut-off of the second stage comes at T+519 to 521 s on the ope
 - T7 is asked at T+480 s too, where the stage is throttled down.
 - T8: the median of the model's second cut-off, over the set, lies within the 519 to 530 s that SpaceX's press kits print. The overlay's own second cut-off is still not judged.
 - The six flights of other kinds stay closed.
+- The set came as 29 flights in eight pairs of group and pad (missions `2422f829…`, closed file `0deebc34…`, both sha256). Groups 10 and 6 fly to the orbits they had in the sixth, all others to 285 by 293 km.
+- Starlink 17-6 and 17-8 are listed at 17.5 t. They are judged as listed, as every flight is; neither this change nor main takes them to orbit. They are also flown at 14 375 kg, told beside the result and outside every term.
+- The method is frozen at `03e733cf`.
