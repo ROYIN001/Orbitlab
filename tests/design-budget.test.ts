@@ -131,6 +131,13 @@ describe('each phase against the rocket equation worked by hand from the spec', 
           dv = G0 * 343 * (Math.log(m0 / (m0 - burnt)) + Math.log(lighter / mf));
           time = 234 + (load - burnt) / flow(15100);
         }
+        // and its first stage on the throttle its flights show, straight between its points and 58 % from T+150 s to the end
+        if (st.id === 'e1') {
+          const points = v.boostThrottle!, flow = 9 * 27470 / (G0 * 311);
+          const burnt = flow * points.slice(1).reduce((sum, [t, level], k) => sum + (t - points[k][0]) * (level + points[k][1]) / 2, 0);
+          time = 150 + (load - burnt) / (0.58 * flow);
+          expect(time).toBeCloseTo(157.7, 1);
+        }
         const p = phases.find((x) => x.stageIndex === i && x.phase === 'serial');
         expect(p, `${v.id} stage ${i}`).toBeDefined();
         expect(rel(p!.m0, m0), `${v.id}/${st.id} m0`).toBeLessThan(1e-12);

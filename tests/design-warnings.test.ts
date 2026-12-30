@@ -250,7 +250,8 @@ describe('design warnings · agree with the flight', () => {
     let compared = 0, total = 0;
     for (const id of ['falcon9', 'soyuz21a', 'vegac', 'h3', 'electron']) {
       const payload = 0.5 * vehicleById(id).payloadLEO;
-      const tw0 = staticTw(copyOf(id), payload);
+      // Electron leaves the pad on the first level of its own throttle
+      const tw0 = staticTw(copyOf(id), payload) * (vehicleById(id).boostThrottle?.[0][1] ?? 1);
       for (let target = 0.9; target < 1.065; target += 0.01) {
         const spec = scaledLiftoff(id, target / tw0);
         // the replay takes the site, to weigh the stack where the flight stands it (the parked re-baseline's 102eca5)

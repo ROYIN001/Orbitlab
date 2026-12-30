@@ -377,7 +377,7 @@ export const NOZZLE_SOURCES: Readonly<Record<string, NozzleProvenance>> = {
   },
   'Rutherford Vacuum': {
     expansionRatio: { estimate: 'nothing published: a small vacuum engine of this class, ε in the tens' },
-    chamberPressure: { estimate: 'not published: the sea-level Rutherford’s chamber, since Rocket Lab says the two engines are identical but for the nozzle (rocketlabusa.com, “Rocket Lab qualifies second stage of Electron launch vehicle”, 2016); 12.3 MPa is the pressure the sea-level engine’s pair and its ε 15 close at' },
+    chamberPressure: { estimate: 'not published: the sea-level Rutherford’s chamber, since Rocket Lab says the two engines are identical but for the nozzle (rocketlabusa.com, “Rocket Lab qualifies second stage of Electron launch vehicle”, 2016); 12.3 MPa is the pressure the sea-level engine’s pair and its ε 15 closed at while 343 s was taken for its vacuum value (9.2 MPa since 2026-12-29); this engine is lit above 60 km, where its exit area changes nothing' },
   },
   'Curie': {
     expansionRatio: { estimate: 'nothing published: a small vacuum engine of this class, ε in the tens' },

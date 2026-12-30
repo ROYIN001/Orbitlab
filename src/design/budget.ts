@@ -20,13 +20,14 @@
  * core held back beside its strap-ons (`throttleWithBoosters`), no gravity or
  * drag loss, no start-up or tail-off transients. Burn times are the
  * full-throttle ones, or those of the thrust a stage's own programme sets
- * (Electron's second); a flight that throttles for max-Q or for the
+ * (both of Electron's: `boostThrottle`, `engineEvents`); a flight that throttles for max-Q or for the
  * acceleration limit burns longer.
  *
  * DOM-free, SI units throughout (kg, m/s, s, N).
  */
 import type { VehicleSpec } from '../types';
 import { G0 } from '../physics/constants';
+import { throttleAt } from '../physics/guidance';
 import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustAt, liftoffThrust, solidProfile } from '../physics/vehicle';
 
 /**
@@ -134,7 +135,8 @@ export function phaseBudgets(vm: VehicleModel): PhaseBudget[] {
     // engine out still divides; the burn time uses the real flow instead.
     const runningFlow = e.count * st.engineFraction * engineMassFlow(e);
     const coreFlow = Math.max(1e-9, runningFlow);
-    const burnTime = (prop: number): number => (prop <= 0 ? 0 : runningFlow > 0 ? prop / runningFlow : Infinity);
+    const flown = st.index === 0 && !st.boosters.length ? vm.spec.boostThrottle : undefined;
+    const burnTime = (prop: number): number => (prop <= 0 ? 0 : !(runningFlow > 0) ? Infinity : flown ? throttledBurn(flown, prop, runningFlow) : prop / runningFlow);
     const at = { stageIndex: st.index, stageId: st.spec.id };
     if (boosterProp > 0 && boosterFlow > 0) {
       const tPar = boosterProp / boosterFlow;
@@ -173,6 +175,15 @@ export function phaseBudgets(vm: VehicleModel): PhaseBudget[] {
     }
   }
   return out;
+}
+
+/** How long a first stage burns `prop` kg on the throttle its flights show (`VehicleSpec.boostThrottle`), s from lift-off; `flow` at full thrust, kg/s. */
+function throttledBurn(points: NonNullable<VehicleSpec['boostThrottle']>, prop: number, flow: number): number {
+  for (let t = 0; ; t++) {
+    const burnt = flow * throttleAt(points, t + 0.5);
+    if (burnt >= prop) return t + prop / burnt;
+    prop -= burnt;
+  }
 }
 
 /** The phases of a vehicle on the pad with this payload (roadmap D03's stage-by-stage Δv). */

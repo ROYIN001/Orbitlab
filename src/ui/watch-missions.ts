@@ -131,9 +131,9 @@ export const WATCH_MISSIONS: readonly WatchMission[] = [
     titleKey: 'watch.mission.ariane6AmazonLeo', blurbKey: 'watch.mission.ariane6AmazonLeoBlurb', payloadKey: 'watch.payload.amazonLeo' },
   { id: 'electronSso', vehicleId: 'electron', siteId: 'mahia', satelliteId: 'cubesats', orbitId: 'sso', payloadMass: 150, orbit: MORNING_SSO,
     // as the app's search finds it for this launch in six-DOF (2026-12-30, on the masses and the thrust of its webcasts and with its turn stored)
-    design: { guidance: { kickAngle: 3.44, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.05, noseDown: true,
+    design: { guidance: { kickAngle: 3.69, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.05, noseDown: true,
       boostThrottle: [[0, 0.77], [20, 0.77], [40, 0.78], [60, 0.79], [80, 0.795], [100, 0.78], [110, 0.755], [120, 0.72], [130, 0.67], [140, 0.625], [150, 0.58]],
-      turnPitch: [[82, 86.56], [162, 79.72], [242, 73.04], [322, 67.09], [402, 61.78], [482, 57.5], [562, 54.07], [642, 51.24], [722, 48.85], [802, 46.79], [882, 45], [962, 43.43], [1042, 42], [1122, 40.55], [1202, 39.12], [1282, 37.74], [1362, 36.52], [1442, 35.49], [1522, 34.6], [1602, 33.83], [1682, 33.16], [1762, 32.56], [1842, 32.03], [1922, 31.55], [2002, 31.13], [2059, 30.86]] } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
+      turnPitch: [[82, 86.31], [162, 79.01], [242, 71.9], [322, 65.62], [402, 60.04], [482, 55.56], [562, 51.97], [642, 49.02], [722, 46.54], [802, 44.4], [882, 42.54], [962, 40.92], [1042, 39.47], [1122, 38.12], [1202, 36.83], [1282, 35.63], [1362, 34.59], [1442, 33.69], [1522, 32.92], [1602, 32.25], [1682, 31.66], [1762, 31.14], [1842, 30.67], [1922, 30.26], [2002, 29.87], [2082, 29.47], [2156, 29.07]] } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
     titleKey: 'watch.mission.electronSso', blurbKey: 'watch.mission.electronSsoBlurb' },
   // G06: three crews saved by the escape system, flown on the Soyuz-2.1a
   // (MS-10 flew a Soyuz-FG, T-10-1 a Soyuz-U, 18a the original Soyuz).

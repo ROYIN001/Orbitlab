@@ -731,8 +731,8 @@ export const VEHICLES: VehicleSpec[] = [
     fairing: fairingSpec('electron', { sepAltitude: 105e3, sepTime: 184, color: '#111' }),
     stages: [
       stageSpec('e1', { color: '#111', accentColor: '#333' }),
-      // The guide's 2 000 kg over the 373 s of its own example flight are 70 % of the engine's rated thrust on average, and the webcasts show the two
-      // levels: 17.9 kN (69 %) on the first two batteries and 15.1 kN (59 %) on the third, once they have dropped off, near T+385 s (VALIDATION.md, F7).
+      // The webcasts show two levels: 17.9 kN (69 %) on the first two batteries and 15.1 kN (59 %) on the third, once they have dropped off, near T+385 s
+      // (VALIDATION.md, F7). The guide's 2 000 kg burn 402 s so; its own example flight has 373 s, 70 % of the rated thrust on average.
       // The batteries' 30 kg are an estimate: no document prints a mass. They are part of the stage's 160 kg empty.
       stageSpec('e2', { sepDelay: 4, ignitionDelay: 3, color: '#111',
         engineEvents: [{ t: 0, mixture: { thrustVac: 17900, thrustSL: 12500, ispVac: 343, ispSL: 260 } }, { t: 234, mixture: { thrustVac: 15100, thrustSL: 10500, ispVac: 343, ispSL: 260 } }],

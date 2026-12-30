@@ -271,6 +271,21 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
     }
   });
 
+  it('keeps Electron’s flown throttle, raised as its first stage lifts more for its thrust', () => {
+    const electron = vehicleById('electron'), points = electron.boostThrottle!;
+    const flown = (factor: number, from = electron) => remix(from, [{ op: 'stretch', target: { stage: 0 }, factor }], 'custom-t', 'T').spec.boostThrottle!;
+    expect(flown(1)).toEqual(points);
+    expect(flown(0.9)).toEqual(points);
+    // a fifth more propellant and tank is some 16 % more on the pad
+    const longer = flown(1.2);
+    expect(longer.map(([t]) => t)).toEqual(points.map(([t]) => t));
+    longer.forEach(([, level], i) => { expect(level / points[i][1]).toBeGreaterThan(1.14); expect(level / points[i][1]).toBeLessThan(1.18); });
+    // no more than full thrust, and undone with the change
+    expect(Math.max(...flown(1.5).map(([, level]) => level))).toBe(1);
+    expect(flown(1 / 1.2, remix(electron, [{ op: 'stretch', target: { stage: 0 }, factor: 1.2 }], 'custom-u', 'U').spec)).toEqual(points);
+    expect(remix(vehicleById('falcon9'), [{ op: 'stretch', target: { stage: 0 }, factor: 1.2 }], 'custom-v', 'V').spec.boostThrottle).toBeUndefined();
+  });
+
   it('gives the same stack the same pitch-over however it was made, and its smaller kick to the six-DOF too', () => {
     const longer = (origin: VehicleSpec, factor: number) => remix(origin, [{ op: 'stretch', target: { stage: 0 }, factor }], 'custom-s', 'S').spec;
     const f9 = vehicleById('falcon9'), kick = (v: VehicleSpec) => v.guidanceDefaults!.kickAngle;

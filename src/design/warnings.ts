@@ -57,6 +57,7 @@ import { vehicleSpecProblems } from '../config/vehicle-spec';
 import { isCatalogueVehicle, vehicleById } from '../data/vehicles';
 import { siteById, type SiteExtra } from '../data/sites';
 import { DEG, G0 } from '../physics/constants';
+import { throttleAt } from '../physics/guidance';
 import { ecefFromGeodetic } from '../astro/base/geodesy';
 import { EGM2008_20 } from '../astro/base/egm2008-20';
 import { fieldAcceleration } from '../astro/base/gravity';
@@ -198,7 +199,8 @@ export interface HoldDownRelease {
  * its inertial frame. Released at the first step ending at or after T+0 whose
  * mean thrust exceeds the weight at its end; given up at the first step
  * ending after T+3 s. The run on the pad (`padBurnS`) is taken off the tanks at
- * ignition, by the flight's own function (`VehicleModel.takePadRun`). A step ends on T+0 exactly here; the flight's clock,
+ * ignition, by the flight's own function (`VehicleModel.takePadRun`). A first stage with a throttle
+ * of its own (`boostThrottle`) stands on its first level, as in flight. A step ends on T+0 exactly here; the flight's clock,
  * counted up from T−10 s in 0.1 s steps, reaches it a rounding short and
  * checks a step later, which can move the verdict by one step's burn (about
  * 0.06 % of the mass of a Falcon 9). tests/design-warnings.test.ts holds the
@@ -212,7 +214,7 @@ export function holdDownRelease(spec: VehicleSpec, payloadKg: number, site: Pick
   // the field at the pad, Earth-fixed, where `padPosition` (physics/flight-earth.ts) places it
   const p = ecefFromGeodetic(site.latitude * DEG, site.longitude * DEG, site.altitude), g = fieldAcceleration(EGM2008_20, p, 20, 20);
   const gravity = Math.hypot(g.x, g.y, g.z);
-  const ignition = st0.spec.engine.solid ? 0 : LIQUID_IGNITION_T;
+  const ignition = st0.spec.engine.solid ? 0 : LIQUID_IGNITION_T, level = padThrottle(spec);
   let best = 0;
   for (let k = 0; ; k++) {
     const t = ignition + k * PAD_DT;
@@ -227,8 +229,8 @@ export function holdDownRelease(spec: VehicleSpec, payloadKg: number, site: Pick
       for (const b of groundLitBoosters) if (!b.ignited) vm.igniteBooster(b, t);
       if (!st0.ignited) vm.igniteStage(st0, t);
     }
-    const thr = vm.thrust(t, pressure, 1, PAD_DT);
-    if (thr.burning) vm.consume(t, 1, PAD_DT);
+    const thr = vm.thrust(t, pressure, level, PAD_DT);
+    if (thr.burning) vm.consume(t, level, PAD_DT);
     const end = ignition + (k + 1) * PAD_DT;
     if (end < 0) continue;
     const tw = thr.thrust / (vm.totalMass() * gravity);
@@ -237,6 +239,9 @@ export function holdDownRelease(spec: VehicleSpec, payloadKg: number, site: Pick
     if (end > RELEASE_WINDOW_S) return { released: false, t: end, tw: best };
   }
 }
+
+/** The share of its thrust a first stage leaves the pad on: all of it, or the first level of its own throttle. */
+const padThrottle = (spec: VehicleSpec): number => (spec.boostThrottle ? throttleAt(spec.boostThrottle, 0) : 1);
 
 /**
  * Everything the builder should say about `spec` carrying `payloadKg`, in the
@@ -275,8 +280,8 @@ export function designWarnings(spec: VehicleSpec, payloadKg: number, siteId?: st
 
   // --- liftoff: the flight's hold-down, replayed; then the fleet's T/W floor
   // on the figure the fleet quotes (full tanks, all ground-lit engines at sea
-  // level with a solid's head-end peak, G0: `liftoffThrust`/`liftoffMass`)
-  const thrustN = liftoffThrust(spec);
+  // level with a solid's head-end peak, G0: `liftoffThrust`/`liftoffMass`), on the throttle it leaves the pad with
+  const thrustN = liftoffThrust(spec) * padThrottle(spec);
   const weightN = liftoffMass(spec, payloadKg) * G0;
   const tw = thrustN / weightN;
   const release = holdDownRelease(spec, payloadKg, siteById(siteId ?? spec.sites[0]));

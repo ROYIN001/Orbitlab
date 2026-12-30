@@ -30,15 +30,15 @@
  *   Long March 2D LEO  3 522 /  3 500   1.006   met
  *   Vega-C LEO         5 188 /  3 300   1.572   MISSED (4 095, 1.241, met, on its coasts and the masses of its manual, 2026-12-25)
  *   Ariane 64 LEO     26 416 / 21 600   1.223   met
- *   Electron LEO         346 /    300   1.153   met (446, 1.487, MISSED, on the lighter kick stage its flights ask for, 2026-12-28; 353, 1.177, met, on the masses and the specific impulse below, 2026-12-29)
+ *   Electron LEO         346 /    300   1.153   met (446, 1.487, MISSED, on the lighter kick stage its flights ask for, 2026-12-28; 353, 1.177, met, on the masses and the specific impulse below, 2026-12-29; 306, 1.020, on the throttle its flights fly, 2026-12-30)
  *   Falcon 9 GTO       9 306 /  8 300   1.121   met
  *   Ariane 64 GTO     13 500 / 11 500   1.174   met
  * Vega-C's row is met at the search's own resolution and no better: its bracket is 4 095 to 4 132 kg and the bound 4 125.
  * Searched finer the rating is 4 127 kg, 1.251, a hair over; the last test of the file holds it there.
  *
  * Electron's miss of a day came with better data: its kick stage lost 130 kg of propellant, an estimate, and uncovered an engine credited with the vacuum version's 343 s
- * where the guide prints 311. With that and the masses that go with it, its rating is 353 kg to its own orbit and 363 to the convention's 200 km (1.21). What is left over
- * the 300 is the first stage at full thrust, as a rating flies the vehicle's own guidance: on the three quarters its flights show, burnt dry, it carries 300 (docs/VALIDATION.md §8).
+ * where the guide prints 311. With that and the masses that go with it, its rating was 353 kg to its own orbit and 363 to the convention's 200 km (1.21), with the first stage at
+ * full thrust, as a rating flies the vehicle's own guidance. That guidance flies the three quarters its flights show since 2026-12-30, and the rating is 306 kg (docs/VALIDATION.md §8).
  *
  * W-L RESULTS (8669c5ce, kg computed / published, ratio). All eight
  * searches converged with the Build budget. Five values changed and

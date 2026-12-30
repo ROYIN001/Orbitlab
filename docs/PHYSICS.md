@@ -977,7 +977,7 @@ the air's density (the whole standard atmosphere scaled), a steady wind added to
 east and north, with a new phase of its gusts, and — with the inertial navigation of G02 — a new
 seed for the IMU's error model, a fresh realisation of the same grade. A thrust factor keeps the
 Isp, so the flow ṁ = T/(g₀ I_sp) and the burn time follow the thrust; an Isp factor keeps the
-thrust. The default 1σ is the minimal set agreed with the owner — thrust 1 %, Isp 0.3 %,
+thrust. Both also scale the settings a stage's programme gives its engine (`engineEvents`). The default 1σ is the minimal set agreed with the owner — thrust 1 %, Isp 0.3 %,
 propellant and dry mass 0.5 %, density 5 %, wind 5 m/s per axis — every one editable, and
 switchable off.
 
@@ -1343,6 +1343,13 @@ then `hold` s there. No clock starts it but the tanks: it begins when what is le
 square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank). The real one leaves between two
 burns; the model lets it go on the step after it is empty, burning or not.
 
+An engine may also have throttle settings on its stage's clock (`engineEvents` that keep the specific impulse), and the stage may drop spent
+batteries (`jettisons`), as Electron's second does ([VALIDATION.md](VALIDATION.md), F7). The Δv left and the plans of the burn ahead count both, from the
+stage's ignition (`VehicleModel.settingsAhead`), and a stage whose engine has died keeps its batteries. A vehicle whose first stage is throttled all the way up
+has that throttle for its own guidance too (`VehicleSpec.boostThrottle`, seconds from lift-off and a share of the stage's thrust; Electron's, from its webcasts).
+With an engine out the others make the share up, as far as full thrust. It is flown where no ascent is designed, and in Build's ratings; a remix keeps it, raised
+as its first stage lifts more weight for its thrust, as far as full thrust.
+
 Stages are burned serially; strap-on boosters burn in parallel with the core (the core may
 throttle down while they are attached) and are jettisoned after a short delay. A hot-staged stage
 (`StageSpec.hotStage`; Soyuz-2's Blok I) lights while still attached, a set lead before the stage
@@ -1608,7 +1615,7 @@ know. Two consequences worth knowing about:
 | Long March 5 | 3.0 | 8 | 0.60 | 35 |
 | H3-22 | 8.0 | 8 | 0.60 | 35 |
 | PSLV-XL | 24.0 | 24 | 0.60 | 35 |
-| Electron | 28.0 | 28 | 0.60 | 35 |
+| Electron | 12.0 | 28 | 0.60 | 35 |
 | Starship (Super Heavy) | 4.0 | 8 | 0.60 | 35 |
 | Sputnik (R-7 8K71PS) | 8.0 | 12 | 0.50 | 35 |
 | Vostok-K (8K72K) | 8.0 | 12 | 0.60 | 35 |
@@ -1658,8 +1665,8 @@ and those from 12° lose none of the dispersed flights. The nose has 22° to com
 **A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
 `src/design/remix.ts`). The kick is the origin's times the share the new stack has of its climb off the pad (thrust over weight, less one,
 with its origin's rated payload), at least half of it and at most 7°; a remix of a remix goes back to the catalogue vehicle behind both, so that
-the same stack flies the same however it was made. The origin's own is chosen for its thrust and its mass: 28° on an Electron with a third more
-propellant ends in the ground, and so does 3.5° on a Long March 2D with its first stage 1.3 times as heavy. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
+the same stack flies the same however it was made. The origin's own is chosen for its thrust and its mass: 28°, Electron's until 2026-12-30, ended in the ground
+with a third more propellant, and so does 3.5° on a Long March 2D with its first stage 1.3 times as heavy. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
 stretched, at 25 and 50 % of the payload, no stack is lost that flew before the plan. A design whose guidance is its own and not its origin's keeps it; only its
 kick goes with the climb, down to a half and up to twice, so that undoing a change brings it back. Angara-A5's turn by payload was
 measured on the stack as it is, so a stack changed from it has one rate, and its published figures have moved what such a stack takes: at 25 % of the payload none reaches 500 km but the one with strap-ons 1.15 times as long.
@@ -1678,12 +1685,13 @@ its own in six-DOF, 3.5° at 0.30 °/s, fitted to webcasts with the law before t
 returning flights swung the nose 8 to 17° in the coast after the stages part, where the table's pair swings it 3.3° at most.
 
 The pattern is physical rather than arbitrary: launchers that leave the pad with a high
-thrust-to-weight or on solids (Atlas V, Ariane 64, Vega-C, PSLV-XL, Electron) turn over
+thrust-to-weight or on solids (Atlas V, Ariane 64, Vega-C, PSLV-XL) turn over
 early and want a wide kick; the ones that climb slowly (Falcon 9, Starship, Long March 5, Saturn V) need a
 narrow one or they never build the altitude. The two Soyuz-2 fly the R-7's stored pitch
 programme instead (VALIDATION.md §3): a crew's and a Progress's 2.1a to its core's separation, every other flight to its strap-ons', from where the ascent plan
 flies its core (VALIDATION.md §10); the kicks in the table are what an operator who edits the
-pitch-over flies. Angara-A5 / Briz-M turns by its payload, for the zones its stages fall in.
+pitch-over flies. Angara-A5 / Briz-M turns by its payload, for the zones its stages fall in. Electron leaves the pad on three quarters of its thrust, as its webcasts show it, and its
+12°, taken over 28 s, are the kick that passes 58 to 61 km at T+140 s with 50 to 300 kg, where most of its flights pass 57 to 61 (28° at full thrust until 2026-12-30).
 The library baseline itself was lowered from 6° / 0.7 °/s to 2.5° / 0.4 °/s: the old default
 flew several vehicles into the ground.
 
@@ -1704,9 +1712,9 @@ For Falcon 9, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron (`DESIGNED_
 `src/config/designed-ascent.ts`) a flight nobody has flown gets its own ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
 [S20-LV](development/plan/S20-LV.md)). On a computer or a tablet Launch searches first, on a phone
 a button does. The search can design Falcon Heavy too, but Launch does not ask it to: no published
-flight checks it. A search flies up to 40 ascents headlessly in the point mass:
+flight checks it. A search flies up to 40 ascents headlessly in the point mass (on Electron up to 40 for the last remainder it tries, below, and only the published path for those before it):
 
-- **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
+- **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron leave the
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
   `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
@@ -1715,13 +1723,20 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
   holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`),
-  back on the airflow at the cut-off, because no engine steers from there to the next ignition.
-  The design stores the turn of its nominal flight, the pitch against the speed over the ground every 80 m/s
-  (`AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
-  and in dispersed air it staged low and turned over ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
+  back on the airflow at the cut-off, because no engine steers from there to the next ignition
+  (Electron's nose, which the closed loop has left off the airflow, goes back so too: `AscentDesign.noseDown`).
+  This design and Electron's store the turn of their nominal flight, the pitch against the speed over the ground every 80 m/s
+  (`STORED_TURN`, `AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
+  and in dispersed air Falcon 9 staged low and turned over, and Electron broke up or ran dry ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
   at the turn's first speed at the latest: into a head wind the velocity over the ground may not turn by its angle for a minute and more. Another pitch-over, set by hand, by the tuner or through WebMCP, drops the stored turn.
   Such an ascent (`STORED_TURN`) is searched in still air, whatever wind the mission has: it is a programme. It is then flown in that wind, and searched in it only where it misses the orbit.
   The throttle is a share of the whole stage's thrust: with an engine out the others make it up, as far as full thrust.
+- **What the first stage leaves.** Electron's design carries the throttle read from its own webcasts, 58 to 80 % of full thrust from the pad on, one table for
+  100 kg and one for 150, and cuts the first stage off with 5 % of its load left, as the speed it gains on them asks (`CORE_LEFT`). Where the mission does not end on its
+  target so, has less than 100 m/s to spare after the burns it owes (three standard deviations of what drawn flights have), or needs the kick stage's engine to end the
+  climb, the search is made again with 4, 3, 2, 1 and 0 %, and the one with the most to spare is kept where none has that much. The kick stage ended the climb on none of the
+  flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes into a circle of 400 or 300 km first, and into the
+  whole of an ellipse that reaches above 2000 km.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 

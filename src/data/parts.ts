@@ -496,14 +496,14 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
   // sea-level one before, with the vacuum version's 343 s for the vacuum): the two versions
   // differ by the nozzle alone, the guide says, and it prints 343 s for the one with the large
   // nozzle; by a nozzle calculation from those 343 s the small one gives 302 to 332 s in vacuum, and
-  // with 343 s in vacuum over 1 t would stay unburnt on every flight the webcasts show.
+  // with 343 s in vacuum 0.8 to 1 t would stay unburnt on the flights the webcasts show.
   // The sea-level value follows from the thrust: 311 s times 24.91 over 27.47 kN, 282 s; those
   // 27.47 kN are themselves an estimate, 5 600 lbf times 343 / 311. The nine burn 9.5 t in 117 s at full thrust, against a cut-off at T+144 s (No Time
   // Toulouse press kit) and T+155 s with the separation (the guide's example): the stage
   // throttles. No throttle is published; the webcasts show 58 to 80 % (2026-12-29),
-  // and the ascent searched for a mission flies that (`BOOST_THROTTLE`,
-  // src/data/insertion-practice.ts). The engine here keeps its full thrust, which
-  // is what the vehicle's own guidance flies.
+  // and the vehicle flies that, on the ascent searched for a mission (`BOOST_THROTTLE`,
+  // src/data/insertion-practice.ts) and on its own guidance (`boostThrottle`). The engine
+  // here keeps its full thrust.
   { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 24.91 * kN, thrustVac: 27.47 * kN, ispSL: 282, ispVac: 311, minThrottle: 0.5,
     source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf at sea level, and 311 s, taken as the vacuum value); the same 311 s as the sea-level value: ${W}Rutherford_(rocket_engine) ; vacuum thrust, sea-level specific impulse and the lowest throttle are estimates`,
     mass: { kg: 35, basis: 'published', what: 'one Rutherford (“Weighing just 35 kg each”); whether the battery is included is not said, taken as the engine alone',
@@ -837,7 +837,7 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   { id: 'e2', stageId: 'e2', name: 'Second stage (Rutherford Vacuum)', dryMass: 160, propellantMass: 2000, diameter: 1.2, length: 2.4,
     engine: { part: 'rutherford-vac', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.13 (about 2 000 kg of propellant, 1.2 m across); length: ${W}Rocket_Lab_Electron ; dry mass an estimate, from the speed its webcasts show` },
   { id: 'curie', stageId: 'curie', name: 'Curie kick stage', dryMass: 40, propellantMass: 20, diameter: 1.2, length: 0.5,
-    engine: { part: 'curie', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry, 1.2 m across); length: ${GCAT_STAGES} ; propellant an estimate: with it the second stage gains the speed its webcasts show` },
+    engine: { part: 'curie', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry, 1.2 m across); length: ${GCAT_STAGES} ; propellant an estimate: the webcasts show the speed the second stage gains, which gives its empty mass and this load together, not the two apart` },
   { id: 'superheavy', stageId: 'superheavy', name: 'Super Heavy (33× Raptor)', dryMass: 220000, propellantMass: 3500000, diameter: 9, length: 71,
     engine: { part: 'raptor2', count: 33 }, source: UNCITED },
   { id: 'ship', stageId: 'ship', name: 'Ship (3× Raptor + 3× RVac)', dryMass: 130000, propellantMass: 1500000, diameter: 9, length: 52,

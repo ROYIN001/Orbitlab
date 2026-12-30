@@ -16,7 +16,8 @@ import { DEFAULT_GUIDANCE } from '../src/physics/defaults';
 import { orbitById } from '../src/data/orbits';
 import type { MissionConfig, FailureMode, EngineSpec } from '../src/types';
 import { VEHICLES } from '../src/data/vehicles';
-import { solidProfile, deliveredIspSL, engineIsp, engineMassFlow } from '../src/physics/vehicle';
+import { satelliteById } from '../src/data/satellites';
+import { VehicleModel, solidProfile, deliveredIspSL, engineIsp, engineMassFlow } from '../src/physics/vehicle';
 // `engineThrust(e, p)` is `engineThrustAt(e, p, 1)` under the thrust law (src/physics/nozzle.ts, Task 3 (g))
 import { engineThrustAt } from '../src/physics/nozzle';
 
@@ -56,6 +57,16 @@ describe('drag coefficient', () => {
     expect(dragCoefficient(1.2)).toBeGreaterThan(dragCoefficient(0.5));
     expect(dragCoefficient(1.2)).toBeGreaterThan(dragCoefficient(4));
     expect(dragCoefficient(50)).toBeCloseTo(0.22, 5);
+  });
+
+  it('takes the fairing\'s width, not that of a satellite inside it', () => {
+    const spec = VEHICLES.find((v) => v.id === 'electron')!, sat = satelliteById('earthObs');
+    expect(sat.size!.width).toBeGreaterThan(spec.fairing!.diameter);
+    const vm = new VehicleModel(spec, 150, false, sat);
+    expect(vm.hasSpacecraftStage).toBe(true);
+    expect(vm.frontalArea()).toBeCloseTo(Math.PI * (spec.fairing!.diameter / 2) ** 2, 10);
+    vm.fairingAttached = false;
+    expect(vm.frontalArea()).toBeCloseTo(Math.PI * (sat.size!.width / 2) ** 2, 10);
   });
 });
 

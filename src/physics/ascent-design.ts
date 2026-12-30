@@ -66,7 +66,7 @@ const Q_MARGIN = 1.02;
 const PATH_TOLERANCE = 0.02;
 /**
  * What a flight must still have when its orbit is paid for, m/s, for a published remainder (`CORE_LEFT`) to stay in its first stage: three of the standard
- * deviations it has over dispersed flights (about 35 m/s on Electron). With 224 kg to 300 km and 3 % unburned it had 37, and three of seven such flights ran dry.
+ * deviations it has over dispersed flights (about 35 m/s on Electron, on whose masses of 2026-12-28 a flight with 37 m/s to spare ran dry on three of seven tries).
  * What the stage that cut off has left counts too: it pays for that stage's own shortfall, and is dropped before the burns after it.
  */
 const REMAINDER_RESERVE = 100;

@@ -170,7 +170,7 @@ export const INSERTION_SOURCES = {
     vegac: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t',
     ariane64: 'Arianespace, launch kits of VA267 and VA268: 87 and 86 km at booster separation, T+145 and 143 s',
     pslvxl: 'ISRO, brochures: 68 to 69 km at PS1 separation, T+108 to 111 s, on PSLV-C40, C52, C54 and C61 to low circles; 56 to 58 km on C39, C57 and C59 to high ellipses',
-    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): 56 to 62 km at T+140 s on ten flights of 2022 to 2025 with 50 to 165 kg; 71 km on F36, which took 11 kg straight to 550 km',
+    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): 51 to 64 km at T+140 s, 59 in the middle, on 24 flights of 2022 to 2026 with 15 to 224 kg; 71 km on two with 11 kg, F36 and F37',
   },
   CORE_LEFT: {
     h3: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)',
@@ -178,7 +178,7 @@ export const INSERTION_SOURCES = {
   },
   BOOST_THROTTLE: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay, first stage, once a second)',
-    electron: 'Rocket Lab’s webcast overlays of ten flights of 2022 to 2025, a still every 10 s (docs/VALIDATION.md §3)',
+    electron: 'Rocket Lab’s webcast overlays of 30 flights of 2022 to 2026, a still every 10 or 20 s (docs/VALIDATION.md §3)',
   },
   BOOST_MAX_ACCEL: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay): 37 to 38 m/s² from T+132 s to the cut-off, with 2.2 to 17.5 t',

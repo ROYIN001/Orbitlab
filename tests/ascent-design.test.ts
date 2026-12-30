@@ -544,6 +544,23 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(autotune(config!, [kickAngle], [maxTurnRate]).best!.guidance.design).toEqual(design);
   }, 120_000);
 
+  it('gives Electron\'s own guidance the throttle of its designed ascent with 150 kg and more', () => {
+    const own = vehicleById('electron').boostThrottle;
+    expect(own).toEqual(practice.boostThrottleFor('electron', 150, false));
+    expect(own).toEqual(practice.boostThrottleFor('electron', 300, false));
+    expect(ALL_VEHICLES.filter((v) => v.boostThrottle).map((v) => v.id)).toEqual(['electron']);
+  });
+
+  it('puts a small kick stage in reach of high and long orbits: the second stage goes lower first, or into the whole ellipse', () => {
+    // with no reserve left for the kick stage's burns neither had an ascent
+    const circle = designAscent(mission('electron', 'mahia', { perigee: 1500e3, apogee: 1500e3, inclination: 40 }, 155));
+    expect(circle.best).toMatchObject({ onTarget: true, reason: 'ok', direct: false });
+    const ellipse = designAscent(mission('electron', 'mahia', { perigee: 300e3, apogee: 5000e3, inclination: 45 }, 80));
+    expect(ellipse.config).toBeDefined();
+    expect(ellipse.config!.guidance.design!.cutoffAnomalyDeg).toBeDefined();
+    expect(ellipse.best).toMatchObject({ onTarget: true });
+  }, 300_000);
+
   it('stores the turn of the vehicles in the table, and of no other', () => {
     expect([...practice.STORED_TURN].sort()).toEqual(['electron', 'falcon9']);
     const { config } = designAscent(mission('vegac', 'kourou', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 1500));
