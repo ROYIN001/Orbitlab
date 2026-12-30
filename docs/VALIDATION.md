@@ -4853,9 +4853,9 @@ every run, so a later change of the rule shows against it.
 **The second examination, 2026-12-30: outside class C again, by the spread and no longer by the
 mean.** The first had left a narrower question open, how far off the array is when the cells are
 known, so section 4.6 of the brief fixed one more set, the same rule and the same bounds, before
-anything was collected, and said that there would be no third. Forty-two satellites whose sources
-print the array's area, its labelled power and the cells (a kind of cell, not one guessed from the
-year), closed under a digest committed before anyone read them; two readers, a third seat for the 23
+anything was collected, and said that there would be no third. Forty-two satellites collected as
+printing the array's area, its labelled power and the kind of its cells (thirteen did not, by the
+sheet), closed under a digest committed before anyone read them; two readers, a third seat for the 23
 of 1 456 cells that differed, the tables committed (`45880cb3`), one run of the grader
 ([verdict.md](../tests/fixtures/satellites/array-exam-2/verdict.md)).
 
@@ -4873,14 +4873,24 @@ of 1 456 cells that differed, the tables committed (`45880cb3`), one run of the 
   the list, cells known only by their age), and KOMPSAT-6, whose source says it had not been launched:
   the admission asks for a launched satellite. That was the one ruling the rule's author made, before
   the grade. GOCE and TerraSAR-X had been seen and are printed, not counted (+4.1 % and −10.7 %).
-- **No reading decides it.** The readers left 25 doubts open; the grade with each of them decided the
-  other way, one at a time, was listed before the grader was run
+- **No single reading decides it.** Of the doubts the readers left open, 25 were listed before the
+  grader was run, and the grade was made with each of them read the other way, one at a time
   ([other-readings.md](../tests/fixtures/satellites/array-exam-2/other-readings.md)): every one is
   outside class C, with a mean between −5.4 and +1.6 % for all the cells and between −6.6 and +0.2 %
   for the triple-junction ones. The largest error, Jason-1's, is a doubt of this kind: +94.9 %
-  against the 450 W its encyclopedia page labels, −2.6 % against the 900 W of its press kit.
-- **What it says for the designer:** with known cells the array is right on average and may be a
-  third off, either way, for one satellite. The page gives both results beside the array.
+  against the 450 W its encyclopedia page labels, −2.6 % against the 900 W of its press kit. Worked
+  out in review, after the grade, so it binds nothing: any two of SAOCOM-1A's, KOMPSAT-5's and
+  ASTRO-H's read the other way would bring the triple-junction ones to eight of ten, and class C for
+  those cells only.
+- **The sixteen with older cells were graded kindly here too,** fifteen on silicon and one on
+  dual-junction cells: the brief's own yearly losses and temperature figure stood for them, and the
+  designer has neither. With its own rule on every row the 26 give +9.0 %, a root mean square of 34.9 %,
+  fourteen within ±20 % and the largest +131.6 %; the sixteen alone +16.1 % and 41.8 %. The page says
+  that it gives silicon cells too much.
+- **What it says for the designer:** with triple-junction cells, the kind the page assumes, the array is
+  right on average and may be a third off for one satellite; among all 26 five were beyond 35 %, the
+  largest +94.9 %. The page gives both results beside the array, and says that both missed the mark set
+  beforehand.
 - **Changed after this grade:** when the page says that a mount does not suit an orbit. It now looks
   at every day of the year, not only at the day the array is sized on (the review's finding, held
   back until the rule had been graded). No area and no power moved.
@@ -4904,7 +4914,7 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
 - **One of every kind closes (D-47),** whatever month of the year it starts in: Earth observation by
   Sentinel-2, science by NAPA-2, and the others by the one satellite of their kind. NAPA-2 and
   Sentinel-2 close on loads chosen to fit their arrays: NAPA-2 on 4.5 W where its builder's paper has
-  7.8 W, Sentinel-2 on 0.93 kW where eoPortal has 1.4 kW; the text beside each says so. THEOS-2 and SMAP
+  7.8 W, Sentinel-2 on 0.93 kW where ESA's SP-1322/2 prints 1.4 kW at work; the text beside each says so. THEOS-2 and SMAP
   are short of the Δv of a controlled re-entry, which their sources do not say is planned, and SMAP
   of 3 % of its array; the text beside each says so.
 - **NAPA-2's mass:** the template has the 7.6 kg of its builder's paper; GCAT's catalogue has 10 kg,
@@ -5513,8 +5523,10 @@ a fail for each measure; `tests/recheck-design.test.ts` and the journey re-check
 - **Node against Chromium, measured in October 2026:** 0 on every design measure of the fixtures'
   designs (two lessons with their design date 2026-10-05: a pass, a fail, and a borderline record
   whose array is the need × (1.1 + 2e-11), on its 10 % bound). S20 Phase 5 changed the array's rule
-  and built the pass and the fail again in Node; the journey that repeats them in Chromium is held
-  with the teaching tools, so the 0 is of the earlier records and is not measured on the new ones.
+  and built the pass and the fail again in Node. The journey that repeats them in Chromium is held with
+  the teaching tools; on 2026-12-30 the built app's re-check worker was run on them in Chromium instead
+  (`tests/browser/t1/worker-digests.mjs --wl`) and gave 0 on the two designs again (and 4.2e-15 relative
+  on the third design's lifetime).
   In review, 8 more designs on all 14 measures in the production
   build: 0 for the revisit, the data a day, the eclipse, mass, power, battery, link, GSD, wheel and
   torquer; at most 2.2e-15 relative for the swath, 5.4e-15 for the lifetime and 9.6e-16 for the Δv

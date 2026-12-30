@@ -214,11 +214,14 @@ export function arrayArea(i: ArrayAreaInput): ArrayArea {
  * source and none was fitted to a satellite's power;
  * tests/satellite-array.test.ts holds them to the sources. The rule was then
  * examined twice on satellites kept closed until it was written, and is
- * outside class C both times (docs/VALIDATION.md, section 9): where the cells
- * are published the mean is right and one satellite may be a third off.
+ * outside class C both times (docs/VALIDATION.md, section 9): where the kind
+ * of cell is published the mean is right, and one satellite may be a third off
+ * with triple-junction cells and more with older ones (the largest +94.9 %).
  * Nothing here was changed for either result, and there is no third set, so a
- * change of what follows is a rule that nobody has examined
- * (tests/satellite-array-exam-result.test.ts then fails).
+ * change of the parts of the loss, the life or a mount's share of the Sun is a
+ * rule that nobody has examined (tests/satellite-array-exam-result.test.ts
+ * then fails). The choice of the day and the top face's battery are held by
+ * tests/satellite-array.test.ts.
  */
 export type ArrayOrbit = 'leo' | 'meo' | 'geo';
 

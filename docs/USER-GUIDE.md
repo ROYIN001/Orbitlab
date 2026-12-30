@@ -1044,17 +1044,21 @@ returns.
   builder's paper and 10 kg in another catalogue. **THEOS-2**'s array, battery and loads are not
   published. A satellite that shapes its beam over the Earth has, here, the round dish with the same
   gain.
-- **The ground station** that receives the downlink is the one each satellite's own link was published
-  with, where there is one: 16.4 m for GOES-16, 1.2 m for GSAT-10, 10 cm for Galileo. For the others it
-  is NASA's 11.28 m dish, far larger than a school's, so their data rates come out generous.
+- **The ground station** that receives the downlink is the satellite's own where it is published: 16.4 m
+  for GOES-16 and 11.3 m for SMAP. For GSAT-10 (a 1.2 m dish) and Galileo (a 10 cm receiver) it is an
+  estimate of what listens to them. For NAPA-2, THEOS-2 and Sentinel-2 it is NASA's 11.28 m dish, far
+  larger than a school's, so their data rates come out generous.
 - **The drag area** is the satellite tumbling: a quarter of the body's surface, plus half the
   wings'. The same area is what sunlight pushes on.
 - **How far off the solar array may be.** The calculation was tried twice on real satellites it was not
-  made with. On the first 19, many with cells guessed from their age, it gave 24 % too much power on
-  average, and 11 came within 20 %. On the next 26, whose makers publish the cells, it gave 2 % too
-  little on average, and 14 came within 20 %; of the ten with triple-junction cells, the kind the
-  page assumes, six did, and the worst was 34 % off. So with known cells it is close on average and
-  a first sketch for any one satellite. The battery has not been tested this way.
+  made with, and both times it missed the mark set beforehand, four fifths of them within 20 %. On the
+  first 19, many with cells guessed from their age, it gave 24 % too much power on average; 11 came
+  within 20 %, and the worst got 2.4 times the real figure. On the next 26, whose kind of cell is
+  published, it gave 2 % too little on average; 14 came within 20 %, and the worst got nearly twice the
+  real figure. Of the ten with triple-junction cells, the kind the page assumes, six did, and the worst
+  was 34 % off. So with those cells it is close on average and a first sketch for any one satellite.
+  Silicon cells lose more than the page counts; the trial allowed for that and the page does not, so it
+  gives them too much. The battery has not been tested this way.
 - **Sized for the worst case:** the torques (the gravity gradient at a 45° tilt, the magnetic field
   over the pole), and a low orbit's end of life (a controlled re-entry, the perigee lowered to 50 km).
 - **The loads in the shadow** are the bus's alone where the payload rests there, as in NAPA-2, THEOS-2

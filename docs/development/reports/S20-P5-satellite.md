@@ -1,12 +1,12 @@
 # S20 Phase 5, topic 5: the satellite designer on real satellites
 
-**2026-12-29.** Brief, with the bounds written before the code: [S20-P5-satellite.md](../plan/S20-P5-satellite.md). Base main `cce2aa9b`, branch `claude/project-thread-thtlfn`. Registry rows it touches: M-ORBIT-046 (one satellite model, and its known misses), M-ORBIT-047 (which starting satellites close), M-PHYSICS-028 (the node's convention: the notes on the Sun's direction only).
+**2026-12-30.** Brief, with the bounds written before the code: [S20-P5-satellite.md](../plan/S20-P5-satellite.md). Base main `cce2aa9b`, branch `claude/project-thread-thtlfn`. Registry rows it touches: M-ORBIT-046 (one satellite model, and its known misses), M-ORBIT-047 (which starting satellites close), M-PHYSICS-028 (the node's convention: the notes on the Sun's direction only).
 
 ## สรุปสำหรับเจ้าของ
 
 - **หน้าออกแบบดาวเทียมเริ่มจากดาวเทียมจริงแล้ว** เจ็ดดวงคือ NAPA-2, THEOS-2, Sentinel-2, GOES-16, Galileo, GSAT-10 และ SMAP ทุกตัวเลขบอกว่าเป็นค่าที่ผู้สร้างเผยแพร่ ค่าที่คำนวณจากค่าที่เผยแพร่ หรือค่าประมาณ แบบเพื่อการสอนเจ็ดแบบเดิมยังอยู่สำหรับบทเรียนและแบบร่างเก่า แต่ไม่อยู่ในรายการให้เลือก
 - **กำลังไฟของแผงโซลาร์คำนวณจากส่วนประกอบจริง** คือพื้นที่เซลล์ในแผง อุณหภูมิ รังสีตลอดอายุ มุมของแสง และวันที่หนักที่สุดของปี แทนค่ารวมค่าเดียวที่เคยใช้
-- **แผงโซลาร์สอบไม่ผ่านระดับ C ทั้งสองครั้ง** ครั้งแรก ดาวเทียมจริง 19 ดวงที่ปิดไว้จนกว่ากฎจะเขียนเสร็จ ให้ค่าสูงเกินจริงเฉลี่ย 23.6 % (กฎเดิม 84.4 %) และ 11 ดวงคลาดไม่เกิน 20 % ครั้งที่สอง ดาวเทียม 26 ดวงที่ผู้สร้างเผยแพร่ชนิดเซลล์ ค่าเฉลี่ยคลาดเพียง −1.7 % แต่คลาดไม่เกิน 20 % แค่ 14 ดวง ส่วนสิบดวงที่ใช้เซลล์แบบสามรอยต่อผ่านทุกเกณฑ์ ยกเว้นจำนวนดวงที่คลาดไม่เกิน 20 % ซึ่งได้หกจากที่ต้องได้แปด จึงใช้เป็นค่าเฉลี่ยได้ แต่ดาวเทียมดวงใดดวงหนึ่งอาจคลาดได้ถึงหนึ่งในสามหรือมากกว่า หน้าเว็บบอกความคลาดนี้ข้างแผงทั้งสามภาษา
+- **แผงโซลาร์สอบไม่ผ่านระดับ C ทั้งสองครั้ง** ครั้งแรก ดาวเทียมจริง 19 ดวงที่ปิดไว้จนกว่ากฎจะเขียนเสร็จ ให้ค่าสูงเกินจริงเฉลี่ย 23.6 % (กฎเดิม 84.4 %) และ 11 ดวงคลาดไม่เกิน 20 % ครั้งที่สอง ดาวเทียม 26 ดวงที่มีการเผยแพร่ชนิดเซลล์ ค่าเฉลี่ยคลาดเพียง −1.7 % แต่คลาดไม่เกิน 20 % แค่ 14 ดวง ส่วนสิบดวงที่ใช้เซลล์แบบสามรอยต่อผ่านทุกเกณฑ์ ยกเว้นจำนวนดวงที่คลาดไม่เกิน 20 % ซึ่งได้หกจากที่ต้องได้แปด จึงใช้เป็นค่าเฉลี่ยได้ แต่ดาวเทียมดวงใดดวงหนึ่งอาจคลาดได้ถึงหนึ่งในสามหรือมากกว่า หน้าเว็บบอกความคลาดนี้ข้างแผงทั้งสามภาษา
 - **ดาวเทียมสองดวงขาดเล็กน้อยและหน้าเว็บบอกไว้** THEOS-2 และ SMAP มีเชื้อเพลิงไม่พอสำหรับการกลับสู่โลกแบบควบคุมที่หน้านี้คิดให้เสมอ และแผงของ SMAP ขาดราว 3 % ในวันที่หนักที่สุด
 - **ตัวเลขหนึ่งไม่เข้าเกณฑ์ที่เขียนไว้ก่อน** เชื้อเพลิงของการเผาครั้งแรกของ GSAT-10 พิมพ์ไว้ 362 กก. แต่แรงขับกับเวลาในเอกสารเดียวกันให้ 983 กก. จึงถือว่าพิมพ์ผิดและไม่ใช้ เรื่องนี้ต้องให้เจ้าของทราบก่อนรวม
 
@@ -31,14 +31,14 @@
 
 **Seats.** One agent collected the closed set, another checked the overlap and wrote the grader, two read and one settled, one wrote the reference tests (`tests/satellite-array.test.ts`) from the brief, and four reviewers read the whole change after it was written. None of them wrote the rule. The second set had seats of its own.
 
-**The review** found 65 points, some of them by two readers, and four more seats confirmed them. The worst were wrong answers on the page: a box emptied and typed again left the design refused for good; a rounding of 1e-16 called up to a third of the designs opened from the requirements page short of power; an orbit whose mount cannot power the satellite was said to meet every requirement; NAPA-2's battery was said to be sized for the longest eclipse, which it is not; and no page said that the array had failed its examination. All are mended, each with a test where one can hold it.
+**The review** found 65 points, some of them by two readers, and four more seats confirmed them. Three more reviewers read what came after the second examination and found 31 points more, some of them twice, which a fourth seat could not refute: all of them words, records or tests, and no figure of the rule. The worst on the page: a warning about a mount named a day with the Sun far behind the panels and said that it lay almost in their plane; the page gave the second result without saying that silicon cells had been allowed a loss the page does not count; and a Thai sentence could be read the wrong way round. The worst of the first 65 were wrong answers on the page: a box emptied and typed again left the design refused for good; a rounding of 1e-16 called up to a third of the designs opened from the requirements page short of power; an orbit whose mount cannot power the satellite was said to meet every requirement; NAPA-2's battery was said to be sized for the longest eclipse, which it is not; and no page said that the array had failed its examination. All are mended, each with a test where one can hold it.
 
 ## 3. What stays as it was
 
 - No launch flies differently: `src/data/satellites.ts` and the flights' fixtures are untouched.
 - The earlier seven designs keep their stored figures. Their margins move by −1 to −4 points, all of it the Sun's distance on the hardest day; the lesson built on one of them (`ipst-physics` P6) was worked through again and its key passes.
 - The answers of the built app's workers were compared with main's in Chromium (`tests/browser/t1/worker-digests.mjs --wl`, two builds): flight, ascent search, attitude tuning, Monte Carlo, ratings, readiness, re-entry, screening and both lifetime workers are the same digest for digest. The requirements page's trades and the re-check's two satellite designs differ, as they should.
-- Those two re-check records were built again (`tests/recheck-fixture-build.ts` says why); Node and Chromium agree on them within 5e-15. A design handed in in October with a margin of 10.4 % against a floor of 10 % is 6.9 % today, so a re-check now says that it differs and fails. The re-check is among the teaching tools held since 2026-10-17.
+- Those two re-check records were built again (`tests/recheck-fixture-build.ts` says why); Node and the built app's worker in Chromium give the same figures for them. A design handed in in October with a power margin of 10.0 % against a floor of 10 % re-checked as 10.4 % before this change and as 6.9 % after it, so a re-check now says that it differs and fails. The re-check is among the teaching tools held since 2026-10-17.
 
 ## 4. What it does not do
 
@@ -48,4 +48,4 @@
 
 ## 5. Size
 
-One pull request, above the usual 400 lines, for the reason the brief gives: the session may push one branch, and the rule, the satellites and the words describe one another. About half of the added lines are the readers' tables of the two closed sets. The commits are kept apart so that each can be read alone.
+One pull request, above the usual 400 lines, for the reason the brief gives: the session may push one branch, and the rule, the satellites and the words describe one another. About four fifths of the added lines are the two examinations' folders: the readers' tables and the reports. The commits are kept apart so that each can be read alone.

@@ -3638,8 +3638,9 @@ day may rest in the shadow (`payloadInEclipse`).
 
 What it leaves out: an array held at its bus's voltage works below its peak when new; the panel's
 temperature is its orbit's, not its own; older cells (silicon, gallium arsenide) lose more than L
-says. How far the answers are from real satellites is in VALIDATION.md §9: **outside class C**, by the
-spread; where the cells are published the mean is 2 % low.
+says. How far the answers are from real satellites is in VALIDATION.md §9: **outside class C** in
+both examinations, by the mean and the spread in the first, and by the spread alone in the second,
+whose kinds of cell are published and whose mean is 2 % low.
 
 ## 10. Assumptions and limitations
 

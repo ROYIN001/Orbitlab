@@ -16,9 +16,10 @@ import { createHash } from 'node:crypto';
 // And for Soyuz-2.1a's programme read in its own frame (2026-12-25, VALIDATION.md §10): the peak load the re-check of the
 // abort expects moves by 5e-7 g, and nothing else (a6407617… and 666550b2… before; the requests as they were).
 // And for S20 Phase 5's solar array (2026-12-30, docs/development/reports/S20-P5-satellite.md §3): the array is sized for
-// the day of the year that asks the most of it, so the mass margins of the two satellite designs fall (1359ed7b… and
+// the day of the year that asks the most of it, so the power margins of the two satellite designs fall (1359ed7b… and
 // ec4e395c… before; recheck-wl's request, with those two results built again, 2ccf4b16…), and nothing else moves. The
-// October file's first design, 10.4 % against a floor of 10 %, is 6.9 % today: it differs, and its verdict turns to fail.
+// October file's first design was handed in at 10.0 % against a floor of 10 %, re-checked at 10.4 % before this and at
+// 6.9 % after it: it differs, and its verdict turns to fail.
 const pins = {
   recheck: {
     input: '16b08d6a2cc4c93bec9b833c7c866003ff762f02aa2996fa8c7af3af6cea2109',

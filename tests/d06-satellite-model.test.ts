@@ -65,6 +65,9 @@ import { lifetimeSpacecraft, parseHandoff } from '../src/orbit/handoff';
 import { ECSS_LEVELS, airDensity } from '../src/astro/propagate';
 import { jd2 } from '../src/astro/base/time';
 import { DEG, R_EARTH } from '../src/physics/constants';
+import { en } from '../src/i18n/en';
+import { ru } from '../src/i18n/ru';
+import { th } from '../src/i18n/th';
 
 const JD = 2461314.5; // 2026-10-01 00:00 UTC
 const near = (a: number, b: number): void => expect(Math.abs(a - b)).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(b)));
@@ -293,6 +296,14 @@ describe('what the builder says', () => {
     near(q.eolPower.value, q.area.value * q.pEol.value);
     const says = satelliteChecks(d, fig).find((x) => x.key === 'build.sat.warn.mount')!;
     expect(says.values.sun).toEqual({ value: 0.1, unit: 'fraction' });
+    // the day it names, in the sentence's own words: the Sun almost in the plane of the panels or behind them. From the
+    // first of January that is the very first day, with the Sun 23° on the far side of the wing and no part of a day near it
+    const jan = JD + 92, winter = designFigures(d, jan);
+    expect(satelliteChecks(d, winter).find((x) => x.key === 'build.sat.warn.mount')!.values.date).toBe('2027-01-01');
+    const [day] = eclipseYear(designOrbit(d.orbit, winter.power.darkestJd), winter.power.darkestJd, 0), lit = 1 - day.eclipse / day.period;
+    expect(Math.abs(day.beta) / DEG).toBeGreaterThan(20);
+    expect([1, -1].map((side) => sunOnMount('sunSide', day.beta, lit, side as 1 | -1)).sort()[0]).toBe(0);
+    for (const [text, behind] of [[en, 'or behind them'], [ru, 'или позади них'], [th, 'หรืออยู่ด้านหลังแผง']] as const) expect(text['build.sat.warn.mount']).toContain(behind);
   }, 20_000);
 
   it('a link without margin fails, one under 3 dB warns, and the highest rate at 3 dB is offered', () => {
