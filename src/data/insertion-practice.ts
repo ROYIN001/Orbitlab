@@ -4,7 +4,7 @@ export { OWN_LOW_INSERTION, parkingCutoff } from './insertion-heights';
 /**
  * The launch vehicles whose operators give two burns as the way into a low circular orbit: up to an ellipse that only
  * touches the target's height, a coast, and a burn there (plan S20-LV, §2 step 5). `planMission` picks the low orbit: for a
- * vehicle whose last stage must do more of the climb (Electron, Vega-C) it is a circle near 200 km, not the ellipse. The others go straight in: MHI draws
+ * vehicle whose last stage must do more of the climb (Electron, Vega-C) the first burn ends near 200 km (190 on Electron's designed ascents, `LOW_INSERTION`). The others go straight in: MHI draws
  * H-IIA's low-orbit capability for "1 burn mode", and the H3 and PSLV flights of S20-LV §3 had one cut-off, at the target.
  */
 export const TWO_BURN_INSERTION: Readonly<Record<string, true>> = { falcon9: true, falconheavy: true, ariane64: true, vegac: true, electron: true };
@@ -137,11 +137,11 @@ export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number }>> 
  */
 export const STORED_TURN: readonly string[] = ['falcon9', 'electron'];
 
-/** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off). Others go to the plan's own low orbit. */
+/** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off; on Electron, any that the plan's 200 km orbit reaches). Others go to the plan's own low orbit. */
 export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number }>> = {
   vegac: { altitudes: [276e3, 231e3], heaviest: [1800] },
   falcon9: { altitudes: [160e3], ...LOW_TARGET.falcon9 },
-  electron: { altitudes: [190e3] },
+  electron: { altitudes: [190e3], straightBelow: 200e3 },
 };
 
 /** Where each table's rows come from. Nothing in the app reads it, so the build leaves it out; `tests/ascent-design.test.ts` checks that every row has one. */
@@ -194,6 +194,6 @@ export const INSERTION_SOURCES = {
   LOW_INSERTION: {
     vegac: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)',
     falcon9: 'webcast overlays of 2025 and 2026 (flightreplay): level at the first cut-off at 150 to 161 km above the equatorial radius, from which the app counts, for circles of 450 to 900 km (Amazon, BlueBird, Globalstar, CHORUS), at 131 to 135 km for Starlink’s of about 290 km; 175 km on OneWeb 21. The overlay counts from the ground below, 3 to 8 km more there (S20-LV §18)',
-    electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends at 203 to 210 km over the ground on 9 of 10 flights to sun-synchronous orbits, 6 to 12 km under a burn of the model that ends 200 km above the equatorial radius, from which the app counts',
+    electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends 203 to 210 km over the ground on 9 of the 10 graded flights to sun-synchronous orbits that show it (223 km on F48), where the model’s ends at 214 with 200 km above the equatorial radius, from which the app counts, and at 204 with 190',
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;
