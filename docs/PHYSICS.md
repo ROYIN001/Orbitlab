@@ -1740,7 +1740,7 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes to 400 km first, or to 300 where that leaves too little in
   it, on an ellipse that touches the target's height, and into the whole of one that reaches above 2000 km.
   The kick stage's burn at the apoapsis is planned while the spent stage below is still on, and is timed for the stage that flies it
-  (`burnTimeFor`), so that half of it lies before the apoapsis; six-DOF plans it again once that stage is off. On an ellipse it ends when the perigee is where it should be.
+  (`burnTimeFor`), so that half of it lies before the apoapsis; six-DOF plans it again once that stage is off.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 
@@ -2025,7 +2025,10 @@ their 38 cut-offs missed its bound of 10 % ([VALIDATION.md](VALIDATION.md) §3).
   a burn stays lit however the command swings as the remaining Δv goes to zero.
 - **Apogee burn**: velocity-to-be-gained steering toward the velocity of the target orbit in
   the target plane (same line of nodes, new inclination) combines circularisation and
-  plane change (GEO from Baikonur: 51.6° removed at apogee).
+  plane change (GEO from Baikonur: 51.6° removed at apogee). A burn that only raises the perigee of an
+  ellipse, its plane already right, is steered along the path for the speed that raises it
+  (`perigeeRaise`): the whole velocity to be gained holds the radial speed too that a weak stage has
+  minutes away from the apoapsis, and Electron's kick stage ran dry cancelling it.
 - When the launcher is spent, the spacecraft separates and its own propulsion (apogee engine,
   crew-ship engine) completes the remaining burns, again split across passes when long.
 - The resulting orbit is compared with the target; a stable orbit off target is reported as

@@ -143,7 +143,7 @@ describe('D05 sizing: flown', () => {
     // the design Δv drops it at the first staging (as `idealDeltaV` and the
     // planner count it), but the flight carries it to 115 km, well into the
     // second stage's burn. With no fairing the same request reaches orbit at
-    // +150 m/s (+130 still runs out).
+    // +140 m/s (+130 still runs out).
     const fly = (extraDvMps: number, fairing?: string | null) => {
       const r = sizeVehicle({ ...SMALL, extraDvMps, ...(fairing !== undefined ? { fairing } : {}) });
       return probeInsertion({ ...missionFor(SMALL, r.spec), dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919 } });

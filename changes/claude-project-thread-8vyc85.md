@@ -4,7 +4,8 @@
 - Vehicle data: Electron's engine gives 311 s of specific impulse in vacuum, not at sea level; its stages' empty masses and loads follow from the speed each stage gains on its flights. Every Electron flight moves. In Build the rocket now rates 306 kg to the orbit its maker gives 300 kg for.
 - Build: a rocket that throttles from the pad on is checked at the thrust it lifts off with, and its stage table gives the burn time it flies.
 - Launch: a satellite wider than its rocket adds no drag while the fairing still covers it.
-- Launch: Electron reaches circles above 1000 km and long ellipses that it missed. A kick stage's burn to raise the perigee stops when the perigee is where it should be, and in the point mass its first burn is timed by its own engine and not by what is left in the stage below; there Soyuz-2.1b's Fregat and Vega-C's AVUM light up to 47 s earlier or 3 s later on some missions, for the same orbits.
+- Launch: with 20 kg of propellant in its kick stage and not 150, Electron no longer reaches some orbits it reached: high circles with a heavy payload (180 kg to 1500 km, 170 kg to 1600 km, 150 kg to 1800 km, 125 kg to 2000 km at 70°), and planes far from the launch site's (from Mahia 30, 50 and 100 kg to 550 km at 32.7°).
+- Launch: a stage that raises the perigee of an ellipse, its plane already right, is steered along its path, which saves a weak engine propellant. In the point mass a kick stage's first burn is timed by its own engine and not by what is left in the stage below; there Soyuz-2.1b's Fregat and Vega-C's AVUM light up to 47 s earlier or 3 s later on some missions, for the same orbits.
 
 ## PROGRESS
 

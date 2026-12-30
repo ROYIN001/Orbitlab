@@ -65,8 +65,8 @@ export class BurnSequencer {
   rigidCoastIntervened = false;
   rigidApexCorrections = 0;
   finalCorrections = 0;
-  /** the burn in flight began with the perigee short of its target, and ends when it is there (`checkBurn`) */
-  private raisesPerigee = false;
+  /** the burn in flight raises the perigee of an ellipse whose plane was right when it began: it pushes along the path (`perigeeRaise`) */
+  private alongPath = false;
   /** How many times `apexOf` has asked the field for a raise burn's apex in this flight. */
   apexAsks = 0;
   /** `apexOf` asks the field at every call, as before K2's Q (`Simulation`'s option `apexEveryStep`). */
@@ -490,8 +490,9 @@ export class BurnSequencer {
     }
     const e = stage.spec.engine;
     const thrust = e.count * e.thrustVac * stage.engineFraction;
-    // By the stage that flies it: the one below may still be on, let go in a moment, and a burn of minutes on Electron's kick stage
-    // was timed as the seconds the second stage would take on what is left in its tanks, and began at the apsis, not half of itself before. (Six-DOF plans it again once that stage is off.)
+    // By the stage that flies it: the one below may still be on, let go in a moment, and a burn of minutes on Electron's kick stage was
+    // timed as the seconds the second stage would take on what is left in its tanks, and began at the apsis, not half of itself before.
+    // (Six-DOF plans it again once that stage is off.)
     const tBurn = thrust > 0 ? this.sim.vehicle.burnTimeFor(dv, true, stage) : 1e9;
     const maxDur = this.maxBurnDurationFor(burn, el);
     burn.maxDuration = maxDur;
@@ -641,8 +642,7 @@ export class BurnSequencer {
     this.burnIgnited = false;
     this.rigidTransfer = null;
     s.burnPlaneNormal = null;
-    const toPerigee = burn.kind === 'shapeAtApoapsis' ? burn.targetPeriapsis : undefined;
-    this.raisesPerigee = toPerigee !== undefined && elementsFromState(s.r, s.v).periapsisAlt < toPerigee - apsisTolerance(toPerigee);
+    this.alongPath = this.onlyRaisesPerigee(burn, elementsFromState(s.r, s.v));
     if (burn.kind === 'shapeAtApoapsis' && burn.targetInclination !== undefined) {
       const turn = this.nodeKeepingPlane(burn, s);
       if (turn) {
@@ -754,11 +754,6 @@ export class BurnSequencer {
       // step having done nothing. `scheduleNextBurn`'s deadband is as low as
       // 0.05 m/s at a geostationary apogee, so this is too.
       if (dv - tailDv < 0.05) complete = true;
-      // On an ellipse the perigee is what the burn is for. The velocity to be gained asks for a level path as well, and a weak engine that
-      // has drifted past the apoapsis by then burned on for that until it was dry: Electron's kick stage to 500 x 2000 km had its perigee
-      // at 500 km with 5.8 of its 20 kg left. A circle keeps the rule above, which leaves it rounder; so does a burn with the plane still to turn.
-      else if (this.raisesPerigee && b.targetPeriapsis! < el.apoapsisAlt - 50e3 && el.periapsisAlt >= b.targetPeriapsis!
-        && Math.abs(el.i - (b.targetInclination ?? el.i)) < 0.5 * INCLINATION_TOLERANCE) complete = true;
       // Passed the minimum. Six-DOF compares with the least Δv-to-go since the
       // engine lit, not with the step before: its 0.01 s steps add ~0.02 m/s
       // each once past the minimum, under the 2 % rise the test asks of one
@@ -1002,7 +997,9 @@ export class BurnSequencer {
       s.burnDvRemaining = this.rigidTransfer
         ? Math.max(0, this.rigidTransfer.requiredDv - this.rigidTransfer.deliveredDv) : Math.max(0.05, b.dvEstimate);
     } else {
-      dirCmd = dvMag > 0.01 ? scale(dvVec, 1 / dvMag) : s.dir;
+      const raise = this.alongPath ? this.perigeeRaise(b, s, s.elements, vDes) : null;
+      dirCmd = raise ? raise.dir : dvMag > 0.01 ? scale(dvVec, 1 / dvMag) : s.dir;
+      if (raise) s.burnDvRemaining = raise.dv;
     }
     // Light the engine only once the stack is pointing where the burn wants
     // to push. The pre-orient above covers a burn that was scheduled minutes
@@ -1041,6 +1038,25 @@ export class BurnSequencer {
     return { dir: dirCmd, throttle: throttleCmd };
   }
 
+  /** Whether a burn from orbit `el` has an ellipse's perigee to raise and nothing else: the plane is right, and the stage is in orbit already. */
+  private onlyRaisesPerigee(b: BurnPlan, el: OrbitalElements): boolean {
+    const pe = b.kind === 'shapeAtApoapsis' ? b.targetPeriapsis : undefined;
+    return pe !== undefined && pe < el.apoapsisAlt - 50e3 && el.periapsisAlt > 120e3 && el.periapsisAlt < pe - apsisTolerance(pe)
+      && Math.abs(el.i - (b.targetInclination ?? el.i)) < 0.5 * INCLINATION_TOLERANCE;
+  }
+
+  /**
+   * What such a burn has left to gain, and the way to push: along the path, the speed this orbit lacks here of the one with its perigee raised,
+   * and across it whatever the plane asks. The whole velocity to be gained (`desiredVelocity`) holds the radial speed as well that a stage has
+   * minutes away from the apoapsis, and Electron's kick stage spent two or three times the propellant of the raise on cancelling that. A circle
+   * keeps the whole of it, which leaves it rounder; so does a burn with the plane still to turn.
+   */
+  private perigeeRaise(b: BurnPlan, at: { r: Vec3; v: Vec3 }, el: OrbitalElements, vDes: Vec3): { dir: Vec3; dv: number } {
+    const speed = norm(at.v), normal = normalize(cross(at.r, at.v));
+    const dv = Math.max(0, visViva(norm(at.r), R_EARTH + (el.apoapsisAlt + b.targetPeriapsis!) / 2) - speed);
+    return { dv, dir: normalize(addScaled(scale(at.v, Math.max(1, dv) / speed), normal, dot(vDes, normal))) };
+  }
+
   /** The direction a burn lights in at its own ignition point `at`; `fallback` when nothing says. */
   burnAttitude(burn: BurnPlan, at: { r: Vec3; v: Vec3 }, fallback: Vec3): Vec3 {
     if (this.rigidAim?.burn === burn) return this.rigidAim.direction;
@@ -1050,7 +1066,9 @@ export class BurnSequencer {
     // whose apoapsis is away from the node, it lit minutes late and spent on that second turn the gas its last burns needed. The point
     // mass, which turns for nothing, keeps the attitude its recorded flights were flown with.
     const plane = this.sim.rigidRuntime ? this.nodeKeepingPlane(burn, at) ?? undefined : undefined;
-    const dv = sub(desiredVelocity(at.r, at.v, burn.kind, burn.targetApoapsis, burn.targetPeriapsis, burn.targetInclination, plane), at.v);
+    const vDes = desiredVelocity(at.r, at.v, burn.kind, burn.targetApoapsis, burn.targetPeriapsis, burn.targetInclination, plane), dv = sub(vDes, at.v);
+    const el = elementsFromState(at.r, at.v);
+    if (this.onlyRaisesPerigee(burn, el)) return this.perigeeRaise(burn, at, el, vDes).dir;
     return norm(dv) > 0.01 ? normalize(dv) : fallback;
   }
 

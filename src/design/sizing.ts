@@ -20,8 +20,8 @@
  *    fairing: the design Δv drops it at the first staging, as `idealDeltaV`
  *    and the planner do, but the flight carries it to its jettison altitude
  *    (115 km), well into a small launcher's second burn. The 800 kg shroud
- *    chosen for 1.8 m costs about 70 m/s: with no fairing the same request
- *    reaches orbit at +150 m/s.
+ *    chosen for 1.8 m costs about 80 m/s: with no fairing the same request
+ *    reaches orbit at +140 m/s.
  * 2. THE SPLIT of that Δv among the stages is the optimal one
  *    (`optimalStaging`, src/design/optimal-staging.ts), for the payload. It
  *    ignores the fairing, which only the first stage carries: the split is

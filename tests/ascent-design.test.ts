@@ -640,7 +640,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
     }
   }, 600_000); // up to 236 s on a slow CI runner
 
-  it('times a kick stage\'s first burn by the kick stage, and ends it when the perigee is there', () => {
+  it('times a kick stage\'s first burn by the kick stage, and spends it on the perigee', () => {
     const flown = (perigee: number, apogee: number, inclination: number, payload: number) => {
       const { config, best } = designAscent(mission('electron', 'mahia', { perigee, apogee, inclination }, payload, { satelliteId: 'cubesats' }));
       const sim = new Simulation(config!, { headless: true, equations: false });
@@ -649,15 +649,16 @@ describe('S20-LV: an ascent designed for its mission', () => {
       return { best, all, left: sim.vehicle.stages[2].propellant };
     };
     // the second stage, spent but still on when the burn is planned, has 5 % of its load left: six minutes were timed as 5 s, begun at the apoapsis, and the orbit took two burns more and two and a quarter hours
-    const circle = flown(1000e3, 1000e3, 45, 150), [planned] = circle.all('evt.burnScheduled'), [start] = circle.all('evt.burnStart'), [end] = circle.all('evt.burnComplete');
-    expect(Number(planned.params!.dur)).toBeGreaterThan(300);
-    expect(Math.abs(Number(planned.params!.dur) - (end.t - start.t))).toBeLessThan(5);
-    expect(circle.all('evt.burnStart')).toHaveLength(1);
-    expect(circle.all('evt.targetOrbit')).toHaveLength(1);
-    // on an ellipse the burn went on for a level path, with the perigee at 500 km after 14 of its 20 kg, until the stage was dry
-    const ellipse = flown(500e3, 2000e3, 42, 160);
-    expect(ellipse.all('evt.targetOrbit')).toHaveLength(1);
-    expect(ellipse.left).toBeGreaterThan(4);
+    const circle = flown(1000e3, 1000e3, 45, 150), ellipse = flown(500e3, 2000e3, 42, 160);
+    for (const flight of [circle, ellipse]) {
+      const [planned] = flight.all('evt.burnScheduled'), [start] = flight.all('evt.burnStart'), [end] = flight.all('evt.burnComplete');
+      expect(Math.abs(Number(planned.params!.dur) - (end.t - start.t))).toBeLessThan(5);
+      expect(flight.all('evt.burnStart')).toHaveLength(1);
+      expect(flight.all('evt.targetOrbit')).toHaveLength(1);
+    }
+    expect(Number(circle.all('evt.burnScheduled')[0].params!.dur)).toBeGreaterThan(300);
+    // on an ellipse the burn cancelled the radial speed as well and went on for a level path: a raise of 152 s took 372 s and left 5.8 of the 20 kg, or ran dry
+    expect(ellipse.left).toBeGreaterThan(12);
     expect(ellipse.best).toMatchObject({ onTarget: true, lowAltitude: LOW_INSERTION.electron.altitudes[0] });
   }, 120_000);
 
