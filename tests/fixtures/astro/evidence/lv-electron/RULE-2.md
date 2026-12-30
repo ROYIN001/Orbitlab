@@ -60,3 +60,24 @@ Royin, 29 Dec 2026 08:40Z: take what is mended, go on mending what is not. Elect
 | score2.py | eee98830e85678af262a71e8566ef70be0c0bbdee7cc257c181409cf182685cc |
 
 27. After this nothing changes. The file is opened once, with `score2.py held-out-2.json exam.pm.json exam.6d.0.json,…,exam.6d.3.json base.exam.json missions-2.json`.
+
+## The opening, 30 Dec 2026 (what happened, in order)
+28. 15:57Z. The scorer of point 17 stopped at "F22: an unknown clock field", before it printed a figure. Ten of the sealed files have a field `picture_lag_s`: how far the film lags behind the overlay (the flame of the second stage seen in the picture, against the break in the speed), written by the readers for the record. It says nothing of the times of the rows, which are the overlay's own clock, and is not added to them. Looked at to find this: the names of the fields of the twenty files, and the values of their clock fields. No row, no event.
+    By point 17 only the function that reads files is changed: `picture_lag_s` is a name it knows, and nothing is done with it. The changed scorer is `score2.py`, sha256 d749011e93c05fe2b0835b9cb0e979df05efd0b8c0e7d697d9c441822e0f2e06; the first is kept as `score2-first.py`, eee98830…85cc.
+29. 15:58Z. **The result**, over the 19 graded flights:
+
+| | bound | the app before | the frozen method | in six-DOF |
+| --- | --- | ---: | ---: | ---: |
+| E1, height, the mean | 10 % | 35.145 % | 6.697 %, holds | 6.689 %, holds |
+| E2, speed, the mean | 10 % | 71.150 % | 4.516 %, holds | 4.515 %, holds |
+| E3, nearer than before, height and speed | 14 of 19 | | 19 and 19, holds | 19 and 19 |
+| E4, no flight more than 5 points farther in height | 5 | | the least gain is 9.33 points (F31), holds | 9.39 |
+| E5, in its orbit | 19 of 19 | | 19, holds | 19, holds |
+| E6, both cut-offs within 10 % of the flight's own time | 38 of 38 | | **37: fails** (F22's second, 539.2 s for 613.7, 12.1 % early) | 37 (12.2 %) |
+| E7, class B only with every row within 5 % | | | no: 39.5 % on F18's worst row, class C | |
+
+    **The exam misses one bound, E6.** By point 9 it is reported as it is. The method was not changed after the opening.
+30. Without the repeated missions of point 21 (F22, F53, F66, F74, F79 and F100 left out, 13 flights) the means are 6.00 % in height and 4.34 % in speed.
+31. A second scorer, written from the rule without the first one's code, gives the same means and the same score on every flight.
+32. The whole of the thesis named above ("Not opened") was too large to fetch, so its tables are still unread, as is the trajectory of F19.
+33. This set of twenty is spent. The ten of the reserve (F16, F17, F45, F49, F50, F52, F64, F65, F87 and F99) have not been read.

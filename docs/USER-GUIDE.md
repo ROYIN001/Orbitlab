@@ -811,14 +811,14 @@ on the drawing.
   the real vehicle** sets the rocket's own split beside the best one. Saturn V's first stage takes
   3.88 km/s where the loss-free best gives it 1.75. The method counts no losses and treats each
   stage's structure as fixed; real gravity losses depend on how the Δv is split, which is one
-  reason to give a high-thrust first stage more. Falcon 9, Long March 2D, Electron and Starship
+  reason to give a high-thrust first stage more. Falcon 9, Long March 2D and Starship
   give their first stage less than the optimum.
 - **Sizing.** Give a payload, an orbit, a launch site, a fairing (or **Narrowest that fits**) and
   any **Extra Δv**; for each stage choose an engine, a structural ratio, a diameter and a
   thrust-to-weight. You get the design Δv and where it comes from, each stage (engines, T/W, mass,
   length), a drawing to scale, the figures, the warnings, and everything that is an estimate or a
   default. The design Δv is the planner's allowance, and real rockets may need more: the 1 t
-  launcher the page starts on runs out of propellant short of orbit and needs about +200 m/s,
+  launcher the page starts on runs out of propellant short of orbit and needs about +220 m/s,
   half of it because of the 800 kg fairing "the narrowest that fits" gives it. **Check readiness**
   reviews the launcher for its mission. **Open in the builder** loads it into Explore's parts
   builder, where you can change, save and fly it; there its lengths and fairing are no longer

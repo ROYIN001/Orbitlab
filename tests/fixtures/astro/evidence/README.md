@@ -96,7 +96,7 @@ file with vitest, delete the copy.
 A held-out set is useful only while the writers of a module have not seen it. For a new
 module the orchestrating session writes a new one and commits it after the package merges.
 
-`lv-electron/` (2026-12-28, docs/VALIDATION.md §3, "Electron against its webcasts"): the speed and height read off Rocket Lab's webcasts of Electron flights, the rule and the bounds written before the closed half was opened, and its scorer.
+`lv-electron/` (2026-12-28, docs/VALIDATION.md §3, "Electron against its webcasts"): the speed and height read off Rocket Lab's webcasts of Electron flights, the rule and the bounds written before the closed half was opened, and its scorer. The same for a second set (2026-12-29 and 30): on 19 flights the mended ascent met the bounds on height and speed and missed the one on cut-off times by one of 38.
 
 `af-c1/` (2026-12-02, the audit follow-up, plan S20-audit-followup §3.1): `c1_precheck.test.ts.txt` measures the lifetime of a 400 km orbit at four inclinations by the Cowell method, by the mean method as it is, from numerically averaged elements, and with J2's short-period radius in the drag and a midpoint step; `c1_precheck.out.txt` is its output on main at `4f8c52f7`, with a third case of e = 0.02; `field_probe.out.txt` records that orbit's Cowell lifetime with the field cut at degree 2, 3, 4 and 20 (J3 carries about nine tenths of what the field beyond J2 does to it). The script's header says how to run it.
 

@@ -19,6 +19,7 @@
 - **Falcon 9 สอบรอบที่สี่ (24 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 8.8 % ความเร็ว 4.1 % (แบบเดิม 16.9 และ 11.6 %) ถึงวงโคจร 17 จาก 21 เที่ยว แบบเดิมไม่ถึงเลย หลักฐานนี้ครอบคลุมเฉพาะงานบรรทุกหนักไปวงโคจรต่ำ คุณตัดสินให้ "เปิดใช้เลย" (ส่วนที่ 14)
 - **Falcon 9 สอบรอบที่ห้า (28 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink อีก 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 2.0 % ความเร็ว 2.0 % (แบบเดิม 3.4 และ 3.9 %) เมื่อหักเวลาที่ตัวเลขบนจอถ่ายทอดสดช้ากว่าจริงออกแล้ว ซึ่งการสอบรอบก่อน ๆ ไม่ได้หัก หลังสอบมีการแก้เพิ่มอีกสองจุด หัวจรวดจึงไม่พลิกหลังดับเครื่องท่อนแรก และไม่เสียเที่ยวใดใน 12 เที่ยวที่จำลองแบบสุ่ม แต่สองจุดนี้ไม่ได้ผ่านการสอบ คุณตัดสินให้รับ (29 ธ.ค. ส่วนที่ 18 และ 19)
 - **Electron ยังแก้ต่อ (29 ธ.ค.):** เทียบกับเที่ยวบินของตัวเองแล้ว ช่วงไต่บนเว็บเร็วเกินไปมาก ฉบับที่แก้แล้ว ([#377](https://github.com/ROYIN001/Orbitlab/pull/377)) ความเร็วยังเกินเกณฑ์ 10 % เล็กน้อย คุณตัดสินว่างานที่ยังมีปัญหาให้แก้ต่อ จึงยังไม่ขึ้นเว็บ ([ผลตรวจเฟส 4](../reports/S20-gate-phase-4.md) ส่วนที่ 3)
+- **Electron แก้แล้วและสอบรอบที่สอง (30 ธ.ค.):** กับเที่ยวบินจริง 19 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 6.7 % ความเร็ว 4.5 % (แบบบนเว็บตอนนั้น 35.1 และ 71.2 %) ผ่านเกณฑ์ 10 % ทั้งคู่ และถึงวงโคจรครบด้วยท่อนสองเอง หน้า Build คำนวณได้ 306 กก. ใกล้ 300 กก. ที่ประกาศ **ไม่ผ่านหนึ่งเกณฑ์** คือเวลาดับเครื่อง ตรง 37 จาก 38 จุด ท่อนสองของ F22 เผาจนถึงวินาทีที่ 614 แต่แอปดับที่ 539 เร็วไป 12 % (เกณฑ์ 10 %) จึงยังเป็นชั้น C การรวมขึ้นเว็บรอคำตัดสินของคุณ (ส่วนที่ 20)
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
 The English text below says everything this summary says.
@@ -228,7 +229,7 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 - **The solids' taper.** 1.2 is the fleet's default and not a figure of these motors. It stands on development flights of two vehicles; the three closed PSLV and one closed Vega-C judge it.
 - **One burn or two on Falcon 9** has no published rule (§3, CSG-2).
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.
-- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17. And on 2026-12-28 of twenty Electron flights, on Rocket Lab's webcasts, in [PR #377](https://github.com/ROYIN001/Orbitlab/pull/377): on the eight kept closed its climb is 8.4 % off in height and 10.9 % in speed, against bounds of 10 % set beforehand, so it is held back and not merged.)
+- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17. And on 2026-12-28 of twenty Electron flights, on Rocket Lab's webcasts, in [PR #377](https://github.com/ROYIN001/Orbitlab/pull/377): on the eight kept closed its climb is 8.4 % off in height and 10.9 % in speed, against bounds of 10 % set beforehand, so it is held back and not merged. Mended since, and tried on 19 more on 2026-12-30: §20.)
 - A light payload will be less well predicted than a heavy one: planners spend the spare capacity in ways this method cannot know.
 
 ## 9. The closed flights, opened once (24 December 2026)
@@ -678,3 +679,29 @@ Against the real flights nothing moves: the 21 flights of the fifth exam stay at
 A pitch-over set by hand, by the auto-tuner or through WebMCP drops the stored turn (`designSetByHand`, `autotune`), or it would do nothing after the first 20 s. A mission saved with a design before this flies as it was saved.
 
 **The owner's answer.** On 29 December the owner took this climb, with the sources of #375 and Soyuz-2.1b's plans, for one heavy and fleet run and one merge: "รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ" ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-29"). Electron's climb (#377) goes on being mended.
+
+## 20. Electron on its own webcasts, and its second exam (28 to 30 December 2026)
+
+Electron flew nine engines at full thrust from the pad and a second stage at full thrust, as its guide's figures allow and no flight of it does. Rocket Lab's webcasts show speed, height and a clock. Two sets were read, each with a rule written first ([VALIDATION](../../VALIDATION.md) §3, "Electron against its webcasts"; the rules, readings and scorers are in `tests/fixtures/astro/evidence/lv-electron/`).
+
+**The first exam (28 December), missed.** Eight closed flights, method frozen at f365254: 8.4 % in height and 10.9 % in speed, for bounds of 10 % each. Build also found 446 kg to low orbit where 300 are published, and near its limit the kick stage had to end the climb. The owner's answer of 29 December ("รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ") sent these three points back.
+
+**The causes.** The 311 s that the guide prints for Rutherford are its value in vacuum, and the app had taken them for the pad. The empty masses were estimates without a check. Both now come from the ideal speed that each stage gains on its flights. VALIDATION §3 has the arithmetic, and says which part of it is an estimate.
+
+**What a design takes from the flights** (`src/data/insertion-practice.ts`):
+
+| | from | value |
+| --- | --- | --- |
+| the first stage's throttle, `BOOST_THROTTLE` | speeds of 30 flights | 58 to 80 % of the nine engines' thrust, a table for 100 kg and one for 150 |
+| the load left at its cut-off, `CORE_LEFT` | the ideal speed gained | 5 %; 4 to 0 % where the payload needs it |
+| the path, `BOOST_PATH` | heights | at T+140 s 60 km with 100 kg and less, 62 km with 150 kg and more |
+| the end of the second stage's burn, `LOW_INSERTION` | heights at the cut-off | 190 km |
+| the second stage's thrust (`engineEvents`) | speeds and the panel of propellant left | 17.9 kN, then 15.1 kN once the batteries are gone |
+
+The path and the end of the burn were the last to be set, on 30 December. Until then every payload passed 60 km and the second burn ended at 200 km. The repository's own test of the nose (7° at most around a staging, `tests/nose-swing.ts`) then failed on the launch in Watch, 150 kg to a Sun-synchronous orbit: it fell and rose again by 9.3° in six-DOF. The open flights with 150 kg and more
+climb 1 to 2 km higher than that at T+140 s and 4 to 10 km at T+200 s, and 9 of the 10 flights to a Sun-synchronous orbit end 6 to 12 km lower. With both read from them the nose moves by 5.0° there, and the heights of those five flights are off by 2.2 % where they were off by 3.2.
+
+**The second exam (30 December).** Method frozen at c881b6cc, 20 flights nobody who shaped it had seen the figures of, 19 graded, opened once. Height 6.7 % and speed 4.5 % in the mean (35.1 and 71.2 for the app before), for bounds of 10 % each; six-DOF gives the same. All 19 are nearer than before in both, and all are in their orbits on the second stage alone.
+**One bound fails:** both cut-offs of every flight within 10 % of its own time. 37 of 38 are; F22's second stage burnt until T+613.7 s, where F23's, with the same mass to the same orbit, stopped at 522.5 and the model stops at 539.2. No bound was moved, and the profile stays class C.
+
+**What stays open.** The three points of 29 December are answered: the speed is off by 4.5 % on flights not used before, Build finds 306 kg for the published 300, and the second stage ends the climb alone on all 50 flights compared. What is left is in VALIDATION §3: the height at which the second stage's burn ends (190 km in the model, 263 to 334 on seven of the 30 flights read last), its thrust, which differs from flight to flight, and one kind of ellipse. A rule for the first needs new flights; ten are in reserve, unread.

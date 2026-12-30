@@ -828,7 +828,6 @@ end at a gate; PROGRESS's register holds each package's state.
   ([VALIDATION.md](VALIDATION.md)). No disagreement pointed at the equations. As a result,
   Falcon 9's first stage flies its published masses; its six-DOF pitch programme, fitted to the flights in
   September, was retired on 2026-12-24 ([VALIDATION.md](VALIDATION.md) §2). Among what is left and recorded:
-  - Electron's second stage burns ~25 % short.
   - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
     published.
   - PSLV-XL's first stage is 29 % slow at separation, because of its ascent profile, not its

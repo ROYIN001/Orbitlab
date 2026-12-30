@@ -1718,7 +1718,8 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
   `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
-  vehicles without such a path. Falcon 9 has two, a steeper one when the booster flies back to the
+  vehicles without such a path. Electron climbs higher with more on board, as its flights do: 60 km at T+140 s with 100 kg and less, 62 km
+  with 150 kg and more. Falcon 9 has two paths, a steeper one when the booster flies back to the
   launch site; its design also carries the throttle read from its webcasts, with a bucket that comes later
   the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
@@ -1730,13 +1731,14 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   and in dispersed air Falcon 9 staged low and turned over, and Electron broke up or ran dry ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
   at the turn's first speed at the latest: into a head wind the velocity over the ground may not turn by its angle for a minute and more. Another pitch-over, set by hand, by the tuner or through WebMCP, drops the stored turn.
   Such an ascent (`STORED_TURN`) is searched in still air, whatever wind the mission has: it is a programme. It is then flown in that wind, and searched in it only where it misses the orbit.
+  In the point mass the stored turn is also flown to the mission's end, and not kept where the mission misses its target on it.
   The throttle is a share of the whole stage's thrust: with an engine out the others make it up, as far as full thrust.
 - **What the first stage leaves.** Electron's design carries the throttle read from its own webcasts, 58 to 80 % of full thrust from the pad on, one table for
   100 kg and one for 150, and cuts the first stage off with 5 % of its load left, as the speed it gains on them asks (`CORE_LEFT`). Where the mission does not end on its
   target so, has less than 100 m/s to spare after the burns it owes (three standard deviations of what drawn flights have), or needs the kick stage's engine to end the
   climb, the search is made again with 4, 3, 2, 1 and 0 %, and the one with the most to spare is kept where none has that much. The kick stage ended the climb on none of the
-  flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes into a circle of 400 or 300 km first, and into the
-  whole of an ellipse that reaches above 2000 km.
+  flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes to 400 km first, or to 300 where that leaves too little in
+  it, on an ellipse that touches the target's height, and into the whole of one that reaches above 2000 km.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 
@@ -1758,7 +1760,8 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   vehicle's limit: the plan does not know the coast and would climb steeper to do without it.
 - **Insertion** at the target's own perigee, or at the low orbit of an operator that burns twice
   (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
-  ends more than 60 km off is dropped. Straight to a circle the engine stops when the middle of the next
+  ends more than 60 km off is dropped. The low orbit is the plan's 200 km (§6), or the height the operator's flights show (`LOW_INSERTION`): 190 km on Electron
+  (for every target above 200 km, an ellipse too, whose perigee its kick stage raises), 160 on Falcon 9, 276 or 231 on Vega-C. Straight to a circle the engine stops when the middle of the next
   revolution's lowest and highest points, on which the mission is judged, is at the target: a perfect 250 km
   circle on the conic of the instant is 238 × 250 km in the field where H-IIA ends its burn. PSLV-XL's fourth
   stage tries coasts of 3, 60 and 110 s.
@@ -1804,6 +1807,9 @@ The heavier stages brought a fault of the plan to light. The Zefiro 9 now ends m
 What is left is PEG's: with 1.375 to 1.425 t to 600, 650 or 700 km Sun-synchronous it finds its first solution in the last minute of the AVUM+'s burn, and on five such flights the nose rises by 8 to 19° and sinks again before the cut-off (VALIDATION.md §10).
 On PSLV-XL PEG is steering as the third stage burns out, and the nose swings there by 0 to 6.3°, with the payload and with where its 4 s cycle falls.
 
+On Electron the nose goes back to the airflow before the first cut-off, and the second stage then lifts it as far as its own climb asks. With 150 kg to a Sun-synchronous orbit that was 10.6° on the flights' throttle while every payload
+passed 60 km at T+140 s and the second stage's burn ended at 200 km. The heavy flights pass 62 km and end at 190, and on that path it is 6.2° there (5.0° in six-DOF) and 1.3 to 5.9° on 30 other missions with 11 to 285 kg.
+
 **How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
 off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
 set beforehand was 10 % for each, so the height **fails** it over all four vehicles. The ten Falcon 9
@@ -1815,9 +1821,10 @@ bound; that speaks for heavy payloads to low circles only (S20-LV §13 and §14)
 design as it was frozen on 28 December at 2.0 and 2.0 %, with the broadcast's speed read 3 s late and its height 5.4 s late (7.2 and 3.0 % on its clock as it stands; S20-LV §18). The
 22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
 after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
-the method; Electron was compared with none until 28 December 2026, and is designed because its own guidance fell short of
-orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcasts it is 32 to 44 % off in height and
-70 to 83 % in speed; the mending ([PR #377](https://github.com/ROYIN001/Orbitlab/pull/377)) is not merged. The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
+the method. Electron has been designed since 24 December 2026, because its own guidance fell short of orbit near its rated load
+until the ascent plan (§5.1), and was compared with no flight before the 28th. Then its webcasts showed it 32 to 44 % off in height and 70 to
+83 % in speed. On the thrust, the masses and the path read from 30 of them it met 19 more, kept closed until it was frozen, at 6.7 and 4.5 % (35.1 and 71.2 % before). One of
+their 38 cut-offs missed its bound of 10 % ([VALIDATION.md](VALIDATION.md) §3). The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11 and §20).
 
 ## 6. Mission sequencing
 
@@ -2061,7 +2068,7 @@ each one inside the window in brackets.
 
 **The "window" column is a regression band, not a fidelity claim.** It is drawn around the
 *measured* value (±8 or ±10 s by convention, or the published band where that is wider), so any
-change to the model shows up as a test failure. **Five milestones in this section, and six of
+change to the model shows up as a test failure. **Three milestones in this section, and six of
 Vega-C's with one cause, fall outside their published callout**, and they are pinned by a test (`disagreements with the published
 callout`) that fails if the set changes. A green table is evidence of self-consistency; the
 `published` column is where fidelity is judged.
@@ -2070,7 +2077,7 @@ That test reported **two** until this wave, and the difference is how it was com
 than anything about the model: it compared the published callout with the ±8–10 s *regression*
 band instead of with the measured value, and a band drawn around the measurement absorbs up to
 10 s of real disagreement. Two rows whose own notes in this document said they were outside the
-published window — Electron's max Q and its MECO — were counted as agreeing. The comparison is
+published window — Electron's max Q and its MECO, then — were counted as agreeing. The comparison is
 now measured-value against published window, with a stated ±2 % (minimum ±5 s) allowance on a
 point callout such as "~157 s", because a single rounded press-kit number is not a window. That
 gave nine; two have since closed — Soyuz-2.1a's and Long March 3B/E's fairing jettison, both
@@ -2078,13 +2085,11 @@ still on the heating placard at the time — by flying their operators' publishe
 instead (§4), the same fix already given to Ariane 64, Long March 2D and H-IIA 202; and
 on 2026-10-01 Soyuz-2.1a's core cut-off, now commanded at its flown time with its published load
 (VALIDATION.md §3); and on 2026-12-23 Ariane 64's core cut-off, T+457 s on the core's published
-154 t (S20-LV). The five left, beside Vega-C's (its table below):
+154 t (S20-LV); and on 2026-12-30 Electron's two, on the throttle its webcasts show. The three left, beside Vega-C's (its table below):
 
 | mission | milestone | model | published |
 | --- | --- | --- | --- |
 | Falcon 9 | max Q | 55.4 s | 65–80 s |
-| Electron | max Q | 47.5 s | 60–70 s |
-| Electron | MECO | 131.0 s | 145–155 s |
 | H3-22 | SRB-3 burnout | 104.1 s | 105–115 s |
 | PSLV-XL | PS3 cut-off | 384.7 s | 400–600 s |
 
@@ -2180,13 +2185,13 @@ used to leave 19 s late (T+176 s, when the published time was taken as ~157 s).
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| max Q | 60–70 s | 47.5 s | 39–55 |
-| MECO | 145–155 s | 131.0 s | 122–138 |
+| max Q | 60–70 s | 67.8 s | 60–76 |
+| MECO | 145–155 s | 154.8 s | 147–163 |
 | fairing jettison | ~184 s | 184.0 s | 176–192 |
 
-Electron runs about 14 % early at MECO: nine Rutherfords at the 24.9 kN of the maker's guide
-burn the first stage's 9.7 t in ~132 s, while the published ~152 s implies in-flight throttling
-that no source quantifies. The fairing is flown on the guide's T+184 s, so that row agrees by
+Both rows were early until 2026-12-30 (T+47.5 and 131.0 s): nine Rutherfords at the 24.9 kN of the maker's guide
+burnt the first stage out in ~132 s, while the published ~152 s asks for in-flight throttling. Rocket Lab's webcasts show it, 58 to 80 % of that
+thrust, and the vehicle's own guidance flies it now as the searched ascent does ([VALIDATION.md](VALIDATION.md) §3). The fairing is flown on the guide's T+184 s, so that row agrees by
 construction.
 
 The two reference missions flown to a sun-synchronous orbit (Electron from Mahia, PSLV-XL from
@@ -2390,7 +2395,7 @@ rating). Bisection assumes the passing region is contiguous in payload mass, whi
 | Long March 5 | > 28.8 t / 25 t | > 28.8 t / 25 t | — | > 16.1 t / 14 t |
 | H3-22 | > 11.5 t / 10.0 t | > 11.5 t / 10.0 t | > 4.6 t / 4.0 t | > 4.6 t / 4.0 t |
 | PSLV-XL | 3.8 t / 3.8 t | 3.5 t / 3.8 t | — | 0.9 t / 1.4 t |
-| Electron | > 0.34 t / 0.30 t | 0.33 t / 0.30 t | > 0.23 t / 0.20 t | — |
+| Electron (2026-12-30) | 0.29 t / 0.30 t | 0.29 t / 0.30 t | 0.22 t / 0.20 t | — |
 | Starship | > 115 t / 100 t | — | — | > 31 t / 27 t |
 | Saturn V | 127 t / 118 t | 122 t / 118 t | — | — |
 
@@ -3655,9 +3660,8 @@ The first two differ by about 21.4 km × sin²(latitude).
     operator's rule (§4). The placard is evaluated on the nominal atmosphere, where operators evaluate it on
     3-sigma dispersions, so it drops Atlas V's and Falcon Heavy's fairings early.
   - The physics has been compared with flight data for thirteen vehicles: Falcon 9 (webcast
-    telemetry of five flights) and twelve others against published timelines
+    telemetry of five flights), Electron (webcasts of 50) and eleven others against published timelines
     ([VALIDATION.md](VALIDATION.md)). Among the disagreements it records:
-    - Electron's second stage burns ~25 % short, and there is no stage mass to correct it with.
     - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
       published.
     - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue

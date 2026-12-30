@@ -35,7 +35,7 @@ def reading(n,d):
     shift,lag=d.get('still_shift_s'),d.get('still_lag_s')
     if shift is not None and lag is not None: raise Stop(f'{n}: both still_shift_s and still_lag_s')
     if d.get('offsets'): raise Stop(f'{n}: `offsets` of the first set, which this scorer does not read')
-    if [k for k in d if ('shift' in k or 'lag' in k) and k not in('still_shift_s','still_lag_s')]: raise Stop(f'{n}: an unknown clock field')
+    if [k for k in d if ('shift' in k or 'lag' in k) and k not in('still_shift_s','still_lag_s','picture_lag_s')]: raise Stop(f'{n}: an unknown clock field')
     how='added' if shift is not None else 'in the times already' if lag is not None else 'NO FIELD'
     s=float(shift or 0)
     if not 0<=s<1: raise Stop(f'{n}: a shift outside 0 to 1 s')
