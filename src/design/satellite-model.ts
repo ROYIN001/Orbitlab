@@ -156,8 +156,8 @@ export interface SatelliteFigures {
     load: Fig; eclipseLoad: Fig; Xd: Fig; Xe: Fig;
     /** the day of the year that asks the most of the array: its Julian date, β, daylight and shadow, the Sun's flux and the part of it the mount gets */
     arrayJd: number; beta: Fig; daylight: Fig; eclipse: Fig; flux: Fig; sun: Fig;
-    /** on that day the mount hardly sees the Sun: it does not suit this orbit, and `areaNeeded` is only the least it would take */
-    unfit: boolean;
+    /** on some day of the year the mount hardly sees the Sun: it does not suit this orbit, and `areaNeeded` is only the least it would take. `darkestJd` is the day it sees it least */
+    unfit: boolean; darkestJd: number;
     /** what the array must give in sunlight at the end of life (the mean over that day's daylight) */
     required: Fig;
     /** a square metre on that day, new and at the end of life */
@@ -651,7 +651,7 @@ export function designFigures(design: SatelliteDesign, jd: number, opts: FigureO
     power: {
       load: f(dayLoad, 'W'), eclipseLoad: f(eclipseLoad, 'W'), Xd: f(Xd, 'fraction'), Xe: f(Xe, 'fraction'),
       arrayJd: day.jd, beta: f(day.beta, 'rad'), daylight: f(day.period - day.eclipse, 's'), eclipse: f(day.eclipse, 's'), flux: f(day.flux, 'W/m2'), sun: f(share, 'fraction'),
-      unfit: sized.unfit,
+      unfit: sized.unfit, darkestJd: sized.darkest.jd,
       required: f(sized.power, 'W'), pBol: f(sized.array.pBol * floored, 'W/m2'), pEol: f(sized.array.pEol * floored, 'W/m2'), lifeFactor: f(sized.array.lifeFactor, 'fraction'),
       areaNeeded: f(sized.array.area, 'm2'), area: f(pw.arrayArea, 'm2'), eolPower: f(sized.gives, 'W'), margin: margin === null ? null : f(margin, 'fraction'),
       batteryNeeded: f(sized.battery, 'J'), battery: f(battery, 'J'), depth: f(depth, 'fraction'), topFace: pw.mount === 'zenith',
@@ -721,7 +721,7 @@ export function satelliteChecks(design: SatelliteDesign, fig: SatelliteFigures):
   if (fig.orbit.perigee.value < 200e3) out.push({ key: 'build.sat.warn.lowPerigee', level: 'warn', values: { h: fig.orbit.perigee } });
   if (fig.orbit.noSso) out.push({ key: 'build.sat.warn.noSso', level: 'warn', values: { i: fl(design.orbit.inclination * DEG, 'rad') } });
   const pw = fig.power;
-  if (pw.unfit) out.push({ key: 'build.sat.warn.mount', level: 'fail', values: { date: jdDate(pw.arrayJd), sun: fl(MIN_SUN, 'fraction') } });
+  if (pw.unfit) out.push({ key: 'build.sat.warn.mount', level: 'fail', values: { date: jdDate(pw.darkestJd), sun: fl(MIN_SUN, 'fraction') } });
   else if (pw.margin !== null && pw.margin.value < -1e-9) {
     out.push({ key: 'build.sat.warn.power', level: 'fail', values: { have: pw.eolPower, need: pw.required, area: pw.areaNeeded } });
   }

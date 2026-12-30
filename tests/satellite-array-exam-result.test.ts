@@ -14,6 +14,9 @@ import { describe, expect, it } from 'vitest';
 import FIRST_SEEN from './fixtures/satellites/array-exam-seen.json';
 import FIRST from './fixtures/satellites/array-exam/settled.json';
 import FIRST_REPORT from './fixtures/satellites/array-exam/verdict.md?raw';
+import SECOND_SEEN from './fixtures/satellites/array-exam-2/seen.json';
+import SECOND from './fixtures/satellites/array-exam-2/settled.json';
+import SECOND_REPORT from './fixtures/satellites/array-exam-2/verdict.md?raw';
 import { examReport, gradeExam, type ArrayTable, type SeenList } from './satellite-array-exam.helper';
 
 /** A report from its verdict on: what stands above it names the files and their digests. */
@@ -30,5 +33,17 @@ describe('the solar array\'s rule on the satellites it was examined on', () => {
     expect([all.within20, triple.within20]).toEqual([11, 4]);
     expect([all.mean, all.rms, triple.mean, triple.rms].map((x) => (100 * x!).toFixed(1))).toEqual(['23.6', '54.3', '48.4', '71.7']);
     expect(fromVerdict(examReport(table, result, { title: '', heading: [], graded: true }))).toBe(fromVerdict(FIRST_REPORT));
+  }, 120_000);
+
+  it('gives the second\'s, on satellites whose cells are published: outside class C by the spread', () => {
+    const table = SECOND as unknown as ArrayTable, result = gradeExam(table, SECOND_SEEN, true);
+    const { bounds, arrayClass, all, triple } = result.verdict;
+    expect(arrayClass).toBe('outside C');
+    expect(Object.values(bounds).map((b) => [b.id, b.status, b.n])).toEqual([
+      ['B1', 'passed', 10], ['B2', 'failed', 10], ['B3', 'failed', 26], ['B4', 'not tested', 2], ['B5', 'not tested', 0],
+    ]);
+    expect([all.within20, triple.within20]).toEqual([14, 6]);
+    expect([all.mean, all.rms, triple.mean, triple.rms].map((x) => (100 * x!).toFixed(1))).toEqual(['-1.7', '28.8', '-2.3', '19.2']);
+    expect(fromVerdict(examReport(table, result, { title: '', heading: [], graded: true }))).toBe(fromVerdict(SECOND_REPORT));
   }, 120_000);
 });

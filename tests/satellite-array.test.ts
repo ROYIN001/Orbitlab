@@ -471,9 +471,11 @@ describe('the day the array is sized on (brief 3.4)', () => {
           const raw = sunRef(mount, day!, side);
           expect(off(a.k, Math.max(0.1, raw)), label).toBeLessThan(EXACT);
           if (mount === 'sunSide') expect(a.side, label).toBe(side);
-          // unfit when the day it is sized on is under the floor, not when no day of the year is
-          if (raw < 0.1) expect(a.unfit, label).toBeTruthy();
-          if (days.every((d) => sunRef(mount, d, side) >= 0.1)) expect(a.unfit, label).toBeFalsy();
+          // unfit when any day of the year is under the floor, also one that asks less of the array than another does
+          // (the shadow can ask for more than a k held at 0.1); the day it names is the one with the least of the Sun
+          const suns = days.map((d) => sunRef(mount, d, side)), least = Math.min(...suns);
+          expect(a.unfit, label).toBe(least < 0.1);
+          expect(Math.abs(sunRef(mount, a.darkest, side) - least), label).toBeLessThan(EXACT);
         }
       }
     }
@@ -572,6 +574,11 @@ describe('the day the array is sized on (brief 3.4)', () => {
       }
       expect(off(a.array.area, a.power / (a.day.flux * 0.28 * 0.607 * 0.1 * (1 - 0.0129) ** 7.25)), label).toBeLessThan(EXACT);
     }
+    // a day under the floor is found also when the array is sized on another: k = 0.05 all in sunlight asks for less than
+    // k = 0.11 with a third of the revolution in shadow, since the floor counts the first as 0.1
+    const [dark, shaded] = [0.05, 0.11].map((k, n) => ({ jd: 2461000.5 + n, beta: Math.acos(k), eclipse: n * 1800, period: 5400, flux: 1361 }));
+    const two = sizeArrayOverYear([shaded, dark], { ...HARDWARE, dayLoad: 500, eclipseLoad: 500, mount: 'oneAxis' });
+    expect([two.day.jd, two.unfit, two.darkest.jd]).toEqual([shaded.jd, true, dark.jd]);
     // the same orbits with a mount that suits them
     expect(sizeArrayOverYear(YEARS.get('the ISS')!, { ...HARDWARE, dayLoad: 500, eclipseLoad: 500, mount: 'tracking' }).unfit).toBeFalsy();
     expect(sizeArrayOverYear(YEARS.get('SMAP')!, { ...HARDWARE, dayLoad: 500, eclipseLoad: 500, mount: 'sunSide' }).unfit).toBeFalsy();

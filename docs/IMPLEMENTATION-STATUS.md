@@ -306,7 +306,10 @@ moves only with the physics' wind; the calm default leaves it where it was made.
   battery and radio. **The solar array's power is outside class C**: it was examined on 19 real
   satellites kept closed until the rule was written. The ten read as having triple-junction cells,
   the only cells the designer knows, came out 48.4 % too high on average, 4 of them within 20 %; all
-  19 came out 23.6 % too high, 11 of them within 20 % ([VALIDATION.md](VALIDATION.md) §9). @@SECOND@@
+  19 came out 23.6 % too high, 11 of them within 20 %. On a second closed set of 26, whose cells are
+  published, the mean is right and the spread is not: −1.7 %, 14 within 20 %, the largest 95 %; the
+  ten with triple-junction cells −2.3 %, 6 within 20 % where the bound was 8, the largest 34 %
+  ([VALIDATION.md](VALIDATION.md) §9). There is no third set.
   The drag area is a tumbling mean; whether a satellite fits its fairing is an estimate, a note that
   does not stop a launch.
 

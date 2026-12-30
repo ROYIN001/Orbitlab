@@ -1049,7 +1049,12 @@ returns.
   is NASA's 11.28 m dish, far larger than a school's, so their data rates come out generous.
 - **The drag area** is the satellite tumbling: a quarter of the body's surface, plus half the
   wings'. The same area is what sunlight pushes on.
-- **How far off the solar array may be.** @@GUIDE@@
+- **How far off the solar array may be.** The calculation was tried twice on real satellites it was not
+  made with. On the first 19, many with cells guessed from their age, it gave 24 % too much power on
+  average, and 11 came within 20 %. On the next 26, whose makers publish the cells, it gave 2 % too
+  little on average, and 14 came within 20 %; of the ten with triple-junction cells, the kind the
+  page assumes, six did, and the worst was 34 % off. So with known cells it is close on average and
+  a first sketch for any one satellite. The battery has not been tested this way.
 - **Sized for the worst case:** the torques (the gravity gradient at a 45° tilt, the magnetic field
   over the pole), and a low orbit's end of life (a controlled re-entry, the perigee lowered to 50 km).
 - **The loads in the shadow** are the bus's alone where the payload rests there, as in NAPA-2, THEOS-2

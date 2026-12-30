@@ -245,7 +245,7 @@ export interface PowerSizing {
   period: number;
   eclipse: number;
   daylight: number;
-  /** the day that asks the most of the array, what the mount gets of its Sun, and whether that is too little for the mount to suit the orbit (`sizeArrayOverYear`) */
+  /** the day that asks the most of the array, what the mount gets of its Sun, and whether on some day of the year that is too little for the mount to suit the orbit (`sizeArrayOverYear`) */
   arrayDay: ArrayDay;
   sun: number;
   unfit: boolean;

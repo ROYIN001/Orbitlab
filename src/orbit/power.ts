@@ -212,9 +212,13 @@ export function arrayArea(i: ArrayAreaInput): ArrayArea {
  * designer took SMAD's 0.77 and 0.5 % a year with the full Sun, and gave 16 to
  * 57 % more than six of seven flown arrays make. Each part below has its own
  * source and none was fitted to a satellite's power;
- * tests/satellite-array.test.ts holds them to the sources, and
- * tests/satellite-array-exam.test.ts to satellites kept closed until the rule
- * was written.
+ * tests/satellite-array.test.ts holds them to the sources. The rule was then
+ * examined twice on satellites kept closed until it was written, and is
+ * outside class C both times (docs/VALIDATION.md, section 9): where the cells
+ * are published the mean is right and one satellite may be a third off.
+ * Nothing here was changed for either result, and there is no third set, so a
+ * change of what follows is a rule that nobody has examined
+ * (tests/satellite-array-exam-result.test.ts then fails).
  */
 export type ArrayOrbit = 'leo' | 'meo' | 'geo';
 
@@ -342,8 +346,10 @@ export interface YearArray {
   /** the day that asks the most of the array, and what the mount gets of the Sun on it (no less than `MIN_SUN`) */
   day: ArrayDay;
   k: number;
-  /** on that day the mount gets less than `MIN_SUN`: it does not suit this orbit, and the area is only the least it would take */
+  /** on some day of the year the mount gets less than `MIN_SUN`: it does not suit this orbit, and the area is only the least it would take */
   unfit: boolean;
+  /** the day the mount gets the least of the Sun on, the one to name where it does not suit the orbit */
+  darkest: ArrayDay;
   /** the side of the orbit plane a `sunSide` wing faces: the one the Sun is on for most of the year */
   side: 1 | -1;
   /** the mean the array gives over the daylight, W, and the array that gives it */
@@ -377,13 +383,14 @@ export function sizeArrayOverYear(days: readonly ArrayDay[], i: YearArrayInput):
   let north = 0;
   for (const d of days) north += Math.sign(d.beta);
   const side = north < 0 ? -1 : 1;
-  let best: { day: ArrayDay; raw: number; power: number; asks: number } | null = null;
+  let best: { day: ArrayDay; raw: number; power: number; asks: number } | null = null, darkest = days[0], least = Infinity;
   for (const day of days) {
     const Td = day.period - day.eclipse;
     const raw = sunOnMount(i.mount, day.beta, Td / day.period, side);
     const power = i.mount === 'zenith' ? zenithPower(i, day)
       : arrayPowerRequired({ dayLoad: i.dayLoad, eclipseLoad: i.eclipseLoad, Td, Te: day.eclipse, Xd: i.Xd, Xe: i.Xe });
     const asks = power / (day.flux * Math.max(MIN_SUN, raw));
+    if (raw < least) [darkest, least] = [day, raw];
     // between days that ask the same (no load, or two under the floor) the one with the least Sun
     if (!best || asks > best.asks || (asks === best.asks && day.flux * raw < best.day.flux * best.raw)) best = { day, raw, power, asks };
   }
@@ -393,7 +400,7 @@ export function sizeArrayOverYear(days: readonly ArrayDay[], i: YearArrayInput):
   const array = arrayArea({
     Psa: power, flux: day.flux, cellEff: i.cellEff, Id: i.Id, sunAngle: Math.acos(Math.min(1, k * factor)), degPerYear: i.degPerYear, years: i.years, mount: i.mount,
   });
-  return { day, k, unfit: raw < MIN_SUN, side, power, array };
+  return { day, k, unfit: least < MIN_SUN, darkest, side, power, array };
 }
 
 // ─── the battery ────────────────────────────────────────────────────────────

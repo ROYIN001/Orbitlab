@@ -4850,7 +4850,41 @@ every run, so a later change of the rule shows against it.
   efficiency. A published type is no promise either: GIOVE-A, published as silicon, came out 47.3 %
   too low.
 
-@@SECOND@@
+**The second examination, 2026-12-30: outside class C again, by the spread and no longer by the
+mean.** The first had left a narrower question open, how far off the array is when the cells are
+known, so section 4.6 of the brief fixed one more set, the same rule and the same bounds, before
+anything was collected, and said that there would be no third. Forty-two satellites whose sources
+print the array's area, its labelled power and the cells (a kind of cell, not one guessed from the
+year), closed under a digest committed before anyone read them; two readers, a third seat for the 23
+of 1 456 cells that differed, the tables committed (`45880cb3`), one run of the grader
+([verdict.md](../tests/fixtures/satellites/array-exam-2/verdict.md)).
+
+| satellites counted | n | mean error | within ±20 % | largest | root mean square | the rule before it |
+| --- | --- | --- | --- | --- | --- | --- |
+| all, the cells published | 26 | −1.7 % | 14 | +94.9 % | 28.8 % | +53.5 %, 70.4 % |
+| triple-junction cells | 10 | −2.3 % | 6 | +34.1 % | 19.2 % | +42.5 %, 48.0 % |
+
+- **What passed and what did not.** For triple-junction cells the mean (±10 %), the largest error
+  (±35 %) and the root mean square (20 %) are inside their bounds, and the count is not: eight of the
+  ten had to come within ±20 % and six did. A bound is a bound, so the class is not claimed, for
+  these cells or for all. Only two satellites print a packing and none a battery that can be graded,
+  so those two bounds were not tested.
+- **Who was left out:** thirteen for reasons in the sheet (no labelled power, no area, no mount of
+  the list, cells known only by their age), and KOMPSAT-6, whose source says it had not been launched:
+  the admission asks for a launched satellite. That was the one ruling the rule's author made, before
+  the grade. GOCE and TerraSAR-X had been seen and are printed, not counted (+4.1 % and −10.7 %).
+- **No reading decides it.** The readers left 25 doubts open; the grade with each of them decided the
+  other way, one at a time, was listed before the grader was run
+  ([other-readings.md](../tests/fixtures/satellites/array-exam-2/other-readings.md)): every one is
+  outside class C, with a mean between −5.4 and +1.6 % for all the cells and between −6.6 and +0.2 %
+  for the triple-junction ones. The largest error, Jason-1's, is a doubt of this kind: +94.9 %
+  against the 450 W its encyclopedia page labels, −2.6 % against the 900 W of its press kit.
+- **What it says for the designer:** with known cells the array is right on average and may be a
+  third off, either way, for one satellite. The page gives both results beside the array.
+- **Changed after this grade:** when the page says that a mount does not suit an orbit. It now looks
+  at every day of the year, not only at the day the array is sized on (the review's finding, held
+  back until the rule had been graded). No area and no power moved.
+
 
 **The seven satellites a design starts from** (`src/data/flown-satellites.ts`,
 `tests/flown-satellites.test.ts`), each figure published, worked out from published ones, or marked

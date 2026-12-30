@@ -3627,8 +3627,8 @@ The first two differ by about 21.4 km × sin²(latitude).
   wing that turns about one axis, sin β for a fixed wing of a dawn–dusk orbit (β counted positive on
   the side the Sun is on for most of the year, and nothing when it is on the other),
   cos 23.5° for cells on a face kept toward the Sun, cos β · P / (π T_d) for cells that look straight
-  up, and cos 23.5° / π for a spinning drum. Under 0.1 the page says the mount does not suit the
-  orbit.
+  up, and cos 23.5° / π for a spinning drum. With less than 0.1 on any day of the year the page says
+  the mount does not suit the orbit.
 
 The array is sized on the day of the year that asks the most of it: the load, the shadow, the Sun's
 distance and k all move. On a geostationary wing that turns about one axis, under a constant load,
@@ -3638,7 +3638,8 @@ day may rest in the shadow (`payloadInEclipse`).
 
 What it leaves out: an array held at its bus's voltage works below its peak when new; the panel's
 temperature is its orbit's, not its own; older cells (silicon, gallium arsenide) lose more than L
-says. How far the answers are from real satellites is in VALIDATION.md §9: **outside class C**.
+says. How far the answers are from real satellites is in VALIDATION.md §9: **outside class C**, by the
+spread; where the cells are published the mean is 2 % low.
 
 ## 10. Assumptions and limitations
 
