@@ -39,18 +39,19 @@ describe('the odds of a near pass', () => {
   });
 
   it('with two boxes of their own and a slanting crossing: a plain sum over the plane', () => {
-    // b flies at 150 degrees to a, 700 m higher; the plane square to the relative velocity is spanned by up and by `w`
-    const V = 7500, turn = 150 * Math.PI / 180, miss = 700, R = 2000;
-    const a = { r: v3(7e6, 0, 0), v: v3(0, V, 0) }, b = { r: v3(7e6 + miss, 0, 0), v: v3(0, V * Math.cos(turn), V * Math.sin(turn)) };
+    // b flies at 150 degrees to a, 700 m higher and slower, so that neither the two boxes nor their axes can stand for each other
+    const turn = 150 * Math.PI / 180, miss = 700, R = 2000, c = Math.cos(turn), d = Math.sin(turn);
+    const a = { r: v3(7e6, 0, 0), v: v3(0, 7500, 0) }, b = { r: v3(7e6 + miss, 0, 0), v: v3(0, 5000 * c, 5000 * d) };
     const self: Sigma = { radial: 300, along: 5000, cross: 400 }, other: Sigma = { radial: 120, along: 900, cross: 150 };
-    // half the turn from a's track, and as much from b's: how far each one's errors along and across count along w
-    const half = turn / 2, w2 = (s: Sigma) => (s.along * Math.cos(half)) ** 2 + (s.cross * Math.sin(half)) ** 2;
-    const su = Math.hypot(self.radial, other.radial), sw = Math.sqrt(w2(self) + w2(other)), h = 10;
+    // the plane square to the relative velocity is spanned by up and by the level direction w; how far each one's errors along and across count along it
+    const speed = Math.hypot(5000 * c - 7500, 5000 * d), w = [-5000 * d / speed, (5000 * c - 7500) / speed];
+    const w2 = (s: Sigma, along: number[]) => (s.along * (along[0] * w[0] + along[1] * w[1])) ** 2 + (s.cross * (along[0] * w[1] - along[1] * w[0])) ** 2;
+    const su = Math.hypot(self.radial, other.radial), sw = Math.sqrt(w2(self, [1, 0]) + w2(other, [c, d])), h = 10;
     let sum = 0;
-    for (let u = -R + h / 2; u < R; u += h) for (let w = -R + h / 2; w < R; w += h) {
-      if (u * u + w * w < R * R) sum += Math.exp(-((u - miss) ** 2) / (2 * su * su) - (w * w) / (2 * sw * sw)) * h * h;
+    for (let u = -R + h / 2; u < R; u += h) for (let q = -R + h / 2; q < R; q += h) {
+      if (u * u + q * q < R * R) sum += Math.exp(-((u - miss) ** 2) / (2 * su * su) - (q * q) / (2 * sw * sw)) * h * h;
     }
-    const near = passOdds({ tca: 2461400, miss, speed: 2 * V * Math.sin(half), rtn: { radial: miss, along: 0, cross: 0 }, a, b }, { self, other }, 10)!.near;
+    const near = passOdds({ tca: 2461400, miss, speed, rtn: { radial: miss, along: 0, cross: 0 }, a, b }, { self, other }, 10)!.near;
     expect(near).toBeCloseTo(sum / (2 * Math.PI * su * sw), 3);
     expect(near).toBeGreaterThan(0.2);
     expect(near).toBeLessThan(0.95);

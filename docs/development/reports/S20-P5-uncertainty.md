@@ -143,14 +143,16 @@ chances add up to 209, and 200 came true.
 - Pairs slower than 500 m/s against each other were left out, here and in the
   approaches above, and for that reason the app gives them no odds. Some of
   them fly together, and the integral takes the errors of the two as
-  independent: TerraSAR-X and TanDEM-X, 250 to 600 m apart, would have got 24
-  to 43 % for a distance they always keep. The straight line that the integral
+  independent: with the sets of 29 December 2026 TerraSAR-X and TanDEM-X, 250
+  to 600 m apart, would have got 73 to 90 % on the first day and 16 to 20 % a
+  week ahead, for a distance they always keep. The straight line that the integral
   takes holds for most of the others: against motion bent with the orbit (12,000
   draws a case) it agrees down to 10 m/s for two in crossing planes, and fails
   for two in one plane below some 100 m/s (0.09 where 0.14 is right, at 50 m/s
-  with 20 km of error along the track). In a week some 1,700 to 2,000
-  approaches within 10 km between some 200 low satellites hold 18 or 19 at 20 to
-  500 m/s.
+  with 20 km of error along the track). In the week from 28 December 2026 the
+  230 low satellites of the catalogue have 1,670 approaches within 10 km to any
+  object in it, most of them debris; 19 are at 20 to 500 m/s, 18 of these with
+  debris.
 - The first draft of this report counted some passes twice (both satellites of
   a pair, and each of the three predictions as a pass): it said 223 of 3,303.
 
@@ -176,7 +178,7 @@ chances add up to 209, and 200 came true.
   Three inclined BeiDou satellites at 36,000 km were compared: the old box is
   mostly 2 to 10 times too narrow for them in height and across the track, about
   right along it from the third day, and the new one did not fit either (cover
-  0.72), so the page says that it is too small there.
+  0.73), so the page says that it is too small there.
 - **What differs from the program that was judged,** all of it added after the
   opening:
   - the height that goes with the drag, because objects with a perigee below
@@ -212,8 +214,7 @@ chances add up to 209, and 200 came true.
 - **Position uncertainty** (OE-7) starts from this estimate, with the growth of
   the first day; it takes one growth a day, so for a low orbit it falls behind
   the page's estimate, which stands beside its result. For a geostationary or an
-  eccentric orbit it starts up to a fifth lower than before along the track,
-  because a day's growth is now added to the error at the epoch as squares.
+  eccentric orbit nothing changes: it starts from the same figures as before.
 
 ## 5. Before and after
 
@@ -293,7 +294,9 @@ Which approaches are found, when and how near does not change.
 - **What was mended after that** was reviewed by three more agents, and three
   others checked their findings, which all stood: the radial part of the history,
   the builds looked back over, the true reason for giving slow pairs no odds, the
-  wording on the amendment (§3), and gaps in the tests.
+  wording on the amendment (§3), and gaps in the tests. Two more read those mends
+  (another two checked them): no fault in the code; five statements in the words
+  and two tests were put right.
 - **The app's own code** is held by `tests/set-scatter.test.ts` to an independent
   Python program with the public `sgp4` package
   (`tests/fixtures/uncertainty/make_fixture.py`), by `tests/uncertainty.test.ts`

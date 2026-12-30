@@ -50,12 +50,12 @@ globalThis.fetch = async (url, { headers }) => {
 });
 after(() => { if (dir) rmSync(dir, { recursive: true, force: true }); });
 
-/** `count` builds of main, 17 hours apart, that carry `objects` objects; `more`: other artifacts of the name; `broken`: builds the store does not give; `change`: what a build's sets say otherwise. */
-function answers({ count = 40, objects = FEWEST_FACTORS, more = [], broken = [], change = () => ({}) } = {}) {
+/** `count` builds of main, `apart` hours apart, that carry `objects` objects; `more`: other artifacts of the name; `broken`: builds the store does not give; `change`: what a build's sets say otherwise. */
+function answers({ count = 40, apart = 17, objects = FEWEST_FACTORS, more = [], broken = [], change = () => ({}) } = {}) {
   const now = Date.now(), artifacts = [], builds = {};
   for (let k = 0; k < count; k++) {
     const set = history[Math.round((history.length - 1) * (1 - k / (count - 1)))];
-    artifacts.push({ id: k + 1, created_at: new Date(now - HOUR - 17 * HOUR * k).toISOString(), expired: false, workflow_run: { head_branch: 'main', head_repository_id: 7, repository_id: 7 } });
+    artifacts.push({ id: k + 1, created_at: new Date(now - HOUR - apart * HOUR * k).toISOString(), expired: false, workflow_run: { head_branch: 'main', head_repository_id: 7, repository_id: 7 } });
     if (!broken.includes(k)) builds[k + 1] = catalogue(Array.from({ length: objects }, (_, i) => ({ ...set, NORAD_CAT_ID: 1000 + i, ...change(k, i) })));
   }
   // newest first, as GitHub lists them
@@ -97,12 +97,13 @@ test('the builds of main in the last 64 days give each object its factors', () =
 });
 
 test('of the weeks before the last month one build a day is read', () => {
-  // every 17 hours over 56 days
-  answers({ count: 80 });
-  const read = readBuilds(run()), at = (id) => 1 + 17 * (id - 1), recent = read.filter((id) => at(id) <= 34 * 24), before = read.filter((id) => at(id) > 34 * 24);
-  assert.deepEqual(recent, upTo(recent.length));
-  assert.ok(before.length > 10);
-  before.forEach((id, k) => { if (k) assert.ok(at(id) - at(before[k - 1]) >= 22); });
+  // every 12 hours over 68 days
+  answers({ count: 136, apart: 12 });
+  const read = readBuilds(run()), at = (id) => 1 + 12 * (id - 1), recent = read.filter((id) => at(id) <= 34 * 24), before = read.filter((id) => at(id) > 34 * 24);
+  assert.deepEqual(recent, upTo(34 * 2));
+  before.forEach((id, k) => { if (k) assert.equal(at(id) - at(before[k - 1]), 24); });
+  // as far back as 64 days, and no farther
+  assert.ok(at(before.at(-1)) > 63 * 24 && at(before.at(-1)) <= 64 * 24);
 });
 
 test('of two sets of one epoch the later build\'s counts, and a set dated ahead does not date the factors', () => {

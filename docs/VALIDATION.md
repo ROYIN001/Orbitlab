@@ -3294,7 +3294,7 @@ cross-track at Engineer), the relative speed, and an estimated probability of co
   is the user's. The result is labelled as an estimate.
 - **What the list says** (`src/orbit/pass-odds.ts`, S20 Phase 5) is first the chance of passing
   within 2 km, the same integral over a circle of that size. Of 3,142 past approaches of 25
-  November to 20 December 2026 predicted nearer than 10 km, 99 came that near. In the 5,580 predictions of them made 1, 3 and
+  November to 20 December 2026 predicted nearer than 10 km, 99 came within 2 km. In the 5,580 predictions of them made 1, 3 and
   7 days ahead the chances added up to 209 such passes, and 200 were seen; between two satellites
   the predictions said more than was seen (13 against 5, from 5 to 80 %). This check was made after
   the registered one, on satellites at 550 to 1,000 km, most of it with debris. The probability of
