@@ -762,8 +762,8 @@ export class BurnSequencer {
       else if (dv < 40 && (this.sim.rigidRuntime
         ? this.burnIgnited && dv > this.minBurnDv * 1.02 + 0.002
         : dv > this.lastBurnDv * 1.02 + 0.002)) complete = true;
-      else if (dv > 40 && s.t - s.burnStartTime > (b.maxDuration ?? this.maxBurnDurationFor(b, el)) && el.e < 1 && el.periapsisAlt > 120e3) {
-        // long low-thrust apogee burn: continue at the next apoapsis
+      else if ((dv > 40 || this.alongPath) && s.t - s.burnStartTime > (b.maxDuration ?? this.maxBurnDurationFor(b, el)) && el.e < 1 && el.periapsisAlt > 120e3) {
+        // long low-thrust apogee burn: continue at the next apoapsis (a raise steered along the path whatever it has left, for nothing else ends it before it has gone round the orbit)
         const st = this.sim.vehicle.active;
         if (st) this.sim.vehicle.cutoffStage(st, s.t);
         this.sim.event('evt.burnPaused', 'info', { ap: Math.round(el.apoapsisAlt / 1000), pe: Math.round(el.periapsisAlt / 1000) });
@@ -1038,23 +1038,29 @@ export class BurnSequencer {
     return { dir: dirCmd, throttle: throttleCmd };
   }
 
-  /** Whether a burn from orbit `el` has an ellipse's perigee to raise and nothing else: the plane is right, and the stage is in orbit already. */
+  /**
+   * Whether a burn from orbit `el` has an ellipse's perigee to raise and nothing else: the plane is right, and the stage is in orbit already.
+   * A satellite's own engine is left out: on 22 N it burns for revolutions, and its passes are paced by the whole velocity to be gained.
+   */
   private onlyRaisesPerigee(b: BurnPlan, el: OrbitalElements): boolean {
     const pe = b.kind === 'shapeAtApoapsis' ? b.targetPeriapsis : undefined;
-    return pe !== undefined && pe < el.apoapsisAlt - 50e3 && el.periapsisAlt > 120e3 && el.periapsisAlt < pe - apsisTolerance(pe)
+    return !this.sim.vehicle.active?.spec.isSpacecraft && pe !== undefined && pe < el.apoapsisAlt - 50e3 && el.periapsisAlt > 120e3 && el.periapsisAlt < pe - apsisTolerance(pe)
       && Math.abs(el.i - (b.targetInclination ?? el.i)) < 0.5 * INCLINATION_TOLERANCE;
   }
 
   /**
    * What such a burn has left to gain, and the way to push: along the path, the speed this orbit lacks here of the one with its perigee raised,
-   * and across it whatever the plane asks. The whole velocity to be gained (`desiredVelocity`) holds the radial speed as well that a stage has
-   * minutes away from the apoapsis, and Electron's kick stage spent two or three times the propellant of the raise on cancelling that. A circle
-   * keeps the whole of it, which leaves it rounder; so does a burn with the plane still to turn.
+   * and across it what the plane asks, up to a fifth of that (2 % more propellant): near the highest latitude a tenth of a degree of inclination
+   * is a turn of several degrees about the radius, and Electron's kick stage ran dry on it to 700 x 1200 km at 39.21 deg. The whole velocity to
+   * be gained (`desiredVelocity`) holds the radial speed as well that a stage has minutes away from the apoapsis, and Electron's kick stage spent
+   * two or three times the propellant of the raise on cancelling that. A circle keeps the whole of it, which leaves it rounder; so does a burn
+   * with the plane still to turn.
    */
   private perigeeRaise(b: BurnPlan, at: { r: Vec3; v: Vec3 }, el: OrbitalElements, vDes: Vec3): { dir: Vec3; dv: number } {
     const speed = norm(at.v), normal = normalize(cross(at.r, at.v));
     const dv = Math.max(0, visViva(norm(at.r), R_EARTH + (el.apoapsisAlt + b.targetPeriapsis!) / 2) - speed);
-    return { dv, dir: normalize(addScaled(scale(at.v, Math.max(1, dv) / speed), normal, dot(vDes, normal))) };
+    const side = Math.max(-0.2 * dv, Math.min(0.2 * dv, dot(vDes, normal)));
+    return { dv, dir: normalize(addScaled(scale(at.v, Math.max(1, dv) / speed), normal, side)) };
   }
 
   /** The direction a burn lights in at its own ignition point `at`; `fallback` when nothing says. */

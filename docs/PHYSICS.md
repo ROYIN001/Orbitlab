@@ -2025,10 +2025,11 @@ their 38 cut-offs missed its bound of 10 % ([VALIDATION.md](VALIDATION.md) §3).
   a burn stays lit however the command swings as the remaining Δv goes to zero.
 - **Apogee burn**: velocity-to-be-gained steering toward the velocity of the target orbit in
   the target plane (same line of nodes, new inclination) combines circularisation and
-  plane change (GEO from Baikonur: 51.6° removed at apogee). A burn that only raises the perigee of an
-  ellipse, its plane already right, is steered along the path for the speed that raises it
-  (`perigeeRaise`): the whole velocity to be gained holds the radial speed too that a weak stage has
-  minutes away from the apoapsis, and Electron's kick stage ran dry cancelling it.
+  plane change (GEO from Baikonur: 51.6° removed at apogee). A rocket's stage that only raises the perigee
+  of an ellipse, its plane already right, is steered along the path for the speed that raises it
+  (`perigeeRaise`), with at most a fifth of that across it for what is left of the plane: the whole velocity
+  to be gained holds the radial speed too that a weak stage has minutes away from the apoapsis, and
+  Electron's kick stage ran dry cancelling it. A satellite's own engine keeps the whole.
 - When the launcher is spent, the spacecraft separates and its own propulsion (apogee engine,
   crew-ship engine) completes the remaining burns, again split across passes when long.
 - The resulting orbit is compared with the target; a stable orbit off target is reported as
