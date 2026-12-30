@@ -91,6 +91,22 @@ export function boostThrottleFor(vehicleId: string, kg: number, returns: boolean
 }
 
 /**
+ * The throttle the second stage flies to its first cut-off, [s from lift-off, share of its thrust], where its flights show it: all of it with a payload of
+ * `light` kg or less, `points` with one of `heavy` kg or more, and between them for one between. Falcon 9's is worked out as `BOOST_THROTTLE` is. On each of
+ * 26 flights with 13.5 to 16.7 t the thrust falls from T+445 s to 92 % at about T+490 s and stays there; on six with 3.8 to 7 t it stays full to the last seconds (S20-LV §20).
+ */
+export const UPPER_THROTTLE: Readonly<Record<string, { light: number; heavy: number; points: Points }>> = {
+  falcon9: { light: 7e3, heavy: 13.5e3, points: [[445, 1], [490, 0.92]] },
+};
+/** The second stage's throttle points for a payload of `kg`; none for one that flies at full thrust. */
+export function upperThrottleFor(vehicleId: string, kg: number): Points | undefined {
+  const row = UPPER_THROTTLE[vehicleId];
+  if (!row || kg <= row.light) return undefined;
+  const share = Math.min(1, (kg - row.light) / (row.heavy - row.light));
+  return row.points.map(([t, a]) => [t, Math.round((1 - share * (1 - a)) * 1e4) / 1e4]);
+}
+
+/**
  * The share of its first stage's load a flight still has at the cut-off, for the way back down, where the flights show it: the cut-off comes when the model,
  * on their throttle, has this much left. Falcon 9's flights to a drone ship cut off at T+144 to 150 s, the light payloads last. Those back to land, at T+133 to
  * 136 s, keep the vehicle's own `returnReserve`.
@@ -162,6 +178,9 @@ export const INSERTION_SOURCES = {
   },
   BOOST_THROTTLE: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay, first stage, once a second)',
+  },
+  UPPER_THROTTLE: {
+    falcon9: 'webcast overlays of 32 flights of 2025 and 2026 (flightreplay, second stage, once a second)',
   },
   BOOST_MAX_ACCEL: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay): 37 to 38 m/s² from T+132 s to the cut-off, with 2.2 to 17.5 t',

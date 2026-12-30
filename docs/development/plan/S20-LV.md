@@ -720,7 +720,7 @@ So Falcon 9 comes nearer to its published loads and Falcon Heavy goes 1 to 2 % f
 
 **What the open light flights show.** They are not mended by this. The two GPS flights leave the first stage 100 m/s slower than the model, and CSG-3, which goes to 620 km in one burn, flies its second stage at full thrust to T+340 s and then at about 45 %, where the app's design flies 85 % throughout. One flight is too little to set a rule by.
 
-**Left out.** Over the last 60 to 70 s of its first burn the real second stage throttles down to about 90 %. A ramp like that put the cut-off right but hardly moved the errors, and was wrong for light payloads, so it is not in the app. No source prints it.
+**Left out.** Over the last 60 to 70 s of its first burn the real second stage throttles down to about 90 %. A ramp like that put the cut-off right but hardly moved the errors, and was wrong for light payloads, so it was not in what this exam judged (§21 has it since). No source prints it.
 
 **The terms of the sixth exam, written before its set is opened.**
 
@@ -737,3 +737,29 @@ So Falcon 9 comes nearer to its published loads and Falcon Heavy goes 1 to 2 % f
 - T7: the second stage's speed within 50 m/s of the overlay's on the mean, at each of T+300, 360, 420 and 450 s, read 3 s late. This is the term that asks about the cause.
 - The orbits aimed at are those of the fourth and fifth exams by group; group 12 has group 6's, and 13-1 goes to 43°, by Ed Kyle's list.
 - The set is opened once, and scored by two readers who write their scorers apart. A mending after it is not proven by it.
+
+**The result: one term fails.** The set was opened once, on 29 December at 12:20Z. Two scorers written apart agree within 0.01 points.
+
+| 26 flights | height | speed |
+|---|---|---|
+| now, by flight | 2.38 % | 1.08 % |
+| now, by group and pad | **2.62 %** | 1.12 % |
+| before | 2.40 and 2.65 % | 1.64 and 1.55 % |
+| Falcon 9's own guidance | 3.48 and 3.78 % | 5.93 and 5.85 % |
+
+- T1 fails: height by group and pad is 2.62 %, over the 2.5 % that was set. T2 to T7 hold: speed is nearer than before on 20 of 26 and height 0.02 to 0.03 points nearer on the mean; nearer than its own guidance on 24 and 26 of 26; no orbit lost; the first cut-off 0.91 s off; the second stage 5, 13, 24 and 26 m/s slow at the four times, where it was 53, 79, 118 and 144.
+- So the cause is confirmed on flights nobody had read, and the height is not better for it. What is left in the height is mostly between flights of one group: 15-8 of June 2025 and 15-15 of 2026, with like payloads to like orbits, are 6 km apart at T+270 s, and at T+30 s the overlay's step of 0.1 km is a twentieth of the height. A nose held a degree higher was tried and helps one half of the flights as much as it harms the other.
+
+## 21. The second stage's throttle, and the terms of a seventh exam (30 December 2026)
+
+With the FAA's masses the second stage's thrust can be read from the overlay to its last seconds. On each of 26 open flights with 13.5 to 16.7 t it falls from full at T+445 s to 92 % at about T+490 s and stays there (0.95 to 1.00 of full on the mean of T+450 to 480 s, 0.90 to 0.93 after T+486 s). On six flights with 3.8 to 7 t to a drone ship it stays full to the last seconds. The design now flies that (`UPPER_THROTTLE`, `AscentDesign.upperThrottle`), and between 7 and 13.5 t a share of it. No document says why the stage does it.
+
+With it the first cut-off of the second stage comes at T+519 to 521 s on the open Starlink flights, where SpaceX's press kits print 519 to 530 s; without it, at T+514 to 517 s. The errors hardly move (speed on the sixth set 1.05 %, on the fifth 1.30 %, on the fourth 1.37 %; heights as they were), and no light flight changes.
+
+**17.5 t to a sun-synchronous orbit.** Starlink 17-10 and 17-12 were the two flights the app could not take to orbit. Their listed mass is an estimate, and it is wrong: the acceleration of their second stage is that of the 14.4 t of the group's other flights. Flown with 14 375 kg both reach their orbit, and their speeds are 0.9 and 1.2 % off instead of 7.0 and 6.3 %.
+
+**The terms of the seventh exam, written before its set is opened.** The set is drawn as the sixth was, from the Starlink flights left (`exam7/set7/RULE.md`). Every bound of the sixth stands as it was, T1's 2.5 % for height included, though it failed there and nothing here moves the height; "before" is main `cce2aa9b`. Two are added:
+
+- T7 is asked at T+480 s too, where the stage is throttled down.
+- T8: the median of the model's second cut-off, over the set, lies within the 519 to 530 s that SpaceX's press kits print. The overlay's own second cut-off is still not judged.
+- The six flights of other kinds stay closed.

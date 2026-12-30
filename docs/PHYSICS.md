@@ -1721,7 +1721,8 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   and in dispersed air it staged low and turned over ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
   at the turn's first speed at the latest: into a head wind the velocity over the ground may not turn by its angle for a minute and more. Another pitch-over, set by hand, by the tuner or through WebMCP, drops the stored turn.
   Such an ascent (`STORED_TURN`) is searched in still air, whatever wind the mission has: it is a programme. It is then flown in that wind, and searched in it only where it misses the orbit.
-  The throttle is a share of the whole stage's thrust: with an engine out the others make it up, as far as full thrust.
+  With more than 7 t its second stage throttles down from T+445 to T+490 s of its climb, to 92 % with 13.5 t or more, as its webcasts show (`UPPER_THROTTLE`).
+  The first stage's throttle is a share of the whole stage's thrust: with an engine out the others make it up, as far as full thrust.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 

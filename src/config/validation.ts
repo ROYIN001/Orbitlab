@@ -45,12 +45,12 @@ const VEHICLE_GUIDANCE_FIGURES: Record<string, (value: unknown) => boolean> = {
   design: ascentDesignValid,
 };
 
-/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off, a throttle against time, a pitch against speed, an acceleration of the first stage held to 15 to 100 m/s², at most half of its load left for the way back, a nose at most 20 deg up. */
+/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off, a throttle against time for each stage, a pitch against speed, an acceleration of the first stage held to 15 to 100 m/s², at most half of its load left for the way back, a nose at most 20 deg up. */
 function ascentDesignValid(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const d = value as Record<string, unknown>;
   const within = (v: unknown, min: number, max: number) => typeof v === 'number' && v >= min && v <= max;
-  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'turnPitch' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp')
+  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'upperThrottle' || k === 'turnPitch' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp')
     && within(d.handoverQ, 1, 4000)
     && (d.direct === undefined || typeof d.direct === 'boolean')
     && (d.parking === undefined || typeof d.parking === 'boolean')
@@ -61,6 +61,7 @@ function ascentDesignValid(value: unknown): boolean {
     && (d.azimuthDeg === undefined || within(d.azimuthDeg, 0, 360))
     && (d.nodeShiftDeg === undefined || within(d.nodeShiftDeg, -30, 30))
     && (d.boostThrottle === undefined || throttlePointsValid(d.boostThrottle))
+    && (d.upperThrottle === undefined || throttlePointsValid(d.upperThrottle))
     && (d.turnPitch === undefined || pointsValid(d.turnPitch, 60, 6000, -10, 90))
     && (d.boostMaxAccel === undefined || within(d.boostMaxAccel, 15, 100))
     && (d.recoveryLeft === undefined || within(d.recoveryLeft, 0, 0.5))

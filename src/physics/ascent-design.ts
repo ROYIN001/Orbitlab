@@ -11,7 +11,7 @@
  * and a six-DOF mission's choice must also reach orbit in six-DOF. Nothing calls the search unless asked.
  */
 import type { AscentDesign, DynamicsConfig, GuidanceParams, MissionConfig } from '../types';
-import { BOOST_MAX_ACCEL, RECOVERY_LEFT, BOOST_PATH, boostThrottleFor, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, NOSE_UP, ONE_BURN_FIRST, ONE_BURN_HEAVIEST, ONE_BURN_INCLINATION, ONE_BURN_RESERVE, parkingCutoff, STORED_TURN, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
+import { BOOST_MAX_ACCEL, RECOVERY_LEFT, BOOST_PATH, boostThrottleFor, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, NOSE_UP, ONE_BURN_FIRST, ONE_BURN_HEAVIEST, ONE_BURN_INCLINATION, ONE_BURN_RESERVE, parkingCutoff, STORED_TURN, TRANSFER_PARKING, TWO_BURN_INSERTION, upperThrottleFor } from '../data/insertion-practice';
 import { publishedAzimuth } from '../data/launch-azimuths';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
@@ -248,12 +248,12 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   const coasts: (number | undefined)[] = before?.engine.solid && !last.engine.solid && lastAccel < WEAK_STAGE && !weakFinalStage ? [...DESIGN_COASTS] : [undefined];
 
   const core = cfg.boosterRecovery ? cfg.recoveryPlan?.core?.kind : undefined, returns = core === 'landingZone';
-  const id = vehicleDataId(vehicle), coreLeft = CORE_LEFT[id]?.share, boostThrottle = boostThrottleFor(id, probe.payloadMass, returns), boostMaxAccel = BOOST_MAX_ACCEL[id]?.accel, rise = NOSE_UP[id];
+  const id = vehicleDataId(vehicle), coreLeft = CORE_LEFT[id]?.share, boostThrottle = boostThrottleFor(id, probe.payloadMass, returns), boostMaxAccel = BOOST_MAX_ACCEL[id]?.accel, rise = NOSE_UP[id], upperThrottle = upperThrottleFor(id, probe.payloadMass);
   const recoveryLeft = core === 'droneShip' ? RECOVERY_LEFT[id]?.ship : undefined;
   const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle }: DesignChoice): GuidanceParams => {
     const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
       ...(coastS !== undefined ? { coastS } : {}), ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(coreLeft !== undefined ? { coreLeft } : {}),
-      ...(boostThrottle ? { boostThrottle } : {}), ...(boostMaxAccel !== undefined ? { boostMaxAccel } : {}), ...(recoveryLeft !== undefined ? { recoveryLeft } : {}), ...(rise ? { noseUp: { deg: rise.deg, belowQ: rise.belowQ } } : {}),
+      ...(boostThrottle ? { boostThrottle } : {}), ...(upperThrottle ? { upperThrottle } : {}), ...(boostMaxAccel !== undefined ? { boostMaxAccel } : {}), ...(recoveryLeft !== undefined ? { recoveryLeft } : {}), ...(rise ? { noseUp: { deg: rise.deg, belowQ: rise.belowQ } } : {}),
       ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
     const insertion = !direct ? lowAltitude : parking ? parkingCutoff(id, target.perigee) : target.perigee;
     // the vehicle's own duration is its own kick's

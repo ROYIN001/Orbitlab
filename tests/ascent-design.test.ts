@@ -4,7 +4,7 @@ import { missionDocument, missionFileText, parseMissionDocument, type MissionSta
 import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
 import { designSettings } from '../src/config/designed-ascent';
 import { remix } from '../src/design/remix';
-import { BOOST_PATH, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import { BOOST_PATH, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION, upperThrottleFor } from '../src/data/insertion-practice';
 import * as practice from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
@@ -143,10 +143,10 @@ describe('S20-LV: an ascent designed for its mission', () => {
       return { onTarget: sim.events.some((e) => e.key === 'evt.targetOrbit'), kg: sim.vehicle.stages[1].propellant };
     };
     // the hardest circle of the rule: 300 km at the end of Vandenberg's corridor, the booster on a drone ship. A payload just under the floor gets there
-    // straight in (246 kg left); half a tonne above the floor the stage runs dry
+    // straight in (141 kg left; 246 before the second stage took the FAA's propellant); half a tonne above the floor the stage runs dry
     const under = left(300, 300, 112.4, 11.9e3);
     expect(under.onTarget).toBe(true);
-    expect(under.kg).toBeGreaterThan(150);
+    expect(under.kg).toBeGreaterThan(100);
     const over = left(300, 300, 112.4, 12.5e3, 300e3);
     expect(over.onTarget).toBe(false);
     expect(over.kg).toBeLessThan(100); // what a dry stage cannot burn
@@ -199,9 +199,10 @@ describe('S20-LV: an ascent designed for its mission', () => {
   it('keeps a design\'s throttle by time and its nose above the airflow in a mission file, and only well-formed ones', () => {
     const ok = (more: Record<string, unknown>): boolean => vehicleGuidanceFigureValid('design', { handoverQ: 500, ...more });
     const points = [[46, 1], [50, 0.78], [55, 0.78], [61, 0.94]];
-    expect(ok({ boostThrottle: points, noseUp: { deg: 8, belowQ: 12e3 } })).toBe(true);
+    expect(ok({ boostThrottle: points, upperThrottle: [[445, 1], [490, 0.92]], noseUp: { deg: 8, belowQ: 12e3 } })).toBe(true);
     for (const boostThrottle of [[], 0.8, [[46, 1], [46, 0.8]], [[50, 1], [46, 0.8]], [[46, 1.1]], [[46, 0.1]], [[-1, 1]], [[46]], [[46, NaN]], Array.from({ length: 21 }, (_, i) => [i, 1])]) {
       expect(ok({ boostThrottle }), JSON.stringify(boostThrottle)).toBe(false);
+      expect(ok({ upperThrottle: boostThrottle }), JSON.stringify(boostThrottle)).toBe(false);
     }
     const turn = [[100, 85.5], [180, 79.1], [2303, 25.9]];
     expect(ok({ turnPitch: turn })).toBe(true);
@@ -393,6 +394,10 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(config!.guidance.parkingAltitude).toBe(160e3);
     const low = designAscent(mission('falcon9', 'cape', { perigee: 285e3, apogee: 293e3, inclination: 43 }, 16700, { satelliteId: 'starlink', boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
     expect(low.best).toMatchObject({ direct: false, lowAltitude: 135e3, published: true, onTarget: true });
+    // the second stage throttles down with a heavy payload as its flights do, and not with a light one
+    expect(low.config!.guidance.design!.upperThrottle).toEqual([[445, 1], [490, 0.92]]);
+    expect(upperThrottleFor('falcon9', 10250)).toEqual([[445, 1], [490, 0.96]]);
+    expect([upperThrottleFor('falcon9', 7000), upperThrottleFor('ariane64', 20000)]).toEqual([undefined, undefined]);
     // below the 140 km floor of other flights, and an orbit all the same: it is where the flight means to be (`insertionFloor`)
     const sim = new Simulation(low.config!, { headless: true, equations: false });
     while (!sim.done && sim.state.t < 600) sim.step(sim.suggestedDt());
@@ -539,6 +544,12 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(plain.share(30)).toBeCloseTo(1, 3);
     expect(plain.share(52)).toBeCloseTo(0.78, 3);
     expect(plain.share(80)).toBeCloseTo(0.94, 3);
+    // the second stage's own programme, and the first stage none of it
+    const upper = flown({ upperThrottle: [[60, 0.8], [200, 0.8], [220, 0.9]] });
+    expect(upper.share(30)).toBeCloseTo(1, 3);
+    expect(upper.share(190)).toBeCloseTo(0.8, 3);
+    expect(upper.share(210)).toBeCloseTo(0.85, 2);
+    expect(upper.share(230)).toBeCloseTo(0.9, 3);
     const up = flown({ boostThrottle: [[0, 1]], noseUp: { deg: 5, belowQ: 12e3 } }), level = flown({ boostThrottle: [[0, 1]] });
     expect(up.angle(115) - level.angle(115)).toBeGreaterThan(3);
     expect(Math.abs(up.angle(70) - level.angle(70))).toBeLessThan(0.1);

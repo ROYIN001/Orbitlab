@@ -606,6 +606,8 @@ export interface AscentDesign {
   turnPitch?: readonly (readonly [number, number])[];
   /** the first stage's throttle against mission time, [s, share of full thrust], straight between the points, in place of the vehicle's `maxQThrottle` */
   boostThrottle?: readonly (readonly [number, number])[];
+  /** the second stage's throttle against mission time on the climb to its first cut-off, given as `boostThrottle` is */
+  upperThrottle?: readonly (readonly [number, number])[];
   /** the first stage's thrust per mass at most, m/s², where its flights hold less than the vehicle's `maxAccel` */
   boostMaxAccel?: number;
   /** the share of its load a first stage that comes back is cut off with, in place of the vehicle's `recoveryReserve` or `returnReserve` */
