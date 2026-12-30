@@ -1596,7 +1596,7 @@ know. Two consequences worth knowing about:
 | Proton-M / Briz-M | 18.0 | 18 | 0.60 | 25 |
 | Angara-A5 / Briz-M | 3.5 | 8 | 0.18 to 0.41, by payload | 25 |
 | Angara-A5 | 3.5 | 8 | 0.41 | 25 |
-| Falcon 9 Block 5 | 3.0 | 8 | 0.60 | 35 |
+| Falcon 9 Block 5 | 3.2 | 8 | 0.60 | 35 |
 | Falcon Heavy | 4.5 | 8 | 0.60 | 15 |
 | Atlas V 551 | 24.0 | 24 | 0.60 | 25 |
 | Vulcan Centaur VC4 | 4.0 | 8 | 0.60 | 40 |
@@ -1798,7 +1798,9 @@ third set, 23 Falcon 9 flights of 2025 and 2026, gave 14.6 and 6.1 % (20.5 and 9
 guidance), over the bound again. Mended from it (9.1 and 5.9 % on the same flights), the search met a
 fourth set, 21 Starlink flights, at 8.8 and 4.1 % (16.9 and 11.6 % on its own guidance), inside every
 bound; that speaks for heavy payloads to low circles only (S20-LV §13 and §14). A fifth set, 21 more Starlink flights, met the
-design as it was frozen on 28 December at 2.0 and 2.0 %, with the broadcast's speed read 3 s late and its height 5.4 s late (7.2 and 3.0 % on its clock as it stands; S20-LV §18). The
+design as it was frozen on 28 December at 2.0 and 2.0 %, with the broadcast's speed read 3 s late and its height 5.4 s late (7.2 and 3.0 % on its clock as it stands; S20-LV §18). On the FAA's propellant (30 December) three more sets, 73 Starlink flights in all, were off by 1.9 % in height
+and 1.1 to 1.7 % in speed, with each webcast read on the clock of its date (the broadcast's height changed its delay twice in 2025). The speed is nearer than before by 0.5 points on each and the height is not;
+each of the three missed at least one of its terms, the last by half a second in the second stage's cut-off (S20-LV §20 to §22). The
 22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
 after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
 the method; Electron was compared with none until 28 December 2026, and is designed because its own guidance fell short of

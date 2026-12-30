@@ -37,8 +37,8 @@ All numbers in the following table are **L**, copied from `src/data/vehicles.ts`
 
 | Vehicle/body id | Count | Dry kg each | Propellant kg each | Body length m | Diameter m |
 |---|---:|---:|---:|---:|---:|
-| Falcon `s1` | 1 | 22,200 | 410,900 | 42 | 3.66 |
-| Falcon `s2` | 1 | 4,000 | 107,500 | 15 | 3.66 |
+| Falcon `s1` | 1 | 22,200 | 409,583 (410,900 until 2026-12-30) | 42 | 3.66 |
+| Falcon `s2` | 1 | 4,000 | 105,664 (107,500 until 2026-12-30) | 15 | 3.66 |
 | Falcon fairing | 1 | 1,900 | 0 | 13.1 | 5.2 |
 | Soyuz `blokA` | 1 | 6,545 | 87,000 | 27.8 | 2.95 |
 | Soyuz `blokBVGD` | 4 | 3,784 | 39,600 | 19.6 | 2.68 |

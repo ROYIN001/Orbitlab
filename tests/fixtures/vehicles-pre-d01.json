@@ -1046,7 +1046,7 @@
    "sepAltitude": 110000
   },
   "guidanceDefaults": {
-   "kickAngle": 3,
+   "kickAngle": 3.2,
    "maxTurnRate": 0.6,
    "pitchMax": 35
   },

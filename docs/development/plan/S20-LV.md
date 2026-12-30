@@ -18,6 +18,7 @@
 - **Falcon 9 สอบรอบที่สาม (24 ธ.ค.):** เที่ยวบินจริง 23 เที่ยวของปี 2025 ถึง 2026 ความสูงคลาด 14.6 % ความเร็ว 6.1 % (แบบเดิม 20.5 และ 9.2 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % แต่ไปถึงวงโคจรครบ 23 เที่ยว ขณะที่แบบเดิมถึงเพียง 9 เที่ยว หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 9.1 และ 5.9 % ซึ่งยังไม่นับเป็นผลสอบ แอปจึงยังไม่เปิดวิธีใหม่ให้ Falcon 9 ในรอบนั้น (ส่วนที่ 13)
 - **Falcon 9 สอบรอบที่สี่ (24 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 8.8 % ความเร็ว 4.1 % (แบบเดิม 16.9 และ 11.6 %) ถึงวงโคจร 17 จาก 21 เที่ยว แบบเดิมไม่ถึงเลย หลักฐานนี้ครอบคลุมเฉพาะงานบรรทุกหนักไปวงโคจรต่ำ คุณตัดสินให้ "เปิดใช้เลย" (ส่วนที่ 14)
 - **Falcon 9 สอบรอบที่ห้า (28 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink อีก 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 2.0 % ความเร็ว 2.0 % (แบบเดิม 3.4 และ 3.9 %) เมื่อหักเวลาที่ตัวเลขบนจอถ่ายทอดสดช้ากว่าจริงออกแล้ว ซึ่งการสอบรอบก่อน ๆ ไม่ได้หัก หลังสอบมีการแก้เพิ่มอีกสองจุด หัวจรวดจึงไม่พลิกหลังดับเครื่องท่อนแรก และไม่เสียเที่ยวใดใน 12 เที่ยวที่จำลองแบบสุ่ม แต่สองจุดนี้ไม่ได้ผ่านการสอบ คุณตัดสินให้รับ (29 ธ.ค. ส่วนที่ 18 และ 19)
+- **Falcon 9 ท่อนสอง (30 ธ.ค.):** ท่อนสองในแอปหนักเกินจริง 1.8 ตัน แก้ด้วยมวลจากเอกสาร FAA แล้วสอบกับเที่ยวบิน Starlink ที่ไม่เคยเปิดอีกสามชุด รวม 73 เที่ยว ความเร็วคลาดลดลงราว 0.5 จุดทุกชุด (ชุดสุดท้ายเหลือ 1.2 %) ความสูงคลาดราว 1.9 % เท่าเดิม ทั้งสามชุดมีเกณฑ์ที่ไม่ผ่านอย่างน้อยหนึ่งข้อ ชุดสุดท้ายพลาดข้อเดียว คือท่อนสองดับเร็วกว่าช่วงที่ SpaceX พิมพ์ไว้ครึ่งวินาที (§20 ถึง §22)
 - **Electron ยังแก้ต่อ (29 ธ.ค.):** เทียบกับเที่ยวบินของตัวเองแล้ว ช่วงไต่บนเว็บเร็วเกินไปมาก ฉบับที่แก้แล้ว ([#377](https://github.com/ROYIN001/Orbitlab/pull/377)) ความเร็วยังเกินเกณฑ์ 10 % เล็กน้อย คุณตัดสินว่างานที่ยังมีปัญหาให้แก้ต่อ จึงยังไม่ขึ้นเว็บ ([ผลตรวจเฟส 4](../reports/S20-gate-phase-4.md) ส่วนที่ 3)
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
@@ -807,3 +808,19 @@ So the height was right to about 1.9 % before this change and is now, and what t
 - A flight of group 17 listed at 17.5 t is flown at 14 375 kg, in all three methods. The four such flights that are open all show it. As listed is told beside the result.
 - T1 to T8 as in §21, T7 with T+480 s.
 - It is opened once and scored by two readers. Whatever it gives is told, and no further Starlink set is drawn for this change.
+
+**Result (30 December 2026).** The set came as 18 flights (missions `c65f2676…`, closed file `87be6b57…`), 8 of them from before 27 May 2025. Opened once at 11:37Z, scored by two readers who agree on every verdict.
+
+| 18 closed Starlink flights | before | now | its own guidance |
+|---|---|---|---|
+| height, by flight and by group and pad | 1.80, 1.77 % | **1.88, 1.83 %** | 2.77, 2.76 % |
+| speed | 1.66, 1.62 % | **1.16, 1.21 %** | 5.53, 5.49 % |
+
+T1 to T7 hold: speed is nearer than before on 13 flights of 18, no orbit is lost, and the second stage is 5 m/s fast to 20 m/s slow at T+300 to 480 s. **T8 fails**: the median second cut-off is 518.5 s where SpaceX prints 519 to 530 s. It is not mended here; the model ends the burn 0.5 s early at the least, and the overlay does not show when the real one ends.
+
+What to keep in mind:
+
+- The height is no nearer than before (1.9 against 1.8 %). What this change mends is the speed, by about 0.5 points on each of the three sets.
+- The delay follows the coast above the air plus the speed's 3 s. Up there the overlay counts in whole kilometres, so the steps between dates are sure and each delay by itself is good to a few tenths of a second. Read on the climb at T+18 to 30 s the delay comes out about 1 s smaller, with the same steps.
+- No light payload is in any of the three sets.
+- Falcon 9's own kick went from 3.0 to 3.2° after the exam, for flights with a light payload in six-DOF (docs/VALIDATION.md §10). The design chooses its own kick: three of the exam's flights were flown again and are the same to the bit.

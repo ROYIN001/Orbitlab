@@ -420,7 +420,9 @@ export const VEHICLES: VehicleSpec[] = [
     // stage still flies back to the launch site on its reserve: from 4.5° it came down 0.7 to 11 km short of the landing
     // zone (docs/PHYSICS.md §5.2). Both models fly it. As a rigid body it flew a pair of its own, 3.5° and 0.3°/s, fitted
     // to three flights' webcast telemetry for the law before the plan (docs/VALIDATION.md, F5).
-    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.6, pitchMax: 35 },
+    // 3° until 30 December 2026: on the FAA's propellant that left the nose of a light payload's stack sinking as the first stage
+    // let go, by 7 to 8° with 0.5 to 1.3 t in six-DOF, and 3.2° leaves 1.5 to 3.6°.
+    guidanceDefaults: { kickAngle: 3.2, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Partially reusable; enabling booster recovery reserves propellant for the boost-back/landing burns.',
   },
   {

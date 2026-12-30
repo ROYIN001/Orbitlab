@@ -93,7 +93,7 @@
  *
  * The propellant of Falcon 9's and Falcon Heavy's stages from the FAA's assessment of 2020
  * (2026-12-29, S20-LV §20): 409 583 and 105 664 kg, and 408 989 kg in each core of Falcon Heavy.
- * Only those five numbers changed; the unsorted string is still 32 969 characters.
+ * With Falcon 9's kick of 3.2° in place of 3° only those six numbers changed; the unsorted string is 32 971 characters.
  *
  * What the JSON pins and what it leaves out, on purpose:
  * - keys are sorted recursively, so key order is left out of the fixture. It
@@ -116,7 +116,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
 /**
  * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, Falcon 9's and Falcon Heavy's
- * propellant from the FAA (32 969 characters). Angara-A5 on its published figures had 51125100…
+ * propellant from the FAA and Falcon 9's kick of 3.2° (32 971 characters). Angara-A5 on its published figures had 51125100…
  * (as many). What was left of the swings had 007800e2… (32 675
  * characters), the ascent plan 04e134a8… (32 374 characters), S20-LV 2a6802cb… (32 892 characters), W-L 79c7b6a1…
  * (32 843 characters).
@@ -130,7 +130,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * included) 420d7d17…, 30 987 characters; at eedd035, the pre-D01 HEAD,
  * f891238e…, 30 926 characters.
  */
-const PRE_D01_UNSORTED_SHA256 = '49a1b2b8f7ec1507ebbe6af81d1922ce1b38d3e2821e224f96da6635e530b61c';
+const PRE_D01_UNSORTED_SHA256 = '88dcc80b5eac9acd7b73030deb5049eecf96c8416a1f61754a3487c0c7e0864e';
 
 const ADDED_SINCE = ['angaraa5leo'];
 const VEHICLES = ALL.filter((v) => !ADDED_SINCE.includes(v.id));
@@ -172,6 +172,6 @@ describe('D01: the catalogue vehicles, recorded before the parts catalogue', () 
     const unsorted = JSON.stringify(VEHICLES);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(unsorted));
     const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    expect([unsorted.length, hex]).toEqual([32969, PRE_D01_UNSORTED_SHA256]);
+    expect([unsorted.length, hex]).toEqual([32971, PRE_D01_UNSORTED_SHA256]);
   });
 });

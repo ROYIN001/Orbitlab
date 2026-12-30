@@ -126,6 +126,10 @@
  * a29a30afd199865e, `angaraa5/leo/25` 4dff442404296d0e, `angaraa5/gto/50`
  * 8df5d8dd8d117488. Angara-A5 without its upper stage joined them (`angaraa5leo/leo/50`).
  * The other 24 rows are unchanged.
+ *
+ * The propellant the FAA prints for Falcon 9 and Falcon Heavy (2026-12-30, S20-LV §20;
+ * docs/VALIDATION.md §10), and Falcon 9's kick of 3.2°, move their two rows. Before: `falcon9/leo/50`
+ * 57e6127e64ad1832, `falconheavy/leo/50` c6d9b3c5d8000a35. The others are unchanged.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -137,8 +141,8 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'soyuz21b/leo/50': '3faaec54c592fff3',
   'protonm/leo/50': 'acdfa3d56957c0f7',
   'angaraa5/leo/50': 'ee9dedea6f70b41b',
-  'falcon9/leo/50': '57e6127e64ad1832',
-  'falconheavy/leo/50': 'c6d9b3c5d8000a35',
+  'falcon9/leo/50': '27bd141b24369936',
+  'falconheavy/leo/50': '5fdda560774f0693',
   'atlasv551/leo/50': '85c59e6582956cd7',
   'vulcan/leo/50': 'c1f4c16f7f0d9098',
   'ariane64/leo/50': 'e7b212f4c6f511c5',
