@@ -177,12 +177,12 @@ describe('Electron\'s second stage on its batteries (docs/VALIDATION.md, F7)', (
     const burnt = second.t * flow(first.mixture!.thrustVac), burn = second.t + (e2.propellantMass - burnt) / flow(second.mixture!.thrustVac);
     // 2 000 kg; 382 to 406 s on fourteen of the webcasts read (459 on F26), 387 s in the press kit of "No Time Toulouse"
     expect(e2.propellantMass).toBe(2000);
-    expect(burn).toBeGreaterThan(380);
-    expect(burn).toBeLessThan(392);
-    // the guide's 373 s at 343 s of specific impulse are 70 % of its 25.8 kN
+    expect(burn).toBeGreaterThan(382);
+    expect(burn).toBeLessThan(406);
+    // the guide's 373 s at 343 s of specific impulse are 70 % of its 25.8 kN: the flights burn 5 to 8 % longer than it prints
     const mean = e2.propellantMass / burn * e2.engine.ispVac * G0 / e2.engine.thrustVac;
-    expect(mean).toBeGreaterThan(0.65);
-    expect(mean).toBeLessThan(0.72);
+    expect(mean).toBeGreaterThan(0.64);
+    expect(mean).toBeLessThan(0.7);
     for (const e of [first, second]) expect(e.mixture!.thrustVac / e2.engine.thrustVac).toBeGreaterThan(e2.engine.minThrottle!);
   });
 
@@ -237,7 +237,7 @@ describe('Electron\'s second stage on its batteries (docs/VALIDATION.md, F7)', (
     const spec = vehicleById('electron');
     const cfg: MissionConfig = { vehicleId: 'electron', satelliteId: 'cubesats', siteId: 'mahia', payloadMassOverride: 100, launchTime: new Date('2026-09-22T18:00:00Z'),
       orbit: { ...orbitById('custom'), perigee: 500e3, apogee: 500e3, inclination: 97.4, raanMode: 'free' }, boosterRecovery: false, failure: { ...DEFAULT_FAILURE, ...failure },
-      guidance: { ...guidanceForVehicle(spec, undefined, 'pointMass', 100), kickAngle: 1.82, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.1, boostThrottle: boostThrottleFor('electron', 0, false)! } }, guidanceResolved: true,
+      guidance: { ...guidanceForVehicle(spec, undefined, 'pointMass', 100), kickAngle: 1, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.05, boostThrottle: boostThrottleFor('electron', 100, false)! } }, guidanceResolved: true,
       dynamics: { ...defaultDynamics('electron'), model: 'pointMass', explicitGuidance: { law: 'peg', cycleS: 4 } } };
     const sim = new Simulation(cfg, { headless: true, equations: false });
     while (!sim.done && !sim.isFailed() && sim.state.t < 3 * 3600) sim.step(sim.suggestedDt());
