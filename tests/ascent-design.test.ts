@@ -556,7 +556,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
     // with no reserve left for the kick stage's burns neither had an ascent
     const circle = designAscent(mission('electron', 'mahia', { perigee: 1500e3, apogee: 1500e3, inclination: 40 }, 155));
     expect(circle.best).toMatchObject({ onTarget: true, reason: 'ok', direct: false });
-    const ellipse = designAscent(mission('electron', 'mahia', { perigee: 300e3, apogee: 5000e3, inclination: 45 }, 80));
+    const ellipse = designAscent(mission('electron', 'mahia', { perigee: 250e3, apogee: 12000e3, inclination: 45 }, 40));
     expect(ellipse.config).toBeDefined();
     expect(ellipse.config!.guidance.design!.cutoffAnomalyDeg).toBeDefined();
     expect(ellipse.best).toMatchObject({ onTarget: true });
