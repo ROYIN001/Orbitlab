@@ -511,8 +511,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
   }, 300_000);
 
   it('leaves in Electron\'s first stage what lets the second reach the orbit by itself with 100 m/s to spare, and stores the turn where the first remainders do not', () => {
-    // with 5 % left 150 kg has 22 m/s to spare, and the kick stage has to end the climb with two thirds of its propellant; with 3 % it is still called on
-    const heavy = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 150));
+    // with 5 % left the second stage carries 150 kg there alone, but not 180: the kick stage would have to end the climb
+    const heavy = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 180));
     expect(heavy.best).toMatchObject({ onTarget: true, reserve: 1 });
     expect(heavy.best!.spare).toBeGreaterThan(100);
     expect(heavy.config!.guidance.design!.coreLeft).toBeLessThan(CORE_LEFT.electron.share);
@@ -641,10 +641,10 @@ describe('S20-LV: an ascent designed for its mission', () => {
       expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(GUIDANCE_FIELDS.kickAngleDeg.range[1]);
     }
     expect(light.config!.guidance.design!.coreLeft).toBe(share);
-    // at the guide's limit nothing is left over: all of the first stage's load, and what the last stages have to spare is not yet the reserve
+    // at the guide's limit the first stage burns all of its load, and the second still ends the climb by itself
     expect(rated.config!.guidance.design!.coreLeft).toBe(less!.at(-1));
-    expect(rated.best!.spare).toBeGreaterThan(0);
-    expect(rated.best!.spare).toBeLessThan(100);
+    expect(rated.best!.reserve).toBe(1);
+    expect(rated.best!.spare).toBeGreaterThan(100);
   }, 600_000);
 
   it('gives a six-DOF Electron the remainder its point mass reaches the target with', () => {

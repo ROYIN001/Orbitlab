@@ -837,7 +837,7 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   { id: 'e2', stageId: 'e2', name: 'Second stage (Rutherford Vacuum)', dryMass: 160, propellantMass: 2000, diameter: 1.2, length: 2.4,
     engine: { part: 'rutherford-vac', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.13 (about 2 000 kg of propellant, 1.2 m across); length: ${W}Rocket_Lab_Electron ; dry mass an estimate, from the speed its webcasts show` },
   { id: 'curie', stageId: 'curie', name: 'Curie kick stage', dryMass: 40, propellantMass: 20, diameter: 1.2, length: 0.5,
-    engine: { part: 'curie', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry, 1.2 m across); length: ${GCAT_STAGES} ; propellant an estimate: the webcasts show the speed the second stage gains, which gives its empty mass and this load together, not the two apart` },
+    engine: { part: 'curie', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry, 1.2 m across); length: ${GCAT_STAGES} ; propellant an estimate: the webcasts give this load and the second stage’s empty mass together` },
   { id: 'superheavy', stageId: 'superheavy', name: 'Super Heavy (33× Raptor)', dryMass: 220000, propellantMass: 3500000, diameter: 9, length: 71,
     engine: { part: 'raptor2', count: 33 }, source: UNCITED },
   { id: 'ship', stageId: 'ship', name: 'Ship (3× Raptor + 3× RVac)', dryMass: 130000, propellantMass: 1500000, diameter: 9, length: 52,
