@@ -105,8 +105,8 @@ export function planeNormalThrough(rHat: Vec3, inc: number, currentNormal: Vec3)
 }
 
 /**
- * How long before the first stage's cut-off a nose held above the airflow (`AscentDesign.noseUp`), or left off it by a stored turn, starts back to it, s of
- * burn at full thrust (some 8.6 s of flight at the 70 % that Electron flies). No engine steers between the cut-off
+ * How long before the first stage's cut-off a nose held above the airflow (`AscentDesign.noseUp`), or left off it by the closed loop (`noseDown`), starts back to it, s of
+ * burn at full thrust (some 10 s of flight at the 60 to 65 % that Electron flies there). No engine steers between the cut-off
  * and the second stage's ignition, and the air there turns a stack over that is let go at an angle to it: Falcon 9 with 5 t swung its nose through 28° in
  * calm air in the 40 s after the cut-off, 7° from a level nose (six-DOF, S20-LV §18).
  */
@@ -165,6 +165,8 @@ export interface GuidanceInputs {
   enginesLeft?: number;
   isFirstStage: boolean;
   maxQThrottle?: { qStart: number; throttle: number };
+  /** the vehicle's own throttle against mission time (`VehicleSpec.boostThrottle`), for an ascent that is not designed */
+  boostThrottle?: readonly (readonly [number, number])[];
   maxAccel: number;
   /** structural dynamic-pressure placard of the vehicle, Pa */
   maxQPlacard: number;
@@ -504,9 +506,9 @@ export class AscentGuidance {
         break;
     }
 
-    // A stored turn that is blended into the closed loop ends with the nose off the airflow: that goes back to nothing before the engine cuts off, and stays so
+    // A turn that is blended into the closed loop ends with the nose off the airflow: that goes back to nothing before the engine cuts off, and stays so
     // until one steers again, or the air is too thin to matter. Electron with 50 kg swung through 27° in that gap, 3.5° off the airflow at its start (six-DOF, S20-LV §19).
-    if (p.design?.turnPitch && !p.design.noseUp && (this.phase === 'gravityTurn' || this.phase === 'closedLoop') && inp.t > 60 && inp.q > NOSE_FREE_Q && inp.q < 12000) {
+    if (p.design?.noseDown && (this.phase === 'gravityTurn' || this.phase === 'closedLoop') && inp.t > 60 && inp.q > NOSE_FREE_Q && inp.q < 12000) {
       const share = burnLeft(inp.burnAhead()) / NOSE_DOWN_TIME, speed = norm(inp.vAir);
       if (share < 1 && speed > 30) {
         const flow = scale(inp.vAir, 1 / speed);
@@ -528,7 +530,7 @@ export class AscentGuidance {
 
     // ------------------------------------------------------------- throttle
     let throttle = 1;
-    const flown = p.design?.boostThrottle;
+    const flown = p.design ? p.design.boostThrottle : inp.boostThrottle;
     // the programme is of the whole stage's thrust: with engines of it failed, the others make it up as far as they can
     if (inp.isFirstStage && flown) throttle = Math.min(1, throttleAt(flown, inp.t) / (inp.enginesLeft || 1));
     else if (inp.isFirstStage && inp.maxQThrottle && inp.q > inp.maxQThrottle.qStart) throttle = inp.maxQThrottle.throttle;

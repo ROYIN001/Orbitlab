@@ -549,7 +549,7 @@ const designed = (kickAngle: number): DesignSettings => ({
   guidance: { kickAngle, kickDuration: kickAngle, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 const electronDesigned = (kickAngle: number, coreLeft: number): DesignSettings => ({
-  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft, boostThrottle: boostThrottleFor('electron', 150, false) } }, explicitGuidance: { law: 'peg', cycleS: 4 },
+  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft, noseDown: true, boostThrottle: boostThrottleFor('electron', 150, false) } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/leo/90': designed(12.02),

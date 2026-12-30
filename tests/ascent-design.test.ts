@@ -210,7 +210,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     for (const turnPitch of [[], 45, [[100, 85], [100, 80]], [[180, 80], [100, 85]], [[-1, 85]], [[7000, 20]], [[100, 91]], [[100, -11]], [[100]], [[100, NaN]], Array.from({ length: 61 }, (_, i) => [i, 45])]) {
       expect(ok({ turnPitch }), JSON.stringify(turnPitch)).toBe(false);
     }
-    expect(ok({ boostMaxAccel: 37.3, recoveryLeft: 0.076 })).toBe(true);
+    expect(ok({ boostMaxAccel: 37.3, recoveryLeft: 0.076, noseDown: true })).toBe(true);
+    expect(ok({ noseDown: 6 })).toBe(false);
     for (const boostMaxAccel of [14, 101, '37', NaN]) expect(ok({ boostMaxAccel }), String(boostMaxAccel)).toBe(false);
     for (const recoveryLeft of [-0.1, 0.6, '0.1', NaN]) expect(ok({ recoveryLeft }), String(recoveryLeft)).toBe(false);
     for (const noseUp of [8, null, [], { deg: 8 }, { belowQ: 12e3 }, { deg: -1, belowQ: 12e3 }, { deg: 21, belowQ: 12e3 }, { deg: 8, belowQ: 50e3 }, { deg: 8, belowQ: 12e3, more: 1 }]) {

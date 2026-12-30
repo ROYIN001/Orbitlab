@@ -124,12 +124,12 @@ describe('each phase against the rocket equation worked by hand from the spec', 
         const tank = st.dropTank ?? { propellant: 0, mass: 0 }, load = st.propellantMass - tank.propellant;
         m0 -= tank.propellant + tank.mass;
         let mf = m0 - load, dv = G0 * st.engine.ispVac * Math.log(m0 / mf), time = load / (st.engine.count * st.engine.thrustVac / (G0 * st.engine.ispVac));
-        // Electron's second stage burns at 18.6 kN, drops 30 kg of batteries after 230 s, and burns the rest at 15.3 kN (VALIDATION.md, F7)
+        // Electron's second stage burns at 17.9 kN, drops 30 kg of batteries after 234 s, and burns the rest at 15.1 kN (VALIDATION.md, F7)
         if (st.id === 'e2') {
-          const flow = (thrust: number): number => thrust / (G0 * 343), burnt = 230 * flow(18600), lighter = m0 - burnt - 30;
+          const flow = (thrust: number): number => thrust / (G0 * 343), burnt = 234 * flow(17900), lighter = m0 - burnt - 30;
           mf -= 30;
           dv = G0 * 343 * (Math.log(m0 / (m0 - burnt)) + Math.log(lighter / mf));
-          time = 230 + (load - burnt) / flow(15300);
+          time = 234 + (load - burnt) / flow(15100);
         }
         const p = phases.find((x) => x.stageIndex === i && x.phase === 'serial');
         expect(p, `${v.id} stage ${i}`).toBeDefined();

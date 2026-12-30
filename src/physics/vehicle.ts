@@ -660,7 +660,8 @@ export class VehicleModel {
     // every integration sub-step of every flight (audit item B39(7)).
     if (this.spec.dragArea !== undefined) return this.spec.dragArea;
     let maxD = 0;
-    for (const st of this.stages) if (st.attached) maxD = Math.max(maxD, st.spec.diameter);
+    // a satellite inside the fairing meets no air, whatever its own width
+    for (const st of this.stages) if (st.attached && !(st.spec.isSpacecraft && this.fairingAttached)) maxD = Math.max(maxD, st.spec.diameter);
     if (this.fairingAttached && this.spec.fairing) maxD = Math.max(maxD, this.spec.fairing.diameter);
     if (this.payloadAttached && this.spec.exposedPayload) maxD = Math.max(maxD, this.spec.exposedPayload.diameter);
     let area = Math.PI * (maxD / 2) ** 2;
@@ -783,7 +784,8 @@ export class VehicleModel {
     if (!points.length) return [];
     points.sort((a, b) => a.t - b.t);
     const out: BurnStretch[] = [], flow = VehicleModel.enginesRunning(st) * engineMassFlow(engine);
-    let left = usable, at = st.ignited ? st.commandClock : 0, level = 1;
+    // the programme counts from the ignition, the clock from the lift-off
+    let left = usable, at = st.ignited ? Math.max(0, st.commandClock - st.ignitionTime) : 0, level = 1;
     for (const p of points) {
       const propellant = flow * level * Math.max(0, p.t - at);
       if (propellant >= left) break; // dry before it

@@ -298,6 +298,11 @@ export interface VehicleSpec {
   maxAccel: number;
   /** Throttle bucket around max-Q for the first stage */
   maxQThrottle?: { qStart: number; qEnd: number; throttle: number };
+  /**
+   * The throttle the first stage flies against mission time, [s, share of full thrust], straight between the points and held outside them, where the vehicle's
+   * flights show it; `maxQThrottle` is not used with it. An ascent designed for its mission has its own (`AscentDesign.boostThrottle`).
+   */
+  boostThrottle?: readonly (readonly [number, number])[];
   /** First stage recovery option */
   recoverable?: boolean;
   /** Fraction of first-stage propellant reserved for recovery */
@@ -601,11 +606,12 @@ export interface AscentDesign {
   throttle?: number;
   /** once the dynamic pressure has fallen below `belowQ`, Pa, the first stage flies its nose this far above the airflow, deg, and brings it back over its last 6 s, before the cut-off */
   noseUp?: { deg: number; belowQ: number };
+  /** the first stage brings a nose that the closed loop holds off the airflow back to it over its last 6 s, as `noseUp` does with its own */
+  noseDown?: boolean;
   /**
    * the pitch above the horizon of the first stage's gravity turn against its speed over the ground, [m/s, deg], straight between the points: that of the
    * nominal flight the search flew. Flown in place of the turn's own, which carries every early departure from the nominal flight on and makes it larger.
-   * Its first speed is where that flight's pitch-over ended, and no other's lasts beyond it. Without `noseUp` the nose goes back to the airflow before the
-   * cut-off here too.
+   * Its first speed is where that flight's pitch-over ended, and no other's lasts beyond it.
    */
   turnPitch?: readonly (readonly [number, number])[];
   /** the first stage's throttle against mission time, [s, share of full thrust], straight between the points, in place of the vehicle's `maxQThrottle` */

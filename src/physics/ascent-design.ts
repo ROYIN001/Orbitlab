@@ -72,6 +72,8 @@ const PATH_TOLERANCE = 0.02;
 const REMAINDER_RESERVE = 100;
 /** Whether a flight with a published remainder has enough left for it, m/s, and, on a vehicle with a kick stage, came to its orbit without that stage's engine (`CORE_LEFT`). */
 const affords = (c: Pick<DesignCandidate, 'spare' | 'reserve'>, kickStage?: boolean): boolean => (c.spare ?? 0) >= REMAINDER_RESERVE && (!kickStage || c.reserve === 1);
+/** The low insertions, m, tried where a vehicle's kick stage (`CORE_LEFT`) cannot pay for the burns from the plan's own, the highest first. */
+const KICK_STAGE_LOW = [400e3, 300e3] as const;
 /** An upper stage that cannot hold its height at this acceleration, m/s², gains from coasting up first. */
 const WEAK_STAGE = 4.8;
 
@@ -279,7 +281,7 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle }: DesignChoice): GuidanceParams => {
     const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
       ...(coastS !== undefined ? { coastS } : {}), ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(coreLeft !== undefined ? { coreLeft } : {}),
-      ...(boostThrottle ? { boostThrottle } : {}), ...(boostMaxAccel !== undefined ? { boostMaxAccel } : {}), ...(recoveryLeft !== undefined ? { recoveryLeft } : {}), ...(rise ? { noseUp: { deg: rise.deg, belowQ: rise.belowQ } } : {}),
+      ...(boostThrottle ? { boostThrottle } : {}), ...(boostMaxAccel !== undefined ? { boostMaxAccel } : {}), ...(recoveryLeft !== undefined ? { recoveryLeft } : {}), ...(rise ? { noseUp: { deg: rise.deg, belowQ: rise.belowQ } } : stores ? { noseDown: true } : {}),
       ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
     const insertion = !direct ? lowAltitude : parking ? parkingCutoff(id, target.perigee) : target.perigee;
     // the vehicle's own duration is its own kick's
@@ -411,8 +413,15 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
       // the highest of the published low insertions that this payload reaches
       if (!direct && reachable) for (const lowAltitude of lowInsertions) flown ||= lowAltitude <= target.perigee && flyBoostPath(direct, { lowAltitude });
       if (!flown) for (const coastS of direct ? coasts : [undefined]) flyBoostPath(direct, coastS !== undefined ? { coastS } : {});
-      const found = choose(direct);
+      let found = choose(direct);
       if (found && (!reachable || found.onTarget)) return found;
+      // too much is owed for a small kick stage's own burns: the stage before it goes higher up first
+      if (kickStage && !direct && reachable) for (const lowAltitude of KICK_STAGE_LOW) {
+        if (lowAltitude <= target.perigee && flyBoostPath(direct, { lowAltitude })) found = choose(direct);
+        if (found?.onTarget) return found;
+      }
+      // the search below is for the last remainder: a smaller one is worth more than another pitch-over
+      if (kickStage && more) return found;
     }
     if (direct && once) search(direct, { throttle: LONG_BURN_THROTTLE });
     else {
@@ -430,7 +439,14 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   // A design that does not end on its target gives way to the vehicle's own guidance where that does. A transfer's end, hours and several burns away, is looked at here only.
   if (best) {
     const ends = (guidance: GuidanceParams, mission = nominal): boolean => flyToTarget(mission, guidance, LONGEST_MISSION).onOrbit;
-    if (!reachable) { const mission = steered(nominal, nominal.dynamics!, best); best.onTarget = ends(mission.guidance, mission); }
+    const arrives = (c: DesignCandidate): boolean => { const mission = steered(nominal, nominal.dynamics!, c); return c.onTarget = ends(mission.guidance, mission); };
+    if (!reachable) arrives(best);
+    // a small kick stage cannot raise an apogee far: the stage before it goes into the whole of the ellipse
+    if (!reachable && !best.onTarget && kickStage && straight) for (const cutoffAnomalyDeg of [0, ...ELLIPSE_ANOMALIES]) {
+      if (!flyBoostPath(true, { cutoffAnomalyDeg })) continue;
+      const c = candidates[candidates.length - 1];
+      if (arrives(c)) { best = c; break; }
+    }
     if (!best.onTarget && ends(own)) return { config: null, best: null, reason: 'ownReaches', candidates };
   }
   // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that

@@ -972,8 +972,8 @@ export class Simulation {
     const tNew = s.t + dt;
     // consume propellant of already-running engines while held down
     const atm = atmosphere(s.altitude);
-    // a designed ascent's throttle holds from the pad on
-    const boost = this.cfg.guidance.design?.boostThrottle, cmd = boost ? throttleAt(boost, 0) : 1;
+    // a first stage's flown throttle holds from the pad on
+    const design = this.cfg.guidance.design, boost = design ? design.boostThrottle : this.vehicleSpec.boostThrottle, cmd = boost ? throttleAt(boost, 0) : 1;
     const thr = this.vehicle.thrust(s.t, atm.p, cmd, dt);
     if (thr.burning) this.vehicle.consume(s.t, cmd, dt);
     s.thrust = thr.thrust;
@@ -1074,7 +1074,7 @@ export class Simulation {
         // start's value is the largest the step can hold and the limit cannot be passed by the mean
         thrustAccelTail: maxAccel > 0 ? this.vehicle.thrust(s.t, atm.p, 0).thrust / mass : 0,
         climbShare: this.vehicle.climbShare(fullThrust.thrust, atm.p), enginesLeft: this.vehicle.enginesLeft(),
-        maxQThrottle: this.vehicleSpec.maxQThrottle, maxAccel, maxQPlacard: this.ascent.maxQAscent,
+        maxQThrottle: this.vehicleSpec.maxQThrottle, boostThrottle: this.vehicleSpec.boostThrottle, maxAccel, maxQPlacard: this.ascent.maxQAscent,
         burnAhead: () => burnAhead(this.vehicle, s.t, maxAccel, held), steered: this.steered?.dir, swingRate: ASCENT_COMMAND_RATE,
       });
       dirCmd = cmd.dir;

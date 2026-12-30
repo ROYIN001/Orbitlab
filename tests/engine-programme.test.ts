@@ -216,28 +216,35 @@ describe('Electron\'s second stage on its batteries (docs/VALIDATION.md, F7)', (
       expect(steps[i - 1].dv - steps[i].dv).toBeLessThan(25 * (steps[i].t - steps[i - 1].t) + 1e-6);
       expect(steps[i].budget).toBe(steps[i].dv);
     }
-    // the second stage from its ignition on: the plan ahead, PEG's profile and the budget take the same time and give the same Δv
-    const vm = new VehicleModel(vehicleById('electron'), 100);
+  }, 60_000);
+
+  it.each([[0, 0], [150, 0], [150, 100]])('is planned alike by every walk: lit at T+%d s, %d s into its burn', (lit, since) => {
+    // the plan ahead, PEG's profile and the budget take the same time and give the same Δv, and all expect the batteries to go 234 s after the ignition, whenever that was
+    const vm = new VehicleModel(vehicleById('electron'), 100), st = vm.stages[1], t = lit + since;
     vm.separateStage(vm.stages[0], 0); vm.jettisonFairing();
-    vm.igniteStage(vm.stages[1], 0);
-    const phase = phaseBudgets(vm)[0], plan = burnAhead(vm, 0, 0).filter((g) => g.a0 > 0), profile = burnProfile(vm, 0, { excludeWeakFinal: true, maxAccel: 0 })!.filter((g) => g.kind !== 'coast');
+    vm.igniteStage(st, lit);
+    st.propellant -= since * first.mixture!.thrustVac / (e2.engine.ispVac * G0);
+    st.commandClock += since;
+    // the first level is set at the ignition
+    if (since) { st.spec = { ...st.spec, engine: { ...st.spec.engine, ...first.mixture! } }; st.engineEventsDone = 1; }
+    const phase = phaseBudgets(vm)[0], plan = burnAhead(vm, t, 0).filter((g) => g.a0 > 0), profile = burnProfile(vm, t, { excludeWeakFinal: true, maxAccel: 0 })!.filter((g) => g.kind !== 'coast');
     const gives = (a0: number, ve: number, tb: number) => -ve * Math.log(1 - a0 * tb / ve);
-    expect(phase.burnTime).toBeGreaterThan(380);
+    expect(phase.burnTime).toBeGreaterThan(380 - since);
     for (const part of [plan.slice(0, 2), profile]) {
       expect(part).toHaveLength(2);
-      expect(part[0].tb).toBeCloseTo(packs.t, 6);
+      expect(part[0].tb).toBeCloseTo(packs.t - since, 6);
       expect(part.reduce((sum, g) => sum + g.tb, 0)).toBeCloseTo(phase.burnTime, 6);
       expect(part.reduce((sum, g) => sum + gives(g.a0, g.ve, g.tb), 0)).toBeCloseTo(phase.dv, 6);
     }
     expect(vm.burnTimeFor(phase.dv - 1e-6)).toBeCloseTo(phase.burnTime, 3);
-  }, 60_000);
+  });
 
   /** 100 kg to a circle of 500 km on the ascent the app searches for, with an engine or a thrust failure on the way. */
   const failing = (failure: Partial<FailureConfig>): Simulation => {
     const spec = vehicleById('electron');
     const cfg: MissionConfig = { vehicleId: 'electron', satelliteId: 'cubesats', siteId: 'mahia', payloadMassOverride: 100, launchTime: new Date('2026-09-22T18:00:00Z'),
       orbit: { ...orbitById('custom'), perigee: 500e3, apogee: 500e3, inclination: 97.4, raanMode: 'free' }, boosterRecovery: false, failure: { ...DEFAULT_FAILURE, ...failure },
-      guidance: { ...guidanceForVehicle(spec, undefined, 'pointMass', 100), kickAngle: 1, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.05, boostThrottle: boostThrottleFor('electron', 100, false)! } }, guidanceResolved: true,
+      guidance: { ...guidanceForVehicle(spec, undefined, 'pointMass', 100), kickAngle: 1, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.05, noseDown: true, boostThrottle: boostThrottleFor('electron', 100, false)! } }, guidanceResolved: true,
       dynamics: { ...defaultDynamics('electron'), model: 'pointMass', explicitGuidance: { law: 'peg', cycleS: 4 } } };
     const sim = new Simulation(cfg, { headless: true, equations: false });
     while (!sim.done && !sim.isFailed() && sim.state.t < 3 * 3600) sim.step(sim.suggestedDt());

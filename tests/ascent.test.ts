@@ -77,27 +77,27 @@ describe('guidance resolution', () => {
   it('gives a kick set by hand the time it takes: the vehicle\'s own, or a second a degree', () => {
     const own = (id: string) => guidanceForVehicle(vehicleById(id));
     const flown = (id: string, overrides: Partial<GuidanceParams>) => withOverrides(own(id), overrides);
-    // Electron's 28 deg takes 28 s; that time is its wide kick's, and a narrow one takes the 8 s of any
-    expect(own('electron')).toMatchObject({ kickAngle: 28, kickDuration: 28 });
-    expect(flown('electron', { kickAngle: 5 })).toMatchObject({ kickAngle: 5, kickDuration: 8 });
-    expect(flown('electron', { kickAngle: 14 }).kickDuration).toBe(14);
-    expect(flown('electron', { maxTurnRate: 0.5 })).toEqual({ ...own('electron'), maxTurnRate: 0.5 });
+    // PSLV-XL's 24 deg takes 24 s; that time is its wide kick's, and a narrow one takes the 8 s of any
+    expect(own('pslvxl')).toMatchObject({ kickAngle: 24, kickDuration: 24 });
+    expect(flown('pslvxl', { kickAngle: 5 })).toMatchObject({ kickAngle: 5, kickDuration: 8 });
+    expect(flown('pslvxl', { kickAngle: 14 }).kickDuration).toBe(14);
+    expect(flown('pslvxl', { slewRate: 2 })).toEqual({ ...own('pslvxl'), slewRate: 2 });
     // Falcon 9's 3 deg takes 8 s
     expect(flown('falcon9', { kickAngle: 6 }).kickDuration).toBe(8);
     expect(flown('falcon9', { kickAngle: 6, kickDuration: 5 }).kickDuration).toBe(5);
     // and an unresolved configuration with that kick flies the same
-    const cfg = mk({ vehicleId: 'electron', siteId: vehicleById('electron').sites[0], payloadMassOverride: 150 });
+    const cfg = mk({ vehicleId: 'pslvxl', siteId: vehicleById('pslvxl').sites[0], payloadMassOverride: 1000 });
     const sim = new Simulation({ ...cfg, guidance: { ...cfg.guidance, kickAngle: 5 } }, { headless: true });
-    expect(sim.cfg.guidance).toEqual(flown('electron', { kickAngle: 5 }));
+    expect(sim.cfg.guidance).toEqual(flown('pslvxl', { kickAngle: 5 }));
   });
 
   it('lets a stored duration go with the kick it was for, and keeps one that was typed', () => {
-    const own = guidanceForVehicle(vehicleById('electron'));
+    const own = guidanceForVehicle(vehicleById('pslvxl'));
     // the auto-tuner stores every value: 26 deg over the 26 s it took; the kick edited after it takes its own time
     const tuned: GuidanceParams = { ...own, kickAngle: 26, kickDuration: kickDurationFor(own, 26) };
     expect(tuned.kickDuration).toBe(26);
     expect(withOverrides(own, withKickAngle(own, tuned, 6))).toEqual({ ...own, kickAngle: 6, kickDuration: 8 });
-    expect(withOverrides(own, withKickAngle(own, tuned, 28))).toEqual(own);
+    expect(withOverrides(own, withKickAngle(own, tuned, 24))).toEqual(own);
     expect(withKickAngle(own, { kickAngle: 26, kickDuration: 12 }, 6)).toEqual({ kickAngle: 6, kickDuration: 12 });
     expect(withKickAngle(own, {}, 6)).toEqual({ kickAngle: 6 });
     // and the tuner flies an operator's own kick over the time they gave it
