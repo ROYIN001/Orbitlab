@@ -766,3 +766,44 @@ With it the first cut-off of the second stage comes at T+519 to 521 s on the ope
 - The set came as 29 flights in eight pairs of group and pad (missions `2422f829…`, closed file `0deebc34…`, both sha256). Groups 10 and 6 fly to the orbits they had in the sixth, all others to 285 by 293 km.
 - Starlink 17-6 and 17-8 are listed at 17.5 t. They are judged as listed, as every flight is; neither this change nor main takes them to orbit. They are also flown at 14 375 kg, told beside the result and outside every term.
 - The method is frozen at `03e733cf`.
+
+**Result (30 December 2026).** Frozen at `03e733cf`, opened once at 11:17Z, scored by two readers who agree on every verdict. Before is main.
+
+| 29 closed Starlink flights | before | now | its own guidance |
+|---|---|---|---|
+| height, by flight and by group and pad | 3.70, 3.76 % | **3.46, 3.49 %** | 4.77, 4.85 % |
+| speed | 2.24, 2.18 % | **1.65, 1.63 %** | 5.95, 5.93 % |
+| second stage's speed at T+300, 360, 420, 450, 480 s | -61, -94, -143, -175, -197 m/s | -13, -28, -48, -57, -69 m/s | -154 to -289 m/s |
+
+T2 to T6 hold. **T1 fails** on height, **T7 fails** at T+450 and 480 s, and **T8 fails** by half a second (median 518.5 s, from 517 to 523). So the set does not prove this change. T7's failure is 17-6 and 17-8 at their listed 17.5 t; at 14 375 kg, outside the terms, they are 1.0 and 1.2 % off in speed and the set is 1, 14, 30, 37 and 45 m/s slow.
+
+## 22. The overlay's clock changed twice in 2025, and the terms of an eighth exam (30 December 2026)
+
+**Found after the seventh set was opened.** Its height error is on the flights of January to June 2025. All of them read higher than the flights after them, by 0.5 to 1 km at T+60 s and 2.5 km at T+150 s, with the same speeds and the same final heights. That is what a different delay of the height would do.
+
+§18 measured that delay without the model: on the first stage's coast above the air its energy is kept only if the height is read later than the speed. It did so on 52 flights, 51 of them after 12 July 2025. Done on 77 more flights to a drone ship, one reading a second (Fram2's are too poor to use), it gives three steps with nothing between them:
+
+| Flights | height later than speed | so height is late by |
+|---|---|---|
+| to 24 May 2025 (23 flights) | -0.3 s (-0.4 to -0.2) | 2.7 s |
+| 28 May to 1 July 2025 (10) | 1.4 s (1.3 to 1.4) | 4.4 s |
+| from 13 July 2025 (95) | 2.4 s (2.3 to 2.5) | 5.4 s |
+
+The speed's own delay did not move: the first cut-off stands where it did against the model on all three. What the app flies was read from flights of the last step alone, one apart, so no number in it changes.
+
+**The two sets with each flight on the clock of its date.** Told after both were opened, so it proves nothing by itself:
+
+| | height, before | now | speed, before | now |
+|---|---|---|---|---|
+| sixth set (26) | 1.89, 1.89 % | 1.87, 1.85 % | 1.64, 1.55 % | 1.05, 1.08 % |
+| seventh set (29) | 2.04, 2.07 % | 1.94, 1.94 % | 2.24, 2.18 % | 1.65, 1.63 % |
+
+So the height was right to about 1.9 % before this change and is now, and what this change mends is the speed.
+
+**The terms of the eighth exam, written before its set is drawn.** The method stays `03e733cf`; only the reading of the clock is new. Every bound stands as it was. "Before" is main `cce2aa9b`.
+
+- The set is drawn from the 100 Starlink flights no set has used, by group and pad as before, at least a third of it from before 27 May 2025 if there are that many.
+- The clock of the main and second readings: speed 3 s late; height 2.7 s late to 26 May 2025, 4.4 s to 6 July 2025, 5.4 s after. T5 keeps the clock as it stands.
+- A flight of group 17 listed at 17.5 t is flown at 14 375 kg, in all three methods. The four such flights that are open all show it. As listed is told beside the result.
+- T1 to T8 as in §21, T7 with T+480 s.
+- It is opened once and scored by two readers. Whatever it gives is told, and no further Starlink set is drawn for this change.
