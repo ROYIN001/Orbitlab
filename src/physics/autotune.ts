@@ -174,10 +174,10 @@ export function flyToTarget(
   };
 }
 
-/** The flight ended on its target but for the node, by the orbit it was itself judged on. */
+/** The flight ended on its target but for the node, by the orbit it was itself judged on. One that ran dry in its last burn did not: it is told off target for that, wherever in the band it stopped. */
 function offByNodeOnly(sim: Simulation): boolean {
   const off = sim.events.find((e) => e.key === 'evt.offTargetOrbit')?.params;
-  return !!off && orbitResiduals({ ...sim.plan.target, raan: null },
+  return !!off && !sim.events.some((e) => e.key === 'evt.insufficientDv') && orbitResiduals({ ...sim.plan.target, raan: null },
     { periapsisAlt: Number(off.peJudgedM), apoapsisAlt: Number(off.apJudgedM), i: Number(off.incJudgedRad), raan: 0, e: 0 }).onTarget;
 }
 

@@ -164,7 +164,7 @@ describe('D02 remix: the mass rules', () => {
         const m0 = ph.m0 + atIgnition;
         const mf = ph.mf + atBurnout;
         if (ph.dv === 0) return 0;
-        // a mass the stage drops on its way (Electron's batteries, after 230 s at its first thrust level) leaves between two logarithms
+        // a mass the stage drops on its way (Electron's batteries, after 234 s at its first thrust level) leaves between two logarithms
         const flown = v.stages[ph.stageIndex], drop = flown.jettisons?.find((j) => j.part === 'batteries');
         if (!drop) return ph.ve * Math.log(m0 / mf);
         const then = m0 - drop.t * flown.engineEvents![0].mixture!.thrustVac / ph.ve;

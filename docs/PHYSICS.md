@@ -166,7 +166,7 @@ wall thickness t of a shell carrying the stage's whole structural mass at the sp
 of aluminium alloys and steel, E/ρ ≈ 26 MN·m/kg (70 GPa, 2 700 kg/m³; the two differ by under
 5 %); strap-ons add their own EI, a payload is stiff, and a gap between shells takes its
 neighbour's EI. These are estimates (E), not modal surveys: at liftoff they give 1.1 Hz for
-Starship, 1.6 Hz for Falcon 9, 3.2 Hz for Soyuz-2.1a and 6.9 Hz for Electron (the table is in
+Starship, 1.6 Hz for Falcon 9, 3.2 Hz for Soyuz-2.1a and 7.5 Hz for Electron (the table is in
 [SIXDOF-VEHICLE-DATA.md](SIXDOF-VEHICLE-DATA.md)), the band where large launchers' first modes
 are reported (1–3 Hz; NASA SP-8036). The mode is recomputed every 0.5 s of flight and at every
 separation, normalised to a largest deflection of 1, and couples through the three standard
@@ -968,7 +968,7 @@ the apsides the next revolution flies under J2 (the fleet acceptance's measure, 
 the payload is delivered to; and **at the ascent's cut-off**, the first moment the vehicle is
 neither on the pad nor in the ascent and its engines' tail-off is over, against the insertion the
 mission plans, osculating as the ascent's own cut-off judges it — the ascent guidance's own
-accuracy. A mission whose upper stage finishes the insertion later (Electron's kick stage) cuts
+accuracy. A mission whose upper stage finishes the insertion later (Electron's kick stage, with a payload near its limit) cuts
 off short of it on purpose; only the first point says whether it got there.
 
 **The dispersions** (src/physics/dispersion.ts). Per stage and per strap-on group (a group's
@@ -1235,7 +1235,7 @@ unchanged — so F_vac/(g₀ Isp_vac) and F_SL/(g₀ Isp_SL) are the *same* numb
 that says otherwise is over-determined. The model takes the vacuum pair as authoritative (it is
 the pair every source quotes, and the only one a vacuum-only engine has) and **back-solves the
 Isp at every pressure** from Isp(p) = F(p)/(ṁ g₀), so F = ṁ g₀ Isp holds exactly at every
-altitude. The sea-level Isp a ground-lit engine of each vehicle's first stage and its boosters then delivers is within 8 % of the quoted `ispSL`, the bound `tests/physics-core.test.ts` asserts; the engines it pins above 2 % are Vulcain 2.1, Rutherford and Raptor 2 (the RD-108A left that list on 2026-10-01, when it took Arianespace's published pair).
+altitude. The sea-level Isp a ground-lit engine of each vehicle's first stage and its boosters then delivers is within 8 % of the quoted `ispSL`, the bound `tests/physics-core.test.ts` asserts; it also holds that none is above 2 % since the sourced pairs of 2026-12-23 (the largest is Merlin 1D, 1.96 %).
 
 A throttle level, a solid's thrust profile and the start-up and tail-off ramps scale the whole
 pressure-blended thrust, F = λ·F(p), and the mass flow with it, so the Isp does not depend on the
@@ -1691,7 +1691,7 @@ narrow one or they never build the altitude. The two Soyuz-2 fly the R-7's store
 programme instead (VALIDATION.md §3): a crew's and a Progress's 2.1a to its core's separation, every other flight to its strap-ons', from where the ascent plan
 flies its core (VALIDATION.md §10); the kicks in the table are what an operator who edits the
 pitch-over flies. Angara-A5 / Briz-M turns by its payload, for the zones its stages fall in. Electron leaves the pad on three quarters of its thrust, as its webcasts show it, and its
-12°, taken over 28 s, are the kick that passes 58 to 61 km at T+140 s with 50 to 300 kg, where most of its flights pass 57 to 61 (28° at full thrust until 2026-12-30).
+12°, taken over 28 s, are the kick that passes 58 to 62 km at T+140 s with 50 to 300 kg, where most of its flights pass 57 to 61 (28° at full thrust until 2026-12-30).
 The library baseline itself was lowered from 6° / 0.7 °/s to 2.5° / 0.4 °/s: the old default
 flew several vehicles into the ground.
 
@@ -1714,9 +1714,9 @@ For Falcon 9, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron (`DESIGNED_
 a button does. The search can design Falcon Heavy too, but Launch does not ask it to: no published
 flight checks it. A search flies up to 40 ascents headlessly in the point mass (on Electron up to 40 for the last remainder it tries, below, and only the published path for those before it):
 
-- **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron leave the
+- **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
-  `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
+  `src/data/insertion-practice.ts`), and Electron at one time and a height set by its payload. The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
   vehicles without such a path. Electron climbs higher with more on board, as its flights do: 60 km at T+140 s with 100 kg and less, 62 km
   with 150 kg and more. Falcon 9 has two paths, a steeper one when the booster flies back to the
@@ -1739,6 +1739,8 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   climb, the search is made again with 4, 3, 2, 1 and 0 %, and the one with the most to spare is kept where none has that much. The kick stage ended the climb on none of the
   flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes to 400 km first, or to 300 where that leaves too little in
   it, on an ellipse that touches the target's height, and into the whole of one that reaches above 2000 km.
+  The kick stage's burn at the apoapsis is planned while the spent stage below is still on, and is timed for the stage that flies it
+  (`burnTimeFor`), so that half of it lies before the apoapsis; six-DOF plans it again once that stage is off. On an ellipse it ends when the perigee is where it should be.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 
@@ -1761,7 +1763,8 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
 - **Insertion** at the target's own perigee, or at the low orbit of an operator that burns twice
   (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
   ends more than 60 km off is dropped. The low orbit is the plan's 200 km (§6), or the height the operator's flights show (`LOW_INSERTION`): 190 km on Electron
-  (for every target above 200 km, an ellipse too, whose perigee its kick stage raises), 160 on Falcon 9, 276 or 231 on Vega-C. Straight to a circle the engine stops when the middle of the next
+  (for every target above 200 km, an ellipse too, whose perigee its kick stage raises; a circle to whose plane the kick stage must turn by more than 5° is tried
+  straight first, as F36 and F37 flew), 160 on Falcon 9, 276 or 231 on Vega-C. Straight to a circle the engine stops when the middle of the next
   revolution's lowest and highest points, on which the mission is judged, is at the target: a perfect 250 km
   circle on the conic of the instant is 238 × 250 km in the field where H-IIA ends its burn. PSLV-XL's fourth
   stage tries coasts of 3, 60 and 110 s.
@@ -3671,9 +3674,6 @@ The first two differ by about 21.4 km × sin²(latitude).
     - The heating placard drops Atlas V's and Falcon Heavy's fairings 17–27 % early.
   - Falcon 9's modelled max-Q peak is ~20 s early and ~25 % low, because its throttle bucket
     starts at 22 kPa (§6a).
-  - Two engines' quoted sea-level Isp differs by more than 2 % from what their thrust and mass
-    flow deliver (Vulcain 2.1 and Rutherford, checked by `tests/physics-core.test.ts`). The
-    model flies the delivered value (§4).
 
 ## 11. Sound heard at the camera (roadmap V01)
 

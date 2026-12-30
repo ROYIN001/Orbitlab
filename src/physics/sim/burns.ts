@@ -12,7 +12,7 @@ import { OrbitalElements, elementsFromState, timeToArgumentOfLatitude, timeToApo
 import { desiredVelocity, planeNormalThrough } from '../guidance';
 import { BurnPlan, replanBurns, orbitResiduals, apsisTolerance, ORBIT_INSERTION_FLOOR, INCLINATION_TOLERANCE } from '../mission';
 import type { Simulation } from '../simulation';
-import { TAILOFF_SPAN, engineTailoffS } from '../vehicle';
+import { TAILOFF_SPAN, engineTailoffS, type StageState } from '../vehicle';
 import { BURN_IGNITION_ALIGNMENT, BURN_PREORIENT_TIME, MAX_REPLANS, RIGID_BURN_IGNITION_ALIGNMENT } from './constants';
 
 /** Longest a six-DOF burn waits for its attitude, s. */
@@ -65,6 +65,8 @@ export class BurnSequencer {
   rigidCoastIntervened = false;
   rigidApexCorrections = 0;
   finalCorrections = 0;
+  /** the burn in flight began with the perigee short of its target, and ends when it is there (`checkBurn`) */
+  private raisesPerigee = false;
   /** How many times `apexOf` has asked the field for a raise burn's apex in this flight. */
   apexAsks = 0;
   /** `apexOf` asks the field at every call, as before K2's Q (`Simulation`'s option `apexEveryStep`). */
@@ -250,12 +252,12 @@ export class BurnSequencer {
    * its own perigee on a 22 N engine over hours of passes, which an aimed
    * impulse cannot model.
    */
-  private aimableShape(burn: BurnPlan, el: OrbitalElements): boolean {
+  private aimableShape(burn: BurnPlan, el: OrbitalElements, stage: StageState): boolean {
     const target = this.sim.plan.target;
     return burn.kind === 'shapeAtApoapsis'
       && Math.abs(target.apogee - target.perigee) < 1e3 && Math.abs(target.inclination - el.i) < 0.5 * INCLINATION_TOLERANCE
       && this.sim.plan.burns.filter((b) => !b.done).length === 1
-      && this.sim.vehicle.burnTimeFor(burn.dvEstimate, true) < 0.8 * this.maxBurnDurationFor(burn, el);
+      && this.sim.vehicle.burnTimeFor(burn.dvEstimate, true, stage) < 0.8 * this.maxBurnDurationFor(burn, el);
   }
 
   prepareRigidTransfer(burn: BurnPlan): boolean {
@@ -373,7 +375,7 @@ export class BurnSequencer {
       // centres the orbit: circularised first, it stays where it came out,
       // and Soyuz-2.1b to 500 km ended 500.0 × 508.7 km instead of
       // 498.4 × 501.5 km.
-      if (tooHigh && apex > apogee + apsisTolerance(apogee) && this.aimableShape(burn, el)) {
+      if (tooHigh && apex > apogee + apsisTolerance(apogee) && this.aimableShape(burn, el, stage)) {
         burn.physicalObjective = { measure: 'lowest', altitudeM: perigee };
       } else if (apex < perigee - 0.5 * apsisTolerance(perigee) || tooHigh) {
         if (this.rigidApexCorrections >= 3) { this.failRigidOrbitPrediction(); return; }
@@ -397,7 +399,7 @@ export class BurnSequencer {
     // sun-synchronous orbit came out 599–624 km, with its Curie stage's
     // attitude gas too low for another burn.
     const target = this.sim.plan.target;
-    if (!burn.physicalObjective && this.aimableShape(burn, el)) {
+    if (!burn.physicalObjective && this.aimableShape(burn, el, stage)) {
       burn.physicalObjective = { measure: 'mean', altitudeM: (target.apogee + target.perigee) / 2 };
     }
     let tGo: number;
@@ -488,7 +490,9 @@ export class BurnSequencer {
     }
     const e = stage.spec.engine;
     const thrust = e.count * e.thrustVac * stage.engineFraction;
-    const tBurn = thrust > 0 ? this.sim.vehicle.burnTimeFor(dv, true) : 1e9;
+    // By the stage that flies it: the one below may still be on, let go in a moment, and a burn of minutes on Electron's kick stage
+    // was timed as the seconds the second stage would take on what is left in its tanks, and began at the apsis, not half of itself before. (Six-DOF plans it again once that stage is off.)
+    const tBurn = thrust > 0 ? this.sim.vehicle.burnTimeFor(dv, true, stage) : 1e9;
     const maxDur = this.maxBurnDurationFor(burn, el);
     burn.maxDuration = maxDur;
     const tBurnThis = Math.min(tBurn, maxDur);
@@ -637,6 +641,8 @@ export class BurnSequencer {
     this.burnIgnited = false;
     this.rigidTransfer = null;
     s.burnPlaneNormal = null;
+    const toPerigee = burn.kind === 'shapeAtApoapsis' ? burn.targetPeriapsis : undefined;
+    this.raisesPerigee = toPerigee !== undefined && elementsFromState(s.r, s.v).periapsisAlt < toPerigee - apsisTolerance(toPerigee);
     if (burn.kind === 'shapeAtApoapsis' && burn.targetInclination !== undefined) {
       const turn = this.nodeKeepingPlane(burn, s);
       if (turn) {
@@ -748,6 +754,11 @@ export class BurnSequencer {
       // step having done nothing. `scheduleNextBurn`'s deadband is as low as
       // 0.05 m/s at a geostationary apogee, so this is too.
       if (dv - tailDv < 0.05) complete = true;
+      // On an ellipse the perigee is what the burn is for. The velocity to be gained asks for a level path as well, and a weak engine that
+      // has drifted past the apoapsis by then burned on for that until it was dry: Electron's kick stage to 500 x 2000 km had its perigee
+      // at 500 km with 5.8 of its 20 kg left. A circle keeps the rule above, which leaves it rounder; so does a burn with the plane still to turn.
+      else if (this.raisesPerigee && b.targetPeriapsis! < el.apoapsisAlt - 50e3 && el.periapsisAlt >= b.targetPeriapsis!
+        && Math.abs(el.i - (b.targetInclination ?? el.i)) < 0.5 * INCLINATION_TOLERANCE) complete = true;
       // Passed the minimum. Six-DOF compares with the least Δv-to-go since the
       // engine lit, not with the step before: its 0.01 s steps add ~0.02 m/s
       // each once past the minimum, under the 2 % rise the test asks of one

@@ -779,7 +779,7 @@ on the drawing.
   mass flow and Isp against time, with close-ups of start-up and tail-off (both the model's
   estimates). **The model beside the data** sets the catalogue's published figures next to what the
   stand measured, with the difference: where they differ, the model departs from the data (for
-  Vulcain 2.1's sea-level Isp, by 5 %). The stand fires the engine as a flight does, with the same
+  Merlin 1D's sea-level Isp, by 2 %). The stand fires the engine as a flight does, with the same
   throttle limits and solid-motor thrust curve. It refuses a vacuum engine in air and a shutdown
   of a solid motor, says why, and offers the way out.
 - **Wind tunnel.** Choose what is in the tunnel (the whole rocket or from a given stage up,
@@ -819,7 +819,7 @@ on the drawing.
   length), a drawing to scale, the figures, the warnings, and everything that is an estimate or a
   default. The design Δv is the planner's allowance, and real rockets may need more: the 1 t
   launcher the page starts on runs out of propellant short of orbit and needs about +220 m/s,
-  half of it because of the 800 kg fairing "the narrowest that fits" gives it. **Check readiness**
+  a third of it because of the 800 kg fairing "the narrowest that fits" gives it. **Check readiness**
   reviews the launcher for its mission. **Open in the builder** loads it into Explore's parts
   builder, where you can change, save and fly it; there its lengths and fairing are no longer
   marked as estimates, but they still are.
@@ -1836,7 +1836,7 @@ of the mission, and shows how accurately the payload is put into orbit. The orbi
 two points, switched above the table: **at the end of the mission**, after every planned burn,
 against the target orbit; and **at the ascent's cut-off**, against the insertion the mission
 plans — the ascent guidance's own accuracy (a mission whose upper stage finishes the insertion
-later, like Electron's, cuts off short of it on purpose).
+later, like Electron's with a payload near its limit, cuts off short of it on purpose).
 
 **Settings.** *Runs* (20–2000, 200 by default) and a *Seed*: the same seed draws the same numbers,
 whatever is switched off and whichever guidance flies, so two sets can be compared run by run.

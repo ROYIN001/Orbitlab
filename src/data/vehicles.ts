@@ -741,7 +741,7 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['mahia', 'wallops'], maxQ: 50e3, maxAccel: 60,
     // Its flights hold the first stage at 58 to 80 % of the rated thrust all the way up: `BOOST_THROTTLE`'s row for 150 kg and more, here for a flight whose
-    // ascent is not designed. The kick is the one that takes it along their path then, 58 to 61 km at T+140 s with 50 to 300 kg (VALIDATION.md §3).
+    // ascent is not designed. The kick is the one that takes it along their path then, 58 to 62 km at T+140 s with 50 to 300 kg (VALIDATION.md §3).
     boostThrottle: [[0, 0.77], [20, 0.77], [40, 0.78], [60, 0.79], [80, 0.795], [100, 0.78], [110, 0.755], [120, 0.72], [130, 0.67], [140, 0.625], [150, 0.58]],
     guidanceDefaults: { kickAngle: 12, kickDuration: 28, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Small carbon-composite launcher with electric-pump Rutherford engines and a Curie kick stage.',

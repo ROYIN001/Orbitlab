@@ -407,8 +407,9 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   // A target no higher than the low insertion itself takes one burn whatever the payload.
   const lowest = target.perigee <= (LOW_INSERTION[id]?.straightBelow ?? probe.plan.insertionAltitude + 1e3);
   const once = twice && !lowest && id in ONE_BURN_FIRST && probe.payloadMass <= ONE_BURN_HEAVIEST && target.inclination / DEG >= ONE_BURN_INCLINATION;
-  const ways = !straight ? [false] : twice && !once && !lowest ? [false, true] : [true, false];
-  const low = LOW_INSERTION[id], lowInsertions = low?.lowTarget && target.perigee < low.lowTarget.below ? [low.lowTarget.altitude] : (low?.altitudes ?? []).filter((_, i) => probe.payloadMass <= (low?.heaviest?.[i] ?? Infinity));
+  const low = LOW_INSERTION[id], turned = circle && Math.abs(target.inclination - probe.plan.ascentInclination) > (low?.straightWhereTurned ?? Infinity) * DEG;
+  const ways = !straight ? [false] : twice && !once && !lowest && !turned ? [false, true] : [true, false];
+  const lowInsertions = low?.lowTarget && target.perigee < low.lowTarget.below ? [low.lowTarget.altitude] : (low?.altitudes ?? []).filter((_, i) => probe.payloadMass <= (low?.heaviest?.[i] ?? Infinity));
   // One burn is the way of a payload light enough to leave a reserve after it; with less, the two burns are looked at too, and win where they reach the target.
   const enough = (c: DesignCandidate): boolean => !once || !c.direct || c.reserve >= ONE_BURN_RESERVE;
   const bestOf = (direct: boolean): DesignCandidate | null => {

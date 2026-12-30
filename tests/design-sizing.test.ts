@@ -138,7 +138,7 @@ describe('D05 sizing: flown', () => {
     // stage's Rutherford, the vacuum engine's, corrected to its own 311 s on 2026-12-30). Recorded here so that a change to the sizing, the planner or the
     // flight that moves it is seen; not tuned away.
     //
-    // Measured at review: most of the shortfall is the fairing, not the loss
+    // Measured at review: a third of the shortfall is the fairing, the rest the loss
     // allowance. The shroud chosen for a 1.8 m stage is Vostok's 800 kg one;
     // the design Δv drops it at the first staging (as `idealDeltaV` and the
     // planner count it), but the flight carries it to 115 km, well into the

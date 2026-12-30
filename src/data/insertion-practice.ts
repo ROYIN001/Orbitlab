@@ -137,11 +137,11 @@ export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number }>> 
  */
 export const STORED_TURN: readonly string[] = ['falcon9', 'electron'];
 
-/** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off; on Electron, any that the plan's 200 km orbit reaches). Others go to the plan's own low orbit. */
-export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number }>> = {
+/** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off; on Electron, any that the plan's 200 km orbit reaches); so is a circle to whose plane the last stage has to turn by more than `straightWhereTurned`, deg, which takes what it has. Others go to the plan's own low orbit. */
+export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number; straightWhereTurned?: number }>> = {
   vegac: { altitudes: [276e3, 231e3], heaviest: [1800] },
   falcon9: { altitudes: [160e3], ...LOW_TARGET.falcon9 },
-  electron: { altitudes: [190e3], straightBelow: 200e3 },
+  electron: { altitudes: [190e3], straightBelow: 200e3, straightWhereTurned: 5 },
 };
 
 /** Where each table's rows come from. Nothing in the app reads it, so the build leaves it out; `tests/ascent-design.test.ts` checks that every row has one. */
@@ -172,7 +172,7 @@ export const INSERTION_SOURCES = {
     vegac: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t',
     ariane64: 'Arianespace, launch kits of VA267 and VA268: 87 and 86 km at booster separation, T+145 and 143 s',
     pslvxl: 'ISRO, brochures: 68 to 69 km at PS1 separation, T+108 to 111 s, on PSLV-C40, C52, C54 and C61 to low circles; 56 to 58 km on C39, C57 and C59 to high ellipses',
-    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): 51 to 62 km at T+140 s, 57 in the middle, on 15 flights of 2022 to 2026 with 15 to 105 kg, nearest over the whole climb on 59 to 60; 60 to 64 km on five with 150 kg and more, nearest on 62; 71 km on two with 11 kg, F36 and F37',
+    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): 51 to 62 km at T+140 s, 57 in the middle, on 15 flights of 2020 to 2026 with 15 to 105 kg, nearest over the whole climb on 59 to 60; 60 to 64 km on five with 150 kg and more, nearest on 62; 71 km on two with 11 kg, F36 and F37',
   },
   CORE_LEFT: {
     h3: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)',
@@ -180,7 +180,7 @@ export const INSERTION_SOURCES = {
   },
   BOOST_THROTTLE: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay, first stage, once a second)',
-    electron: 'Rocket Lab’s webcast overlays of 30 flights of 2022 to 2026, a still every 10 or 20 s (docs/VALIDATION.md §3)',
+    electron: 'Rocket Lab’s webcast overlays of 30 flights of 2020 to 2026, a still every 10 or 20 s (docs/VALIDATION.md §3)',
   },
   BOOST_MAX_ACCEL: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay): 37 to 38 m/s² from T+132 s to the cut-off, with 2.2 to 17.5 t',
@@ -194,6 +194,6 @@ export const INSERTION_SOURCES = {
   LOW_INSERTION: {
     vegac: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)',
     falcon9: 'webcast overlays of 2025 and 2026 (flightreplay): level at the first cut-off at 150 to 161 km above the equatorial radius, from which the app counts, for circles of 450 to 900 km (Amazon, BlueBird, Globalstar, CHORUS), at 131 to 135 km for Starlink’s of about 290 km; 175 km on OneWeb 21. The overlay counts from the ground below, 3 to 8 km more there (S20-LV §18)',
-    electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends 203 to 210 km over the ground on 9 of the 10 graded flights to sun-synchronous orbits that show it (223 km on F48), where the model’s ends at 214 with 200 km above the equatorial radius, from which the app counts, and at 204 with 190',
+    electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends 203 to 210 km over the ground on 9 of the 10 graded flights to near-polar orbits (96 to 98°) that show it (223 km on F48), where the model’s ends at 214 with 200 km above the equatorial radius, from which the app counts, and at 204 with 190; at 550 km, their own height, on F36 and F37, whose kick stage turned the plane by 6.6°, and not on F94, F96, F97 and F101, with 1.1 to 1.4° to turn',
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;

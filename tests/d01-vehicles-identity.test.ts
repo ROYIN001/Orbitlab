@@ -91,7 +91,7 @@
  * stage) is left out here, so the fixture and the hash stay as they were and show that the 21
  * did not change. tests/angara-a5-three-stages.test.ts holds the new one to Angara-A5's own figures.
  *
- * Electron on what its webcasts and its guide's payload curves show (2026-12-28 to 30;
+ * Electron on what its webcasts show, at its guide's lift-off mass, propellant and specific impulses (2026-12-28 to 30;
  * docs/VALIDATION.md §3, F7 and §10): the masses of its stages, Rutherford's specific impulse
  * at sea level, the second stage's two operating points and the batteries it drops, the kick
  * stage's propellant, the first stage's flown throttle (`boostThrottle`) and the kick that goes
@@ -117,7 +117,7 @@ import { VEHICLES as ALL } from '../src/data/vehicles';
 import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
 /**
- * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, with Electron on its webcasts and its guide's payload curves.
+ * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, with Electron on its webcasts.
  * Angara-A5 on its published figures had 51125100… (32 969 characters). What was left of the swings had 007800e2… (32 675
  * characters), the ascent plan 04e134a8… (32 374 characters), S20-LV 2a6802cb… (32 892 characters), W-L 79c7b6a1…
  * (32 843 characters).

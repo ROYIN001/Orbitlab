@@ -265,7 +265,7 @@ describe('Electron\'s second stage on its batteries (docs/VALIDATION.md, F7)', (
 
   it('leaves the pad at the thrust its programme starts with', () => {
     const lift = failing({}).events.find((e) => e.key === 'evt.liftoff')!;
-    // 0.74 of 9 engines at 24.91 kN over the weight of the guide's 13 t with its 100 kg: 1.31
+    // 0.77 of 9 engines at 24.91 kN over 12 964 kg with 100 kg on board: 1.36, and 1.33 as the flight reports it at the release
     expect(lift.params!.twr).toBeGreaterThan(1.25);
     expect(lift.params!.twr).toBeLessThan(1.4);
   }, 60_000);

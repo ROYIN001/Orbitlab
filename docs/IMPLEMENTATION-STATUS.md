@@ -661,9 +661,9 @@ end at a gate; PROGRESS's register holds each package's state.
   rates 21 776 kg to LEO against 24 862 kg unchanged. A rating takes 1–2 s ([VALIDATION.md](VALIDATION.md) §8).
 - Build's sizing (D05): the design Δv is the planner's, whose loss allowance is a little above
   what the fleet spends at the median, and no sized launcher tried reaches orbit at it. The extra Δv each needed,
-  in steps of 100 m/s: the 1 t launcher the page starts on +200 m/s, half of it for the 800 kg fairing
+  in steps of 100 m/s: the 1 t launcher the page starts on +220 m/s, a third of it for the 800 kg fairing
   "the narrowest that fits" gives it, which the design Δv drops at the first staging and the flight
-  carries to 115 km (+100 m/s with no fairing); on the ascents flown before 2026-12-24, a 10 t launcher from the Cape +300 m/s (+200 with no
+  carries to 115 km (+150 m/s with no fairing); on the ascents flown before 2026-12-24, a 10 t launcher from the Cape +300 m/s (+200 with no
   fairing), and a 5 t launcher from Baikonur to the station's orbit reached no orbit up to +1 000 m/s.
   Only serial liquid stages can be sized; left to choose, it picks the fairing by diameter alone;
   whole engines overshoot the thrust-to-weight asked for; the lengths are estimates from the propellant's volume.
