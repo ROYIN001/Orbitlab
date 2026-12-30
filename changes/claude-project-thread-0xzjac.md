@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| S20 Phase 5, topic 1: the fix set, first part | Merged, waiting for publish (PR #378, CI run N on `sha`) | Five of six wrong or misleading answers mended, four of them each with a test that fails before and passes after; the fifth, the note on the Monte Carlo page, is text only; the sixth, Falcon 9 turning over after cut-off, came with Phase 4. The plan of Phase 5 and the owner's choice of all seven topics are recorded | [S20-phase5](plan/S20-phase5.md) |
+| S20 Phase 5, topic 1: the fix set, first part | Merged, waiting for publish (PR #378, heavy and fleet run 52516687287 and CI run 52516655242 on `5fe40b81`) | Five of six wrong or misleading answers mended, four of them each with a test that fails before and passes after; the fifth, the note on the Monte Carlo page, is text only; the sixth, Falcon 9 turning over after cut-off, came with Phase 4. The plan of Phase 5 and the owner's choice of all seven topics are recorded | [S20-phase5](plan/S20-phase5.md) |
