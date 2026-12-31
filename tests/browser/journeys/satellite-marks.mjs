@@ -169,6 +169,12 @@ export default async function satelliteMarks(t) {
   if (!await marksStand(t, app, 'th', 'Explore, Thaicom 8')) return;
   if (!await countsAreTrue(t, app, 'Explore, Thaicom 8', how)) return;
 
+  // the notes' first line names the boxes that are estimates: a menu by what it chooses, not by a word that reads as a box named before it
+  const named = await page.evaluate((at) => window.__sat.squash(document.querySelector(`${at} .bsat-guessed`)?.textContent), EXPLORE);
+  const names = named.slice(named.indexOf(':') + 1).split(',').map((x) => x.replace(/\.$/, '').trim()).filter(Boolean);
+  const twice = names.filter((n, k) => names.some((m, j) => j !== k && m.includes(n)));
+  t.check(names.length > 3 && twice.length === 0, `the line of estimated inputs names something that is part of another name in it: ${some(twice)} in "${named.slice(0, 200)}"`);
+
   // by mouse and by keyboard: open, under the box, in Thai, and away again
   const dry = await opened(t, app, 'bus.dryMass', 'mouse');
   if (dry) { reasonSpeaks(t, dry, 'thaicom8', 'bus.dryMass', 'th', th); await app.shot('reason-th'); await closed(t, app, 'bus.dryMass', 'mouse'); }

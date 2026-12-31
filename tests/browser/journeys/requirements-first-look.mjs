@@ -18,6 +18,7 @@
  *   on the bench: five of the twelve opened with "only 3.0 dB of margin, under
  *   the usual 3.0 dB", a rounding error of the last digit of a number that is
  *   sized to be 3 (the second round, ruling R5).
+ * - The green bar that marks a passing row stood 1 px from its first number.
  */
 import { BENCH, dictionary, install, MARK, satTools } from '../satellite-page.mjs';
 
@@ -70,6 +71,18 @@ export default async function requirementsFirstLook(t) {
     await page.locator('[data-k="rq:only"]').click();
   } else await page.locator('[data-k="rq:only"]').click();
   if (!t.check(await t.until(async () => { const x = await table(page); return x.meets > 0 && x.unmet === 0; }, { timeoutMs: 5000 }), 'the box does not leave only the orbits that pass')) return;
+
+  // on a wide screen the green bar of a passing row stands clear of the row's first number
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const first = await page.evaluate(() => {
+    const cell = document.querySelector('.brq-table tbody tr.meets > :first-child'), r = document.createRange(), box = cell.getBoundingClientRect();
+    r.selectNodeContents(cell);
+    const bar = Number(/inset (\d+)px|(\d+)px 0px 0px 0px inset/.exec(getComputedStyle(cell).boxShadow)?.slice(1).find(Boolean) ?? 0) || Number.parseFloat(getComputedStyle(cell).borderLeftWidth);
+    return { bar, clear: Math.min(...[...r.getClientRects()].filter((q) => q.width > 0).map((q) => q.left)) - box.left - bar };
+  });
+  t.log(`a passing row's bar is ${first.bar} px, and its first number stands ${first.clear.toFixed(1)} px from it`);
+  t.check(first.clear >= 4, `the first number of a passing row stands ${first.clear.toFixed(1)} px from the row's green bar at 1440 px`);
+  await page.setViewportSize({ width: 390, height: 844 });
 
   // every orbit that passes, opened in turn: the bench does not say that its margin is under itself
   const piece = (key) => th[key].split(/\{\w+\}/).map((x) => x.replace(/\s+/g, ' ').trim()).sort((a, b) => b.length - a.length)[0];
