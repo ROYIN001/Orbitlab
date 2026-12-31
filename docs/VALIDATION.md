@@ -144,7 +144,8 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Saturn V (AS-506) | S-II load 439,005 kg, start T+165.72 s | input / derived | FER Table 6-2; the build-up's 593 kg at full flow (Table 20-9, Table 2-2). Its dry mass, 49,179 kg, keeps Table 20-9's gross: the two readings of the S-II (Table 6-2's flowmeter, Table 20-9's mass summary, 2.9 t apart) are a sensitivity (S-IVB cut-off +7 s) | the S-II's cut-off time is by construction too (one flowmeter record) | 2026-10-01 |
 | Saturn V (AS-506) | S-IVB: 1,795 kg of the 107,095 kg load carried as dry mass | estimate | "the two burns use 105.3 t" | the TLI leftover is not yet judged against Table 20-9's 2,559 kg | 2026-09 |
 | Mercury-Redstone | pitch floor, 3° kick falling 0.34 °/s | fitted | both models cut off on the flown arc (PHYSICS.md, C01) | — | 2026-09 |
-| Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 93.5 %, 95.5 % from T+110 s; the second stage's 92 % from T+490 s with a heavy payload), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18, §20, §21) | 1.2 and 1.9 % on 18 flights kept closed | 2026-12-30 |
+| Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 93.5 %, 95.5 % from T+110 s; the second stage's 91 % from T+489 s and 87 % from T+513 s with a heavy payload), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18, §20, §21) | 1.2 and 1.9 % on 18 flights kept closed | 2026-12-30 |
+| Falcon 9, designed ascent with a GPS satellite, Crew Dragon or a rideshare | a bucket, a path, an acceleration limit and a share left of their own; two burns for a rideshare | fitted | 10 open webcasts ([S20-LV](development/plan/S20-LV.md) §23) | speed and height 2.9 and 2.4 % on GPS III SV08, Axiom 4 and Crew-11, height 2.5 % on Transporter 13 and 15, all kept closed | 2026-12-31 |
 | Falcon 9, designed ascent | Starlink's fairing 21 s after the second stage lights | input | SpaceX's press kits (S20-LV §18) | — | 2026-12-28 |
 | crewed Soyuz | 3.57 s from a strap-on's strike to the loss of the vehicle, the core's thrust gone at the strike | input | Roscosmos's MS-10 timeline: strap-ons separated at 118 s, abort at 121.57 s; the core's tail section torn off (`COLLISION_TO_LOSS`) | abort at T+121.4 s | 2026-10-01 |
 
@@ -5593,6 +5594,20 @@ Why the masses were wrong, and how the ascent that Launch designs stands beside 
   assessment's reference flights, the re-check's fixtures with the two digests of their browser jobs, and the figures of the lessons, the readiness verdicts and the integrator's convergence that fly them.
 - **The placement test** asks for two readings of its recorded Falcon 9 flight: max-Q 22.78 kPa (22.61 before) and the first cut-off at T+158.5 s (158.4). Its bank is revision 5 for that, so a test
   taken before keeps its score. Its texts follow the flight: max-Q at T+55 s, the fairing at T+192 s, the second cut-off at T+492 s.
+
+### Falcon 9 with a GPS satellite, a crew or a rideshare (2026-12-31)
+
+The ascent Launch designs for Falcon 9 reads the kind of payload now. No vehicle's data and no vehicle's own guidance moves, so no recorded flight does. [S20-LV](development/plan/S20-LV.md) §23 has the findings, the terms written before sixteen closed flights were opened, and the one term that failed.
+
+| Second cut-off, or height | real flight | before | now |
+| --- | --- | --- | --- |
+| Crew-12, back to land: second cut-off | T+532 s | T+510 s (own guidance) | T+532 s |
+| Crew Dragon's first-stage cut-off, back to land | T+144 to 149 s | T+134 s | T+146.5 s |
+| Transporter 14 at T+300 s | 173 km | 128 km higher | 5 km lower |
+| Starlink, median second cut-off on three spent sets | T+519 to 530 s (SpaceX's press kits) | T+518.5 s on two of them | T+519.7 to 520.6 s |
+
+- **Crew Dragon is designed for.** Until now a crew flew the vehicle's own guidance. It still does on the way to a docking, and on every other vehicle. To the 420 km of the station's orbit it is left at 200 km first, as before.
+- **Not mended:** the height of a Starlink flight stays 1.9 % off. One long burn with a light satellite climbs too steeply (NAOS, CSG-3). A cargo Dragon climbs harder than the model (CRS-32, CRS-34).
 
 ### Falcon 9's search in still air, and an engine lost (2026-12-29)
 

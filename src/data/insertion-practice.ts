@@ -167,7 +167,7 @@ export const BOOST_MAX_ACCEL: Readonly<Record<string, { accel: number }>> = {
  * `BOOST_THROTTLE`, keeps to their heights through the second stage's burn as well.
  */
 export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number }>> = {
-  falcon9: { deg: 5, belowQ: 12e3 },
+  falcon9: { deg: 4, belowQ: 12e3 },
 };
 
 /**
@@ -230,7 +230,7 @@ export const INSERTION_SOURCES = {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay): their first cut-off, read 3 s late, on the throttle above',
   },
   NOSE_UP: {
-    falcon9: 'fitted to 73 of the webcast overlays of 2025 and 2026 (flightreplay), each read on the clock of its date (S20-LV §23)',
+    falcon9: 'fitted to 44 of the webcast overlays of 2025 and 2026 (flightreplay)',
   },
   LOW_INSERTION: {
     vegac: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)',

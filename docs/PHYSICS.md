@@ -1721,7 +1721,10 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   and in dispersed air it staged low and turned over ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
   at the turn's first speed at the latest: into a head wind the velocity over the ground may not turn by its angle for a minute and more. Another pitch-over, set by hand, by the tuner or through WebMCP, drops the stored turn.
   Such an ascent (`STORED_TURN`) is searched in still air, whatever wind the mission has: it is a programme. It is then flown in that wind, and searched in it only where it misses the orbit.
-  With more than 7 t its second stage throttles down from T+445 to T+490 s of its climb, to 92 % with 13.5 t or more, as its webcasts show (`UPPER_THROTTLE`).
+  With more than 7 t its second stage throttles down from T+445 to T+489 s of its climb, to 91 % with 10.2 t or more, and again from T+501 to T+513 s, to 87 %, as its webcasts show (`UPPER_THROTTLE`).
+  Three kinds of payload fly in their own way (`PAYLOAD_PRACTICE`, `ONE_BURN_NOT_WITH`; [S20-LV](development/plan/S20-LV.md) §23). With a navigation satellite the bucket lasts to T+62 s, the path passes 35.8 km
+  at T+117 s and 8.7 % of the load is left for the ship. With Crew Dragon the bucket lasts to T+68 s, the first stage holds 3.2 g, the second gives 97.0 % of its thrust, 12 % of the load is left for a landing on land, and on the
+  way to a circle above 260 km the first burn ends at 200 km. Crew Dragon is the one crewed spacecraft an ascent is designed for. A rideshare dispenser always takes two burns.
   The first stage's throttle is a share of the whole stage's thrust: with an engine out the others make it up, as far as full thrust.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.

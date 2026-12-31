@@ -853,3 +853,24 @@ The clock is §22's: speed 3 s late, height 2.7, 4.4 or 5.4 s late by date. Rows
 - L5: over the five flights of L1 and L3 the first cut-off is within 3 s on the mean.
 - L6: no orbit that "before" reaches is lost.
 - It is opened once and scored by two readers. No number is changed after it for the flights in it.
+
+**Result (31 December 2026).** The method was `96e0b791`. Both files were opened once at 00:36Z and scored by two readers, who agree within 0.02 points.
+
+| Closed flights | height, before | now | speed, before | now |
+|---|---|---|---|---|
+| GPS III SV08, Axiom 4, Crew-11 | 8.28 % | **2.38 %** | 7.25 % | **2.93 %** |
+| Transporter 13 and 15 | 74.6 % | **2.50 %** | 18.9 % | 3.82 % |
+| the other eleven | 8.54 % | 9.08 % | 6.20 % | 6.23 % |
+
+L1, L2, L3, L5 and L6 hold: the first stage's cut-off is within 0.7 s on the mean, and no orbit is lost. **L4 fails**: the other eleven are 0.53 points farther in height, nine of them farther each. TRACERS and NAOS carry most of it; without them it is 0.24.
+
+L5's wording was open to two readings. The second reader first took "first cut-off" as the second stage's, and scored it as the first stage's, which my scorer had been written for before the opening, afterwards.
+
+**Changed after the opening, and so not proven by it.** The nose goes back from 5° to 4° above the airflow, the value of the sixth, seventh and eighth exams. The better heights of the spent Starlink sets did not carry over to flights not seen. With 4° the eleven are 0.21 points farther than before, the five new kinds are at 2.23 and 1.98 % in height, and the 30 open flights at 3.40 %. **So the height of a Starlink flight stays at 1.9 %.** The second stage's last throttle-down stays: with it the median second cut-off on the three spent sets is 520.6, 519.8 and 519.7 s (518.5 s on the seventh and eighth before), on sets that are spent.
+
+**Seen in the closed flights, and left as it is.**
+
+- TRACERS (0.9 t) cut off low, near 160 km, and lit again, where the design climbs in one burn: 54 % in height, before and now. It carried other satellites to two orbits, as a rideshare does, and the app flies it right if its payload is the rideshare dispenser.
+- NAOS (1.4 t to 590 km) did climb in one burn, but gently: the design is up to 100 km above it. CSG-3 is alike (S20-LV §14).
+- CRS-32 climbs harder than the model, as CRS-34 did: about 260 m/s. The app has no cargo Dragon.
+- SpainSat NG I, with its booster expended, flew up to 19 km lower than the model from T+210 to 330 s.
