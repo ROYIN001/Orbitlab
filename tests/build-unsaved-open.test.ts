@@ -322,10 +322,17 @@ describe('M-BUILD-007: a design lesson\'s design is put aside, not replaced', ()
     expect(Object.keys(keptDraft).sort()).toEqual(['date', 'defaultName', 'design', 'recordId', 'v']);
     expect(keptDraft.recordId).toBe(kept.id);
 
+    // renamed among the saved designs meanwhile: the one put aside takes the new name, the lesson's design nothing
+    ws.renamed(kept.id, 'Renamed NAPA-2');
+    expect(ws.design).toEqual(work);
+
     // leaving the lesson brings the student's own design back: the one they opened
     ws.leaveLesson();
     expect(ws.lessonDesk).toBeNull();
     expect(ws.recordId).toBe(kept.id);
+    expect(ws.design.name).toBe('Renamed NAPA-2');
+    vi.advanceTimersByTime(1000);
+    expect(JSON.parse(kv.get(SATELLITE_DRAFT_KEY)!).design.name).toBe('Renamed NAPA-2');
   }, 60_000);
 
   it('asks about the student\'s own unsaved design, put on screen with the lesson\'s aside', async () => {
@@ -588,8 +595,11 @@ function rocketDesigner(state: ExploreState, designs: LocalDesignStore) {
 /** The satellite designer without its page, its store over `designs`: the template picker and "Start again from the template". */
 function satelliteDesigner(ws: SatelliteWorkspace, designs: LocalDesignStore) {
   const store = satelliteStore(ws, designs);
-  return withQuestion(Object.assign(Object.create(SatelliteLevel.prototype), { ws, store, orbitMessage: null, visible: false }) as {
-    store: StoreUnderTest<'satellite'>; pickTemplate(id: string): void;
+  // the question's place in the head, and where the keyboard goes back to (the control's key)
+  const back: string[] = [];
+  const root = { querySelector: (sel: string) => ({ focus: () => back.push(sel) }) };
+  return withQuestion(Object.assign(Object.create(SatelliteLevel.prototype), { ws, store, orbitMessage: null, visible: false, root, ask: { replaceChildren: vi.fn() }, back }) as {
+    store: StoreUnderTest<'satellite'>; back: string[]; pickTemplate(id: string, from?: 'template' | 'again'): void;
   }, store);
 }
 
@@ -740,14 +750,17 @@ describe('M-BUILD-007 (FX-1 s5): the satellite designer\'s template picker and "
     const first = ws.design.template;
     expect(first).not.toBe('theos2');
     ws.change(withArray(ws.design, 0.2));
-    level.pickTemplate('theos2');
+    level.pickTemplate('theos2', 'template');
     await settle();
     expect(ws.design.template, 'the changed design was replaced without asking').toBe(first);
     expect(ws.design.power.arrayArea).toBe(0.2);
     expect(level.asking?.name).toBe(defaultNameFor('theos2'));
+    expect(level.back).toEqual([]);
     await level.answer('cancel');
     expect(level.asking).toBeNull();
     expect(ws.design.power.arrayArea).toBe(0.2);
+    // the keyboard is back on the menu that asked, not on Save at the foot of the page
+    expect(level.back).toEqual(['[data-k="sx:template"]']);
 
     level.pickTemplate('theos2');
     await settle();
@@ -763,16 +776,35 @@ describe('M-BUILD-007 (FX-1 s5): the satellite designer\'s template picker and "
     const template = ws.design.template;
     const start = ws.design.power.arrayArea;
     ws.change(withArray(ws.design, 0.33));
-    level.pickTemplate(template);
+    level.pickTemplate(template, 'again');
     await settle();
     expect(ws.design.power.arrayArea, 'the changed design was started again without asking').toBe(0.33);
     expect(level.asking).not.toBeNull();
     await level.answer('save');
     await settle();
+    expect(level.back).toEqual(['[data-k="sx:again"]']);
     const all = await everyKept(designs, 'satellite');
     expect(all.map((d) => (d.design as SatelliteDesign).power.arrayArea), 'the change was not kept').toEqual([0.33]);
     expect(ws.design.power.arrayArea).toBe(start);
     expect(ws.recordId).toBeNull();
+  });
+
+  it('a save that fails replaces nothing, and is said where the question stands, which is asked again', async () => {
+    const designs = storeWith(memory());
+    const ws = new SatelliteWorkspace();
+    const level = satelliteDesigner(ws, designs);
+    const template = ws.design.template;
+    ws.change(withArray(ws.design, 0.2));
+    ws.rename('');
+    ws.workOut();
+    level.pickTemplate('theos2', 'template');
+    await settle();
+    await level.answer('save');
+    expect(ws.design.template).toBe(template);
+    expect((level.asking as { failed?: string } | null)?.failed).toMatch(/cannot be saved/);
+    await level.answer('cancel');
+    expect(level.asking).toBeNull();
+    expect(level.back).toEqual(['[data-k="sx:template"]']);
   });
 
   it('starts at once over a template as it started, and over a design as it was saved', async () => {
