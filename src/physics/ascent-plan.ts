@@ -280,10 +280,11 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
   const coast = burn.findIndex((g, i) => i > 0 && g.a0 === 0), nextCoast = coast < 0 ? Infinity : burn.slice(0, coast).reduce((sum, g) => sum + g.tb, 0);
   let kept: AscentPlan | undefined;
   /**
-   * How far a line looked for afresh is from its target; one that dives through the air to it is no answer. Electron's second stage a few metres a second short
-   * of its orbit, the kick stage makes up for it in minutes, and the line that got there best sank to the ground and rose again: the nose was put 15° down.
+   * How far a line looked for afresh is from its target; one that arrives by a dive through the air is no answer. Electron's second stage a few metres a second
+   * short of its orbit, the kick stage makes up for it in minutes, and the line that arrived sank to the ground and rose again: the nose was put 15° down.
+   * Where nothing arrives, the nearest is taken as it always was: a stack too heavy for its orbit falls whatever is done.
    */
-  const far = (p: AscentPlan): number => p.end.low < Math.min(from.r, R_EARTH + AIR_TOP) ? Infinity : miss(p.end);
+  const far = (p: AscentPlan): number => { const m = miss(p.end); return m < LOST && p.end.low < Math.min(from.r, R_EARTH + AIR_TOP) ? Infinity : m; };
   /** How far a fresh line turns the nose from the plan it would replace, at the weight a correction is held by. */
   const aside = (p: AscentPlan): number => square((Math.max(min, Math.min(max, p.line.p0)) - Math.max(min, Math.min(max, kept!.line.p0))) / LINE_SCALE);
   if (before) {
