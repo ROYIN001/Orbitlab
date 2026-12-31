@@ -51,6 +51,20 @@ describe('a solid motor with a published thrust history', () => {
     expect(t).toBeLessThan(130);
   });
 
+  it('is flown by a solid stage as by a strap-on', () => {
+    const spec = structuredClone(vehicleById('ariane5g')), { engine, dryMass, propellantMass } = booster();
+    Object.assign(spec.stages[0], { engine, dryMass, propellantMass, boosters: undefined });
+    const vm = new VehicleModel(spec, 5000), st = vm.stages[0], burn = propellantMass / engineMassFlow(engine);
+    let mean = 0;
+    for (let i = 0; i < 1290; i++) mean += published((i + 0.5) / 10) / 1290;
+    vm.igniteStage(st, 0);
+    for (let step = 1; step <= 2000; step++) {
+      vm.consume(step * 0.05, 1, 0.05);
+      const t = step * 0.05;
+      if (step % 400 === 0) expect(Math.abs(st.level - published(t * 129 / burn) / mean), `T+${t} s`).toBeLessThan(0.03);
+    }
+  });
+
   it('is a field of a vehicle file, checked', () => {
     const spec = structuredClone(vehicleById('ariane5g')) as any;
     spec.id = 'own';
@@ -66,6 +80,15 @@ describe('a solid motor with a published thrust history', () => {
     expect(wrong([[1, 1], [10, 2]])).toEqual([`${at}[0]`]);
     expect(wrong([[0, 1], [10, 0], [20, 1]])).toEqual([`${at}[1]`]);
     expect(wrong([[0, 1], ['x', 2]])).toEqual([`${at}[1]`]);
+    // what the flight cannot fly, or a slip: a step in no time and a motor of nothing (the mass was NaN), a level that underflows
+    // (it never burned), a spike hundreds of times the mean, and 670 for 6.70 (six times it: the vehicle broke up)
+    expect(wrong([[0, 6], [1e-310, 6.7], [129, 0]])).toEqual([`${at}[1]`]);
+    expect(wrong([[0, 5e-324], [0.1, 0]])).toEqual([`${at}[0]`]);
+    expect(wrong([[0, 1e-200], [100, 1e-200]])).toEqual([`${at}[0]`]);
+    expect(wrong([[0, 1000], [1, 1], [1000, 1]])).toEqual([at]);
+    expect(wrong([[0, 6], [20, 670], [40, 4], [110, 6], [129, 0]])).toEqual([at]);
+    // the unit is free
+    expect(wrong([[0, 6e6], [20, 6.7e6], [40, 4e6], [110, 6e6], [129, 0]])).toEqual([]);
     const liquid = structuredClone(spec);
     liquid.stages[0].engine.thrustCurve = [[0, 1], [10, 1]];
     expect(vehicleSpecProblems(liquid).map((i) => i.path)).toEqual(['stages[0].engine.thrustCurve']);

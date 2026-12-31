@@ -1492,9 +1492,10 @@ export function liftoffMass(spec: VehicleSpec, payloadMass: number): number {
  * Sea-level liftoff thrust (all ground-lit engines), N.
  *
  * A solid motor's `thrustSL` is its *mean* thrust, so the thrust it actually
- * makes at t = 0 is the head of the regressive profile — `solidProfile(0)`,
- * flown as a level through the thrust law (the air takes p₀·A_e off the peak,
- * not a share of it). That
+ * makes at t = 0 is the start of its thrust history — `solidLevel(e, 0)`, the
+ * head of the falling ramp or the first point of its published curve (not
+ * always its highest) — flown as a level through the thrust law (the air takes
+ * p₀·A_e off that thrust, not a share of it). That
  * applies to a solid FIRST STAGE (Vega-C's P120C, PSLV's S139) exactly as it
  * does to a strap-on; the earlier form of this function applied it only to
  * boosters, so every solid-first-stage vehicle reported a liftoff thrust 20 %

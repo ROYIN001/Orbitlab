@@ -149,22 +149,28 @@ function checkPitchProgram(c: Checker, raw: unknown, path: string): void {
   });
 }
 
-/** A solid motor's thrust history (`EngineSpec.thrustCurve`): [s, thrust] pairs, times rising from 0, thrust 0 or more and above it until the end. */
+/** A solid motor's thrust history (`EngineSpec.thrustCurve`): [s, thrust] pairs, times rising from 0, thrust above 0 until the end, its highest at most
+ *  three times its mean (the bound `peakFactor` has: a slip in one point shows as that). A thousandth is the least step of either: the shape is flown. */
 function checkThrustCurve(c: Checker, raw: unknown, path: string, solid: boolean): void {
   if (raw === undefined) return;
   if (!solid) { c.add(path, 'is for a solid motor'); return; }
   if (!Array.isArray(raw) || raw.length < 2 || raw.length > 100) { c.add(path, `must be 2 to 100 [time s, thrust] pairs (got ${describe(raw)})`); return; }
-  let last = -Infinity;
+  let last = 0, before = 0, area = 0, highest = 0, sound = true;
   raw.forEach((pair, i) => {
+    const issues = c.issues.length;
     if (!Array.isArray(pair) || pair.length !== 2 || !pair.every((x) => typeof x === 'number' && Number.isFinite(x))) {
       c.add(`${path}[${i}]`, `must be a [time s, thrust] pair (got ${describe(pair)})`);
+      sound = false;
       return;
     }
     const [t, thrust] = pair as [number, number];
-    if (i === 0 ? t !== 0 : !(t > last) || t > 1000) c.add(`${path}[${i}]`, `time must rise from 0, to at most 1000 s (got ${t})`);
-    if (thrust < 0 || thrust > 1e8 || (thrust === 0 && i < raw.length - 1)) c.add(`${path}[${i}]`, `thrust must be more than 0 until the last point (got ${thrust})`);
-    last = t;
+    if (i === 0 ? t !== 0 : !(t - last >= 1e-3) || t > 1000) c.add(`${path}[${i}]`, `time must rise from 0, to at most 1000 s (got ${t})`);
+    if (thrust < 0 || thrust > 1e8 || (thrust < 1e-3 && i < raw.length - 1)) c.add(`${path}[${i}]`, `thrust must be more than 0 until the last point (got ${thrust})`);
+    if (c.issues.length > issues) sound = false;
+    if (i > 0) area += (t - last) * (before + thrust) / 2;
+    [last, before, highest] = [t, thrust, Math.max(highest, thrust)];
   });
+  if (sound && !(highest * last <= 3 * area)) c.add(path, `must not rise above 3 times its mean (got ${(highest * last / area).toFixed(1)})`);
 }
 
 function checkEngine(c: Checker, raw: unknown, path: string, groundLit: boolean): void {

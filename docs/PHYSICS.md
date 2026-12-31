@@ -787,11 +787,12 @@ ascent where q is small and α large.
   exception and the on-board computer flew their diagnostic words. The inquiry board counts from H0,
   the main engine's ignition: the exception at H0+36.7 s and the break-up at about H0+39 s, 3.7 to
   4 km up. A flight here counts from lift-off, which was the boosters' ignition at H0+7.5 s, so all
-  three IMUs of the first Ariane 5 (§13.15) fail at T+29.2 s: without the FDIR the computer steers by
+  three IMUs of the first Ariane 5 (§13.15) fail at T+29.2 s (the board rounds it to "approx. 30 seconds
+  after lift-off"): without the FDIR the computer steers by
   the false attitude and the vehicle breaks up at T+32.1 s, 4.1 km up (T+31.5 s in flight); with it,
   the loop is opened and the vehicle — aerodynamically unstable — breaks up at T+36.7 s, 5.4 km up.
   Until 29 December 2026 the preset struck at T+36.7 s, on Ariane 6, which broke up 6.6 km up; on
-  Ariane 6 at the right second it is 4.6 km, for that vehicle climbs faster.
+  Ariane 6 at the right second it is 4.4 km, for that vehicle climbs faster.
 - **Vega VV17, 17 November 2020**: two cables of the AVUM's nozzle actuators swapped at
   integration. The AVUM+ nozzle wired backwards from stage 4: at its burn the stage tumbles (up
   to 168° off its attitude), and the orbit is 242 × 500 km instead of 500 × 500 km. The gimbal
@@ -5071,29 +5072,41 @@ everywhere below: the main engine is lit at H0 and proved on the pad, and the bo
 | | Value | Source |
 |---|---|---|
 | Lift-off mass | 746 t with 6 t for a transfer orbit | [ESA](https://www.esa.int/Our_Activities/Launchers/Launch_vehicles/Ariane_5_Generic); the stages below add up to it |
-| Boosters (EAP), two | 277.5 t each with 237.65 t of propellant, 641.8 MN·s in 128.8 s: 4,984 kN and 275.4 s in vacuum | [Brügge](https://b14643.eu/Spacerockets_1/West_Europe/Ariane-5/Design/Ariane-5G.htm); the mean and the Isp are ESA Bulletin 104's |
-| Their thrust history | 6.0 MN in vacuum at ignition (5.4 at sea level), 6.7 after 20 s, about 4.0 at 40 s, 6.0 at 110 s, nothing at 129 s | TU Delft, memorandum M-712 (2013), §2, after that Bulletin; it has the low "between 30-40 s" |
+| Boosters (EAP), two | 277.5 t each with 237.65 t of propellant, 641.8 MN·s in 128.8 s: 4,984 kN and 275.4 s in vacuum | [Brügge](https://b14643.eu/Spacerockets_1/West_Europe/Ariane-5/Design/Ariane-5G.htm), the second column (see below); the mean, the Isp and the load are also [ESA Bulletin 104](https://esamultimedia.esa.int/multimedia/publications/ESA-Bulletin-104/)'s, p. 63 |
+| Their thrust history | 6.0 MN in vacuum at ignition (5.4 at sea level), 6.7 after 20 s, about 4.0 at 40 s, 6.0 at 110 s, nothing at 129 s | TU Delft, memorandum M-712 (2013), §2, in words and with no source named; it has the low "between 30-40 s". Its highest agrees with the Bulletin's 6,709 kN |
 | Core (EPC) | 170.3 t with 158.11 t; Vulcain 885 kN at sea level, 1,125 kN and 431 s in vacuum, 594 s | Brügge |
-| Upper stage (EPS) and equipment bay | 12.39 t with 9.71 t; Aestus 27.5 kN, 324 s | Brügge; ESA (1994); [astronautix](http://www.astronautix.com/a/ariane5g.html) |
+| Upper stage (EPS) and equipment bay | 12.39 t with 9.71 t; Aestus 27.5 kN, 324 s | Brügge; [ESA N° 35-1994](https://www.esa.int/Newsroom/Press_Releases/Ariane_5_-_Successful_first_long_duration_test_of_the_storable_propellant_stage); [astronautix](http://www.astronautix.com/a/ariane5g.html) |
 | Fairing | the short one, 2.0 t, on a Speltra, 0.7 t, in which the lower two Cluster satellites stood; off at H0+193 s | Brügge; French Wikipedia; ESA N° 40-1998 (flight 503) |
-| Steering | the boosters' nozzles up to 7.3° | [ESA](https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Boosters_EAP) (M-712 has 6°, which breaks the vehicle up at the same moment); Vulcain's 6° and Aestus's 5° are estimates |
+| Steering | the boosters' nozzles up to 7.3°, Aestus 8° | ESA: [boosters](https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Boosters_EAP) (M-712 has 6°, which breaks the vehicle up at the same moment) and [upper stage](https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Storable_Propellant_Stage_EPS) ("a maximum angle of 16°", read as 8° each way); Vulcain's 6° is an estimate |
 
-The pitch-over, 19°, is the one figure set on a flight, and not on this one: it lets the boosters go where
-Ariane 503's went, 62 km up at H0+143 s
-([ESA N° 40-1998](https://www.esa.int/Newsroom/Press_Releases/ARIANE-5_completes_an_outstandingly_successful_test_flight)).
-The climb of 501 is then a check, with the 4.7 t of its four satellites:
+Three figures are set on a flight, and not on this one but on Ariane 503
+([ESA N° 40-1998](https://www.esa.int/Newsroom/Press_Releases/ARIANE-5_completes_an_outstandingly_successful_test_flight)):
+the boosters' release, 8.5 s after they burn out (H0+143 s); the fairing's (H0+193 s); and the pitch-over,
+19°, which puts the boosters' release near that flight's 62 km. The climb of 501 is a check, with the 4.7 t of
+its four satellites:
 
 | | flight | point mass | six-DOF |
 |---|---|---|---|
 | H0+37 s (T+29.5 s), height | 3,500 m | 3,375 m (−4 %) | 3,406 m (−3 %) |
 | the same, speed | 857 km/h | 914 km/h (+7 %) | 916 km/h (+7 %) |
 | break-up | about H0+39 s (T+31.5 s), 3.7 to 4 km | — | T+32.1 s, 4.06 km |
-| flight 503's boosters leave (H0+143 s, T+135.5 s; the model with 6 t, in calm air) | 62 km | 61.6 km | 64.4 km |
+| flight 503's boosters leave (H0+143 s, T+135.5 s; the model with 6 t, in calm air): set, not a check | 62 km | 61.6 km | 64.4 km |
 
 *What stands in.* The lift-off mass of 501 itself is not published; the four satellites' 4.7 t leaves the
-stack 1.3 t under the 746. The first EPS burned once, for some 16 minutes on flight 503, straight on
-from the core; the app's sequencer parks first and breaks so long a burn into passes of the perigee, so its
-EPS relights, as the later one could. The aerodynamics are the shape's estimate, as for every vehicle.
+stack 1.3 t under the 746. The first EPS burned once: on flight 503 for some 18 minutes, from H0+15:14 to
+H0+33:07, after five minutes of coast in which the re-entry demonstrator was let go. The app's sequencer parks
+first and breaks so long a burn into passes of the perigee, so its EPS relights, as the later one could. The
+aerodynamics are the shape's estimate, as for every vehicle. The boosters' last push takes the vehicle to 4.7 to
+4.9 g at T+110 s, a little over the 45 m/s² it carries, a limit taken from Ariane 64 that nothing aboard can hold: the
+core does not throttle. The pad drawn is the one the app has at Kourou, Ariane 6's ELA-4 with its gantry; flight 501 left from ELA-3,
+where the rocket came to the pad on its launch table.
+
+*Which boosters.* The sources do not agree on what the motors of 1996 held. ESA gave the first launcher's 237 t
+each before the flight ([N° 10-1995](https://www.esa.int/Newsroom/Press_Releases/Ariane_5_progressing_towards_qualification_for_launch)),
+and that load is flown. Brügge has it only for the flights from November 2000; for those before, 501 among them,
+his first column has 235.45 t and 632.0 MN·s, in 143.6 s, which is longer than flight 503's boosters stayed on
+(135.5 s). With that motor, burning as this one does, the vehicle would be 3,292 m up at 886 km/h at H0+37 s
+(six-DOF), and would break up 3.94 km up.
 
 *What the accident does not check.* The inquiry has the nozzles at full deflection and the vehicle torn apart at an
 angle of attack of more than 20°. The model's autopilot limits the rate it asks for, so its boosters' nozzles

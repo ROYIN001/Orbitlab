@@ -127,7 +127,8 @@ describe('the flights they are here for, point-mass', () => {
 });
 
 // The first Ariane 5 (docs/PHYSICS.md §13.15): no Watch mission flies it, the control failures' preset does. Its figures are the
-// maker's and ESA's, its pitch-over alone was set by Ariane 503's booster separation; the climb to 501's last second is a check.
+// maker's and ESA's; its pitch-over, its boosters' release and its fairing's were set on Ariane 503, and the climb to 501's last
+// second is a check.
 describe('Ariane 5G, the vehicle of flight 501', () => {
   const climb = (model: 'pointMass' | 'sixDof', orbit: string, payloadMassOverride: number) => new Simulation({
     vehicleId: 'ariane5g', satelliteId: 'comsat', siteId: 'kourou', orbit: orbitById(orbit), launchTime: new Date('2026-09-19T12:00:00Z'), payloadMassOverride,
@@ -158,7 +159,7 @@ describe('Ariane 5G, the vehicle of flight 501', () => {
   }, 60_000);
 
   it.each(['pointMass', 'sixDof'] as const)('lets its boosters go where Ariane 503 did, %s', (model) => {
-    // ESA N° 40-1998: 2 min 23 s after H0, 62 km up; the pitch-over was set on it
+    // ESA N° 40-1998: 2 min 23 s after H0, 62 km up. No check of the vehicle: the release and the pitch-over were set on these two
     const sim = until(climb(model, 'gto', 6000), 140), sep = sim.events.find((e) => e.key === 'evt.boosterSep')!;
     expect(Math.abs(sep.t - 135.5)).toBeLessThan(2);
     const at = until(climb(model, 'gto', 6000), 135.5).state.altitude / 1e3;

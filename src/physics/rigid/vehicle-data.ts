@@ -234,7 +234,8 @@ export const STAGE_STEERING: Readonly<Record<string, StageSteering>> = {
   // Ariane 5G: the P230's nozzle turns up to 7.3° (ESA; 6° in TU Delft's M-712); Vulcain's and Aestus's travels are estimates
   epc: { gimbalDeg: 6, steer: 'tvc', estimated: true },
   eap: { gimbalDeg: 7.3, steer: 'tvc' },
-  eps: { gimbalDeg: 5, steer: 'tvc', estimated: true },
+  // ESA: "a maximum angle of 16°", read as 8° each way (…/Space_Transportation/Launch_vehicles/Storable_Propellant_Stage_EPS)
+  eps: { gimbalDeg: 8, steer: 'tvc' },
   // Atlas V / Vulcan
   ccb: { gimbalDeg: 8, steer: 'tvc' },
   gem63: { gimbalDeg: 0, steer: 'tvc' },
