@@ -58,22 +58,25 @@ const PASSES = [
   { lang: 'th', viewport: 'phone-390x844', how: 'touch', label: 'th-390' },
   { lang: 'ru', viewport: 'laptop-1280x800', how: 'mouse', label: 'ru-1280' },
 ];
+/** The mission of steps 2 and 3, shared with tests/r7-flight.test.ts, which flies it in every pull request; this journey runs on Pages only. */
+const FLIGHT = JSON.parse(readFileSync(new URL('../../fixtures/r7-flight.json', import.meta.url), 'utf8'));
 /**
  * Off the ISS window from Baikonur. A headless flight of the Soyuz-2.1b remix with the crewed spacecraft of
- * `CREW_KG` at this time ends `evt.offTargetOrbit` at T+4429.7 s, only the RAAN missed, the spacecraft burning from
- * T+4308.7 s (docs/development/reports/R7.1-GK1.md for the first such flight; tests/target-plane.test.ts holds the
- * catalogue Soyuz-2.1a to the same).
+ * `CREW_KG` at this time ends `evt.offTargetOrbit` at T+3896.8 s, only the RAAN missed, the spacecraft burning from
+ * T+1072 s and again from T+3780 s (docs/development/reports/R7.1-GK1.md for the first such flight;
+ * tests/target-plane.test.ts holds the catalogue Soyuz-2.1a to the same).
  */
-const OFF_WINDOW = '2026-09-19T11:55';
-const ROCKET = 'soyuz21b';
-/** The review's payload: this Soyuz-2.1b brings 7,700 kg to the station's orbit; at 7,800 kg it runs dry. */
-const REVIEW = { orbit: 'iss', site: 'baikonur', payloadKg: 6800 };
+const OFF_WINDOW = FLIGHT.offWindow;
+const ROCKET = FLIGHT.rocket;
+/** The review's payload: this Soyuz-2.1b brings 7,150 kg to the station's orbit; at 7,200 kg it runs dry. */
+const REVIEW = { orbit: FLIGHT.orbit, site: FLIGHT.site, payloadKg: FLIGHT.reviewKg };
 /**
- * The crewed spacecraft's mass, kg. Since the plan flies the core (2026-12-25, VALIDATION.md §10) the rocket takes the
- * catalogue's 7,150 kg, and up to 7,500, all the way to the station's orbit and the spacecraft's own engine never
- * burns; step 5 needs a spacecraft that has used some of its propellant. From 7,600 kg it finishes the climb itself.
+ * The crewed spacecraft's mass, kg. Up to the catalogue's 7,150 kg the rocket takes it all the way to the station's
+ * orbit and the spacecraft's own engine never burns; step 5 needs a spacecraft that has used some of its propellant.
+ * From 7,200 to 7,500 kg it finishes the climb itself, and from 7,550 kg the stack falls back (2026-12-31, on the
+ * third stage and the Fregat of VALIDATION.md F22; 7,650 kg before).
  */
-const CREW_KG = 7650;
+const CREW_KG = FLIGHT.crewKg;
 /**
  * The learner's last route (src/ui/app-mode.ts MODE_STORAGE_KEY, SECTION_STORAGE_KEY): every page load
  * saves the route it opens on, so the imported learner's first load rewrites them. No other stored value
