@@ -179,7 +179,7 @@ function pwaPlugin(): Plugin {
       const info = {
         ...buildStamp,
         builtAt: new Date(Number.isFinite(epoch) && epoch > 0 ? epoch * 1000 : Date.now()).toISOString(),
-        data: { spaceWeather: asOf('space-weather.json'), satellites: asOf('satellites.json'), earthOrientation: asOf('earth-orientation.json') },
+        data: { spaceWeather: asOf('space-weather.json'), satellites: asOf('satellites.json'), earthOrientation: asOf('earth-orientation.json'), setScatter: asOf('set-scatter.json') },
       };
       writeFileSync(join(outDir, 'build-info.json'), `${JSON.stringify(info, null, 2)}\n`);
       const sums = files(outDir)

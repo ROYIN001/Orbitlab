@@ -154,8 +154,16 @@ jobs:
           name: pages-plan
           path: tests/browser/artifacts/verification
       - run: npm run snapshots
+      # S20 Phase 5: how much each object's element sets scattered, out of this workflow's earlier builds
+      # (without them the committed factors stand, which serve element sets of up to 45 days from theirs and no others:
+      # never a reason to stop a publish)
+      - run: npm run scatter
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Validate the refreshed data before building
-        run: node scripts/verification/run-command.mjs snapshot-check -- npx vitest run tests/data-provider.test.ts tests/satellite-catalogue.test.ts tests/earth-orientation.test.ts tests/activity.test.ts
+        run: node scripts/verification/run-command.mjs snapshot-check -- npx vitest run tests/data-provider.test.ts tests/satellite-catalogue.test.ts tests/earth-orientation.test.ts tests/activity.test.ts tests/set-scatter.test.ts
       - run: node scripts/verification/run-command.mjs build -- npm run build
       - run: node scripts/bundle-budget.mjs
       - uses: actions/upload-artifact@v4

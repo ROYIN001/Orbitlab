@@ -207,6 +207,7 @@ npm run validate:science # record regression results and published-reference com
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck, then a static site in dist/
 npm run snapshots  # refresh the bundled data snapshots in public/data/ (needs the network)
+npm run scatter    # then how much each object's element sets scattered (needs GITHUB_TOKEN)
 ```
 
 Requires Node.js 22 (the version CI and the deploy use; Vite 8 needs 20.19+ or 22.12+) and a
@@ -324,12 +325,13 @@ reference implementation of AIAA 2006-6753, held to every line of its published 
 file can be read in the page too. For the satellite picked, it lists the next passes over a city
 or your own coordinates: rise, highest point and set, and whether it can be seen (R03, held to
 Skyfield to within a second), and estimates how far off its element set may be as it ages (R04,
-from published studies of TLE accuracy). The orbit-lifetime analysis reads the Sun's activity as
+from the kind of orbit and the object's own earlier sets). The orbit-lifetime analysis reads the Sun's activity as
 measured — GFZ's monthly record since 1947, then NOAA SWPC's latest months and forecast — and with
 it brings seven satellites of known shape down within 25 % of their re-entries on record (R05).
 **Close approaches** screens the catalogue against the satellite picked, with each approach's time,
-miss distance and an estimated probability of collision; the probability is held to the published
-figures of the Iridium 33–Cosmos 2251 collision (M01). **Overflights** lists when the satellites of a
+miss distance, the chance of passing within 2 km and a range for the probability of collision; the
+probability is held to the published figures of the Iridium 33–Cosmos 2251 collision (M01).
+**Overflights** lists when the satellites of a
 group — the Earth-imaging ones, say — pass over a place, how high, at what off-nadir angle and
 whether in daylight; sun-synchronous imagers come over at their published local times (M02).
 **When it will come down** predicts a low object's re-entry with the agencies' ±20 % window; its
@@ -639,7 +641,7 @@ public/lessons/ the placement test's vehicle photographs, the lesson packs and a
                 design lesson
 src/mcp.ts      WebMCP tools
 public/data/    bundled data snapshots, each dated
-scripts/        snapshot refresh (npm run snapshots)
+scripts/        snapshot refresh (npm run snapshots, npm run scatter)
 tests/          vitest suites (unit tests and full missions to orbit)
 tests/browser/  browser journeys on the production build (Playwright)
 ```
