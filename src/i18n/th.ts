@@ -3001,7 +3001,7 @@ export const th: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.r.offNadir': 'ที่เอียง 30° จากแนวดิ่ง (ตามแนว × ขวาง)',
   'build.sat.r.diffraction': 'ขีดจำกัดการเลี้ยวเบน (550 นาโนเมตร)',
   'build.sat.r.limitAperture': 'เป็นตัวจำกัด',
-  'build.sat.r.limitPixels': 'เล็กกว่าพิกเซล',
+  'build.sat.r.limitPixels': 'ไม่หยาบกว่าพิกเซล',
   'build.sat.r.fov': 'มุมมองภาพ',
   'build.sat.r.swath': 'ความกว้างแนวถ่ายภาพ',
   'build.sat.r.pastHorizon': 'เลยขอบฟ้า',

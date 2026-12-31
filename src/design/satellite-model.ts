@@ -659,7 +659,7 @@ export function designFigures(design: SatelliteDesign, jd: number, opts: FigureO
     const swath = swathWidth(hP, fov);
     camera = {
       altitude: f(hP, 'm'), gsd: f(gsd, 'm'), offNadir: f(OFF_NADIR_ANGLE, 'rad'), offNadirAlong: f(off.along, 'm'), offNadirCross: f(off.cross, 'm'),
-      diffraction: f(diffraction, 'm'), limitedBy: diffraction > gsd ? 'aperture' : 'pixels',
+      diffraction: f(diffraction, 'm'), limitedBy: printsOver('m', diffraction, gsd) ? 'aperture' : 'pixels',
       fov: f(fov, 'rad'), swath: swath === null ? null : f(swath, 'm'),
       dataRate: region === 'geo' ? null : f(imagingDataRate(cam.pixels, cam.bits, gsd, hP), 'bit/s'),
     };
@@ -755,29 +755,30 @@ export function problemTexts(issues: readonly SatelliteDesignIssue[]): SatText[]
 }
 
 /** The units whose figures a check sets against each other. */
-export type CheckedUnit = 'fraction' | 'dB' | 'J' | 'W' | 'm/s' | 'N·m·s';
+export type CheckedUnit = 'fraction' | 'dB' | 'J' | 'W' | 'm/s' | 'N·m·s' | 'm';
 
 /**
  * A figure that a check compares, as the page prints it: to `digits` decimals,
  * in percent, Wh or its own unit, and as a number × 10 to the `exponent` where
- * it would need many zeros (`sayFig`, src/ui/build/satellite-text.ts, takes
- * both from here, and halves are rounded as it rounds them). The checks on the
- * array, the battery, the Δv, the link and the wheel compare these. The
- * requirements page sizes a transmitter to 3 dB by turning the link round, and
- * the bench then finds 3 dB less 1.4e-14; an array sized for 440 km gives
- * 0.3 W too little at 439. Neither is a fault that a sentence could show, as it
- * would say that 3.0 dB is under 3.0 dB. The design lessons hold the unrounded
- * figure to their bounds (`withinDesignBound`, src/lessons/design-lesson.ts)
- * and show as many decimals as tell the two apart.
+ * it would need many zeros, or in km (`sayFig`, src/ui/build/satellite-text.ts,
+ * takes both from here, and halves are rounded as it rounds them). The checks
+ * on the array, the battery, the Δv, the link, the wheel and the camera's
+ * aperture compare these. The requirements page sizes a transmitter to 3 dB by
+ * turning the link round, and the bench then finds 3 dB less 1.4e-14; an array
+ * sized for 440 km gives 0.3 W too little at 439. Neither is a fault that a
+ * sentence could show, as it would say that 3.0 dB is under 3.0 dB. The design
+ * lessons hold the unrounded figure to their bounds (`withinDesignBound`,
+ * src/lessons/design-lesson.ts) and show as many decimals as tell the two apart.
  */
 export function printed({ value, unit }: { value: number; unit: CheckedUnit }): { shown: number; digits: number; exponent: number } {
   const v = unit === 'fraction' ? value * 100 : unit === 'J' ? value / 3600 : value, size = Math.abs(v);
-  const exponent = unit === 'N·m·s' && v !== 0 && (size < 0.01 || size >= 1e6) ? Math.floor(Math.log10(size)) : 0;
+  const exponent = unit === 'm' ? (size >= 1000 ? 3 : 0) : unit === 'N·m·s' && v !== 0 && (size < 0.01 || size >= 1e6) ? Math.floor(Math.log10(size)) : 0;
   let digits = 1;
   if (!Number.isFinite(v)) return { shown: v, digits, exponent };
   if (unit === 'W') digits = size < 10 ? 2 : size < 100 ? 1 : 0;
   else if (unit === 'J') digits = v >= 10 ? 0 : 1;
   else if (unit === 'N·m·s') digits = exponent === 0 && size < 1 ? 3 : 2;
+  else if (unit === 'm') { const n = size / 10 ** exponent; digits = n >= 100 ? 0 : n >= 10 ? 1 : 2; }
   const text = (v / 10 ** exponent).toLocaleString('en', { maximumFractionDigits: digits, useGrouping: false });
   return { shown: Number(`${text}e${exponent}`), digits, exponent };
 }

@@ -8,6 +8,7 @@
  */
 import { getLang, t } from '../../i18n';
 import type { EclipseDiagram, FootprintDiagram, LinkDiagram } from '../../design/satellite-diagrams';
+import { printed } from '../../design/satellite-model';
 import { RAD } from '../../physics/constants';
 import { keepUnits } from '../keep-units';
 
@@ -26,6 +27,8 @@ const num = (v: number, digits = 0): string => {
 };
 const minutes = (s: number): string => num(s / 60, 1);
 const km = (m: number): string => num(m / 1000, m < 100_000 ? 1 : 0);
+/** A detail on the ground, m, read as the check on the aperture reads it (`printed`). */
+const metres = (m: number): string => { const p = printed({ value: m, unit: 'm' }); return num(p.shown, p.exponent ? 0 : p.digits); };
 const deg = (rad: number): string => num(rad * RAD, rad * RAD < 10 ? 1 : 0);
 
 function frame(kind: string, root: SVGSVGElement, caption: string): HTMLElement {
@@ -115,7 +118,7 @@ export function footprintFigure(c: FootprintDiagram): HTMLElement {
   const parts = [c.swath !== null
     ? t('build.sat.diagram.footprint', { h: km(c.altitude), fov: deg(c.fov), swath: km(c.swath) })
     : t('build.sat.diagram.footprintLimb', { h: km(c.altitude), fov: deg(c.fov) }),
-  t(c.limitedBy === 'aperture' ? 'build.sat.diagram.gsdAperture' : 'build.sat.diagram.gsdPixels', { gsd: num(c.gsd, c.gsd < 10 ? 2 : 1), diff: num(c.diffraction, c.diffraction < 10 ? 2 : 1) })];
+  t(c.limitedBy === 'aperture' ? 'build.sat.diagram.gsdAperture' : 'build.sat.diagram.gsdPixels', { gsd: metres(c.gsd), diff: metres(c.diffraction) })];
   if (wanted > maxHalf) parts.push(t('build.sat.diagram.wider'));
   else parts.push(t('build.sat.diagram.toScale'));
   return frame('footprint', root, parts.join(' '));

@@ -3024,7 +3024,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.r.offNadir': 'At 30° off nadir (along × across)',
   'build.sat.r.diffraction': 'Diffraction limit (550 nm)',
   'build.sat.r.limitAperture': 'limits it',
-  'build.sat.r.limitPixels': 'below the pixels',
+  'build.sat.r.limitPixels': 'no coarser than the pixels',
   'build.sat.r.fov': 'Field of view',
   'build.sat.r.swath': 'Swath',
   'build.sat.r.pastHorizon': 'past the horizon',

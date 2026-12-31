@@ -19,7 +19,9 @@
  * loads need 1,829 W": the array is a hair short of what it was sized for. The
  * figures are rounded here as `sayFig` prints them, halves too, since a
  * student types a wheel of 1.005 N·m·s. What is really short keeps its
- * sentence word for word.
+ * sentence word for word. So is the camera: the page sizes the lens until its
+ * blur is the pixel, and "the 0.04 m aperture blurs detail finer than 9.99 m:
+ * the pixels' 9.99 m is out of reach" came of a difference of 4e-16.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { setLang } from '../src/i18n';
@@ -31,7 +33,7 @@ import { julianDate } from '../src/physics/orbital';
 import { linkDiagram } from '../src/design/satellite-diagrams';
 import { DEFAULT_FORM, benchDesign, missionRequirements, templateDesign, tradeOptionsFor } from '../src/design/requirements-page';
 import { tradeRow } from '../src/design/requirement-trades';
-import { designFigures, printsOver, satelliteChecks, withValue, type SatText, type SatelliteFigures } from '../src/design/satellite-model';
+import { designFigures, printed, printsOver, satelliteChecks, withChoice, withValue, type SatText, type SatelliteFigures } from '../src/design/satellite-model';
 import type { SatelliteDesign } from '../src/design/satellite-spec';
 import { sayFig, saySat } from '../src/ui/build/satellite-text';
 
@@ -72,6 +74,7 @@ const PAIRS: Readonly<Record<string, readonly [string, string]>> = {
   'build.sat.warn.power': ['have', 'need'],
   'build.sat.warn.dv': ['available', 'required'],
   'build.sat.warn.wheel': ['have', 'need'],
+  'build.sat.warn.aperture': ['diff', 'gsd'],
 };
 /** Every sentence among these whose two numbers read the same, in the three languages ("10.00 W" and "10.0 W" too). */
 function equalNumbers(says: readonly SatText[], what: string): string[] {
@@ -240,6 +243,50 @@ describe.each(HELD)('%s, held to what the design needs', (_what, h) => {
   });
 });
 
+describe('the wheel of a satellite steadied by its spin', () => {
+  it('is held to the momentum that the spin needs', () => {
+    const d = withChoice(templateDesign('sentinel2'), 'mode', 'spin'), f = designFigures(d, JD0), need = f.attitude.biasNeeded!.value;
+    expect(f.attitude.wheelNeeded).toBeNull();
+    const says = (wheel: number): boolean => satelliteChecks(withValue(d, 'adcs.wheelH', wheel), f).some((s) => s.key === 'build.sat.warn.wheel');
+    expect([says(need * 0.98), says(need), says(need * 1.02)]).toEqual([true, false, false]);
+  });
+});
+
+describe('what the aperture resolves, set against the pixels', () => {
+  const d = templateDesign('sentinel2'), f = designFigures(d, JD0);
+  /** The design with the aperture that resolves `diff` m from where the camera is worked. */
+  const lens = (diff: number): SatelliteDesign => withValue(d, 'payload.aperture', (d.payload!.aperture * f.camera!.diffraction.value) / diff);
+  it.each([0.5, 1.37, 9.825, 9.99, 57.3, 240, 480])('pixels of %f m: the lens limits them when it reads coarser, and only then', (gsd) => {
+    const sharp = withValue(d, 'payload.focalLength', (d.payload!.focalLength * f.camera!.gsd.value) / gsd);
+    const wrong: string[] = [];
+    let limits = 0;
+    for (const off of [...steps(-0.02, 0.02, 0.0005), 0, 4e-16, -4e-16, 1e-9]) {
+      const g = withValue(sharp, 'payload.aperture', lens(gsd * (1 + off)).payload!.aperture), fig = designFigures(g, JD0), c = fig.camera!;
+      const says = satelliteChecks(g, fig), told = says.some((s) => s.key === 'build.sat.warn.aperture');
+      const a = sayFig(c.diffraction), b = sayFig(c.gsd);
+      if (told !== (a !== b && c.diffraction.value > c.gsd.value)) wrong.push(`${a} over ${b}, and the page says ${told ? 'the lens limits it' : 'nothing'}`);
+      if (told !== (c.limitedBy === 'aperture')) wrong.push(`${a} over ${b}: the sentence and the figures' row part`);
+      wrong.push(...equalNumbers(says, `${gsd} m`));
+      limits += Number(told);
+    }
+    expect(wrong.slice(0, 5)).toEqual([]);
+    expect(limits).toBeGreaterThan(20);
+  }, 60_000);
+
+  it('is read in metres and in kilometres as the page prints it', () => {
+    for (const m of [0.004, 0.5049, 9.994, 9.996, 10.04, 99.96, 100.4, 999.4, 999.6, 1000, 1234, 9_996, 12_340, 99_960, 123_400, 35_786_000]) {
+      const text = sayFig({ value: m, unit: 'm' });
+      expect(printed({ value: m, unit: 'm' }).shown, text).toBeCloseTo(read(text) * (/km/.test(text) ? 1000 : 1), 6);
+    }
+    expect(printsOver('m', 1234, 1231)).toBe(false);
+    expect(printsOver('m', 1250, 1234)).toBe(true);
+  });
+
+  it('a lens as fine as the pixels is no finer: the row says that it is no coarser', () => {
+    for (const [dict, words] of [[en, /no coarser than/], [ru, /не крупнее/], [th, /ไม่หยาบกว่า/]] as const) expect(dict['build.sat.r.limitPixels']).toMatch(words);
+  });
+});
+
 describe('numbers as a student types them', () => {
   it('a wheel typed as the need reads is enough, halves in the last digit too', () => {
     const d = templateDesign('sentinel2'), wheel = HELD[2][1], f = designFigures(d, JD0), wrong: string[] = [];
@@ -341,14 +388,17 @@ describe('what does not change', () => {
   const plain = (s: SatText): string => `${s.level}: ${saySat(s).replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/[\u200b\u2060]/g, '')}`;
   const shorts = (d: SatelliteDesign, jd: number): string[] => satelliteChecks(d, designFigures(d, jd)).filter((s) => PAIRS[s.key]).map(plain);
 
-  it('what is really short is told word for word as before: SMAP\'s array and its Δv, THEOS-2\'s Δv, and nothing on the other five', () => {
+  it('what is really short is told word for word as before: SMAP\'s array and its Δv, THEOS-2\'s Δv and its lens, and nothing on the other five', () => {
     expect(shorts(templateDesign('smap'), OCTOBER)).toEqual([
       'fail: At the end of its life the array gives 1,541 W in sunlight, and the loads need 1,593 W: it needs 8.17 m² of panels.',
       'warn: The tanks hold 190.0 m/s; the Δv budget needs 202.7 m/s, 12.6 m/s more.',
     ]);
-    expect(shorts(templateDesign('gistda-theos2'), OCTOBER)).toEqual(['warn: The tanks hold 149.2 m/s; the Δv budget needs 184.8 m/s, 35.6 m/s more.']);
+    expect(shorts(templateDesign('gistda-theos2'), OCTOBER)).toEqual([
+      'warn: The tanks hold 149.2 m/s; the Δv budget needs 184.8 m/s, 35.6 m/s more.',
+      'warn: The 0.50 m aperture blurs detail finer than 0.83 m: the pixels\' 0.50 m is out of reach.',
+    ]);
     for (const id of ['rtaf-napa2', 'thaicom8', 'sentinel2', 'goes16', 'galileo']) expect(shorts(templateDesign(id), OCTOBER), id).toEqual([]);
-  });
+  }, 60_000);
 
   it('so is Sentinel-2\'s Δv in the 440 km orbit that the table passes', () => {
     const form = { ...DEFAULT_FORM, template: 'sentinel2' }, tpl = templateDesign('sentinel2'), req = missionRequirements(form);
@@ -371,5 +421,5 @@ describe('what does not change', () => {
       expect(link(says), id).toEqual([]);
       expect(battery(says), id).toEqual([]);
     }
-  });
+  }, 60_000);
 });

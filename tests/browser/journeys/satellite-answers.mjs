@@ -192,6 +192,10 @@ export default async function satelliteAnswers(t) {
         await page.locator(`${EXPLORE} [data-k^="sx:flyOn:"]`).first().click();
         const after = await t.until(async () => { const f = await fly(); return !f.stale && f.verdict && !f.cannot ? f : null; }, { timeoutMs: 15_000 });
         t.check(after && standIn(after)?.key !== 'cannot', `GOES-16 on ${after?.option}, which can fly it: the note still says "${after ? standIn(after)?.note : ''}"`);
+        // one that cannot, of the student's own choice: the red verdict is on that one, and the note does not say that the app's stands in its place now
+        await page.selectOption(at('sx:flyVehicle'), 'electron');
+        const own = await t.until(async () => { const f = await fly(); return !f.stale && f.fail ? f : null; }, { timeoutMs: 15_000 });
+        t.check(own && standIn(own)?.key === 'none', `GOES-16 on an Electron the student picked: the note says "${own ? standIn(own)?.note : 'nothing red'}"`);
       }
     }
   }

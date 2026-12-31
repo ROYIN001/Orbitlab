@@ -3000,7 +3000,7 @@ export const ru: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.r.offNadir': 'При отклонении 30° от надира (вдоль × поперёк)',
   'build.sat.r.diffraction': 'Дифракционный предел (550 нм)',
   'build.sat.r.limitAperture': 'ограничивает',
-  'build.sat.r.limitPixels': 'меньше пикселя',
+  'build.sat.r.limitPixels': 'не крупнее пикселя',
   'build.sat.r.fov': 'Поле зрения',
   'build.sat.r.swath': 'Полоса обзора',
   'build.sat.r.pastHorizon': 'за горизонтом',

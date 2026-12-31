@@ -19,9 +19,8 @@ import { keepUnits } from '../keep-units';
 
 /** A distance, m, in m or km with the decimals its size needs. */
 function distance(v: number): string {
-  const a = Math.abs(v);
-  if (a >= 1000) return `${num(v / 1000, a >= 100e3 ? 0 : a >= 10e3 ? 1 : 2)} ${t('u.km')}`;
-  return `${num(v, a >= 100 ? 0 : a >= 10 ? 1 : 2)} ${t('u.m')}`;
+  const { digits, exponent } = printed({ value: v, unit: 'm' });
+  return exponent ? `${num(v / 1000, digits)} ${t('u.km')}` : `${num(v, digits)} ${t('u.m')}`;
 }
 
 /** A data rate, bit/s, in the unit its size reads best in. */
