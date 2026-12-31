@@ -7,8 +7,8 @@
  * dialog takes the design's own mass and drag area (the body's tumbling
  * area plus half the wings, 0.111075 m² here, not a class's), and last "Fly
  * it": before the click the box gives the Launch section's verdict on the
- * Launch section's own Soyuz-2.1a ("Not flyable as set", task I2) and offers
- * the rockets that can fly it; Electron is chosen among them, and the Launch
+ * Soyuz-2.1a picked for it ("Not flyable as set", task I2) and offers the
+ * rockets that can fly it; Electron is chosen among them, and the Launch
  * section flies the design as the mission's own satellite, point mass, to
  * payload separation.
  *
@@ -103,10 +103,13 @@ export default async function satellite(t) {
   // Fly it on Electron, point mass, to payload separation
   await page.evaluate(() => { location.hash = '#/build/explore'; });
   if (!t.check(await page.waitForSelector(`${grid} [data-k="sx:fly"]`, { timeout: 30_000 }).catch(() => null), 'no Fly it in the satellite designer')) return;
-  // before the click (task I2): the Launch section's verdict on its own Soyuz-2.1a, in the setup panel's words —
+  // before the click (task I2): the Launch section's verdict on a Soyuz-2.1a the student picks (the box begins with
+  // the rocket that flew the satellite: satellite-answers), in the setup panel's words —
   // not flyable as set, since with no restartable upper stage its insertion is final — and the rockets that can fly it
   const verdictOf = () => page.$eval(`${grid} .bsat-fly-verdict`, (e) => `${e.dataset.verdict} ${e.dataset.cause}`).catch(() => null);
-  const verdictBefore = await t.until(verdictOf, { timeoutMs: 15_000 });
+  await page.selectOption(`${grid} [data-k="sx:flyVehicle"]`, 'soyuz21a');
+  await t.until(async () => (await verdictOf()) === 'fail noRestart', { timeoutMs: 15_000 });
+  const verdictBefore = await verdictOf();
   t.check(verdictBefore === 'fail noRestart', `Fly it does not say NAPA-2 on Soyuz-2.1a is not flyable as set: ${verdictBefore}`);
   t.check((await page.locator(`${grid} .bsat-fly-verdict .status-title`).innerText().catch(() => '')).includes('Not flyable as set'),
     'the verdict is not in the setup panel\'s words');
