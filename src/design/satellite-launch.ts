@@ -70,6 +70,7 @@ import type { DynamicsConfig, OrbitSpec, SatelliteSpec, VehicleSpec } from '../t
 import { ORBIT_PRESETS, orbitById } from '../data/orbits';
 import { isCatalogueSatellite } from '../data/satellites';
 import { satelliteTemplateById } from '../data/satellite-templates';
+import { VEHICLES } from '../data/vehicles';
 import { DEFAULT_FAILURE } from '../physics/defaults';
 import { inclinationCorridor, resolveInclination } from '../physics/mission';
 import { siteById } from '../data/sites';
@@ -172,6 +173,17 @@ export function satelliteSpecFromDesign(design: SatelliteDesign): SatelliteSpec 
 export function designLaunch(design: SatelliteDesign): DesignLaunch {
   const spec = satelliteSpecFromDesign(design);
   return { spec, engine: launchEngine(design), problems: satelliteSpecProblems(spec) };
+}
+
+/**
+ * The rocket that launched the real satellite the design starts from, as its
+ * launcher names it, and the app's vehicle for it, or null where the app does
+ * not have that rocket (THEOS-2's Vega; the app has the Vega-C). Null for a
+ * design from a template that never flew.
+ */
+export function realRocket(design: Pick<SatelliteDesign, 'template'>): { name: string; vehicle: VehicleSpec | null } | null {
+  const r = satelliteTemplateById(design.template)?.rocket;
+  return r ? { name: r.name, vehicle: VEHICLES.find((v) => v.id === r.vehicle) ?? null } : null;
 }
 
 /** What flies the design in Launch. */

@@ -3,8 +3,10 @@
  * integration of Phase 4 stage 3): the box the Explore level's satellite
  * designer and the Engineer level's bench both show, which opens the Launch
  * section with the design as the mission's own satellite
- * (src/design/satellite-launch.ts), on the vehicle the Launch section has now
- * or one the student picks, to the design's own orbit.
+ * (src/design/satellite-launch.ts), to the design's own orbit, on the vehicle
+ * the student picks. Until one is picked the menu begins with the rocket that
+ * really launched the satellite the design starts from, where the app has it
+ * (`realRocket`; said under the menu), else with the Launch section's own.
  *
  * Before the button it says, in words, what will fly: the vehicle and its
  * site, the target (a preset's name, or the custom orbit's apsides and
@@ -26,7 +28,10 @@
  * vehicle's verdict is worked out once the typing pauses (while the
  * figures are stale the last one is shown faded), and the fleet's a vehicle
  * at a time between frames, each kept, since a marginal mission flies the
- * insertion probe (up to half a second for a GTO). Fly it stays open on a
+ * insertion probe (up to half a second for a GTO). A rocket the student did
+ * not choose is not a failure of theirs: until one is picked, a verdict that
+ * fails is shown as a neutral "choose a rocket" over those that can fly it,
+ * and in red only once none here can. Fly it stays open on a
  * failing verdict, as Launch itself still launches a mission it calls
  * infeasible: seeing it fail is a lesson too.
  *
@@ -42,7 +47,7 @@ import { B_RANGE } from '../../orbit/ballistic-range';
 import type { MissionDocument } from '../../config/mission-file';
 import { satelliteDesignProblems } from '../../config/satellite-design';
 import {
-  LAUNCH_ISP, designLaunch, designMissionDocument, designMissionIssues, designSite, designTargetOrbit, type DesignFlight, type DesignLaunch,
+  LAUNCH_ISP, designLaunch, designMissionDocument, designMissionIssues, designSite, designTargetOrbit, realRocket, type DesignFlight, type DesignLaunch,
 } from '../../design/satellite-launch';
 import { designRockets, designVerdict } from '../../design/satellite-verdict';
 import type { SatelliteDesign } from '../../design/satellite-spec';
@@ -50,7 +55,7 @@ import { button, el, hhmm, num } from '../orbit/dom';
 import { localized, siteName } from '../names';
 import { fairingFitText } from '../fairing-fit';
 import { field, select } from './explore-level';
-import { ballisticDigits, keepUnits, sayFig } from './satellite-text';
+import { ballisticDigits, keepUnits, sayFig, typeset } from './satellite-text';
 import { unbroken } from './figures';
 import type { SatelliteWorkspace } from './satellite-workspace';
 
@@ -91,20 +96,20 @@ export class SatelliteFly {
   /** the verdicts worked out, by `verdictKey` */
   private readonly verdicts = new Map<string, Feasibility>();
   /** the verdict last shown, kept on screen (faded) while the typing goes on */
-  private shown: { verdict: Feasibility; alts: HTMLElement } | null = null;
+  private shown: { light: () => HTMLElement; alts: HTMLElement } | null = null;
   /** the fleet's search under way: what it was started for, and the box on screen it will fill */
   private scan: { key: string; timer: ReturnType<typeof setTimeout> | null; box: HTMLElement } | null = null;
   private lastRefused = false;
 
   constructor(private readonly ws: SatelliteWorkspace, private readonly host: SatelliteFlyHost, private readonly prefix: string) {}
 
-  /** The vehicle picked: the workspace's choice, else the Launch section's own. */
-  private flight(): { flight: DesignFlight; own: VehicleSpec; mission: LaunchMissionNow } {
+  /** The vehicle picked, else the rocket that really launched the satellite where the app has it, else the Launch section's own. */
+  private flight(): { flight: DesignFlight; own: VehicleSpec; mission: LaunchMissionNow; picked: boolean } {
     const mission = this.host.launchMission();
     const own = ownVehicle(mission);
-    const picked = this.ws.flyVehicle;
-    const vehicle = picked && picked !== own.id ? VEHICLES.find((v) => v.id === picked) ?? own : own;
-    return { flight: flightOn(vehicle, own, mission), own, mission };
+    const find = (id: string | null | undefined): VehicleSpec | undefined => (id === own.id ? own : VEHICLES.find((v) => v.id === id));
+    const picked = find(this.ws.flyVehicle);
+    return { flight: flightOn(picked ?? find(realRocket(this.ws.design)?.vehicle?.id) ?? own, own, mission), own, mission, picked: !!picked };
   }
 
   /** Every vehicle the menu offers, as "Fly it" would fly the design on it: the Launch section's own first, then the fleet. */
@@ -146,18 +151,23 @@ export class SatelliteFly {
     const d = this.ws.design;
     refused ||= satelliteDesignProblems(d).length > 0;
     this.lastRefused = refused;
-    const { flight, own, mission } = this.flight();
+    const { flight, own, mission, picked } = this.flight();
     const parts: HTMLElement[] = [el('h3', 'bx-h3', t('build.ex.fly.title'))];
 
     // the vehicle: the Launch section's own first (a custom or historical one is only offered as that), then the fleet
     const options = [{ value: own.id, label: t('build.sat.fly.current', { name: own.name }) },
       ...VEHICLES.filter((v) => v.id !== own.id).map((v) => ({ value: v.id, label: `${v.name} (${v.country})` }))];
     const pick = select(`${this.prefix}flyVehicle`, options, flight.vehicle.id, (id) => {
-      this.ws.flyVehicle = id === own.id ? null : id;
+      this.ws.flyVehicle = id;
       this.message = null;
       this.render(refused);
     });
     parts.push(field(t('build.sat.fly.vehicle'), pick, 'bx-field bsat-fly-vehicle'));
+    const real = realRocket(d);
+    if (real) {
+      const values = { name: real.name, vehicle: real.vehicle?.name ?? '' };
+      parts.push(this.note(t(!real.vehicle ? 'build.sat.fly.real.none' : real.name === real.vehicle.name ? 'build.sat.fly.real.same' : 'build.sat.fly.real.first', values), 'small'));
+    }
 
     let launch: DesignLaunch | null = null;
     let cannot = refused;
@@ -196,7 +206,7 @@ export class SatelliteFly {
         }
       }
       if (!cannot) {
-        parts.push(...this.verdictBox(d, flight, own, mission));
+        parts.push(...this.verdictBox(d, flight, own, mission, picked));
         parts.push(this.note(t('build.sat.fly.after'), 'small'));
       }
     }
@@ -210,36 +220,53 @@ export class SatelliteFly {
       p.setAttribute('role', 'status');
       parts.push(p);
     }
+    // a redraw replaces the menu: the keyboard stays where it was
+    const active = document.activeElement as HTMLElement | null;
+    const key = active && this.root.contains(active) ? active.dataset.k : undefined;
     this.root.replaceChildren(...parts);
+    if (key) this.root.querySelector<HTMLElement>(`[data-k="${CSS.escape(key)}"]`)?.focus();
   }
 
   /**
    * The setup panel's light and sentence for the mission (`designVerdict`),
    * and when it fails, the rockets offered here that the same verdict lets
-   * fly it. Worked out only once the figures are the design on screen's;
-   * until then the last verdict stays, faded.
+   * fly it. Before the student has `picked` a rocket a failing one is put as
+   * a choice to make, unless no rocket here can. Worked out only once the
+   * figures are the design on screen's; until then the last stays, faded.
    */
-  private verdictBox(d: SatelliteDesign, flight: DesignFlight, own: VehicleSpec, mission: LaunchMissionNow): HTMLElement[] {
+  private verdictBox(d: SatelliteDesign, flight: DesignFlight, own: VehicleSpec, mission: LaunchMissionNow, picked: boolean): HTMLElement[] {
     const stale = this.ws.worked().stale;
     const v = stale ? this.kept(d, flight) ?? null : this.verdictOf(d, flight);
     if (!v) {
       this.stopScan();
       if (!this.shown) return [];
       // the last one, faded, until the typing pauses
-      const last = this.light(this.shown.verdict);
+      const last = this.shown.light();
       last.classList.add('stale');
       this.shown.alts.classList.add('stale');
       return [last, this.shown.alts];
     }
     const alts = el('div', 'bsat-fly-alts');
-    this.shown = { verdict: v, alts };
+    let choose = false;
     if (v.level === 'fail') {
       const others = this.offered(own, mission).filter((f) => f.vehicle.id !== flight.vehicle.id);
-      this.paintAlts(alts, d, others, own);
-      if (others.some((f) => !this.kept(d, f))) this.startScan(d, flight, others, own, alts);
+      choose = !picked && others.some((f) => (this.kept(d, f)?.level ?? 'ok') !== 'fail');
+      this.paintAlts(alts, d, others);
+      if (others.some((f) => !this.kept(d, f))) this.startScan(d, flight, others, alts, choose);
       else this.stopScan();
     } else this.stopScan();
-    return [this.light(v), alts];
+    this.shown = { light: () => (choose ? this.choice(flight.vehicle) : this.light(v)), alts };
+    return [this.shown.light(), alts];
+  }
+
+  /** In place of a failing verdict on a rocket the student did not pick: choose one that can. */
+  private choice(vehicle: VehicleSpec): HTMLElement {
+    const note = el('p', 'status-note choose bsat-fly-verdict');
+    note.dataset.verdict = 'choose';
+    const body = el('span', 'status-body');
+    body.append(el('strong', 'status-title', t('build.sat.fly.choose')), el('span', 'status-text', keepUnits(t('build.sat.fly.choose.text', { vehicle: vehicle.name }))));
+    note.append(el('span', 'status-dot'), body);
+    return note;
   }
 
   /** The verdict as the setup panel shows it: its light, its state's words and its sentence. */
@@ -248,13 +275,13 @@ export class SatelliteFly {
     note.dataset.verdict = v.level;
     note.dataset.cause = v.cause;
     const body = el('span', 'status-body');
-    body.append(el('strong', 'status-title', t('build.sat.fly.verdict', { state: t(LIGHT[v.level]) })), el('span', 'status-text', v.text));
+    body.append(el('strong', 'status-title', t('build.sat.fly.verdict', { state: t(LIGHT[v.level]) })), el('span', 'status-text', keepUnits(v.text)));
     note.append(el('span', 'status-dot'), body);
     return note;
   }
 
   /** The rockets that can fly it, once each offered one's verdict is kept; until then, that they are being looked for. */
-  private paintAlts(box: HTMLElement, d: SatelliteDesign, others: DesignFlight[], own: VehicleSpec): void {
+  private paintAlts(box: HTMLElement, d: SatelliteDesign, others: DesignFlight[]): void {
     box.classList.remove('stale');
     if (others.some((f) => !this.kept(d, f))) {
       const p = this.note(t('build.sat.fly.alts.looking'), 'small');
@@ -271,7 +298,7 @@ export class SatelliteFly {
     for (const r of can) {
       const id = r.flight.vehicle.id;
       const b = button(`watch-btn bsat-fly-alt ${r.verdict.level}`, r.flight.vehicle.name, () => {
-        this.ws.flyVehicle = id === own.id ? null : id;
+        this.ws.flyVehicle = id;
         this.message = null;
         this.render(this.lastRefused);
         this.root.querySelector<HTMLElement>(`[data-k="${this.prefix}flyVehicle"]`)?.focus();
@@ -289,9 +316,10 @@ export class SatelliteFly {
   /**
    * Work the offered vehicles' verdicts out a few at a time between frames,
    * then say which can fly it. A search already under way for the same
-   * design and vehicle goes on, and fills the box now on screen.
+   * design and vehicle goes on, and fills the box now on screen. Where the
+   * student was told to `choose` and none can, the box is drawn again to say so.
    */
-  private startScan(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[], own: VehicleSpec, box: HTMLElement): void {
+  private startScan(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[], box: HTMLElement, choose: boolean): void {
     const key = this.verdictKey(d, flight);
     if (this.scan?.key === key) { this.scan.box = box; return; }
     this.stopScan();
@@ -304,7 +332,8 @@ export class SatelliteFly {
       while (todo.length && performance.now() < until) this.verdictOf(d, todo.shift()!);
       if (todo.length) { scan.timer = setTimeout(step, 0); return; }
       this.scan = null;
-      this.paintAlts(scan.box, d, others, own);
+      if (choose && others.every((f) => this.kept(d, f)?.level === 'fail')) this.render(this.lastRefused);
+      else this.paintAlts(scan.box, d, others);
     };
     scan.timer = setTimeout(step, 0);
   }
@@ -316,7 +345,9 @@ export class SatelliteFly {
 
   private note(text: string, cls = ''): HTMLParagraphElement {
     // W: each figure with its unit, and a rocket's name whole ("Falcon 9 Block 5"), on a phone
-    return el('p', `bx-note${cls ? ` ${cls}` : ''}`, keepUnits(text));
+    const p = el('p', `bx-note${cls ? ` ${cls}` : ''}`);
+    p.append(typeset(text));
+    return p;
   }
 
   /** "the Sun-synchronous (600 km) preset", or "a custom orbit, 520 × 540 km, sun-synchronous, ascending node at 22:30". */

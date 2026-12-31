@@ -59,7 +59,14 @@ export default async function requirements(t) {
   t.check(/^94\sorbits; meeting every requirement: \d+/.test(summary), `the summary: ${summary}`);
   t.check(await page.evaluate(() => document.querySelectorAll('.brq-plots canvas[role="img"]').length === 2), 'the two charts are not drawn');
 
-  // the highest row needs a focal length past the bench's 100 m: it says so and stays
+  // the orbits that meet everything are the ones shown, with how many are not
+  const shown = await page.$$eval('.brq-table tbody tr', (rows) => rows.map((r) => r.classList.contains('meets')));
+  t.check(await page.isChecked('[data-k="rq:only"]') && shown.length > 0 && shown.every(Boolean), 'the table does not begin with the orbits that meet every requirement');
+  t.check((await page.textContent('.brq-hidden').catch(() => '')).replace(/\s+/g, ' ').includes(`Not shown: ${94 - Number(summary.match(/requirement: (\d+)/)?.[1])} orbits`),
+    `the hidden orbits are not counted: ${await page.textContent('.brq-hidden').catch(() => null)}`);
+
+  // the highest row of all needs a focal length past the bench's 100 m: it says so and stays
+  await page.click('[data-k="rq:only"]');
   await page.locator('.brq-table tbody tr').first().locator('.brq-open').click();
   const refused = await page.textContent('.brq-refused').catch(() => null);
   t.check(/Focal length/.test(refused ?? '') && await page.evaluate(() => location.hash) === '#/build/engineer/requirements',
@@ -88,7 +95,7 @@ export default async function requirements(t) {
   })));
   t.check(lines.length >= 12, `the row beside the bench has ${lines.length} lines`);
   for (const l of lines) t.check(l.same || l.why !== '', `a figure differs from the bench with no reason: ${l.text}`);
-  t.check(lines.filter((l) => !l.same).length === 4, `not the four figures that differ: ${lines.filter((l) => !l.same).map((l) => l.text).join(' | ')}`);
+  t.check(lines.filter((l) => !l.same).length === 2, `not the two figures that differ: ${lines.filter((l) => !l.same).map((l) => l.text).join(' | ')}`);
   t.check(await sideways(page) === null, `the page scrolls sideways at 1440 px: ${await sideways(page)}`);
   app.checkErrors();
 

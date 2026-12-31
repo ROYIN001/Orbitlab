@@ -66,6 +66,8 @@
 .brq-unmet { color: var(--warn); }
 .brq-table tbody tr.brq-refused-row td { white-space: normal; padding-top: 0; }
 .brq-refused { display: block; font-size: 12px; line-height: 1.4; text-align: left; }
+/* a word on where a figure stands is no warning */
+.brq-notes .bs-est { color: inherit; }
 .brq-notes { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.45; color: var(--muted); }
 
 /* the row beside the bench */
@@ -113,7 +115,8 @@
   .brq-table tbody th::before, .brq-table tbody td::before {
     content: attr(data-label); flex: 1 1 auto; min-width: 0; text-align: left; font-weight: 400; color: #b8c6d4;
   }
-  .brq-table tbody td > span:not(.brq-binds) { flex: 0 1 auto; max-width: 62%; }
+  /* a sentence too long to stand beside its name takes the card's width under it, at the right edge as the numbers are */
+  .brq-table tbody td > span:not(.brq-binds) { flex: 0 1 auto; margin-left: auto; }
   /* the card's button under its altitude, across the card */
   .brq-table tbody th .brq-open { flex-basis: 100%; margin: 4px 0 2px; padding: 7px 12px; font-size: 13px; }
   .brq-binds { align-items: flex-end; text-align: right; }

@@ -44,7 +44,7 @@ import { formatDuration } from '../lifetime';
 import { field, select } from './explore-level';
 import { MENU_FIELD, camera, designDateField, engine, menu, numberField, refreshControls } from './satellite-controls';
 import { attitudeRows, cameraRows, dvRows, eclipseRows, linkRows, massRows, orbitRows, powerRows, type Row } from './satellite-figures';
-import { figureTable, keepUnits, satTextList, sayFig, typeset } from './satellite-text';
+import { figureTable, keepUnits, markRefused, satTextList, sayFig, typeset } from './satellite-text';
 import type { SatelliteWorkspace } from './satellite-workspace';
 import { SatelliteFly, type SatelliteFlyHost } from './satellite-fly';
 import { PART_TAB, satelliteDrawing, type DrawingAssumption, type SatellitePart } from '../../design/satellite-drawing';
@@ -396,9 +396,10 @@ export class SatelliteBench {
       && !(f.group === 'propulsion' && !d.propulsion) && !(f.group === 'payload' && !d.payload));
   }
 
-  /** The panel's boxes and their marks, brought up to the design. */
+  /** The panel's boxes, their marks and what a refused one takes, brought up to the design. */
   private refreshPanel(): void {
     refreshControls(this.panel, this.ws.design, (p) => this.ws.locked(p));
+    markRefused(this.panel, this.ws.worked().issues);
   }
 
   private renderResults(): void {

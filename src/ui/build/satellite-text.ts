@@ -9,9 +9,10 @@
  * src/ui/build/design-text.ts). Shared by the Explore level's satellite
  * designer and the Engineer level's satellite bench.
  */
-import { t } from '../../i18n';
+import { getLang, t } from '../../i18n';
 import { RAD } from '../../physics/constants';
-import type { Fig, FieldUnit, SatLevel, SatText, SatValue } from '../../design/satellite-model';
+import type { SatelliteDesignIssue } from '../../config/satellite-design';
+import { SHOWN, fieldByPath, issuePath, outOfRange, problemTexts, toldIssues, type Fig, type FieldUnit, type SatLevel, type SatText, type SatValue } from '../../design/satellite-model';
 import { el, hhmm, num, sci } from '../orbit/dom';
 import { unbroken } from './figures';
 import { keepUnits } from '../keep-units';
@@ -125,7 +126,16 @@ export function typeset(text: string): DocumentFragment {
   return out;
 }
 
-const sayValue = (v: SatValue): string => (typeof v === 'string' ? v : 'key' in v ? t(v.key) : sayFig(v));
+/** The range a number box takes, in the unit it is shown in: "from 1 to 20,000 kg". */
+export function fieldRange(path: string): string {
+  const f = fieldByPath(path);
+  if (!f) return '';
+  const shown = (v: number): string => (v * SHOWN[f.unit]).toLocaleString(getLang(), { maximumFractionDigits: 6 });
+  // the perigee's floor is not in its range (src/config/satellite-design.ts)
+  return t(path === 'orbit.perigee' ? 'build.sat.range.above' : 'build.sat.range', { min: shown(f.min), max: shown(f.max), unit: fieldUnitText(f.unit) }).trim().replace(/ (?=°)/, '');
+}
+
+const sayValue = (v: SatValue): string => (typeof v === 'string' ? v : 'key' in v ? t(v.key) : 'range' in v ? fieldRange(v.range) : sayFig(v));
 
 /** The sentence alone, its numbers filled in. */
 export function saySat(s: SatText): string {
@@ -137,6 +147,44 @@ export function saySat(s: SatText): string {
 const LEVEL_KEY: Record<SatLevel, string> = { fail: 'build.sat.level.fail', warn: 'build.sat.level.warn', note: 'build.sat.level.note' };
 const LEVEL_GLYPH: Record<SatLevel, string> = { fail: '✕', warn: '!', note: '≈' };
 
+/** A figure's sign where its sentence has one: the same mark, with the level's word for a reader who does not see it. */
+export function levelSign(level: SatLevel): HTMLElement {
+  const sign = el('span', `bsat-sign bd-say-${level}`);
+  const glyph = el('span', 'bd-say-glyph', LEVEL_GLYPH[level]);
+  glyph.setAttribute('aria-hidden', 'true');
+  sign.append(glyph, el('span', 'sr-only', `${t(LEVEL_KEY[level])}: `));
+  sign.title = t(LEVEL_KEY[level]);
+  return sign;
+}
+
+/**
+ * The number boxes under `root` brought up to what the checker refuses: a
+ * refused box is marked for assistive technology and has under it the range
+ * it takes (or what it does not agree with); one put right loses both.
+ */
+export function markRefused(root: HTMLElement, issues: readonly SatelliteDesignIssue[]): void {
+  const refused = new Map(toldIssues(issues).map((i) => [issuePath(i), i]));
+  for (const box of root.querySelectorAll<HTMLInputElement>('input[data-path]')) {
+    const issue = refused.get(box.dataset.path!), holder = box.closest('.bsat-field');
+    let note = holder?.querySelector<HTMLElement>('.bsat-refused');
+    box.setAttribute('aria-invalid', String(!!issue));
+    if (!issue || !holder) {
+      if (note) { note.remove(); box.removeAttribute('aria-describedby'); }
+      continue;
+    }
+    if (!note) {
+      note = el('small', 'bsat-refused');
+      note.id = `${box.dataset.k}:refused`;
+      // read as the box's description, not a second time in its name
+      note.setAttribute('aria-hidden', 'true');
+      holder.append(note);
+      box.setAttribute('aria-describedby', note.id);
+    }
+    const text = keepUnits(outOfRange(issue) ? t('build.sat.range.box', { range: fieldRange(box.dataset.path!) }) : saySat(problemTexts([issue])[0]));
+    if (note.textContent !== text) note.textContent = text;
+  }
+}
+
 /** One sentence: its level as a word and a mark, the sentence, and a technical detail if any (the rocket builder's look). */
 export function satTextItem(s: SatText): HTMLLIElement {
   const li = el('li', `bd-say bd-say-${s.level}`);
@@ -144,7 +192,9 @@ export function satTextItem(s: SatText): HTMLLIElement {
   const glyph = el('span', 'bd-say-glyph', LEVEL_GLYPH[s.level]);
   glyph.setAttribute('aria-hidden', 'true');
   tag.append(glyph, ` ${t(LEVEL_KEY[s.level])}`);
-  li.append(tag, el('span', 'bd-say-body', keepUnits(saySat(s))));
+  const body = el('span', 'bd-say-body');
+  body.append(typeset(saySat(s)));
+  li.append(tag, body);
   if (s.detail) {
     const more = el('details', 'bd-say-detail');
     more.append(el('summary', undefined, t('build.ex.detail')));

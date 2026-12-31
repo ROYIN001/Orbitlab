@@ -155,14 +155,14 @@ const COLUMNS: readonly Column[] = [
   {
     key: 'build.req.col.binds', cell: (r, x) => {
       const box = el('span', 'brq-binds');
-      const bind = el('span', 'brq-bind', `${t(REQ_KEY[r.binds])}: ${standingText(standing(r, r.binds, x.lifetime))}`);
+      const bind = el('span', 'brq-bind', keepUnits(`${t(REQ_KEY[r.binds])}: ${standingText(standing(r, r.binds, x.lifetime))}`));
       box.append(bind);
       if (r.meets) box.append(el('span', 'brq-meets', `✓ ${t('build.req.meets')}`));
       else {
-        box.append(el('span', 'brq-unmet', `✕ ${t('build.req.unmet', {
+        box.append(el('span', 'brq-unmet', keepUnits(`✕ ${t('build.req.unmet', {
           list: [...r.unmet.map((k) => (Number.isFinite(r.ratios[k]) ? t(REQ_KEY[k]) : `${t(REQ_KEY[k])} (${standingText(standing(r, k, x.lifetime))})`)),
             ...(r.power.unfit ? [t('build.req.unmetPower')] : [])].join(', '),
-        })}`));
+        })}`)));
       }
       return box;
     },
@@ -560,6 +560,8 @@ export class RequirementsPage {
       const opts = tradeOptionsFor(form, jd, lifetime);
       const rows = await runTradesJob({ req, template, opts }, controller.signal, (f) => this.progress('table', f));
       this.result = { formKey, req, template, jd, lifetime, rows };
+      // the answer first: the orbits that meet everything, and all of them where none does
+      this.onlyMeeting = rows.some((x) => x.meets);
       this.shown = PAGE_ROWS;
       this.opened = null;
       this.refused = null;
@@ -603,6 +605,9 @@ export class RequirementsPage {
     if (this.opened) parts.push(this.compareBox(this.opened));
     parts.push(toggle(`${P}only`, 'build.req.table.only', this.onlyMeeting, (on) => { this.onlyMeeting = on; this.shown = PAGE_ROWS; this.renderResults(); }));
     const rows = this.onlyMeeting ? r.rows.filter((x) => x.meets) : r.rows;
+    if (this.onlyMeeting && rows.length && rows.length < r.rows.length) {
+      parts.push(el('p', 'bx-note brq-hidden', keepUnits(t('build.req.table.hidden', { orbits: tCount('build.req.n.orbits', r.rows.length - rows.length) }))));
+    } else if (rows.length && !meeting) parts.push(el('p', 'bx-note', t('build.req.table.allFail', { column: t('build.req.col.binds') })));
     if (!rows.length) {
       const none = el('p', 'bx-note');
       none.append(r.rows.length ? t('build.req.table.noneMeet') : phrase('build.req.noRows', searched()));
@@ -762,14 +767,16 @@ export class RequirementsPage {
     thead.append(head);
     const body = el('tbody');
     for (const l of o.lines) {
-      const tr = el('tr', l.same ? 'same' : 'differs');
+      // as the bench writes the same figure: an inclination to 0.01°, the rest in their unit's own digits
+      const digits = l.row.unit === 'rad' ? 2 : undefined, row = sayFig(l.row, digits), bench = sayFig(l.bench, digits);
+      // two that read the same are not marked as different: what parts them is under the digits shown
+      const same = l.same || row === bench;
+      const tr = el('tr', same ? 'same' : 'differs');
       const th = el('th', undefined, t(l.key));
       th.scope = 'row';
-      if (!l.same && l.why) th.append(el('small', 'brq-why', t(l.why)));
-      // as the bench writes the same figure: an inclination to 0.01°, the rest in their unit's own digits
-      const digits = l.row.unit === 'rad' ? 2 : undefined;
-      const rowCell = el('td', 'num', sayFig(l.row, digits));
-      const benchCell = el('td', 'num', `${sayFig(l.bench, digits)}${l.same ? ' =' : ' ≠'}`);
+      if (!same && l.why) th.append(el('small', 'brq-why', t(l.why)));
+      const rowCell = el('td', 'num', row);
+      const benchCell = el('td', 'num', `${bench}${same ? ' =' : ' ≠'}`);
       // a phone shows each line as its name, then the two figures each beside its column's name
       rowCell.dataset.label = t('build.req.cmp.row');
       benchCell.dataset.label = t('build.req.cmp.bench');

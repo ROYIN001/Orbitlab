@@ -83,6 +83,9 @@ describe('the satellite designer\'s sentences keep numbers with their units (W)'
     expect(keepUnits(`коэффициент 0,0189${NBSP}м²/кг)`)).toBe(`коэффициент 0,0189${NBSP}м²/${WJ}кг)`);
     expect(keepUnits('makes 58.4 Mbit/s while')).toBe(`makes 58.4${NBSP}Mbit/${WJ}s while`);
   });
+  it('keeps a Thai unit of two words whole, as a browser would part it (กิโล|วัตต์)', () => {
+    expect(keepUnits('ได้ 3.2 กิโลวัตต์ ส่ง 58.4 เมกะบิต/วินาที')).toBe(`ได้ 3.2${NBSP}กิโล${WJ}วัตต์ ส่ง 58.4${NBSP}เมกะ${WJ}บิต/${WJ}วินาที`);
+  });
   it('leaves a slash between digits and the other spaces alone', () => {
     // the expected string was mistyped at the first run (it left "F10.7 140" with a plain space, against the rule above); corrected after it
     expect(keepUnits('the 15/1 orbit, F10.7 140, Ap 15')).toBe(`the 15/1${NBSP}orbit, F10.7${NBSP}140, Ap 15`);

@@ -82,7 +82,7 @@ export class SatelliteWorkspace {
   private keep: ReturnType<typeof setTimeout> | null = null;
   private draftDirty = false;
   private dateShown: DesignDate;
-  /** the vehicle "Fly it" launches on: a catalogue id, or null for the Launch section's own (the default) */
+  /** the vehicle picked for "Fly it" (`flyVehicle`) */
   private vehicle: string | null = null;
   /** T01: the design lesson open on the desk, and the student's own design, date and level it put aside */
   private lesson: LessonDesk | null = null;
@@ -206,7 +206,7 @@ export class SatelliteWorkspace {
     return true;
   }
 
-  /** The vehicle "Fly it" launches on: a catalogue id, or null for the Launch section's own. */
+  /** The vehicle picked for "Fly it", by its id; null until the student picks one (the box then begins with its own first choice). */
   get flyVehicle(): string | null { return this.vehicle; }
   set flyVehicle(id: string | null) { this.vehicle = id; }
 
@@ -239,6 +239,8 @@ export class SatelliteWorkspace {
     this.pristine = draft.recordId === null ? bare(draft) : '';
     this.replaced++;
     this.draft = draft;
+    // another satellite begins with its own rocket again
+    this.vehicle = null;
     this.queueKeep();
     this.workOut();
     this.tell('design');
@@ -250,6 +252,12 @@ export class SatelliteWorkspace {
     if (name !== undefined && name !== this.draft.design.name) this.draft.design = { ...this.draft.design, name };
     this.queueKeep();
     this.tell('design');
+  }
+
+  /** Record `id` was renamed among the saved designs: a design of it that a lesson put aside keeps its new name. */
+  renamed(id: string, name: string): void {
+    for (const d of [this.aside?.draft, this.parked?.draft]) if (d?.recordId === id) d.design = { ...d.design, name };
+    if (this.aside?.draft.recordId === id) this.keepSoon();
   }
 
   /** The design's name, as typed. */
@@ -311,7 +319,10 @@ export class SatelliteWorkspace {
   }
 
   private queueKeep(): void {
-    if (this.lesson) return;
+    if (!this.lesson) this.keepSoon();
+  }
+
+  private keepSoon(): void {
     this.draftDirty = true;
     if (this.keep !== null) clearTimeout(this.keep);
     this.keep = setTimeout(() => this.write(), KEEP_MS);

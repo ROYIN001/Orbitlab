@@ -212,6 +212,12 @@ export interface SatelliteTemplate {
   estimates?: readonly string[];
   /** Why each estimate is one, by its path: the reader's first sentence on it. A path in `estimates` without one is 'typical'. */
   why?: Partial<Record<string, EstimateKind>>;
+  /**
+   * The rocket that launched the real satellite, as its launcher names it,
+   * and the app's own vehicle (src/data/vehicles.ts) where the app has that
+   * rocket and it lifts the satellite: "Fly it" begins with it.
+   */
+  rocket?: { name: string; vehicle?: string };
 }
 
 /**

@@ -48,6 +48,16 @@ export interface ExploreStoreHost<K extends DesignKind = 'vehicle'> {
    * belongs, whose store says `message` (this one is hidden by then)
    */
   other?(record: DesignRecord, message: string): void;
+  /** why the design on screen cannot be kept, said under the greyed Save; the rocket's page says it itself */
+  whyNot?(): string | null;
+  /** record `id`, not the one on screen, has a new name (a design a lesson put aside keeps in step with it) */
+  renamed?(recordId: string, name: string): void;
+}
+
+/** Where a new start's question stands when not among the saved designs: beside the control that asked, which gets the keyboard back. */
+export interface AskPlace {
+  slot: HTMLElement;
+  back(): void;
 }
 
 /** The sentences that name what a kind is: the rest of the store's words are the same for both. */
@@ -73,12 +83,14 @@ const drawn = ({ payloadLEO: _l, payloadGTO: _g, payloadSSO: _s, ...d }: Record<
 
 /**
  * M-BUILD-007: the question before a design with changes no saved record keeps gives way to `name`: save it
- * first, open without saving, or keep it (Cancel, Escape). The buttons' keys start with `key`.
+ * first, open without saving, or keep it (Cancel, Escape). The buttons' keys start with `key`; `failed` is what
+ * went wrong with the save asked for before.
  */
-export function askReplace(name: string, key: string, save: () => void, open: () => void, cancel: () => void): HTMLElement {
+export function askReplace(name: string, key: string, save: () => void, open: () => void, cancel: () => void, failed?: string): HTMLElement {
   const row = el('div', 'bx-store-row');
   const ask = el('span', 'bx-confirm', t('build.ex.store.confirmOpen', { name }));
   ask.setAttribute('role', 'alert');
+  if (failed) ask.prepend(`${failed} `);
   const b = (k: string, cls: string, text: string, fn: () => void): HTMLButtonElement => {
     const x = button(`watch-btn${cls}`, text, fn);
     x.dataset.k = key + k;
@@ -110,7 +122,7 @@ export class ExploreStore<K extends DesignKind = 'vehicle'> {
   /** M-BUILD-007: the record asked about before it opens over unsaved changes */
   private opening: string | null = null;
   /** M-BUILD-007 (FX-1 s5): a new start asked about (a vehicle or template picked, "Start again", a sized launcher), while `still` */
-  private asking: { name: string; still: () => boolean; go: () => void } | null = null;
+  private asking: { name: string; still: () => boolean; go: () => void; at?: AskPlace; failed?: string } | null = null;
   /** the control the keyboard goes to once the list is drawn again (a `data-k`) */
   private focusNext: string | null = null;
   private readonly fileInput = el('input');
@@ -154,7 +166,7 @@ export class ExploreStore<K extends DesignKind = 'vehicle'> {
   /** Save the design on screen: as a change to its record, or as a new one. What went wrong, or null once it is kept. */
   async save(asNew: boolean): Promise<string | null> {
     const cur = this.host.current();
-    if (!cur) { this.say({ level: 'error', text: t(this.texts.invalid) }); return this.message!.text; }
+    if (!cur) { this.say({ level: 'error', text: this.host.whyNot?.() ?? t(this.texts.invalid) }); return this.message!.text; }
     const keep = !asNew && cur.recordId !== null && this.list.some((d) => d.id === cur.recordId);
     try {
       const rec = await this.store.save({ kind: this.kind, name: cur.name, design: cur.spec, ...(keep ? { id: cur.recordId! } : {}), ...(cur.ratingsFinal ? { ratingsFinal: true } : {}) } as DesignInput<K>);
@@ -199,24 +211,32 @@ export class ExploreStore<K extends DesignKind = 'vehicle'> {
   /**
    * M-BUILD-007 (FX-1 s5): a new design, `name`, in place of the one opening nothing would replace (`replacing()`):
    * `go` at once when nothing would be lost, else once the student answers, as Open asks. The question is dropped
-   * once `still` is false (another design was put there meanwhile).
+   * once `still` is false (another design was put there meanwhile). It stands with the saved designs, or `at` the
+   * control that asked, which has the keyboard again after the answer.
    */
-  async start(name: string, still: () => boolean, go: () => void): Promise<void> {
+  async start(name: string, still: () => boolean, go: () => void, at?: AskPlace): Promise<void> {
     // a question left open is dropped: its design may no longer be the one `replacing()` names
+    this.asking?.at?.slot.replaceChildren();
     this.asking = null;
-    if (!await this.unsaved()) return go();
-    this.asking = { name, still, go };
+    if (!await this.unsaved()) { go(); at?.back(); return; }
+    this.asking = { name, still, go, at };
     this.focusNext = 'new:save';
     this.render();
   }
 
   /** M-BUILD-007: the new start's question answered: "Save it, then open" (`save`), "Open without saving", or Cancel (`go` null). */
   private async started(go: boolean, save?: boolean): Promise<void> {
-    const a = this.asking;
+    const a = this.asking, still = !!a?.still();
     this.asking = null;
-    if (a?.still() && go && !(save && await this.saveFirst())) return a.go();
-    this.focusNext = 'store:save';
+    a?.at?.slot.replaceChildren();
+    const failed = still && go && save ? await this.saveFirst() : null, done = still && go && !failed;
+    if (done) a!.go();
+    if (done && !a!.at) return;
+    // beside its menu, a save that failed is said there and the question asked again
+    if (a?.at && failed) this.asking = { ...a, failed };
+    this.focusNext = this.asking ? 'new:cancel' : a?.at ? null : 'store:save';
     this.render();
+    if (!this.asking) a?.at?.back();
   }
 
   /** A kept rocket's ratings computed again: kept, not a design edit (D-75); null when they could not be. */
@@ -256,6 +276,7 @@ export class ExploreStore<K extends DesignKind = 'vehicle'> {
       this.message = { level: 'ok', text: t('build.ex.store.renamed', { name: saved.name }) };
       const cur = this.host.current();
       if (cur?.recordId === id) this.host.saved(id, saved.name);
+      this.host.renamed?.(id, saved.name);
       this.focusNext = `rename:${id}`;
     } catch (error) {
       this.message = this.failure(error);
@@ -356,6 +377,10 @@ export class ExploreStore<K extends DesignKind = 'vehicle'> {
     imp.dataset.k = 'store:import';
     this.fileInput.dataset.k = 'store:file';
     actions.append(save, saveNew, exp, imp, this.fileInput);
+    const why = cur ? null : this.host.whyNot?.() ?? null;
+    const whyNot = el('p', 'bx-note small bx-store-why', why ?? undefined);
+    whyNot.id = `${this.titleId}-why`;
+    if (why) save.setAttribute('aria-describedby', whyNot.id);
 
     const status = el('div', 'bx-store-msg');
     status.setAttribute('role', 'status');
@@ -373,18 +398,20 @@ export class ExploreStore<K extends DesignKind = 'vehicle'> {
     }
 
     // a new start's question, while the design it is about is there
-    const ask = this.asking?.still() ? askReplace(this.asking.name, 'new:', () => void this.started(true, true), () => void this.started(true), () => void this.started(false))
+    const a = this.asking, slot = a?.at?.slot;
+    const ask = a?.still() ? askReplace(a.name, 'new:', () => void this.started(true, true), () => void this.started(true), () => void this.started(false), a.failed)
       : (this.asking = null);
     const listEl = el('ul', 'bx-store-list');
     if (!this.list.length) listEl.append(el('li', 'bx-store-empty', t('build.ex.store.empty')));
     for (const d of this.list) listEl.append(this.item(d, cur?.recordId ?? null));
     // a redraw replaces the buttons: the keyboard stays where it was, or goes where the action leads
     const active = document.activeElement as HTMLElement | null;
-    const was = active && this.root.contains(active) ? active.dataset.k ?? null : null;
-    this.root.replaceChildren(head, actions, status, ask || '', listEl);
+    const was = active && (this.root.contains(active) || slot?.contains(active)) ? active.dataset.k ?? null : null;
+    this.root.replaceChildren(head, actions, why ? whyNot : '', status, slot ? '' : ask || '', listEl);
+    slot?.replaceChildren(ask || '');
     const key = this.focusNext ?? was;
     this.focusNext = null;
-    if (key) this.root.querySelector<HTMLElement>(`[data-k="${CSS.escape(key)}"]`)?.focus();
+    if (key) for (const at of [this.root, slot]) at?.querySelector<HTMLElement>(`[data-k="${CSS.escape(key)}"]`)?.focus();
   }
 
   private item(d: DesignSummary, currentId: string | null): HTMLLIElement {
