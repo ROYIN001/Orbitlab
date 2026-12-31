@@ -142,8 +142,8 @@ describe('the templates the builder started from until S20 Phase 5', () => {
         const o = fieldOrigin(d, path);
         expect(o.kind, `${t.id} ${path}`).not.toBe('yours');
         if (o.kind !== 'yours' && o.source !== undefined) {
-          // a published source carries its address; the catalogue's class and O04's example name their file
-          expect(o.source, `${t.id} ${path}`).toMatch(/https:\/\/|src\/(data|ui)\//);
+          // a published source carries its address; the catalogue's class names the section of the site it is from
+          expect(o.source, `${t.id} ${path}`).toMatch(/https:\/\/|this site's Launch section/);
         }
       }
       // every source named belongs to a field

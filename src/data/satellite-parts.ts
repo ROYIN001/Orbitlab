@@ -14,16 +14,16 @@ export const SOURCE = {
   geoLife: `${TUD}, Fig. 11, book p. 26: the 15-year GEO budget`,
   cr: 'IADC Space Debris Mitigation Guidelines, IADC-02-01 Rev. 4 (2025), §5.3.1.1, doc p. 13: C_R "typically in the range of about 1.2 to 1.5" (https://www.unoosa.org/res/oosadoc/data/documents/2025/aac_105c_12025crp/aac_105c_12025crp_9_0_html/AC105_C1_2025_CRP09E.pdf)',
   palo: 'S. Palo et al., Expanding CubeSat Capabilities with a Low Cost Transceiver, 28th AIAA/USU SmallSat (2014), Table 1: X-band at 8380 MHz, 1 W, 0.4 dB line loss, a 0 dBic antenna, 12.5 Mbit/s, OQPSK with convolutional coding at E_b/N₀ 5.52 dB for a bit error rate of 1e-6 (NTRS 20150000169, https://ntrs.nasa.gov/api/citations/20150000169/downloads/20150000169.pdf)',
-  paloStation: 'S. Palo et al. 2014, Table 1: NASA Near Earth Network\'s 11.28 m dish; the system noise temperature 189.7 K and the 2.0 dB of atmosphere are derived from its gain less its G/T and from its flux line, as tests/link.test.ts does (https://ntrs.nasa.gov/api/citations/20150000169/downloads/20150000169.pdf)',
+  paloStation: 'S. Palo et al. 2014, Table 1: NASA Near Earth Network\'s 11.28 m dish; the system noise temperature 189.7 K and the 2.0 dB of atmosphere are derived from its gain less its G/T and from its flux line (https://ntrs.nasa.gov/api/citations/20150000169/downloads/20150000169.pdf)',
   ebN0: 'S. Palo et al. 2014, Table 1: OQPSK with convolutional coding, E_b/N₀ 5.52 dB at a bit error rate of 1e-6 (https://ntrs.nasa.gov/api/citations/20150000169/downloads/20150000169.pdf)',
   starinDipole: 'S.R. Starin and J. Eterno, Attitude Determination and Control Systems, NTRS 20110007070, Table 19-4: FireSat\'s residual dipole of 1 A·m² (https://ntrs.nasa.gov/api/citations/20110007070/downloads/20110007070.pdf)',
   napa2Mass: 'GCAT, J. McDowell (https://planet4589.org/space/gcat/), satcat.tsv of 2026-09-24, NORAD 48963: 10 kg',
   napa2Size: 'Janes, "SpaceX launches Royal Thai Air Force\'s second Earth-observation satellite", 2021: 20 × 10 × 34.05 cm (https://www.janes.com/defence-intelligence-insights/defence-news/spacex-launches-royal-thai-air-forces-second-earth-observation-satellite)',
-  napa2Orbit: 'The orbit NAPA-2 flew a month after launch, 520 × 540 km at 97.5°, sun-synchronous (SatTrackCam Leiden, M. Langbroek, August 2021, https://sattrackcam.blogspot.com/2021/08/; src/data/thai-satellites.ts)',
+  napa2Orbit: 'The orbit NAPA-2 flew a month after launch, 520 × 540 km at 97.5°, sun-synchronous (SatTrackCam Leiden, M. Langbroek, August 2021, https://sattrackcam.blogspot.com/2021/08/)',
   theos2: 'eoPortal, THEOS-2 (https://www.eoportal.org/satellite-missions/theos-2): 621 km sun-synchronous, descending node at 10:00–10:30, a ten-year design life, X-band at about 140 Mbit/s, 425 kg',
-  theos2Camera: 'O04\'s example camera, 16.1 m, 13 µm and 20 600 pixels (src/ui/orbit/applications-panel.ts), which gives THEOS-2\'s published 0.5 m and 10.3 km from 621 km (eoPortal) — an example, not its real design',
+  theos2Camera: 'Not published. An example camera of 16.1 m, 13 µm and 20 600 pixels, the one on this site\'s Orbit section, which gives THEOS-2\'s published 0.5 m and 10.3 km from 621 km (eoPortal, https://www.eoportal.org/satellite-missions/theos-2). Its real design may be another',
   hydrazine: 'M.J. Patterson and S.R. Oleson, NASA TM-113111 (1997), Table III: a hydrazine thruster at 223 s (https://ntrs.nasa.gov/api/citations/19980017819/downloads/19980017819.pdf)',
-  catalogue: 'The Launch section\'s satellite class (src/data/satellites.ts): the class\'s typical mass, engine and size, not any one satellite\'s',
+  catalogue: 'The satellite class of this site\'s Launch section: the class\'s typical mass, engine and size, not any one satellite\'s',
 } as const;
 
 /**
