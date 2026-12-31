@@ -205,7 +205,7 @@ export class SatelliteBench {
   private refresh(): void {
     if (!this.visible) return;
     this.keepFocus(() => {
-      refreshControls(this.panel, this.ws.design, (p) => this.ws.locked(p));
+      this.refreshPanel();
       // not under the student's hands: a date half typed in the head's box stays as it is
       if (!this.head.contains(document.activeElement)) this.renderHead();
       this.renderPreview();
@@ -379,7 +379,7 @@ export class SatelliteBench {
     const results = el('section', 'bsb-results');
     results.setAttribute('aria-live', 'polite');
     this.panel.replaceChildren(inputs, results);
-    refreshControls(this.panel, d, (p) => this.ws.locked(p));
+    this.refreshPanel();
     this.renderResults();
   }
 
@@ -394,6 +394,11 @@ export class SatelliteBench {
     }
     return fields.filter((f) => !(f.path === 'orbit.ltan' && !d.orbit.sso) && !(f.path === 'orbit.raan' && d.orbit.sso)
       && !(f.group === 'propulsion' && !d.propulsion) && !(f.group === 'payload' && !d.payload));
+  }
+
+  /** The panel's boxes and their marks, brought up to the design. */
+  private refreshPanel(): void {
+    refreshControls(this.panel, this.ws.design, (p) => this.ws.locked(p));
   }
 
   private renderResults(): void {
