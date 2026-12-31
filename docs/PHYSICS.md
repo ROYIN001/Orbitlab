@@ -1727,7 +1727,7 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   `src/data/insertion-practice.ts`), and Electron at one time and a height set by its payload. The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
   vehicles without such a path. Electron climbs higher with more on board, as its flights do: 60 km at T+140 s with 100 kg and less, 62 km
-  with 150 kg and more. Falcon 9 has two paths, a steeper one when the booster flies back to the
+  with 150 to 225 kg, the most that a flight read carried; above that the path comes down again, to 57 km with 300 kg, where the nose swings least at the staging. Falcon 9 has two paths, a steeper one when the booster flies back to the
   launch site; its design also carries the throttle read from its webcasts, with a bucket that comes later
   the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
@@ -1745,8 +1745,8 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   100 kg and one for 150, and cuts the first stage off with 5 % of its load left, as the speed it gains on them asks (`CORE_LEFT`). Where the mission does not end on its
   target so, has less than 100 m/s to spare after the burns it owes (three standard deviations of what drawn flights have), or needs the kick stage's engine to end the
   climb, the search is made again with 4, 3, 2, 1 and 0 %, and the one with the most to spare is kept where none has that much. The kick stage ended the climb on none of the
-  flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes to 400 km first, or to 300 where that leaves too little in
-  it, on an ellipse that touches the target's height, and into the whole of one that reaches above 2000 km.
+  flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes to 300 km first, or to 400 where that is not enough, on
+  an ellipse that touches the target's height, its first stage on a path through 66 or 75 km at T+140 s, so that no engine has to lift the nose for it, and into the whole of one that reaches above 2000 km.
   The kick stage's burn at the apoapsis is planned while the spent stage below is still on, and is timed for the stage that flies it
   (`burnTimeFor`), so that half of it lies before the apoapsis; six-DOF plans it again once that stage is off.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
@@ -1772,7 +1772,11 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
   ends more than 60 km off is dropped. The low orbit is the plan's 200 km (§6), or the height the operator's flights show (`LOW_INSERTION`): 190 km on Electron
   (for every target above 200 km, an ellipse too, whose perigee its kick stage raises; a circle to whose plane the kick stage must turn by more than 5° is tried
-  straight first, as F36 and F37 flew), 160 on Falcon 9, 276 or 231 on Vega-C. Straight to a circle the engine stops when the middle of the next
+  straight first, as F36 and F37 flew), 160 on Falcon 9, 276 or 231 on Vega-C. On the way to some circles Electron's flights end that burn higher, and so does the design where the payload can pay
+  for it with 100 m/s to spare (`higher`): at 285 km, on a first-stage path through 69 km, to 700 km and more, and at 250 km, through 62, to 510 km and more in a plane of 39.5 to 42.5°.
+  They show no such height on the way anywhere else, and Rocket Lab does not say why there.
+  An ellipse from 200 km or lower Electron's second stage enters straight. Where the field then moves the apogee out of the band, as it does by 13 to 17 km over the poles, the burn is flown
+  again for an apogee as far to the other side (`AscentDesign.apogeeAim`). Straight to a circle the engine stops when the middle of the next
   revolution's lowest and highest points, on which the mission is judged, is at the target: a perfect 250 km
   circle on the conic of the instant is 238 × 250 km in the field where H-IIA ends its burn. PSLV-XL's fourth
   stage tries coasts of 3, 60 and 110 s.
