@@ -51,7 +51,8 @@ import { PART_TAB, satelliteDrawing, type DrawingAssumption, type SatellitePart 
 
 /** R3.3: each assumption the drawing makes, worded. */
 const ASSUMPTION_KEY: Record<DrawingAssumption, string> = {
-  wings: 'build.sat.preview.assume.wings', bodyCells: 'build.sat.preview.assume.bodyCells', topCells: 'build.sat.preview.assume.topCells',
+  wings: 'build.sat.preview.assume.wings', wingsKnown: 'build.sat.preview.assume.wingsKnown', wingOne: 'build.sat.preview.assume.wingOne',
+  panels: 'build.sat.preview.assume.panels', bodyCells: 'build.sat.preview.assume.bodyCells', topCells: 'build.sat.preview.assume.topCells',
   bodyCellsExceed: 'build.sat.preview.assume.bodyCellsExceed', spinner: 'build.sat.preview.assume.spinner',
   antennaFace: 'build.sat.preview.assume.antennaFace', cameraFace: 'build.sat.preview.assume.cameraFace',
   engineFace: 'build.sat.preview.assume.engineFace',
@@ -286,9 +287,9 @@ export class SatelliteBench {
       this.poseBox = poses;
     } else this.poseBox = null;
     const notes = el('ul', 'bsb-assumptions');
-    for (const a of g.assumptions) notes.append(el('li', a === 'bodyCellsExceed' ? 'warn' : undefined, t(ASSUMPTION_KEY[a])));
+    for (const a of g.assumptions) notes.append(el('li', a === 'bodyCellsExceed' ? 'warn' : undefined, t(ASSUMPTION_KEY[a], { n: g.wings?.panels ?? 0 })));
     // the axes in the corner are a convention of the drawing, not a figure of the design: said all the same
-    notes.append(el('li', 'axes', t('build.sat.preview.assume.axes')));
+    notes.append(el('li', 'axes', t(g.view === 'along' ? 'build.sat.preview.assume.axesAlong' : 'build.sat.preview.assume.axes')));
     const body = el('div', 'bsb-preview-body');
     const side = el('div', 'bsb-preview-side');
     side.append(...(this.poseBox ? [this.poseBox] : []), parts, el('p', 'bx-note small', t('build.sat.preview.note')), notes);
@@ -301,11 +302,11 @@ export class SatelliteBench {
     const m = (v: number): string => `${num(v, v < 1 ? 2 : 1)} ${t('u.m')}`;
     switch (part) {
       case 'bus': return t('build.sat.preview.bus', { w: m(g.bus.width), h: m(g.bus.height), d: m(g.bus.depth) });
-      case 'arrays': return t(g.wings ? 'build.sat.preview.wings' : g.cells?.mount === 'spinner' ? 'build.sat.preview.spinCells' : 'build.sat.preview.bodyCells',
-        { a: num(g.wings ? g.wings.area * 2 : g.cells?.area ?? 0, 2) });
+      case 'arrays': return t(g.wings ? (g.wings.count === 1 ? 'build.sat.preview.wingOne' : 'build.sat.preview.wings') : g.cells?.mount === 'spinner' ? 'build.sat.preview.spinCells' : 'build.sat.preview.bodyCells',
+        { a: `${num(g.wings ? g.wings.area * g.wings.count : g.cells?.area ?? 0, 2)} ${t('build.eng.u.m2')}` });
       case 'antenna': return t('build.sat.preview.dish', { d: m(g.antenna!.diameter) });
       case 'camera': return t('build.sat.preview.aperture', { d: m(g.camera!.aperture) });
-      case 'engine': return t('build.sat.preview.engine', { f: num(g.engine!.thrust, g.engine!.thrust < 10 ? 2 : 0) });
+      case 'engine': return t('build.sat.preview.engine', { f: `${num(g.engine!.thrust, g.engine!.thrust < 10 ? 2 : 0)} ${t('u.N')}` });
     }
   }
 
@@ -321,7 +322,7 @@ export class SatelliteBench {
     if (!result.ok || w < 10 || h < 10) return;
     renderSatelliteSvg(this.drawSvg, result.drawing, { width: w, height: h }, {
       highlight: this.tabPart(),
-      title: t('build.sat.preview.drawingTitle', { name: this.ws.design.name.trim() || '—' }),
+      title: t(result.drawing.view === 'along' ? 'build.sat.preview.drawingAlong' : 'build.sat.preview.drawingTitle', { name: this.ws.design.name.trim() || '—' }),
       pick: (part) => this.setTab(PART_TAB[part], false),
       pose: this.pose,
     });

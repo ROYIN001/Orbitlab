@@ -20,7 +20,7 @@ describe('R3.3 satellite drawing', () => {
       const d = fresh(tpl.id);
       const g = draw(d);
       expect(g.bus).toEqual(d.bus.size);
-      const drawnArea = g.wings ? 2 * g.wings.span * g.wings.height : g.cells?.area ?? 0;
+      const drawnArea = g.wings ? g.wings.count * g.wings.span * g.wings.height : g.cells?.area ?? 0;
       expect(drawnArea).toBeCloseTo(d.power.arrayArea, 9);
       for (const p of g.parts) expect(PART_TAB[p]).toBeTruthy();
     }
@@ -79,16 +79,55 @@ describe('R3.3 satellite drawing', () => {
     expect(g.camera?.aperture).toBe(0.42);
   });
 
-  it('R3.3 stowed: only wings fold, into panels as wide as the bus is deep, and the stowed drawing is narrower', () => {
+  it('R3.3 stowed: only wings fold, into the panels their sources count or as many as lie flat against the bus, and the stowed drawing is narrower', () => {
     for (const tpl of EVERY) {
       const g = draw(fresh(tpl.id));
       if (!g.wings) { expect(g.stowed).toBeNull(); expect(g.assumptions).not.toContain('stowedPanels'); continue; }
       const st = g.stowed!;
-      expect(st.panelsPerWing).toBe(Math.max(1, Math.ceil(g.wings.span / g.bus.depth - 1e-9)));
-      expect(st.panelsPerWing * g.bus.depth).toBeGreaterThanOrEqual(g.wings.span - 1e-9);
+      expect(st.panelsPerWing).toBe(g.wings.panels);
+      if (tpl.panelsPerWing) {
+        expect(st.panelsPerWing).toBe(tpl.panelsPerWing);
+        expect(g.assumptions).toContain('panels');
+        expect(g.assumptions).not.toContain('stowedPanels');
+      } else {
+        const face = g.view === 'along' ? g.bus.width : g.bus.depth;
+        expect(st.panelsPerWing).toBe(Math.max(1, Math.ceil(g.wings.span / face - 1e-9)));
+        expect(g.assumptions).toContain('stowedPanels');
+        expect(g.assumptions).not.toContain('panels');
+      }
       expect(st.extent.width).toBeLessThanOrEqual(g.extent.width + 1e-9);
       expect(st.extent.height).toBe(g.extent.height);
-      expect(g.assumptions).toContain('stowedPanels');
     }
+  });
+
+  it('draws wings that turn about one axis along the flight, across the page, and the others from the side (S20 Phase 5)', () => {
+    for (const tpl of EVERY) {
+      const d = fresh(tpl.id);
+      const g = draw(d);
+      const along = d.power.mount === 'oneAxis';
+      expect(g.view).toBe(along ? 'along' : 'side');
+      expect(g.across).toBe(along ? d.bus.size.depth : d.bus.size.width);
+    }
+    // the mount is the student's to change, and the view goes with it
+    const g = draw({ ...fresh('thaicom8'), power: { ...fresh('thaicom8').power, mount: 'body' } });
+    expect(g.view).toBe('side');
+    expect(g.wings).toBeNull();
+  });
+
+  it('draws the wings its sources count, and says so; two where they do not (S20 Phase 5)', () => {
+    const counted: Record<string, [number, number]> = { goes16: [1, 5], sentinel2: [1, 3], galileo: [2, 2], thaicom8: [2, 4] };
+    for (const [id, [count, panels]] of Object.entries(counted)) {
+      const g = draw(fresh(id));
+      expect([g.wings!.count, g.wings!.panels], id).toEqual([count, panels]);
+      expect(g.assumptions, id).toContain(count === 1 ? 'wingOne' : 'wingsKnown');
+      expect(g.assumptions, id).not.toContain('wings');
+    }
+    const theos = draw(fresh('gistda-theos2'));
+    expect(theos.wings!.count).toBe(2);
+    expect(theos.assumptions).toContain('wings');
+    // one wing stands on the right alone: the body is not in the drawing's middle
+    const goes = draw(fresh('goes16'));
+    expect(goes.extent.left).toBeLessThan(goes.extent.width / 4);
+    expect(theos.extent.left).toBeCloseTo(theos.extent.width / 2, 9);
   });
 });

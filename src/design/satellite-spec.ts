@@ -155,6 +155,17 @@ export interface SatelliteDesign {
   sources?: string[];
 }
 
+/** Why an estimate has the value it has; the screen says it in the reader's words (`sat.why.*`). */
+export type EstimateKind =
+  | 'sister' // from satellites on the same bus
+  | 'rule' // this page's array rule
+  | 'closes' // set so that the design closes
+  | 'workedOut' // from published figures
+  | 'part' // the maker of the part
+  | 'receiver' // a usual ground receiver
+  | 'typical' // a usual value for this kind of satellite
+  | 'chosen'; // the designer's choice
+
 /**
  * Where a design starts (map §2.5; src/data/satellite-templates.ts, track B).
  * Templates are a table of their own: an entry drawn from a catalogue class
@@ -194,6 +205,11 @@ export interface SatelliteTemplate {
    * labels them estimates, and names the source.
    */
   estimates?: readonly string[];
+  /** Why each estimate has its value, by path. An estimate with no entry is 'typical'. */
+  why?: Partial<Readonly<Record<string, EstimateKind>>>;
+  /** Its array's wings, and the panels of each, where its sources say. Only the drawing reads them (src/design/satellite-drawing.ts). */
+  wings?: 1 | 2;
+  panelsPerWing?: number;
 }
 
 /**

@@ -165,6 +165,7 @@
 .sd-wing { fill: #24426e; stroke: #6ec8ff; stroke-width: 1; }
 .sd-cells { fill: #24426e; stroke: #6ec8ff; stroke-width: 1; opacity: 0.9; }
 .sd-cellline { stroke: #6ec8ff; stroke-width: 0.6; opacity: 0.6; }
+.sd-panelline { stroke: #6ec8ff; stroke-width: 1; }
 .sd-yoke { stroke: #9aa7b6; stroke-width: 1.5; }
 .sd-dish { fill: #dfe6ee; stroke: #8b98a8; stroke-width: 1; }
 .sd-barrel { fill: #3a4452; stroke: #9aa7b6; stroke-width: 1; }
@@ -175,6 +176,7 @@
 /* R3.3: the body axes in the corner */
 .sd-axes path { fill: none; stroke: #a7bdcf; stroke-width: 1.2; }
 .sd-axes circle { fill: none; stroke: #a7bdcf; stroke-width: 1.2; }
+.sd-axes .sd-axisdot { fill: #a7bdcf; }
 .sd-axes text { font-size: 10px; fill: #a7bdcf; }
 .sd-part { cursor: pointer; transition: opacity 0.15s; }
 .sd-part.dim { opacity: 0.45; }
