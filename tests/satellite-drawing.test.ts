@@ -8,6 +8,10 @@ import type { SatelliteDesign } from '../src/design/satellite-spec';
 const EVERY = [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES];
 
 const fresh = (id: string): SatelliteDesign => designFromTemplate(id, 'd1', 'Test');
+/** One wing where the satellite's sources say one (GOES-16's data book, Sentinel-2's mount); two where nothing is said. */
+const wingsOf = (id: string): number => (EVERY.find((t) => t.id === id) as { wings?: number }).wings ?? 2;
+/** The panels its maker prints for a wing: Thaicom 8's sheet, GOES-16's data book. */
+const PRINTED: Record<string, number> = { thaicom8: 4, goes16: 5 };
 const draw = (d: SatelliteDesign) => {
   const r = satelliteDrawing(d);
   if (!r.ok) throw new Error(`not drawable: ${r.invalid.join(', ')}`);
@@ -20,7 +24,7 @@ describe('R3.3 satellite drawing', () => {
       const d = fresh(tpl.id);
       const g = draw(d);
       expect(g.bus).toEqual(d.bus.size);
-      const drawnArea = g.wings ? 2 * g.wings.span * g.wings.height : g.cells?.area ?? 0;
+      const drawnArea = g.wings ? wingsOf(tpl.id) * g.wings.span * g.wings.height : g.cells?.area ?? 0;
       expect(drawnArea).toBeCloseTo(d.power.arrayArea, 9);
       for (const p of g.parts) expect(PART_TAB[p]).toBeTruthy();
     }
@@ -79,13 +83,16 @@ describe('R3.3 satellite drawing', () => {
     expect(g.camera?.aperture).toBe(0.42);
   });
 
-  it('R3.3 stowed: only wings fold, into panels as wide as the bus is deep, and the stowed drawing is narrower', () => {
+  it('R3.3 stowed: only wings fold, into the panels printed or into panels as wide as the face they lie on, and the stowed drawing is narrower', () => {
     for (const tpl of EVERY) {
       const g = draw(fresh(tpl.id));
       if (!g.wings) { expect(g.stowed).toBeNull(); expect(g.assumptions).not.toContain('stowedPanels'); continue; }
       const st = g.stowed!;
-      expect(st.panelsPerWing).toBe(Math.max(1, Math.ceil(g.wings.span / g.bus.depth - 1e-9)));
-      expect(st.panelsPerWing * g.bus.depth).toBeGreaterThanOrEqual(g.wings.span - 1e-9);
+      // wings along the flight fold on faces as wide as the bus is deep; those of one axis stand across it, on faces as wide as the bus is wide
+      const { width, depth } = tpl.design.bus.size;
+      const face = tpl.design.power.mount === 'oneAxis' ? width : depth;
+      const printed = PRINTED[tpl.id] ?? (tpl as { panels?: number }).panels;
+      expect(st.panelsPerWing, tpl.id).toBe(printed ?? Math.max(1, Math.ceil(g.wings.span / face - 1e-9)));
       expect(st.extent.width).toBeLessThanOrEqual(g.extent.width + 1e-9);
       expect(st.extent.height).toBe(g.extent.height);
       expect(g.assumptions).toContain('stowedPanels');

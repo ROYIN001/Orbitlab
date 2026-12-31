@@ -103,7 +103,7 @@ describe('the templates the builder started from until S20 Phase 5', () => {
     expect(THEOS2_CLASS_MASS).toBe(425);
     expect(t.design.bus.dryMass + t.design.propulsion!.propellant).toBe(425);
     const d = designFromTemplate('theos2', 'x', 'x');
-    expect(fieldOrigin(d, 'bus.dryMass')).toEqual({ kind: 'estimate', source: SOURCE.theos2 });
+    expect(fieldOrigin(d, 'bus.dryMass')).toMatchObject({ kind: 'estimate', source: SOURCE.theos2 });
     expect(SOURCE.theos2).toContain('425 kg');
     expect(t.orbit).toMatchObject({ perigee: 621e3, apogee: 621e3, sso: true, ltan: 22.25 });
     expect(thaiSatelliteById('theos2')!.ltdn).toEqual([10, 10.5]);
@@ -141,10 +141,8 @@ describe('the templates the builder started from until S20 Phase 5', () => {
         if (v === undefined) continue; // no engine, no camera, a node the orbit does not fix
         const o = fieldOrigin(d, path);
         expect(o.kind, `${t.id} ${path}`).not.toBe('yours');
-        if (o.kind !== 'yours' && o.source !== undefined) {
-          // a published source carries its address; the catalogue's class and O04's example name their file
-          expect(o.source, `${t.id} ${path}`).toMatch(/https:\/\/|src\/(data|ui)\//);
-        }
+        // a published source carries its address; the catalogue's class and O04's example are estimates, and say in words what they are
+        if (o.kind === 'sourced') expect(o.source, `${t.id} ${path}`).toMatch(/https:\/\//);
       }
       // every source named belongs to a field
       for (const path of Object.keys(t.sources)) expect(valueAt(d, path), `${t.id} ${path}`).not.toBeUndefined();

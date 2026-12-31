@@ -260,9 +260,9 @@
     },
     {
       "id": "satellite-array-exam-records",
-      "why": "The brief that commits the solar array examinations' digests, and their two verdicts: the exam tests read them (workflow-paths test).",
+      "why": "The brief that commits the solar array examinations' digests, and their two verdicts: the exam tests read them (workflow-paths test). The satellites' test reads the brief's row on Thaicom 8's packing.",
       "paths": ["docs/development/plan/S20-P5-satellite.md", "tests/fixtures/satellites/array-exam-2/verdict.md", "tests/fixtures/satellites/array-exam/verdict.md"],
-      "checks": { "unit": ["tests/satellite-array-exam.test.ts", "tests/satellite-array-exam-result.test.ts"] }
+      "checks": { "unit": ["tests/satellite-array-exam.test.ts", "tests/satellite-array-exam-result.test.ts", "tests/flown-satellites.test.ts"] }
     },
     {
       "id": "consumed-evidence",

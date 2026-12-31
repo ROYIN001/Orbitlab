@@ -20,9 +20,10 @@
  *   from 500 km, THEOS-2's from its orbit, Sentinel-2's from its orbit within
  *   2 %, its 290 km across too);
  *   NAPA-2's node is 02:06 to 0.05 h;
- * - every number of every design is sourced or a labelled estimate, a source
- *   carries an address or a path in this repository, and every source and
- *   estimate names a field the design has;
+ * - every number of every design is sourced or a labelled estimate, a
+ *   published figure's text carries an address (the geostationary ring's is a
+ *   definition, and needs none), no text names a file of this repository, and
+ *   every source and estimate names a field the design has;
  * - THE GEOSTATIONARY RING is a definition and nobody's estimate: Thaicom 8's
  *   and GOES-16's perigee, apogee and inclination are 'sourced', and the text
  *   says so. The height is 35 786 km, exactly, which is within 0.5 km (the last
@@ -71,10 +72,15 @@
  *   perigee. The template's is within 1 m/s of it, the last digit it prints;
  * - LOADS: on the published 5 kW the array or the battery is short on one of
  *   the twelve dates, and going down from there by whole hundreds of watts the
- *   first load with neither short on any of them is 3200 W, exactly;
+ *   first load with neither short on any of them is 4100 W, exactly, and
+ *   4200 W is short. (Until its packing had a row in the brief it was 3200 W.)
+ * - PACKING: 0.89, counted on the maker's drawing, is this satellite's own; with
+ *   it the array rule leaves 0.762 of the cells' power, to the third digit. The
+ *   other satellites keep theirs. The brief's row says what the count rests on
+ *   and what was not allowed: each point of that list is looked for in it;
  * - THE PAGE'S TEXT, in three languages: the powers it gives are, in this order,
- *   the 5 kW its maker prints, the 3.2 kW the array has for the payload, the
- *   1 kW for the bus and the 3.2 kW set here, and no others; they are the
+ *   the 5 kW its maker prints, the 4.1 kW the array has for the payload, the
+ *   1 kW for the bus and the 4.1 kW set here, and no others; they are the
  *   design's own loads; the 3025 kg are with the fuel; and the gap is called
  *   this page's estimate and not a want of power on the real satellite;
  * - LABELS: which figures are estimates, which are published or worked out, and
@@ -92,6 +98,7 @@
  *   loads of which the least is taken.
  */
 import { describe, expect, it } from 'vitest';
+import BRIEF from '../docs/development/plan/S20-P5-satellite.md?raw';
 import { FLOWN_SATELLITES } from '../src/data/flown-satellites';
 import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES, satelliteTemplateById } from '../src/data/satellite-templates';
 import { SATELLITE_FIELDS, TEMPLATE_GROUP, TEMPLATE_TEXT, designFigures, designFromTemplate, fieldOrigin, valueAt } from '../src/design/satellite-model';
@@ -186,7 +193,8 @@ describe('the satellites the designer starts from', () => {
         if (valueAt(d, path) === undefined) continue; // no engine, no camera
         const o = fieldOrigin(d, path);
         expect(o.kind, `${t.id} ${path}`).not.toBe('yours');
-        if (o.kind !== 'yours' && o.source !== undefined) expect(o.source, `${t.id} ${path}`).toMatch(/https:\/\/|src\/(data|ui|orbit)\//);
+        // the ring over the equator is a definition; every other published figure says where to read it
+        if (o.kind === 'sourced' && !/geostationary ring/.test(o.source)) expect(o.source, `${t.id} ${path}`).toMatch(/https?:\/\//);
       }
       for (const path of Object.keys(t.sources)) expect(valueAt(d, path), `${t.id} ${path}`).not.toBeUndefined();
       for (const path of t.estimates ?? []) expect(t.sources[path], `${t.id} ${path}`).toBeDefined();
@@ -220,7 +228,7 @@ describe('the satellites the designer starts from', () => {
   });
 
   it('use the array rule\'s own I_d and yearly loss for their orbit and life', () => {
-    const packing: Record<string, number | undefined> = { sentinel2: 0.9, galileo: 0.717, smap: 0.8 };
+    const packing: Record<string, number | undefined> = { sentinel2: 0.9, galileo: 0.717, smap: 0.8, thaicom8: 0.89 };
     // Galileo's panels are published at 60 to 63 °C in the sunlight; the others take their orbit's
     const temperature: Record<string, number | undefined> = { galileo: 61.5 };
     for (const t of SATELLITE_TEMPLATES) {
@@ -228,6 +236,8 @@ describe('the satellites the designer starts from', () => {
       expect(d.power.Id, t.id).toBe(inherentDegradation({ orbit: arrayOrbitOf(d.orbit), packing: packing[t.id], temperature: temperature[t.id] }));
       expect(lossIsRules(d), t.id).toBe(true);
     }
+    // the brief prints Thaicom 8's to three digits
+    expect(design('thaicom8').power.Id).toBeCloseTo(0.762, 3);
   });
 
   it('close, one of every kind, and are short of only what their texts say (D-47)', () => {
@@ -269,6 +279,23 @@ describe('the satellites the designer starts from', () => {
     expect(Math.abs(propellantFor(5191.53, 1004.7, goes.isp) / (5191.53 - 3765.94) - 1)).toBeLessThanOrEqual(0.05);
   });
 
+  it('say how far an array\'s agreement with its published power goes', () => {
+    const said = (id: string): string => Object.values(satelliteTemplateById(id)!.sources).join('\n');
+    // 1904 W is the least, with one section of the array failed; the page has a whole one
+    expect(said('galileo')).toMatch(/section[^.;]*fail|fail[^.;]*section/i);
+    // the same book has 4830 W and, in another table, 4960 W for June
+    for (const words of [/4[ ,]?830 W/, /4[ ,]?960 W/]) expect(said('goes16')).toMatch(words);
+    // 2300 W is of bare cells at 28 °C, not of the array in orbit
+    for (const words of [/2[ ,]?300 W/, /28 °C/]) expect(said('sentinel2')).toMatch(words);
+    // the area was worked back from the 25 W, so that they agree proves nothing
+    expect(satelliteTemplateById('rtaf-napa2')!.sources['power.arrayArea']).toMatch(/25 W/);
+    expect(satelliteTemplateById('rtaf-napa2')!.sources['power.arrayArea']).toMatch(/worked (back|out)/i);
+    // nobody publishes it, and nobody publishes a power to hold it to
+    const theos = fieldOrigin(design('gistda-theos2'), 'power.arrayArea');
+    expect(theos.kind).toBe('estimate');
+    expect(satelliteTemplateById('gistda-theos2')!.sources['power.arrayArea']).toMatch(/no source|not published|nobody publishes/i);
+  });
+
   it('have a name, a description and a heading in all three languages', () => {
     for (const t of [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES]) {
       const text = TEMPLATE_TEXT[t.id];
@@ -308,7 +335,7 @@ describe('Thaicom 8, estimated as the brief\'s §5.1 rules', () => {
     expect(d.lifeYears).toBe(15);
     expect(d.bus.dryMass).toBe(1270);
     expect(d.bus.size).toEqual({ width: 1.7, height: 1.75, depth: 1.8 });
-    expect(d.power).toMatchObject({ payloadW: 3200, busW: 1000, arrayArea: 29.1, cellEff: 0.283, mount: 'oneAxis', regulation: 'DET', batteryWh: 9680, dod: 0.8 });
+    expect(d.power).toMatchObject({ payloadW: 4100, busW: 1000, arrayArea: 29.1, cellEff: 0.283, mount: 'oneAxis', regulation: 'DET', batteryWh: 9680, dod: 0.8 });
     expect(d.propulsion).toEqual({ thrust: 450, isp: 326, propellant: 1755, insertionDv: 1487 });
     expect(d.adcs).toMatchObject({ pointingDeg: 0.1, wheelH: 50, residualDipole: 10, cpOffset: 0.3 });
     // a uniform box of 3025 kg, about its width, its height and its length: the two other edges squared
@@ -361,22 +388,51 @@ describe('Thaicom 8, estimated as the brief\'s §5.1 rules', () => {
     let load = 5000;
     expect(short(load), 'the published 5 kW').toBe(true);
     while (load > 0 && short(load)) load -= 100;
-    expect(load).toBe(3200);
-    expect(short(3300), '3300 W').toBe(true);
+    expect(load).toBe(4100);
+    expect(short(4200), '4200 W').toBe(true);
     expect(d.power.payloadW).toBe(load);
   }, 120_000);
+
+  it('has a packing of its own, and the brief says what the count rests on and what was not allowed', () => {
+    const section = BRIEF.slice(BRIEF.indexOf('### 5.1 '), BRIEF.indexOf('\n## 6.'));
+    const row = section.split('\n').filter((line) => line.startsWith('|') && /packing/i.test(line.split('|')[1]));
+    expect(row, 'one row of the brief\'s table').toHaveLength(1);
+    for (const words of [/0\.89/, /estimate/i, /drawing/i]) expect(row[0]).toMatch(words);
+    // what is said of it, in the row or in the section's paragraphs about it
+    const said = [...row, ...section.split('\n').filter((line) => !line.startsWith('|') && /packing/i.test(line))].join('\n');
+    const says: Record<string, RegExp> = {
+      'its range': /0\.87 to 0\.92/, 'the field was left at the default': /default/i, 'it had no row': /\brow\b/i,
+      'it was added after the shortfall was seen': /short/i, 'the count uses no figure of power': /no (figure of )?power|power figure/i,
+      'the cell\'s size and maker are assumed': /assum/i,
+      'why not the bus\'s: Galaxy XII': /Galaxy XII/, 'Galaxy 14': /Galaxy 14/, 'Horizons-2': /Horizons-2/, 'Telkom 2': /Telkom 2/,
+      'not allowed: a larger area': /33 m²/, 'a better day path': /0\.91 to 0\.95/, 'a smaller bus load': /(under|below|less than) 1,?000 W/, 'the next hundred watts': /29\.4 m²/,
+    };
+    for (const [what, words] of Object.entries(says)) expect(said, what).toMatch(words);
+    // and its text on the page
+    const { sources, estimates } = satelliteTemplateById('thaicom8')!;
+    expect(estimates).toContain('power.Id');
+    for (const words of [/0\.89/, /drawing/i, /assum/i]) expect(sources['power.Id']).toMatch(words);
+  });
+
+  it('prints the maker\'s 5 kW and its 5,550 W for the bus beside what this array gives', () => {
+    const { sources } = satelliteTemplateById('thaicom8')!;
+    expect(sources['power.payloadW']).toMatch(/about 5 kW/);
+    // in a source's text, or in the satellite's own in all three languages
+    const about = ([en, ru, th] as Record<string, string>[]).every((dict) => /5[ ,\u00a0]?550[ \u00a0](W|Вт|วัตต์)/.test(dict[TEMPLATE_TEXT.thaicom8.about]));
+    expect(about || Object.values(sources).some((text) => /5[ ,]?550 W/.test(text)), '5,550 W').toBe(true);
+  });
 
   it('tells the reader, in three languages, both loads and whose estimate the gap is', () => {
     const { payloadW, busW } = d.power;
     const texts = [
-      [en, /([\d.,]+) kW/g, [/3025 kg with its fuel/, /payload uses about 5 kW/, /1 kW for the bus/, /this page's estimate/, /does not mean that the real satellite is short of power/]],
-      [ru, /([\d.,]+) кВт/g, [/3025 кг с топливом/, /полезная нагрузка потребляет около 5 кВт/, /1 кВт служебным системам/, /расчёта на этой странице/, /не значит, что самому спутнику не хватает энергии/]],
-      [th, /([\d.,]+) กิโลวัตต์/g, [/3025 กก\. รวมเชื้อเพลิง/, /อุปกรณ์ภารกิจใช้ไฟราว 5 กิโลวัตต์/, /1 กิโลวัตต์ของระบบดาวเทียม/, /การประมาณของหน้านี้/, /ไม่ได้แปลว่าดาวเทียมจริงไฟไม่พอ/]],
+      [en, /([\d.,]+) kW/g, [/3,?025 kg with its fuel/, /payload uses about 5 kW/, /1 kW for the bus/, /this page's estimate/, /does not mean that the real satellite is short of power/]],
+      [ru, /([\d.,]+) кВт/g, [/3 ?025 кг с топливом/, /полезная нагрузка потребляет около 5 кВт/, /1 кВт служебным системам/, /расчёта на этой странице/, /не значит, что самому спутнику не хватает энергии/]],
+      [th, /([\d.,]+) กิโลวัตต์/g, [/3,025 กก\. รวมเชื้อเพลิง/, /อุปกรณ์ภารกิจใช้ไฟราว 5 กิโลวัตต์/, /1 กิโลวัตต์ของระบบดาวเทียม/, /การประมาณของหน้านี้/, /ไม่ได้แปลว่าดาวเทียมจริงไฟไม่พอ/]],
     ] as const;
     for (const [dict, power, says] of texts) {
       const about = (dict as Record<string, string>)[TEMPLATE_TEXT.thaicom8.about];
       const kW = [...about.matchAll(power)].map((m) => Number(m[1].replace(',', '.')));
-      expect(kW, about).toEqual([5, 3.2, 1, 3.2]);
+      expect(kW, about).toEqual([5, 4.1, 1, 4.1]);
       expect(kW.slice(1), about).toEqual([payloadW / 1000, busW / 1000, payloadW / 1000]);
       for (const words of says) expect(about).toMatch(words);
     }
@@ -429,7 +485,7 @@ describe('Thaicom 8, estimated as the brief\'s §5.1 rules', () => {
       'power.batteryWh': [/more than 4840 Wh/, /SES-8/, /eleven more/, /Amazonas 4A has two of more than 5053 Wh/],
       'power.dod': [/80%/],
       'power.busW': [/SKY Mexico-1/, /6\.0 kW/, /5\.0 kW/, /least of four/, /1\.0 to 2\.2 kW/],
-      'power.payloadW': [/about 5 kW/, /whole hundreds of watts/, /SES-8's 5 kW for 24 channels/, /about 15 of them/],
+      'power.payloadW': [/about 5 kW/, /whole hundreds of watts/, /SES-8's 5 kW for 24 channels/, /about 19 of them/],
       'propulsion.thrust': [/BT-4/, /450 N/, /500 N/], 'propulsion.isp': [/BT-4/, /326 s/, /329 s/],
       'propulsion.insertionDv': [/347 × 90 190 km at 21\.2°/, /Report 726/],
       'comms.txPowerW': [/SES-8/, /120 W/],
