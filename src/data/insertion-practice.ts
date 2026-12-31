@@ -1,3 +1,4 @@
+import type { SatelliteKind } from '../types';
 import { LOW_TARGET } from './insertion-heights';
 export { OWN_LOW_INSERTION, parkingCutoff } from './insertion-heights';
 
@@ -32,6 +33,8 @@ export const ONE_BURN_HEAVIEST = 6500;
  * and Globalstar-2R (4 t, 900 km, 52 deg) took two burns.
  */
 export const ONE_BURN_INCLINATION = 80;
+/** The payloads never taken so: a rideshare dispenser. Transporter 12, 14, 16, 17 and 18 all ended their first burn near 160 km and lit again (S20-LV §23). */
+export const ONE_BURN_NOT_WITH: readonly SatelliteKind[] = ['cubesats'];
 
 /**
  * The launch vehicles whose first upper-stage burn, on a flight to a high transfer, ends on a near-circular parking orbit; the
@@ -93,10 +96,11 @@ export function boostThrottleFor(vehicleId: string, kg: number, returns: boolean
 /**
  * The throttle the second stage flies to its first cut-off, [s from lift-off, share of its thrust], where its flights show it: all of it with a payload of
  * `light` kg or less, `points` with one of `heavy` kg or more, and between them for one between. Falcon 9's is worked out as `BOOST_THROTTLE` is. On each of
- * 26 flights with 13.5 to 16.7 t the thrust falls from T+445 s to 92 % at about T+490 s and stays there; on six with 3.8 to 7 t it stays full to the last seconds (S20-LV §20).
+ * 25 Starlink flights the thrust falls from T+445 s to about 91 % at T+489 s, holds there to T+501 s and falls on to 87 % at T+513 s, seconds before the cut-off; two
+ * Cygnus flights with 10.2 and 10.5 t do the same, and on six with 3.8 to 7 t it stays full to the last seconds (S20-LV §20, §23).
  */
 export const UPPER_THROTTLE: Readonly<Record<string, { light: number; heavy: number; points: Points }>> = {
-  falcon9: { light: 7e3, heavy: 13.5e3, points: [[445, 1], [490, 0.92]] },
+  falcon9: { light: 7e3, heavy: 10.2e3, points: [[445, 1], [489, 0.91], [501, 0.905], [513, 0.87]] },
 };
 /** The second stage's throttle points for a payload of `kg`; none for one that flies at full thrust. */
 export function upperThrottleFor(vehicleId: string, kg: number): Points | undefined {
@@ -104,6 +108,40 @@ export function upperThrottleFor(vehicleId: string, kg: number): Points | undefi
   if (!row || kg <= row.light) return undefined;
   const share = Math.min(1, (kg - row.light) / (row.heavy - row.light));
   return row.points.map(([t, a]) => [t, Math.round((1 - share * (1 - a)) * 1e4) / 1e4]);
+}
+
+/** How a flight with one kind of payload is flown where its webcasts differ from the vehicle's other flights: each figure takes the place of the table's named beside it. */
+export interface PayloadPractice {
+  /** `BOOST_THROTTLE` */
+  throttle: Points;
+  /** `BOOST_PATH`'s height, m, with no way back to land and, where such flights were seen, with one: a flight back without it keeps the vehicle's own figures */
+  altitude: number;
+  returnAltitude?: number;
+  /** `BOOST_MAX_ACCEL`, m/s² */
+  maxAccel?: number;
+  /** `RECOVERY_LEFT`, and the share left for the way back to land (else the vehicle's `returnReserve`) */
+  shipLeft?: number;
+  returnLeft?: number;
+  /** `UPPER_THROTTLE` */
+  upper?: Points;
+  /** `LOW_INSERTION`: where the first of two burns ends, m */
+  lowInsertion?: number;
+}
+/**
+ * Falcon 9 with a GPS III satellite (`navigation`) throttles down for the speed of sound 6 s longer than with other light payloads, flies 2 km lower and keeps more
+ * for the way back. With Crew Dragon the bucket lasts to T+70 s, the first stage holds 3.2 g and the second gives about 97 % of its thrust. Two flights of the first
+ * kind and three of the second, one of them to a drone ship (S20-LV §23). A crew is left at 190 to 210 km, so on the way to a higher circle it is taken there first.
+ */
+export const PAYLOAD_PRACTICE: Readonly<Record<string, Partial<Record<SatelliteKind, PayloadPractice>>>> = {
+  falcon9: {
+    navigation: { throttle: [[39, 1], [41.5, 0.74], [62, 0.74], [65, 0.935], [100, 0.94], [110, 0.955]], altitude: 35.8e3, shipLeft: 0.087 },
+    crewDragon: { throttle: [[38.5, 1], [41, 0.74], [68, 0.74], [72, 0.935]], altitude: 38e3, returnAltitude: 38.8e3, maxAccel: 31.5, returnLeft: 0.12, upper: [[150, 0.97], [445, 0.97], [490, 0.92], [520, 0.865]], lowInsertion: 200e3 },
+  },
+};
+/** The figures of one kind of payload on a vehicle; `returns`: the booster flies back to land. */
+export function payloadPractice(vehicleId: string, kind: SatelliteKind, returns: boolean): PayloadPractice | undefined {
+  const row = PAYLOAD_PRACTICE[vehicleId]?.[kind];
+  return returns && row?.returnAltitude === undefined ? undefined : row;
 }
 
 /**
@@ -129,7 +167,7 @@ export const BOOST_MAX_ACCEL: Readonly<Record<string, { accel: number }>> = {
  * `BOOST_THROTTLE`, keeps to their heights through the second stage's burn as well.
  */
 export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number }>> = {
-  falcon9: { deg: 4, belowQ: 12e3 },
+  falcon9: { deg: 5, belowQ: 12e3 },
 };
 
 /**
@@ -179,6 +217,9 @@ export const INSERTION_SOURCES = {
   BOOST_THROTTLE: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay, first stage, once a second)',
   },
+  PAYLOAD_PRACTICE: {
+    falcon9: 'webcast overlays (flightreplay) of GPS III SV09 and SV10, and of Crew-10, Crew-12 and Fram2, 2025 and 2026',
+  },
   UPPER_THROTTLE: {
     falcon9: 'webcast overlays of 32 flights of 2025 and 2026 (flightreplay, second stage, once a second)',
   },
@@ -189,7 +230,7 @@ export const INSERTION_SOURCES = {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay): their first cut-off, read 3 s late, on the throttle above',
   },
   NOSE_UP: {
-    falcon9: 'fitted to 44 of the webcast overlays of 2025 and 2026 (flightreplay)',
+    falcon9: 'fitted to 73 of the webcast overlays of 2025 and 2026 (flightreplay), each read on the clock of its date (S20-LV §23)',
   },
   LOW_INSERTION: {
     vegac: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)',

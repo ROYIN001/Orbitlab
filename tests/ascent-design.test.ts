@@ -4,7 +4,7 @@ import { missionDocument, missionFileText, parseMissionDocument, type MissionSta
 import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
 import { designSettings } from '../src/config/designed-ascent';
 import { remix } from '../src/design/remix';
-import { BOOST_PATH, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION, upperThrottleFor } from '../src/data/insertion-practice';
+import { BOOST_PATH, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, payloadPractice, TWO_BURN_INSERTION, upperThrottleFor } from '../src/data/insertion-practice';
 import * as practice from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
@@ -395,8 +395,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const low = designAscent(mission('falcon9', 'cape', { perigee: 285e3, apogee: 293e3, inclination: 43 }, 16700, { satelliteId: 'starlink', boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
     expect(low.best).toMatchObject({ direct: false, lowAltitude: 135e3, published: true, onTarget: true });
     // the second stage throttles down with a heavy payload as its flights do, and not with a light one
-    expect(low.config!.guidance.design!.upperThrottle).toEqual([[445, 1], [490, 0.92]]);
-    expect(upperThrottleFor('falcon9', 10250)).toEqual([[445, 1], [490, 0.96]]);
+    expect(low.config!.guidance.design!.upperThrottle).toEqual([[445, 1], [489, 0.91], [501, 0.905], [513, 0.87]]);
+    expect(upperThrottleFor('falcon9', 8600)).toEqual([[445, 1], [489, 0.955], [501, 0.9525], [513, 0.935]]);
     expect([upperThrottleFor('falcon9', 7000), upperThrottleFor('ariane64', 20000)]).toEqual([undefined, undefined]);
     // below the 140 km floor of other flights, and an orbit all the same: it is where the flight means to be (`insertionFloor`)
     const sim = new Simulation(low.config!, { headless: true, equations: false });
@@ -408,6 +408,36 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(Math.abs(at('evt.meco')!.t - 145.5)).toBeLessThan(2);
     expect(Math.abs(at('evt.fairingSep')!.t - 176.5)).toBeLessThan(2.5);
     expect(Math.abs(at('evt.seco')!.t - 522)).toBeLessThan(5);
+  }, 120_000);
+
+  it('flies Falcon 9 with a GPS satellite, a Crew Dragon or a rideshare as their webcasts show it (S20-LV §23)', () => {
+    const flown = (satelliteId: string, orbit: { perigee: number; apogee: number; inclination: number }, kg: number, core: RecoveryPlan['core']) => {
+      const design = designAscent(mission('falcon9', satelliteId === 'crewDragon' ? 'ksc39a' : 'cape', orbit, kg, { satelliteId, boosterRecovery: true, recoveryPlan: { core } }));
+      const sim = new Simulation(design.config!, { headless: true, equations: false });
+      let height = 0;
+      while (!sim.done && sim.state.t < 600) {
+        if (sim.state.t < 117) { sim.step(Math.min(sim.suggestedDt(), Math.max(1e-6, 117 - sim.state.t))); height = sim.state.altitude; } else sim.step(sim.suggestedDt());
+      }
+      return { ...design, height, at: (key: string) => sim.events.find((e) => e.key === key)?.t ?? NaN };
+    };
+    // GPS III SV09 and SV10: 35.8 km at T+117 s where the others have 37.7, and a first cut-off at T+149 and 150 s
+    const gps = flown('navigation', { perigee: 390e3, apogee: 20230e3, inclination: 55 }, 4350, { kind: 'droneShip' });
+    expect(gps.best).toMatchObject({ published: true, onTarget: true });
+    expect(Math.abs(gps.height - 35.8e3)).toBeLessThan(200);
+    expect(Math.abs(gps.at('evt.meco') - 149.5)).toBeLessThan(2);
+    // Crew-10 and Crew-12: cut-offs at T+149 and 144 s, and T+532 s, straight to 190 by 210 km
+    const crew = flown('crewDragon', { perigee: 190e3, apogee: 210e3, inclination: 51.6 }, 12200, { kind: 'landingZone', zoneId: 'lz1' });
+    expect(crew.best).toMatchObject({ direct: true, published: true, onTarget: true });
+    expect(Math.abs(crew.height - 38.8e3)).toBeLessThan(200);
+    expect(Math.abs(crew.at('evt.meco') - 146.5)).toBeLessThan(2.5);
+    expect(Math.abs(crew.at('evt.seco') - 532)).toBeLessThan(4);
+    // to a higher circle a crew is left near 200 km first, and a rideshare at 160 km: neither climbs in one long burn
+    const station = designAscent(mission('falcon9', 'ksc39a', { perigee: 420e3, apogee: 420e3, inclination: 51.64 }, 13055, { satelliteId: 'crewDragon', boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
+    expect(station.best).toMatchObject({ direct: false, lowAltitude: 200e3, onTarget: true });
+    const sso = { perigee: 520e3, apogee: 520e3, inclination: 97.5 }, ship = { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } } as const;
+    expect(designAscent(mission('falcon9', 'vandenberg', sso, 5000, { satelliteId: 'cubesats', ...ship })).best).toMatchObject({ direct: false, lowAltitude: 160e3, onTarget: true });
+    // back to land, a GPS satellite flies the vehicle's own figures: no such flight was seen
+    expect([payloadPractice('falcon9', 'navigation', true), payloadPractice('ariane64', 'navigation', false), payloadPractice('falcon9', 'comsat', false)]).toEqual([undefined, undefined, undefined]);
   }, 120_000);
 
   it('takes Falcon 9 out of the atmosphere on the path its flights share, a steeper one with the booster on its way back to land', () => {
