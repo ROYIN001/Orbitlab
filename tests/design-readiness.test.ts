@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { readiness, type ReadinessMission } from '../src/design/readiness';
 import { marginalMission, missionCapability, missionVerdict, orbitClassOf, ratedPayload, type VerdictInput } from '../src/ui/panel';
 import { siteById } from '../src/data/sites';
-import { vehicleById } from '../src/data/vehicles';
+import { missionLoads, vehicleById } from '../src/data/vehicles';
 import { satelliteById } from '../src/data/satellites';
 import { orbitById } from '../src/data/orbits';
 import { planMission, resolveTarget, launchWindows } from '../src/physics/mission';
@@ -28,9 +28,9 @@ import type { MissionConfig, VehicleSpec } from '../src/types';
 
 /** tests/panel-verdict.test.ts's `verdictFor`, as written there (the panel's probe gate spelled out). */
 function verdictFor(vehicleId: string, siteId: string, orbitId: string, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}) {
-  const spec = vehicleById(vehicleId);
   const site = siteById(siteId);
   const orbit = orbitById(orbitId);
+  const spec = missionLoads(vehicleById(vehicleId), { siteId, orbit });
   const satellite = satelliteById(satelliteId);
   const payloadMass = mass ?? satellite.mass;
   const cfg: MissionConfig = {
@@ -42,7 +42,8 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
   const plan = planMission(cfg, site, spec);
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined;
+  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined
+    || spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
   const insertion = marginal ? probeInsertion(cfg) : null;
   return {
     plan,
@@ -106,8 +107,12 @@ describe('readiness review · the catalogue gets the setup panel’s verdict', (
       ['falcon9', 'cape', 'leo', 'cubesats', 30000],
       ['soyuz21a', 'baikonur', 'gto', 'cubesats', 1000],
       ['falcon9', 'cape', 'geo', 'cubesats', 1000],
+      // flown only because a slow last stage has the end of the ascent to fly: under 90 % of the rating and nothing short on paper
+      ['protonm', 'baikonur', 'gps', 'cubesats', 5000],
+      ['protonm', 'baikonur', 'gps', 'cubesats', 6200],
+      ['soyuz21b', 'baikonur', 'gps', 'cubesats', 1500],
     ];
-    expect(rows.length).toBe(22 + 12 + 3);
+    expect(rows.length).toBe(22 + 12 + 3 + 3);
     const causes = new Set<string>();
     const started = performance.now();
     for (const [vehicle, site, orbit, satellite, mass] of rows) {
@@ -150,6 +155,18 @@ describe('readiness review · a vehicle of one’s own', () => {
     const rigid = readiness(spec, { ...missionFor(spec, 'cape', 'leo', 'cubesats', PAYLOAD), dynamics: { model: 'sixDof', wind: 'calm', seed: 1 } });
     expect(rigid.items.filter((i) => i.step === 'notice').map((i) => i.code)).toEqual(['sixDofExperimental', 'guidanceNotTuned']);
   });
+
+  /**
+   * Soyuz-2.1b's Fregat, full, pushes at 1.45 m/s² under 6 t, and the design alone gets a warning that the flight will not climb with it. To 500 km it goes
+   * up with 2.5 t of propellant, at 1.8, and does climb with it: no warning. To a transfer orbit it goes full, and the warning stands.
+   */
+  it('does not warn of a weak last stage that the mission loads light enough to climb with', () => {
+    const spec = vehicleById('soyuz21b');
+    const weak = (orbit: string, mass: number) => readiness(spec, missionFor(spec, 'baikonur', orbit, 'cubesats', mass)).items.filter((i) => i.code === 'weakUpperStage').length;
+    expect(weak('leo', 6000)).toBe(0);
+    expect(weak('gps', 6000)).toBe(1);
+    expect(readiness(spec, missionFor(spec, 'baikonur', 'leo', 'cubesats', 6000)).level).toBe('info');
+  }, 60_000); // three check flights
 
   /**
    * Falcon 9 with its sea-level thrust halved and its rating as typed: 5 t

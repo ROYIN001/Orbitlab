@@ -240,6 +240,18 @@ describe('physical burn-pointing timeout', () => {
     expect(raise(600e3, 16)).toBeCloseTo(90, 0);
   });
 
+  // the plane change behind such a trim was dropped with it: Angara-A5 with 5.1 t to the station from Plesetsk (docs/VALIDATION.md, F18)
+  it('gives a burn that moved nothing one more round while the plane is still to be turned, and none when it is not', () => {
+    const after = (inclination: number) => {
+      const sim = coastToPerigee(30), el = { ...sim.state.elements, e: 3e-4, periapsisAlt: 541e3, apoapsisAlt: 545e3, i: inclination * DEG };
+      Object.assign(sim.plan.target, { perigee: 560e3, apogee: 560e3, inclination: 53 * DEG });
+      for (const noOp of [false, true]) sim.burns.replanRemainingBurns(el, noOp);
+      return [sim.burns.stalledReplans, sim.burns.planeToNode, sim.plan.burns.some((b) => !b.done)];
+    };
+    expect(after(63)).toEqual([1, false, true]);
+    expect(after(53)).toEqual([2, false, false]);
+  });
+
   it('turns the plane at the node beside the apoapsis of a nearly round orbit', () => {
     const shape = (perigee: number, apoapsisU: number, inclination = 23) => {
       const { burn, degrees } = onEllipse(perigee, 35720e3, inclination, apoapsisU, 0, { id: 'shape', kind: 'shapeAtApoapsis', atU: 'asap', targetPeriapsis: 35720e3, targetInclination: 0, dvEstimate: 1200, done: false }, 35720e3);
