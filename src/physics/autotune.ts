@@ -152,7 +152,7 @@ export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = c
 export function flyToTarget(
   cfg: MissionConfig, guidance: GuidanceParams, maxTime = 6 * 3600,
   maxSteps = cfg.dynamics?.model === 'sixDof' ? Math.ceil((maxTime + 10) / 0.01) + 1000 : 300000,
-): { onTarget: boolean; misses: OrbitMiss[]; endStatus: string | null; t: number; onOrbit: boolean; nodeShiftDeg: number } {
+): { onTarget: boolean; misses: OrbitMiss[]; endStatus: string | null; t: number; onOrbit: boolean; nodeShiftDeg: number; apogeeOff?: number } {
   const sim = new Simulation({ ...cfg, guidance, guidanceResolved: true, failure: { ...cfg.failure } }, { headless: true, equations: false, stackOnly: true });
   let guard = 0;
   while (!sim.done && sim.state.t < maxTime && guard++ < maxSteps) sim.step(sim.suggestedDt());
@@ -171,14 +171,21 @@ export function flyToTarget(
     onOrbit: !!hit || offByNodeOnly(sim),
     // the flown node against the one the launch time was to give
     nodeShiftDeg: wrapPi(sim.state.elements.raan - sim.plan.raanExpected) / DEG,
+    ...(hit ? {} : { apogeeOff: offByApogeeOnly(sim) }),
   };
 }
 
-/** The flight ended on its target but for the node, by the orbit it was itself judged on. One that ran dry in its last burn did not: it is told off target for that, wherever in the band it stopped. */
-function offByNodeOnly(sim: Simulation): boolean {
+/** What a flight that ended off its target missed but for the node, by the orbit it was itself judged on; undefined for one that ran dry in its last burn: it is told off target for that, wherever in the band it stopped. */
+function missedBut(sim: Simulation): OrbitMiss[] | undefined {
   const off = sim.events.find((e) => e.key === 'evt.offTargetOrbit')?.params;
-  return !!off && !sim.events.some((e) => e.key === 'evt.insufficientDv') && orbitResiduals({ ...sim.plan.target, raan: null },
-    { periapsisAlt: Number(off.peJudgedM), apoapsisAlt: Number(off.apJudgedM), i: Number(off.incJudgedRad), raan: 0, e: 0 }).onTarget;
+  return !off || sim.events.some((e) => e.key === 'evt.insufficientDv') ? undefined : orbitResiduals({ ...sim.plan.target, raan: null },
+    { periapsisAlt: Number(off.peJudgedM), apoapsisAlt: Number(off.apJudgedM), i: Number(off.incJudgedRad), raan: 0, e: 0 }).misses;
+}
+const offByNodeOnly = (sim: Simulation): boolean => missedBut(sim)?.length === 0;
+/** How far above its target the apogee ended, m, where that is all the flight missed. */
+function offByApogeeOnly(sim: Simulation): number | undefined {
+  const misses = missedBut(sim);
+  return misses?.length === 1 && misses[0].param === 'apogee' ? misses[0].achieved - misses[0].target : undefined;
 }
 
 export const DEFAULT_KICKS = [1.5, 2.5, 4, 6, 9, 12, 18, 26];

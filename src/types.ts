@@ -626,6 +626,8 @@ export interface AscentDesign {
   coreLeft?: number;
   /** a single burn all the way into the target's own ellipse, however high: how far past its perigee it ends, deg of true anomaly */
   cutoffAnomalyDeg?: number;
+  /** the apogee a single burn into a low ellipse is aimed at, m, in place of the target's: the field takes the orbit's highest point some kilometres off the ellipse of the cut-off's instant */
+  apogeeAim?: number;
   /** the launch azimuth, deg, flown as `OrbitSpec.flightAzimuth` is: the one the site's vehicles leave on for such an orbit (src/data/launch-azimuths.ts); `OrbitSpec.flightAzimuth` goes first */
   azimuthDeg?: number;
   /** how far east of the plane under the site the flight's node comes out, deg: a flight that leaves on `azimuthDeg` turns into its plane later, so its launch windows open that much earlier */

@@ -1241,6 +1241,8 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   // is no orbit to shape afterwards, so no burns, and what the ascent owes is
   // the target ellipse's own speed at that apogee.
   const burns = target.suborbital ? [] : planBurns(target, ascentInclination, insertionAltitude, insertionApoapsis);
+  // a designed ascent's aim where the field moves the apogee: the orbit it ends on is the target's, so the burns are planned without it
+  if (cfg.guidance.design?.apogeeAim !== undefined && insertionApoapsis === target.apogee) insertionApoapsis = cfg.guidance.design.apogeeAim;
   const insertionCost = target.suborbital
     ? visViva(R_EARTH + insertionAltitude, target.a) + ASCENT_LOSS_ALLOWANCE - vRot
     : ascentCostHere(insertionAltitude, insertionApoapsis);

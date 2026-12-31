@@ -45,12 +45,12 @@ const VEHICLE_GUIDANCE_FIGURES: Record<string, (value: unknown) => boolean> = {
   design: ascentDesignValid,
 };
 
-/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off, a throttle against time, a pitch against speed, an acceleration of the first stage held to 15 to 100 m/s², at most half of its load left for the way back, a nose at most 20 deg up. */
+/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off, a throttle against time, a pitch against speed, an acceleration of the first stage held to 15 to 100 m/s², at most half of its load left for the way back, a nose at most 20 deg up, an apogee aimed at of 100 to 3000 km. */
 function ascentDesignValid(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const d = value as Record<string, unknown>;
   const within = (v: unknown, min: number, max: number) => typeof v === 'number' && v >= min && v <= max;
-  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'turnPitch' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp' || k === 'noseDown')
+  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'turnPitch' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp' || k === 'noseDown' || k === 'apogeeAim')
     && within(d.handoverQ, 1, 4000)
     && (d.direct === undefined || typeof d.direct === 'boolean')
     && (d.parking === undefined || typeof d.parking === 'boolean')
@@ -65,7 +65,8 @@ function ascentDesignValid(value: unknown): boolean {
     && (d.boostMaxAccel === undefined || within(d.boostMaxAccel, 15, 100))
     && (d.recoveryLeft === undefined || within(d.recoveryLeft, 0, 0.5))
     && (d.noseUp === undefined || noseUpValid(d.noseUp))
-    && (d.noseDown === undefined || typeof d.noseDown === 'boolean');
+    && (d.noseDown === undefined || typeof d.noseDown === 'boolean')
+    && (d.apogeeAim === undefined || within(d.apogeeAim, 100e3, 3000e3));
 }
 
 /** 1 to 20 points [s of mission time, share of full thrust], the times rising, the shares 0.3 to 1. */

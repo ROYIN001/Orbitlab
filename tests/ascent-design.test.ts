@@ -4,7 +4,7 @@ import { missionDocument, missionFileText, parseMissionDocument, type MissionSta
 import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
 import { designSettings } from '../src/config/designed-ascent';
 import { remix } from '../src/design/remix';
-import { BOOST_PATH, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import { BOOST_PATH, boostThrottleFor, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import * as practice from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
@@ -15,6 +15,7 @@ import { autotune, flyToTarget } from '../src/physics/autotune';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { MU_EARTH, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 import { insertionTarget } from '../src/physics/explicit-guidance';
+import { throttleAt } from '../src/physics/guidance';
 import { launchWindows, planMission } from '../src/physics/mission';
 import { Simulation } from '../src/physics/simulation';
 import { cross, dot, norm, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
@@ -716,11 +717,12 @@ describe('S20-LV: an ascent designed for its mission', () => {
   }, 600_000);
 
   it('takes a heavier Electron up on a higher path, as its flights go, so that no engine has to lift the nose again after the first stage', () => {
-    const { t, altitude, heavier } = BOOST_PATH.electron, [low] = LOW_INSERTION.electron.altitudes;
+    const { t, altitude, byPayload } = BOOST_PATH.electron, [low] = LOW_INSERTION.electron.altitudes, heavy = throttleAt(byPayload!, 150);
+    expect(heavy).toBeGreaterThan(altitude);
     // with 150 kg on the light flights' 60 km, and the second stage's burn ending 10 km higher, the nose fell and rose again by 10.6 deg
     // a circle of 300 km and an ellipse from there go that way too: straight in, the climb to 300 km lifted the nose by 8 to 11 deg
-    for (const [payload, perigee, apogee, height] of [[80, 500e3, 500e3, altitude], [125, 500e3, 500e3, (altitude + heavier!.altitude) / 2], [150, 500e3, 500e3, heavier!.altitude],
-      [150, 300e3, 300e3, heavier!.altitude], [100, 300e3, 600e3, altitude]] as const) {
+    for (const [payload, perigee, apogee, height] of [[80, 500e3, 500e3, altitude], [125, 500e3, 500e3, (altitude + heavy) / 2], [150, 500e3, 500e3, heavy],
+      [150, 300e3, 300e3, heavy], [100, 300e3, 600e3, altitude]] as const) {
       const { config } = designAscent(mission('electron', 'mahia', { perigee, apogee, inclination: apogee > perigee ? 45 : 97.4 }, payload));
       expect(config!.guidance.parkingAltitude).toBe(low);
       let at = 0, nose: NoseWatch | undefined;
@@ -733,6 +735,41 @@ describe('S20-LV: an ascent designed for its mission', () => {
       expect(nose!.swings()).toHaveLength(1);
       for (const swing of nose!.swings()) expect(swing.deg).toBeLessThan(6.5);
     }
+  }, 120_000);
+
+  it('ends the second burn of Electron higher up on the way to the orbits whose flights do, and nowhere else', () => {
+    const [low] = LOW_INSERTION.electron.altitudes, [far, east] = LOW_INSERTION.electron.higher!;
+    const at = (payload: number, height: number, inclination: number) => {
+      const { config, best } = designAscent(mission('electron', 'mahia', { perigee: height, apogee: height, inclination }, payload));
+      expect(best).toMatchObject({ direct: false, onTarget: true, reserve: 1 });
+      const nose: { watch?: NoseWatch } = {};
+      toInsertion(config!, (flown) => (nose.watch ??= new NoseWatch(flown)).sample());
+      expect(nose.watch!.swings()).toHaveLength(1);
+      expect(nose.watch!.swings()[0].deg).toBeLessThan(7);
+      return { ends: config!.guidance.parkingAltitude, throttle: config!.guidance.design!.boostThrottle, left: config!.guidance.design!.coreLeft };
+    };
+    // F31 (118 kg to 750 km) and F18 (50 kg to 1 200 km) on the programme of a heavy payload; ten flights with 90 to 100 kg to 550 to 583 km at 40.5 to 42 deg
+    expect(at(118, 750e3, 98.34)).toEqual({ ends: far.altitude, throttle: boostThrottleFor('electron', 150, false), left: CORE_LEFT.electron.share });
+    expect(at(100, 575e3, 42)).toMatchObject({ ends: east.altitude, throttle: boostThrottleFor('electron', 100, false) });
+    // F22 and F83 went lower at that inclination, F51 and F84 at the next ones, and F53 just under 700 km
+    for (const [height, inclination] of [[470e3, 42], [543e3, 42.96], [643e3, 98.02]] as const) expect(at(100, height, inclination).ends).toBe(low);
+    // near its limit a payload keeps what the climb to there would take
+    expect(at(240, 700e3, 40).ends).toBe(low);
+  }, 240_000);
+
+  it('aims a low ellipse over the poles past its apogee by what the field takes off it', () => {
+    const target = { perigee: 200e3, apogee: 500e3, inclination: 97.4 };
+    const { config, best } = designAscent(mission('electron', 'mahia', target, 150));
+    expect(best).toMatchObject({ direct: true, onTarget: true, published: true });
+    // on the ellipse of the cut-off's instant the highest point of the orbit came out 17 km too high
+    expect(config!.guidance.design!.apogeeAim! - target.apogee).toBeLessThan(-12e3);
+    expect(config!.guidance.design!.apogeeAim! - target.apogee).toBeGreaterThan(-22e3);
+    expect(config!.guidance.design!.coreLeft).toBe(CORE_LEFT.electron.share);
+    let nose: NoseWatch | undefined;
+    toInsertion(config!, (flown) => (nose ??= new NoseWatch(flown)).sample());
+    for (const swing of nose!.swings()) expect(swing.deg).toBeLessThan(7);
+    // near the equator's side of 45 deg the ellipse needs no such aim
+    expect(designAscent(mission('electron', 'mahia', { ...target, inclination: 45 }, 150)).config!.guidance.design!.apogeeAim).toBeUndefined();
   }, 120_000);
 
   it('gives a six-DOF Electron the remainder its point mass reaches the target with', () => {
