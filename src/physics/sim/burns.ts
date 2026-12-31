@@ -25,8 +25,11 @@ const TURN_MARGIN = 1.5, TURN_SETTLE_S = 120;
 const ALONG_PATH = 2 * DEG, ALONG_PATH_LEAD_S = 20;
 /** A stage off its path comes back to it in the time to its burn over this. One a few minutes from its burn and far ahead turns back for it, at the cost of some gas, to be there. */
 const CATCH_UP = 3;
-/** On an orbit that lies below this altogether the end of an insertion does not wait a revolution for the apoapsis just passed, m. */
-const NO_WAIT_BELOW = 200e3;
+/**
+ * On an orbit that lies below this altogether the end of an insertion does not wait a revolution for the apoapsis just passed, m, where its burn takes no longer
+ * than this, s: one that had to begin half of itself before the apoapsis would then have begun no further from it than the burn made now.
+ */
+const NO_WAIT_BELOW = 200e3, NO_WAIT_LONGEST_S = 300;
 /** The most eccentric orbit whose burns still go to the node a plane change needs. */
 const NODE_START_MAX_E = 0.02;
 /** The cosine of the widest angle between the apoapsis of a nearly round orbit and the node its plane change is moved to. */
@@ -490,7 +493,9 @@ export class BurnSequencer {
       else tGo = el.e <= 1e-3 ? 0 : physicalApex ? physicalApex.timeS : timeToApoapsis(el);
       // The burn that ends an insertion fallen short: with the apoapsis only just gone by, and a revolution in the air before it comes round again, it is made now.
       // Electron's second stage, 15 m/s short of 180 km, left the kick stage at 130 × 180 km, 18 s past the apoapsis, and the burn waited a revolution.
-      if (burn.kind === 'circularize' && !atNode && el.apoapsisAlt < NO_WAIT_BELOW && tGo > el.period - 150) tGo = 0;
+      // Not a burn of many minutes: a kick stage of 100 N chased the speed of a circle for 81 minutes while it sank, and none of its trims brought it back.
+      if (burn.kind === 'circularize' && !atNode && el.apoapsisAlt < NO_WAIT_BELOW && tGo > el.period - 150
+        && this.sim.vehicle.burnTimeFor(norm(sub(desiredVelocity(s.r, s.v, burn.kind, burn.targetApoapsis, burn.targetPeriapsis, burn.targetInclination), s.v)), true, stage) < NO_WAIT_LONGEST_S) tGo = 0;
     }
     if (burn.kind === 'raiseApoapsis' && tGo > 0 && !atNode && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
       const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true, forecast: true });

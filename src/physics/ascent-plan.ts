@@ -229,7 +229,7 @@ export const plannedPitch = (p: AscentPlan, t: number): number => pitchAt(p.line
 export const LOST = 1;
 /** Then how long it is kept before the next look, s. */
 const SEEK_AGAIN = 10;
-/** Below this height the air stops a stack that sinks into it on its way to an orbit, m. The plan knows no air. */
+/** Below this height the air slows and may stop a stack that sinks into it on its way to an orbit, m. It is counted from the equatorial radius, as every height of the plan: above the ground it is about 17 km more at Plesetsk. The plan knows no air. */
 const AIR_TOP = 90e3;
 
 /** The plan from `from` at `t` to `target`, starting from the one before it, the pitch held between `min` and `max`, rad, the nose swung from where it is (`nose`, rad above the horizon) at `rate` rad/s at most. */

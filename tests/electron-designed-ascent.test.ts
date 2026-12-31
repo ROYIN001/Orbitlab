@@ -7,6 +7,7 @@ import { ALL_VEHICLES, vehicleById } from '../src/data/vehicles';
 import { designAscent } from '../src/physics/ascent-design';
 import { flyToTarget } from '../src/physics/autotune';
 import { R_EARTH } from '../src/physics/constants';
+import { guidanceForVehicle } from '../src/physics/defaults';
 import { throttleAt } from '../src/physics/guidance';
 import { Simulation } from '../src/physics/simulation';
 import { norm } from '../src/physics/vec3';
@@ -116,7 +117,7 @@ describe('S20-LV: Electron\'s designed ascent', () => {
   }, 60_000);
 
   it('does not wait a revolution low in the air for an apoapsis that has only just gone by', () => {
-    // the second stage ends 9 and 15 m/s short, 18 s past the apoapsis with the perigee at 151 and 130 km: the kick stage waited a revolution, and no ascent was found where 293 and 296 kg had one
+    // the second stage ends 9 and 15 m/s short, 32 and 18 s past the apoapsis with the perigee at 151 and 130 km: the kick stage waited a revolution, and no ascent was found where 293 and 296 kg had one
     for (const payload of [294, 295]) {
       const { config, best } = designAscent(mission('electron', 'mahia', { perigee: 180e3, apogee: 500e3, inclination: 39.3 }, payload, { satelliteId: 'cubesats' }));
       expect(best).toMatchObject({ onTarget: true, reason: 'ok', published: true });
@@ -130,6 +131,16 @@ describe('S20-LV: Electron\'s designed ascent', () => {
     while (!turned.done && turned.state.t < 12 * 3600) turned.step(turned.suggestedDt());
     expect(turned.events.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
     expect(turned.vehicle.deltaVRemaining()).toBeGreaterThan(900);
+    // nor one of many minutes: a stage of 100 N on an H-IIA of one's own, 6 m/s short of 190 km, burnt for 81 minutes while it sank, and was lost
+    const spec = structuredClone(vehicleById('h2a202')), last = spec.stages[spec.stages.length - 1];
+    spec.id = 'custom-weak';
+    spec.stages.push({ id: 'weak', name: 'Weak', dryMass: 330, propellantMass: 1500, engine: { name: 'W', count: 1, thrustSL: 60, thrustVac: 100, ispSL: 200, ispVac: 315 },
+      diameter: last.diameter, length: 1.5, restartable: true, sepDelay: 3, ignitionDelay: 3, color: '#222' });
+    const weak = new Simulation({ ...mission('h2a202', 'tanegashima', { perigee: 190e3, apogee: 190e3, inclination: 30.5 }, 8738, { satelliteId: 'cubesats' }),
+      vehicleId: spec.id, vehicleSpec: spec, guidance: guidanceForVehicle(spec, undefined, 'pointMass', 8738) }, { headless: true, equations: false });
+    while (!weak.done && weak.state.t < 4 * 3600) weak.step(weak.suggestedDt());
+    expect(Number(weak.events.find((e) => e.key === 'evt.burnScheduled')!.params!.tgo)).toBeGreaterThan(4000);
+    expect(weak.events.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
   }, 120_000);
 
   it('does not take a flight that ran dry in its last burn for one that ends on its target, wherever in the band it stopped', () => {

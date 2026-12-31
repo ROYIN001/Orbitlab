@@ -824,7 +824,8 @@ end at a gate; PROGRESS's register holds each package's state.
   flights: a Node or V8 upgrade could change them with no change to the code, as it could the older
   six-DOF goldens.
 - The physics has been compared with flight data for thirteen of the 22 vehicles: Falcon 9
-  against webcast telemetry of five flights on its own guidance and, on the ascent Launch searches for, of 65 more of 2023 to 2026, the others against published timelines
+  against webcast telemetry of five flights on its own guidance and, on the ascent Launch searches for, of 65 more of 2023 to 2026, Electron against the speed and height on its
+  webcasts of 50 flights and one press kit's times, the other eleven against published timelines
   ([VALIDATION.md](VALIDATION.md)). No disagreement pointed at the equations. As a result,
   Falcon 9's first stage flies its published masses; its six-DOF pitch programme, fitted to the flights in
   September, was retired on 2026-12-24 ([VALIDATION.md](VALIDATION.md) §2). Among what is left and recorded:
@@ -833,6 +834,9 @@ end at a gate; PROGRESS's register holds each package's state.
   - PSLV-XL's first stage is 29 % slow at separation, because of its ascent profile, not its
     solid-motor thrust curve.
   - H3's first stage flies far flatter than planned.
+  - Electron's second stage cut off 12.1 % early on one of 38 cut-offs of its exam, for a bound of 10 %. Where that stage's burn ends to 700 km and more and near 42° was set afterwards and
+    has not been tried on closed flights. It carries 296, 289 and 271 kg at the most to 500 km, the station's orbit and the Starlink shell, and nothing to GPS, GLONASS, Molniya or Tundra
+    ([VALIDATION.md](VALIDATION.md) §3).
   - Atlas V's and Falcon Heavy's fairings come off 17–27 % early. Proton-M and Angara-A5 now fly
     their operator's jettison rule.
   - Angara-A5 takes 5.1 t (5.0 t in six-DOF) to the high transfer orbit its 5.2 t is quoted for, 2.7 t (2.6 t) to geostationary orbit for the published 2.8, and

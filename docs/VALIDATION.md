@@ -34,7 +34,7 @@ Status on 2026-10-01:
 | Falcon 9's ascent, as Launch designs it | The same data set, and [flightreplay](https://github.com/egnaro9/flight-replay)'s reading of the webcasts of 2023 to 2026: three sets kept closed until the method was frozen | The last, 21 Starlink flights, 2.0 % off in height and 2.0 % in speed, inside every bound; heavy payloads to low circles only ([S20-LV](development/plan/S20-LV.md) §18), 2026-12-28 |
 | Soyuz-2.1a | Soyuz MS-25 as flown (RussianSpaceWeb, quoting Roskosmos); Arianespace's and Starsem's user's manuals; SoyCOM | Published engines and loads, commanded cut-offs, a stored pitch programme with one fitted scalar for a crew and one for a Progress; held-out checks judged in both flight models (§3), 2026-12-25 |
 | Electron, Ariane 64 | Rocket Lab press kit, Arianespace launch kit (planned timelines) | Compared in both flight models (§3) |
-| Electron's ascent, as Launch designs it | The speed and height on Rocket Lab's webcasts of 50 flights, 19 of them kept closed until the method was frozen and graded once | 6.7 % off in height and 4.5 % in speed on those 19, inside the bounds of 10 %; one cut-off of 38 outside its bound; class C (§3), 2026-12-30 |
+| Electron's ascent, as Launch designs it | The speed and height on Rocket Lab's webcasts of 50 flights, 19 of them kept closed until the method was frozen and graded once | 6.7 % off in height and 4.5 % in speed on those 19 with the method frozen on 30 December, inside the bounds of 10 %; one cut-off of 38 outside its bound; what changed on 31 December has not been tried on closed flights yet; class C (§3), 2026-12-31 |
 | Atlas V 551, PSLV-XL, H3, H-IIA 202, Vega-C, Proton-M, Falcon Heavy, Angara-A5 | ULA, ISRO, JAXA, Arianespace, ILS (primary); Spaceflight Now, RussianSpaceWeb (secondary) | Compared in both flight models (§4) |
 | Soyuz-2.1b | Starsem's launch kits of two flights for OneWeb (planned times and orbits); the third stage's drawn path on five from Kourou | Compared in both flight models (§4), 2026-12-29; 14 of 16 rows agree, the first orbit's perigee does not (F22) |
 | Orbit playground (O01) | Published orbits: geostationary, GPS, Landsat WRS-2, Sentinel-2; closed forms | Kepler with J2 to the second order and the even zonals to degree 20 held to them (§5), 2026-12-22 |
@@ -153,7 +153,7 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Mercury-Redstone | pitch floor, 3° kick falling 0.34 °/s | fitted | both models cut off on the flown arc (PHYSICS.md, C01) | — | 2026-09 |
 | Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 94.5 %, 96.5 % from T+110 s), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18) | 2.0 and 2.0 % on 21 flights kept closed | 2026-12-28 |
 | Falcon 9, designed ascent | Starlink's fairing 21 s after the second stage lights | input | SpaceX's press kits (S20-LV §18) | — | 2026-12-28 |
-| Electron, designed ascent | the first stage's throttle, 58 to 80 % (one table for 100 kg, one for 150); 5 % of its load left at the cut-off (4 to 0 % for a heavy payload); 60 km at T+140 s with 100 kg, 62 with 150 to 225, and by choice 58.5 with 300 and 57 with 310; the second stage's burn ends at 190 km, to some orbits at 250 or 285 | fitted | speed and height of 30 open webcasts, and of all 50 for where that burn ends (§3) | 6.7 % in height and 4.5 % in speed on 19 flights kept closed, against bounds of 10 %; one of their 38 cut-offs, F22's second, is 12 % early and misses its bound (§3). That was with 190 km for all; the end by orbit has not been tried on closed flights yet | 2026-12-31 |
+| Electron, designed ascent | the first stage's throttle, 58 to 80 % (one table for 100 kg, one for 150); 5 % of its load left at the cut-off (4 to 0 % for a heavy payload); 60 km at T+140 s with 100 kg, 62 with 150 to 225, and by choice 58.5 with 300 and 57 with 310; 71 km where it climbs straight to a plane more than 5° away; the second stage's burn ends at 190 km, to some orbits at 250 (by way of 62 km at T+140 s) or 285 (69 km, on the throttle of 150 kg), and by choice at 300, 350 or 400 where the kick stage cannot pay from there (67, 71 and 75 km) | fitted | speed and height of 30 open webcasts, and of all 50 for where that burn ends (§3) | 6.7 % in height and 4.5 % in speed on 19 flights kept closed, against bounds of 10 %; one of their 38 cut-offs, F22's second, is 12 % early and misses its bound (§3). That was with 190 km for all; the end by orbit has not been tried on closed flights yet | 2026-12-31 |
 | Electron, its own guidance | the throttle of the 150 kg table; pitch-over 12° in 28 s | the throttle fitted / the pitch-over set by hand | the same flights' path: 58 to 62 km at T+140 s with 50 to 300 kg | all six rows of a press kit used for nothing here (§3) | 2026-12-30 |
 | Electron | the second stage's levels, 17.9 and 15.1 kN, and the batteries dropped 234 s after it lights | fitted | the same webcasts (F7) | 402 s for the guide's 2 000 kg; 23 of the flights that shaped it took 372 to 406, the exam's twenty 364 to 459 | 2026-12-30 |
 | Electron | first stage 1 100 kg empty and 9 500 kg of propellant; second stage 160 kg empty | derived / estimate | the ideal speed each stage gains on the webcasts, at the guide's 13 000 kg, 2 000 kg, 311 and 343 s; how the first stage's 1 640 kg or so left at the cut-off divide is an estimate (§3) | 306 kg to the orbit published for 300; not used to choose them | 2026-12-30 |
@@ -796,7 +796,7 @@ six-DOF ascent comes out of max Q steeper than the flights, while the point-mass
 the published altitudes (Ariane 64: 87.1 km against 87 km at booster separation, 128.5 km
 against 127 km at the fairing).
 
-### Electron against its webcasts (2026-12-28 to 30)
+### Electron against its webcasts (2026-12-28 to 31)
 
 **The data.** Rocket Lab's webcasts show the speed over the ground (km/h), the height (km) and a clock. They were read off recordings that play without an account (Dailymotion, bilibili and archive.org), in two rounds, each with a rule written before a figure was read. The first round split 25 flights with
 a known payload on today's version of the rocket (F14 and later) by the hash of their names, 13 to shape the model and 12 closed until it was frozen; it graded 12 and 8 of them. The second found 48 more, drew 10 to shape the model, 20 for one exam and 10 for a reserve that was not read. Readers who had not seen
@@ -817,10 +817,10 @@ near its limit the kick stage had to end the climb, which it does on none of the
   are estimates that add up to it: 130 kg of stage, after 30 kg of batteries, and 20 kg of the kick stage's propellant.
 
 With them the throttles were read again from 30 flights, the twenty of the first round among them: 58 to 80 % of the first stage's thrust from the pad on, one table for 100 kg and one for 150 (`BOOST_THROTTLE`), and 17.9 then 15.1 kN of the second's (F7). The first stage cuts off with 5 % of its load left (`CORE_LEFT`; 4 to 0 %
-where the payload needs it). At T+140 s it passes 60 km with 100 kg and less and 62 km with 150 kg and more (`BOOST_PATH`; 15 flights with 15 to 105 kg pass 51 to 62 km there, five with 150 kg and more 60 to 64), and the second
-stage's burn ends 190 km above the equatorial radius (`LOW_INSERTION`; 203 to 210 km over the ground on 9 of the 10 flights to near-polar orbits, 96 to 98°). No source prints these levels: they are read from flights, as Falcon 9's are.
+where the payload needs it). At T+140 s it passed 60 km with 100 kg and less and 62 km with 150 kg and more (`BOOST_PATH`; 15 flights with 15 to 105 kg pass 51 to 62 km there, five with 150 kg and more 60 to 64), and the second
+stage's burn ended 190 km above the equatorial radius (`LOW_INSERTION`; 203 to 210 km over the ground on 9 of the 10 flights to near-polar orbits, 96 to 98°). This is the method of the second exam; the third round below changed both tables. No source prints these levels: they are read from flights, as Falcon 9's are.
 
-| | flights | the app before: height, speed | now: height, speed | now in six-DOF |
+| | flights | the app before: height, speed | with this method: height, speed | the same in six-DOF |
 | --- | ---: | ---: | ---: | ---: |
 | the flights that shaped it | 30 | 36.6, 74.9 % | 5.9, 4.6 % | 5.9, 4.7 % |
 | **the exam, opened once** | 19 | 35.1, 71.2 % | **6.7, 4.5 %** | 6.7, 4.5 % |
@@ -847,21 +847,53 @@ The second stages tracked after the 30 flights of the second round ([GCAT](https
 
 - *Payload.* Build's rating to the orbit the guide gives 300 kg for is 306 kg (§8). The searched ascent still reaches a Sun-synchronous 500 km with 229 kg, where the guide's curve reads 198, and 180 × 500 km with 310 kg.
 - *The kick stage.* The second stage reaches the insertion orbit by itself on all 30 flights and on all 20 of the exam, with 100 m/s and more to spare after the burns owed. Where 5 % left behind would not allow that, the first stage burns more of its load.
-  At the guide's own limits of 198 kg to a Sun-synchronous 500 km and 264 kg to 500 km at 40° it still does, with none left behind; from there to the 300 kg to 180 × 500 km the kick stage helps with the last of the climb, on 11 % of its load at the 300 kg.
+  At the guide's own limits of 198 kg to a Sun-synchronous 500 km and 264 kg to 500 km at 40° it still does, with none left behind; from there to the 300 kg to 180 × 500 km the kick stage helps with the last of the climb, on 26 % of its load at the 300 kg (11 % with the method of the exam, on a wider pitch-over that swung the nose by 8.1°).
 - *The press kit of "No Time Toulouse"* agrees on all six rows in both models (the table above), on the vehicle's own guidance; two of the six missed before.
-- *Max Q* comes at T+67 to 68 s and 29 to 34 kPa, inside the 60 to 70 s the guide gives; it came at T+47 s.
+- *Max Q* comes at T+66 to 68 s and 29 to 34 kPa, inside the 60 to 70 s the guide gives; it came at T+47 s.
+
+**A third round (2026-12-31).** The owner asked for more mending before Electron goes on the site. All 50 flights are open now, and what follows is shaped by them: it is not a test. The ten of the reserve are for that, under a rule written before one of them was read (`RULE-3.md` in the evidence folder).
+
+- *Where the second stage's burn ends.* 43 of the 50 flights show the height at that cut-off. It goes by the orbit, and so does the model's now (`higher` in `LOW_INSERTION`), over the ground as the overlay counts:
+
+  | flights to | how many | their burn ends at, km | the model's | with 190 km for all |
+  | --- | ---: | --- | ---: | ---: |
+  | 500 to 650 km, 96 to 98° | 15 | 203 to 210; 223 on F44 and F48 | 204 | 204 |
+  | 430 to 640 km, 38° and 43 to 53°, and 430 and 470 km at 42° (F22, F23, F83) | 13 | 185 to 220 | 198 to 202 | 198 to 202 |
+  | 550 to 575 km, 40.5 to 42° | 10 | 250 to 266; 229 on F69 and 331 on F33 | 260 (F33: 256) | 200 (F33: 196) |
+  | 750 km at 98° and 1200 km at 90° (F31, F18) | 2 | 310 and 334 | 299 | 204 |
+  | 575 km at 99.5°, two orbits (F39) | 1 | 229 | 204 | 204 |
+  | 550 km, the plane 6.6° away (F36, F37) | 2 | 550 and 551 | 559 | 559 |
+
+  The mean difference is 4.0 %, and 9.8 % with 190 km for all. The height, the path before it and the throttle of the two higher kinds are a fit: a compromise between the flights' heights, their speeds and a steady nose. The model's first stage passes 69 km at T+140 s on the way to 750 km, where F31 and F18 pass 67 and 65. F69, one of the ten near 42°, ends farther off than before.
+- *Straight up.* F36 and F37 went straight to 550 km and passed 71 km at T+140 s, 12 km above the middle of the others. The design does so too now (`straightWhereTurned`). On 60 km its nose fell and rose by 7.1° at the staging in six-DOF; now it does not.
+- *What that gives.* Over the 49 graded flights the height is off by 4.3 % (6.2 with the method of the second exam) and the speed by 4.7 (4.6). On the thirteen that end the burn higher now the height is off by 4.5 % (11.1), on F36 and F37 by 3.5 (7.4). The worst rows are 27.3 % in height (F33) and 45.0 % in speed (F78, as before).
+- *Heavy payloads.* Above 225 kg no flight was read. The first stage's path comes down from 62 km there to 58.5 with 300 kg and 57 with 310, for the propellant it saves the kick stage: on 62 km 300 kg to 180 × 500 km is not always taken, on 57 the nose swings by 6.9°. All 34 points tried of the maker's curves arrive in the point mass, 155 to 270 kg to circles of 400 to 1200 km at 40, 60, 80° and Sun-synchronous and 286 to 310 kg to 180 × 300 to 800 km, with the nose at 6.2° at the most and the kick stage helping with the climb only on four of them, 296 to 310 kg to 180 × 300 to 600 km. In dispersed air the 300 kg to 180 × 500 km have nothing in hand (§10).
+- *High circles.* From 1200 km up a heavy payload's kick stage cannot pay from 190 km, and the second stage goes to 300, 350 or 400 km first, now on a path of its own to each (67, 71 and 75 km at T+140 s). On the path to 190 km the nose fell and rose by up to 17° on the way there; of 28 tried in the point mass with 100 to 290 kg to circles of 420 to 2000 km 24 arrive, and from 1000 km up the nose moves by 6.3° at the most. The other four, 120 kg to 2000 km, 150 to 1800, 170 to 1600 and 180 to 1500 (45 to 60°), are past what the kick stage can do (below).
+- *The last kilograms before the limit.* Where only a wider pitch-over still reaches the orbit the search takes it, and there the nose does fall and rise by more than the project's 7°, with the last 2 to 6 kg to most low orbits. Flown kilogram by kilogram in the point mass:
+
+  | orbit | the most that arrives | the nose with the last of them | and just below |
+  | --- | ---: | ---: | ---: |
+  | 180 × 500 km, 39.3° | 310 kg | 13.0 to 13.1° (308 to 310 kg) | 6.0° (307 kg) |
+  | 500 km, 39.3° | 296 kg | 12.5 to 12.6° (293 to 296 kg) | 5.5° (292 kg) |
+  | the station's, 420 km, 51.64° | 289 kg | 12.6 to 12.7° (286 to 289 kg) | 5.6° (285 kg) |
+  | the Starlink shell, 550 km, 53° | 271 kg | 2.8° (271 kg, on the vehicle's own guidance) | 5.8° (270 kg) |
+  | 500 km, Sun-synchronous | 229 kg | 9.7 to 9.9° (224 to 229 kg) | 4.7° (223 kg) |
+  | 600 km, Sun-synchronous | 220 kg | 9.7 to 9.8° (218 and 219 kg), 3.0° (220 kg, on the vehicle's own guidance) | 5.1° (217 kg) |
+  | 800 km, 90° | 219 kg | 9.1 to 12.4° (214 to 219 kg) | 4.9° (213 kg) |
+
+  The maker's 300 kg to 180 × 500 km lie below that, at 5.5°.
+- *The kick stage's own separation, near 200 kg to 800 to 1000 km.* The table is of the first staging. Where the second stage ends a little short on such an orbit, the kick stage ends the climb in some 20 to 45 s, and the nose falls and rises there. In the point mass it moves by 7.4 and 7.2° with 207 and 208 kg to 800 km at 90°, by 7.5° with 198 kg to 800 km Sun-synchronous (98.6°), by 7.5 and 14.9° with 204 and 205 kg to 900 km at 90° and by 7.5 and 16.3° with 201 and 202 kg to 1000 km at 90°; in six-DOF, which Launch flies, by 9.4° with 207 kg, 8.0 with 198, 4.7 with 208 and 5.5 with 205. These are the cases found so far. To 500 to 750 km it is 6.1° at the most. A few kilograms more to 900 and 1000 km (209 and 213 kg, and 203) need the wider pitch-over again, with 12.2 to 12.5° at the first staging. No flight read here carried more than 150 kg to such an orbit.
+- *A low ellipse over the poles.* The field moves its apogee by 13 to 17 km. The burn is aimed as far to the other side now, and eleven such ellipses (20 to 200 kg to 200 × 350 to 200 × 1500 km at 60 to 97°) arrive on the searched ascent in the point mass, with the nose at 6.8° at the most; so does 100 kg to 250 × 500 km, which goes by way of 190 km. 100 and 150 kg to 200 × 500 km at 97° missed by 17 km before, and swung by 11 to 13°. On the vehicle's own guidance they still miss, by 13 to 14 km.
 
 **Where it is still off.** 
-- *Where the second stage's burn ends.* The model ends it at 190 km on all of the second round's missions. Of the 30 flights of the second round 23 end it at 185 to 229 km, but five with 100 kg to 575 km at 42° (F66, F74, F79, F92 and F100) at 263 to 266, F31 (750 km) at 310 and F18 (1200 km) at 334. Of the first round F33 (90 kg to 550 km, from Wallops) ended it at 331, and F42, F91 and F93 (100 kg to 552 to 575 km at 42°) at 250 to 266.
-  The seven are 8 to 18 % off in height, and carry the worst rows in height. What Rocket Lab chooses the height by is not read yet, and a rule for it needs flights that were not used here; ten are in reserve.
+- *Where the second stage's burn ends* is a fit to few flights where it is not 190 km: F33 (331 km), F69 (229), F39 (229), and F44 and F48 (223) do not follow it. Two flights stand behind everything from 700 km up. Of the ten in reserve two (F64 and F99, 575 km at 42°) will try the changed height; the burn that ends at 285 km, the climb straight to the orbit and the path above 225 kg have no unread flight to try them on.
 - *The second stage's thrust.* It differs from flight to flight by more than the model can: see F22, F23 and F25 above.
-- *What the app reached before and does not now.* With 150 kg of propellant in its kick stage Electron flew more than its maker rates it for (300 kg to 180 × 500 km, 264 kg to 500 km at 40°). At the most 290 kg reach a circle of 500 km now, 280 kg the station's orbit and 270 kg the Starlink shell, where 300 kg did; 200 kg reach 800 km over the poles, where 250 did.
-  Of the app's highest orbits it reached GPS, GLONASS and Molniya with 50 kg and Tundra with 10, and reaches none of them now even with 10; a geostationary transfer orbit it reaches with 30 kg, where 100 did. For these the setup says before the launch that the kick stage cannot pay, or that no such rating is published. The next four are of the same kind.
-- *High circles.* With 20 kg of propellant the kick stage cannot finish 180 kg to 1500 km, 170 kg to 1600 km, 150 kg to 1800 km or 125 kg to 2000 km (70°), even from the 400 km its second stage can reach: those launches end 260 to 370 km low at the perigee. With the 150 kg the app gave it before, all four were reached. Some lighter payloads go the other way: 130 kg to 1500 km and 100 kg to 2000 km (45°) end on their targets now and did not, in the point mass.
-- *An ellipse that starts at 200 km over the poles.* 100 and 150 kg to 200 × 500 km at 97° miss the apogee by 17 km on every ascent searched, and by 13 to 14 km on the vehicle's own guidance: the field moves it. (With 150 kg of propellant in the kick stage a payload of 150 kg ended on its target; one of 100 kg missed as well.) The search ends on its last resort there, a wide pitch-over, and the nose swings by 11 to 13°.
-- *A plane the kick stage has to turn.* To 550 km at 32.7° from Mahia, 6.6° to turn, 11 and 20 kg arrive on the searched ascent, which is what Launch flies (F36 and F37 carried 11). 30, 50 and 100 kg run the kick stage dry 0.8, 2.0 and 3.5° short of the plane, and 100 kg to 36° (3.3° to turn) 1.3° short. On the vehicle's own guidance 11 kg ends at 541 × 547 km, 0.3° short, and 150 kg 6.2° short. With 150 kg of propellant in the kick stage all of these arrived.
-- *An ellipse in a plane below the latitude of Mahia.* The kick stage raises the perigee and turns the plane in one burn at the apoapsis, which lies near the highest latitude, where a burn hardly turns the plane. Of 160 such ellipses drawn at random (36.5 to 39.05°, on the vehicle's own guidance, point mass) 150 miss, most of them with propellant left; in the app before 88 did. A circle's plane is turned at a node. The setup says that the site does not reach such a plane.
-- *What the exam did not cover.* All twenty of its flights left Mahia with 50 to 150 kg. Of the three from Wallops among the flights that shaped the method, F33 (90 kg) is off by 19.5 % in height, most of it because its second stage's burn ended at 331 km (the first point of this list), and F78 (64 kg, seven rows) by 15.4 % in height and 23.8 % in speed; F34 (224 kg) by 3.9 and 2.8 %.
+- *What the app reached before and does not now.* With 150 kg of propellant in its kick stage Electron flew more than its maker rates it for (300 kg to 180 × 500 km, 264 kg to 500 km at 40°). Flown kilogram by kilogram in the point mass, at the most 296 kg reach a circle of 500 km now (at 39.3°), 289 kg the station's orbit and 271 kg the Starlink shell (550 km, 53°), where 300 kg did; 219 kg reach 800 km at 90° and 210 kg Sun-synchronous (98.6°), where 250 did.
+  Of the app's highest orbits it reached GPS, GLONASS and Molniya with 50 kg and Tundra with 10, and reaches none of them now even with 10; a geostationary transfer orbit it reaches with 30 kg, where 100 did. For these the setup says before the launch that the kick stage cannot pay, or that no such rating is published. The next three are of the same kind.
+- *High circles.* With 20 kg of propellant the kick stage finishes, in the point mass, 171 kg to 1500 km and 138 to 1800 (one kilogram more misses), 160 and not 165 kg to 1600, all at 45°, and 115 and not 120 to 2000 at 70°. The first that miss end 220 to 305 km low at the perigee, heavier ones up to 377 (150 kg to 1800 km at 60°). At 80° 150 kg to 1500 km arrive and 165 kg end 196 km low. With the 150 kg the app gave it before, at least 180, 170, 190 and 125 kg arrived. The maker's curves end at 1200 km. A few kilograms more would arrive if the nose were let swing by up to 17° (178 kg to 1500 km at 40°). Some lighter payloads go the other way: 130 kg to 1500 km and 100 kg to 2000 km (45°) end on their targets now and did not, in the point mass.
+- *A plane the kick stage has to turn.* To 550 km at 32.7° from Mahia, 6.6° to turn, 11 and 20 kg arrive on the searched ascent, which is what Launch flies (F36 and F37 carried 11). 30, 50 and 100 kg run the kick stage dry 0.8, 2.0 and 3.5° short of the plane, and 100 kg to 36° (3.3° to turn) 1.3° short. On the vehicle's own guidance 11 kg ends at 527 × 547 km, 0.3° short, and 150 kg 6.2° short. With 150 kg of propellant in the kick stage all of these arrived.
+- *An ellipse in a plane below the latitude of Mahia.* The kick stage raises the perigee and turns the plane in one burn at the apoapsis, which lies near the highest latitude, where a burn hardly turns the plane. Of 160 such ellipses drawn at random (36.5 to 39.05°, on the vehicle's own guidance, point mass) 101 miss, most of them with propellant left; in the app before 45 did. A circle's plane is turned at a node. The setup says that the site does not reach such a plane.
+- *What the exam did not cover.* All twenty of its flights left Mahia with 50 to 150 kg. Of the three from Wallops among the flights that shaped the method, F33 (90 kg) is off by 11.9 % in height (19.5 with the method of the exam), because its second stage's burn ended at 331 km, and F78 (64 kg, seven rows) by 15.4 % in height and 23.8 % in speed; F34 (224 kg) by 3.9 and 2.8 %.
 
 ### Soyuz-2.1a flies its stored pitch programme (2026-10-01)
 
@@ -5752,13 +5784,13 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
-### Electron on what its webcasts show (2026-12-30)
+### Electron on what its webcasts show (2026-12-30 and 31)
 
 The figures and the comparison are in §3 ("Electron against its webcasts"). This is what else was measured on the way, and what the tests hold.
 
 **Flown in air it was not searched in.** The app's Monte Carlo flies one design through draws of wind, density, thrust and mass. Twelve draws a mission (seed 1, runs 0 to 11), each in six-DOF to the end of the mission:
 
-| mission | flown on | on target | Δv left at the end, m/s | height at T+140 s, km |
+| mission | flown on | on target | Δv left at the insertion, m/s | height at T+140 s, km |
 | --- | --- | ---: | ---: | ---: |
 | 50 kg to 585 km, 97.55°, Mahia, calm | design | 12 of 12 | 1668 to 1783 | 58.0 to 63.5 |
 | 100 kg to 500 km, 97.4°, Mahia, calm | design | 12 of 12 | 862 to 974 | 57.9 to 63.4 |
@@ -5808,10 +5840,49 @@ Soyuz-2.1b's Fregat, with a quarter of the rated payload, lights 12 to 19 s earl
 
 **The nose at staging.** A nose that falls and rises again by more than 7° within 30 s of a separation is a fault here (`tests/nose-swing.ts`). On the published path alone, 60 km at T+140 s for every payload and the burn ended at 200 km, 150 kg to a Sun-synchronous orbit did so by 10.6°, and by 9.3 on the launch in Watch.
 On the path of the heavy flights and with the burn ended at 190 km, both read from the 30 open flights, it is 6.2° on that mission, the largest of 31 with 11 to 285 kg to circles of 450 to 1200 km, and 1.3 to 5.9° on the others; in six-DOF 2.0 to 5.0° on seven of them. Circles of 200 km give 3 to 7°, of 250 to 300 km 4 to 6, and ellipses 2 to 6.
-The exception is the ellipse at 200 km over the poles (§3).
+The exception then was the ellipse at 200 km over the poles, mended on 31 December (below).
 
 **One engine out.** An engine of the first stage lost at T+1 to T+100 s, eight times on each of seven missions with 11 to 285 kg, in the point mass: all 56 flights of the searched ascents end on their targets, for the other eight engines make up the thrust as far as full throttle. On the vehicle's own guidance 48 of 56 do;
 the other eight are 11 kg to 550 km, which misses without a failure too (§3).
+
+**The third round (2026-12-31).** What §3 names under that title was flown so:
+
+- *The 50 flights read*, in both models: all on their targets, the second stage reaching the insertion orbit alone, and the nose at 6.9° at the most in six-DOF (F31).
+- *The maker's curves*: 34 points from 155 to 310 kg, in the point mass, all on target, 6.2° at the most (310 kg to 180 × 300 km).
+- *Ellipses over the poles*: twelve, in the point mass, all on target, 6.8° at the most.
+- *High circles*: 28 payloads of 100 to 290 kg to circles of 420 to 2000 km, in the point mass, of which 24 arrive; from 1000 km up 18 of 22 (§3). Of the 72 of 30 December (130 to 180 kg to 1000 to 1550 km) 69 do: 180 kg misses to 1450 km too now. The 36 ellipses of that day all arrive, and so do all 56 searched flights with an engine out.
+- *Air it was not searched in*, as above, twelve draws each in six-DOF:
+
+  | mission, from Mahia, calm unless named | on target | Δv left at the insertion, m/s | height at T+140 s, km |
+  | --- | ---: | ---: | ---: |
+  | 50 kg to 1200 km, 90° | 12 of 12 | 1447 to 1572 | 66.6 to 73.2 |
+  | 100 kg to 575 km, 42°, crosswind | 12 of 12 | 1209 to 1337 | 59.7 to 65.7 |
+  | 118 kg to 750 km, 98.34° | 12 of 12 | 417 to 537 | 66.5 to 73.1 |
+  | 150 kg to 700 km, 98.2° | 12 of 12 | 355 to 463 | 60.0 to 65.5 |
+  | 150 kg to 200 × 500 km, 97.4° | 12 of 12 | 312 to 430 | 60.0 to 65.6 |
+  | 165 kg to 1500 km, 40° | 12 of 12 | 406 to 535 | 68.3 to 75.2 |
+  | 214 kg to 1200 km, 40° | 12 of 12 | 251 to 369 | 64.7 to 70.9 |
+  | 250 kg to 500 km, 40°, crosswind | 12 of 12 | 248 to 358 | 58.8 to 64.0 |
+  | 264 kg to 500 km, 40°, the limit in the maker's guide | 12 of 12 | 228 to 337 | 58.3 to 63.5 |
+  | 285 kg to 500 km, 39.3° | 8 of 12 | 76 to 195 | 57.4 to 62.4 |
+  | 285 kg to 180 × 500 km, 39.3° | 12 of 12 | 81 to 290 | 57.4 to 62.4 |
+  | 290 kg, the same | 12 of 12 | 89 to 256 | 57.1 to 62.2 |
+  | 295 kg, the same | 12 of 12 | 89 to 220 | 57.1 to 62.1 |
+  | 300 kg, the same, the most the guide gives | 8 of 12 | 68 to 189 | 56.7 to 61.7 |
+
+  The insertion is the end of the climb: the burns the kick stage still owes are paid from what is left there. The guide's 264 kg to 500 km arrive on every draw, and so do 285 to 295 kg to 180 × 500 km. On the two missions that lie about 10 kg under their limit in still air a third of the draws miss: four with 300 kg end with the apogee 28 to 71 km low, four with 285 kg to 500 km with the perigee 6 to 45 km low, all in orbit.
+- *The rest of the fleet.* Of the 228 cases of the fleet's matrix 212 are the same to the last bit as on main and 16 move: the nine of Electron, for its new masses, thrusts and throttle, and three of Soyuz-2.1b and four of Vega-C, for the kick stage's first burn (above). All pass or fail as they did.
+
+Readers of the round's code and figures found one fault in the search and one in the paths, and the dispersed flights one in the guidance and one in the timing of a burn. All are mended:
+
+- *An ascent that misses could be returned beside one that arrives.* The search took a remainder of the first stage's load as good when any of its ascents reached the target, and then chose among them by the spare Δv at the insertion. It asks the one it returns now (`arrives`, `src/physics/ascent-design.ts`), and one that arrives with little to spare is kept as the last resort.
+- *The path to 400 km was the path to 190.* So the nose fell and rose by up to 17° with a heavy payload to 1500 km and more. Each of the three higher insertions has a path of its own (`KICK_STAGE_LOW`). 175 kg to 1500 km at 45°, which arrived on 30 December with such a swing, does not now: the limit there is 171 kg.
+- *A plan of the ascent that dived through the air.* Of 120 dispersed flights in six-DOF on an earlier version of this round one was lost, 285 kg to 180 × 500 km. Its second stage just lacked the orbit, so the standard guidance, which flies while PEG finds the stages short, looked for a line afresh at the first stage's cut-off. One of its lines came to the height
+  by way of the ground, 640 m/s short; it was the only one within the bound on height and climb rate, the nose went from 29° up to 15° down, and the stack fell to 70 km. The plan knows no air. For a stack that still climbs, a line within that bound that sinks below 90 km above the equatorial radius is passed over now (`planAscent`, `src/physics/ascent-plan.ts`; `tests/ascent-plan.test.ts` holds this flight's state). The plan is that of every vehicle, and two wider forms of the rule did harm: passing over every sinking line moved eleven flights of Proton-M and Angara-A5 that are too heavy for their orbit and miss either way, and asking it of a stack that sinks already lost H3 with 1.8 t and an engine out at T+95 s, which reaches its orbit by way of 73 km. In this form it moves none of the fleet's 228 cases. Of 2,262 flights of the fleet with an engine out, on the vehicles' own guidance in the point mass and calm air (each case at its payload and at 0.6 of it, at T+30, 80, 95 and 110 s in the first stage and 40 s in the second) it moves four, all H3's: one arrives as before, and three that have lost an engine at T+30 s fail either way.
+- *A kick stage that waited a revolution low in the air.* With 294 to 295.5 kg to 180 × 500 km the search found no ascent, and with 293 and 296 it did. Electron's second stage ended 9 to 17 m/s short there, 32 to 13 s past the apoapsis with the perigee at 151 to 123 km, and the kick stage's burn waited for the next one. The burn that ends such an insertion is made at once now, on an orbit wholly below 200 km whose apoapsis has gone by less than 150 s ago, where it takes 300 s at the most (`NO_WAIT_BELOW`, `src/physics/sim/burns.ts`). Any other burn waits as before: a kick stage of 100 N put on an H-IIA in Build, which needs ten minutes for its 6 m/s, burnt for 81 minutes as it sank and was lost; asked of every burn, the rule made a Fregat's plane changes to 150 × 190 km one after another until it was dry, and with the perigee alone below 200 km it moved Angara-A5's way to a geostationary orbit by 44 minutes.
+  None of the fleet's 228 cases moves. Of 976 flights to circles and ellipses that start at 105 to 205 km, by fourteen vehicles on their own guidance in the point mass and calm air, 12 do, all of them Electron's with the last kilograms before its limit: they end in orbit after 10 to 15 minutes, where they took 96 to 102. In six-DOF the separation plans the burns again: on the way to 500 km the apogee is raised first, some 17 minutes on, and to a circle the burn is made at once or a revolution later. These flights arrive there as before.
+
+And one more, found by the tests: where the kick stage cannot pay, the published path is flown and not a wide pitch-over, but only when the second stage has enough on it. 230 kg to a Sun-synchronous 500 km ended 183 km low on that path before this was asked.
 
 **Recorded again**, for the change of the rocket's data and of its kick stage's burn: the fleet's fingerprint of Electron in both models, the calibration table of its first cut-off and max Q (both agree now, neither did), its rating in Build, its rows of the sizing and staging tables (§8), its launch in Watch, searched again in six-DOF, and the ascents of its three heaviest default missions (`tests/fleet-harness.ts`). No figure of another vehicle that a test records changes. Of the seven flights of Soyuz-2.1b and Vega-C above one stands in this file, Vega-C's 90 % to 600 km Sun-synchronous, which arrives at T+7 099 s now (7 101).
 

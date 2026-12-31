@@ -543,7 +543,8 @@ export const KNOWN_GUIDANCE_FAILURES: Record<string, string> = {};
 // (docs/PHYSICS.md §5.1, §5.2) their own guidance reaches every one of them again,
 // so they are accepted rows; `the rows of the designed ascents` keeps flying
 // what that search finds for them (searched again on the plan, 2026-12-24; Electron's on
-// the throttle, the masses and the heights of its webcasts, 2026-12-30, 33, 16.2 and 33° before).
+// the throttle, the masses and the heights of its webcasts, 2026-12-30, 33, 16.2 and 33° before;
+// the path above 225 kg came down on the 31st: the rows of leo/90 and iss/90 are left as found on the 30th, the search finds 2.47 and 2.44° since).
 // ---------------------------------------------------------------------------
 const designed = (kickAngle: number): DesignSettings => ({
   guidance: { kickAngle, kickDuration: kickAngle, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 },

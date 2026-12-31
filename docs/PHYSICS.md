@@ -1524,7 +1524,8 @@ What stands around it:
   the height and falls back to it, and on a stack that ends on a kick stage by two more. From the wrong
   side of them the corrections only stray. The first plan is therefore corrected from nine lines that run
   from limit to limit, and the one that arrives on the least propellant is kept; a plan that has gone
-  astray (a miss of more than one of the units above) is looked for afresh, every 10 s at most. With a plan in hand the nose is on
+  astray (a miss of more than one of the units above) is looked for afresh, every 10 s at most. The plan knows no air, so for a stack that still climbs a line that arrives by sinking below 90 km (from the equatorial radius, as every height of the plan: about 17 km more above the ground at Plesetsk) is passed over: an Electron
+  whose second stage just lacked its orbit was once put 15° nose down for a line that reached it by way of the ground (six-DOF, dispersed, 2026-12-31). A stack that sinks already is judged without this: H3 at 73 km with an engine out had no way on that did not go lower. With a plan in hand the nose is on
   its line already, so each line found then is charged for how far it would turn the nose from it, 3° at the weight of one unit of miss, as
   a correction is; the new one replaces the old if its miss and that charge together come to less than a quarter of the old one's miss. The least
   propellant alone once took a Vega-C with 1.5 t to a line 17° higher in the middle of its Zefiro 9's burn, for a plan 5 km off its height.
@@ -1823,7 +1824,8 @@ What is left is PEG's: with 1.375 to 1.425 t to 600, 650 or 700 km Sun-synchrono
 On PSLV-XL PEG is steering as the third stage burns out, and the nose swings there by 0 to 6.3°, with the payload and with where its 4 s cycle falls.
 
 On Electron the nose goes back to the airflow before the first cut-off, and the second stage then lifts it as far as its own climb asks. With 150 kg to a Sun-synchronous orbit that was 10.6° on the flights' throttle while every payload
-passed 60 km at T+140 s and the second stage's burn ended at 200 km. The heavy flights pass 62 km and end at 190, and on that path it is 6.2° there (5.0° in six-DOF) and 1.3 to 5.9° on 30 other missions with 11 to 285 kg.
+passed 60 km at T+140 s and the second stage's burn ended at 200 km. The heavy flights read pass 62 km and end at 190, and on that path it is 6.2° there (5.0° in six-DOF).
+With the paths and burn ends of 31 December it is 6.9° at the most on the 50 flights read (F31, in six-DOF), and up to 13.1° with the last 2 to 6 kg that still reach a low orbit, where only a wider pitch-over arrives. At the kick stage's own separation it passes 7° too with some payloads near 200 kg to 800 to 1000 km, where that stage ends the climb in under a minute (VALIDATION.md §3).
 
 **How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
 off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
@@ -2041,7 +2043,8 @@ their 38 cut-offs missed its bound of 10 % ([VALIDATION.md](VALIDATION.md) §3).
   a burn stays lit however the command swings as the remaining Δv goes to zero.
 - **Apogee burn**: velocity-to-be-gained steering toward the velocity of the target orbit in
   the target plane (same line of nodes, new inclination) combines circularisation and
-  plane change (GEO from Baikonur: 51.6° removed at apogee). A rocket's stage that only raises the perigee
+  plane change (GEO from Baikonur: 51.6° removed at apogee). Where that burn ends an insertion that fell short, on an orbit wholly below 200 km whose apoapsis has gone by less than 150 s ago,
+  and which takes 300 s at the most, it is made at once and not a revolution later (`NO_WAIT_BELOW`). In six-DOF the separation plans the burns again and this no longer decides: on the way to a higher apogee (180 × 500 km) that apogee is raised first, some 17 minutes on, and for a circle the burn is made at once or a revolution later, as without it. A rocket's stage that only raises the perigee
   of an ellipse, its plane already right, is steered along the path for the speed that raises it
   (`perigeeRaise`), with at most a fifth of that across it for what is left of the plane: the whole velocity
   to be gained holds the radial speed too that a weak stage has minutes away from the apoapsis, and
