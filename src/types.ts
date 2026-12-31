@@ -27,6 +27,13 @@ export interface EngineSpec {
    */
   peakFactor?: number;
   /**
+   * Solid motors: the published thrust history itself, [s after ignition, thrust] in time order from 0 to the end of the
+   * burn, straight between two points. Only its shape is flown, in place of `peakFactor`'s falling ramp: `thrustVac` stays
+   * the mean, so the unit is free and the burn time is the grain's, as for every solid. For a motor whose thrust rises
+   * before it falls, which no ramp gives (Ariane 5's P230, src/data/vehicles.ts).
+   */
+  thrustCurve?: [number, number][];
+  /**
    * The engine has no sea-level operating point at all (an RL10 nozzle would not
    * flow full at sea level) and never ignites inside the atmosphere. Its
    * `thrustSL` / `ispSL` fields are placeholders, not data: with this flag set

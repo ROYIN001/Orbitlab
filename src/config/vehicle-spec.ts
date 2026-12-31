@@ -109,7 +109,7 @@ class Checker {
 /** The checker and its helpers, shared with the custom satellite's (src/config/satellite-spec.ts, roadmap D06). */
 export { Checker as SpecChecker, describe as describeSpecValue, isObj as isSpecRecord };
 
-const ENGINE_FIELDS = ['name', 'count', 'thrustSL', 'thrustVac', 'ispSL', 'ispVac', 'minThrottle', 'solid', 'peakFactor', 'vacuumOnly', 'startupS', 'tailoffS'];
+const ENGINE_FIELDS = ['name', 'count', 'thrustSL', 'thrustVac', 'ispSL', 'ispVac', 'minThrottle', 'solid', 'peakFactor', 'thrustCurve', 'vacuumOnly', 'startupS', 'tailoffS'];
 const BOOSTER_FIELDS = ['id', 'name', 'count', 'dryMass', 'propellantMass', 'engine', 'diameter', 'length', 'igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'thrustSteps', 'finalThrust'];
 const STAGE_FIELDS = ['id', 'name', 'dryMass', 'propellantMass', 'engine', 'diameter', 'length', 'restartable', 'sepDelay', 'ignitionDelay',
   'throttleWithBoosters', 'throttleWithBoostersAfter', 'throttleWithBoostersRamp', 'throttleUpAfterBoosters', 'finalThrust', 'dropTank', 'boosters', 'color', 'accentColor', 'profile', 'fins', 'gridFins', 'legs', 'flaps', 'nozzleLength', 'jettisons', 'engineEvents', 'cutoffAt',
@@ -149,6 +149,24 @@ function checkPitchProgram(c: Checker, raw: unknown, path: string): void {
   });
 }
 
+/** A solid motor's thrust history (`EngineSpec.thrustCurve`): [s, thrust] pairs, times rising from 0, thrust 0 or more and above it until the end. */
+function checkThrustCurve(c: Checker, raw: unknown, path: string, solid: boolean): void {
+  if (raw === undefined) return;
+  if (!solid) { c.add(path, 'is for a solid motor'); return; }
+  if (!Array.isArray(raw) || raw.length < 2 || raw.length > 100) { c.add(path, `must be 2 to 100 [time s, thrust] pairs (got ${describe(raw)})`); return; }
+  let last = -Infinity;
+  raw.forEach((pair, i) => {
+    if (!Array.isArray(pair) || pair.length !== 2 || !pair.every((x) => typeof x === 'number' && Number.isFinite(x))) {
+      c.add(`${path}[${i}]`, `must be a [time s, thrust] pair (got ${describe(pair)})`);
+      return;
+    }
+    const [t, thrust] = pair as [number, number];
+    if (i === 0 ? t !== 0 : !(t > last) || t > 1000) c.add(`${path}[${i}]`, `time must rise from 0, to at most 1000 s (got ${t})`);
+    if (thrust < 0 || thrust > 1e8 || (thrust === 0 && i < raw.length - 1)) c.add(`${path}[${i}]`, `thrust must be more than 0 until the last point (got ${thrust})`);
+    last = t;
+  });
+}
+
 function checkEngine(c: Checker, raw: unknown, path: string, groundLit: boolean): void {
   if (!isObj(raw)) { c.add(path, `must be an engine (got ${describe(raw)})`); return; }
   c.known(raw, path, ENGINE_FIELDS);
@@ -170,6 +188,7 @@ function checkEngine(c: Checker, raw: unknown, path: string, groundLit: boolean)
   c.boolean(raw, 'solid', path);
   c.boolean(raw, 'vacuumOnly', path);
   c.number(raw, 'peakFactor', path, 1, 3, { optional: true });
+  checkThrustCurve(c, raw.thrustCurve, `${path}.thrustCurve`, raw.solid === true);
   c.number(raw, 'startupS', path, 0, 10, { optional: true, exclusiveMin: true });
   c.number(raw, 'tailoffS', path, 0, 10, { optional: true, exclusiveMin: true });
 }

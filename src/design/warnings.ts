@@ -62,7 +62,7 @@ import { EGM2008_20 } from '../astro/base/egm2008-20';
 import { fieldAcceleration } from '../astro/base/gravity';
 import { atmosphere } from '../physics/atmosphere';
 import { guidanceForVehicle } from '../physics/defaults';
-import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustSL, idealDeltaV, liftoffMass, liftoffThrust, solidProfile } from '../physics/vehicle';
+import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustSL, idealDeltaV, liftoffMass, liftoffThrust, solidLevel } from '../physics/vehicle';
 import { separationPressure } from '../physics/nozzle';
 
 /** The standard atmosphere's altitude of pressure `p`, m (0 at or above sea-level pressure). */
@@ -317,7 +317,7 @@ export function designWarnings(spec: VehicleSpec, payloadKg: number, siteId?: st
   // still on only at the first stage's burnout — where the model's Δv walk
   // drops it too (`VehicleModel.deltaVRemaining`). The engines run at their
   // lowest level — the minimum throttle, full thrust for an engine without
-  // one, and for a solid the tail of its regressive profile (`solidProfile(1)`)
+  // one, and for a solid the tail of its regressive profile (`solidLevel(e, 1)`)
   // — at their vacuum thrust, which a first stage near burnout is close to.
   //
   // A first stage with strap-ons has a second peak, at the end of the parallel
@@ -330,7 +330,7 @@ export function designWarnings(spec: VehicleSpec, payloadKg: number, siteId?: st
   const programme = guidanceForVehicle(spec).maxAccel;
   const limit = programme > 0 ? programme : spec.maxAccel;
   const lowestThrust = (e: VehicleSpec['stages'][number]['engine']): number =>
-    e.count * e.thrustVac * (e.solid ? solidProfile(1, e.peakFactor) : e.minThrottle ?? 1);
+    e.count * e.thrustVac * (e.solid ? solidLevel(e, 1) : e.minThrottle ?? 1);
   const boosters = stages[0].boosters ?? [];
   if (boosters.length > 0) {
     const core = stages[0].engine;

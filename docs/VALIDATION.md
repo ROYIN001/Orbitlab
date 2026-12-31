@@ -149,6 +149,9 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Saturn V (AS-506) | S-IC load 2,102,829 kg, dry 164,995 kg | derived | FER Table 5-2, Table 20-9; the 27.9 t the model burns on the pad from its T−2.5 s start (measured: it moves if the fleet's start rule does) | liftoff 2,898.9 t against 2,899.0; the LOX out at T+161.40 s against 161.63 is by construction, not a result | 2026-10-01 |
 | Saturn V (AS-506) | S-II load 439,005 kg, start T+165.72 s | input / derived | FER Table 6-2; the build-up's 593 kg at full flow (Table 20-9, Table 2-2). Its dry mass, 49,179 kg, keeps Table 20-9's gross: the two readings of the S-II (Table 6-2's flowmeter, Table 20-9's mass summary, 2.9 t apart) are a sensitivity (S-IVB cut-off +7 s) | the S-II's cut-off time is by construction too (one flowmeter record) | 2026-10-01 |
 | Saturn V (AS-506) | S-IVB: 1,795 kg of the 107,095 kg load carried as dry mass | estimate | "the two burns use 105.3 t" | the TLI leftover is not yet judged against Table 20-9's 2,559 kg | 2026-09 |
+| Ariane 5G | pitch-over 19° in 18 s | fitted | the boosters of Ariane 503 leave 62 km up at H0+143 s (ESA N° 40-1998), which cannot be a check now | 61.6 km point mass, 64.4 km six-DOF; flight 501's height and speed at H0+37 s, the check, within 4 and 7 % (PHYSICS.md §13.15) | 2026-12-31 |
+| Ariane 5G | boosters' thrust at sea level, 4,380 kN of a mean of 4,984 | derived | 5.4 MN at lift-off against 6.0 in vacuum (TU Delft M-712) | lift-off thrust 11.7 MN, 92 % of it theirs (ESA: 92 %) | 2026-12-31 |
+| Ariane 5G | the EPS relights | approximation | the first one burned once; the sequencer breaks a burn so long into passes (PHYSICS.md §13.15) | 6 t to a transfer orbit, the published rating | 2026-12-31 |
 | Mercury-Redstone | pitch floor, 3° kick falling 0.34 °/s | fitted | both models cut off on the flown arc (PHYSICS.md, C01) | — | 2026-09 |
 | Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 94.5 %, 96.5 % from T+110 s), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18) | 2.0 and 2.0 % on 21 flights kept closed | 2026-12-28 |
 | Falcon 9, designed ascent | Starlink's fairing 21 s after the second stage lights | input | SpaceX's press kits (S20-LV §18) | — | 2026-12-28 |
@@ -5758,13 +5761,13 @@ Another 1,049 of the 11,211 keep their level, a caution for a payload at 90 % of
 Taken again, each with its reason beside it: the four rows of the two vehicles in `tests/d01-fleet-fingerprint.test.ts` and two in `tests/heavy/sixdof-fingerprint.test.ts` (both with the new vehicle's own row), whose hashes hold the readout; Angara-A5's two
 in `tests/flex-golden-harness.ts`, which carry 300 kg and so fly to the higher first orbit; and `tests/fixtures/i18n/eo-i18n-1.json` (eleven new texts and four reworded in each language).
 
-### Phase 5's fix set (2026-12-29)
+### Phase 5's fix set (2026-12-31)
 
-`tests/fixtures/i18n/eo-i18n-1.json` was taken again: nine new texts and five reworded in each language (six in Thai), as
+`tests/fixtures/i18n/eo-i18n-1.json` was taken again: ten new texts and five reworded in each language (six in Thai), as
 [S20-phase5](development/plan/S20-phase5.md) §3 tells: new `abort.load.nominal`, `.emergency`, `.over` and `.across`, `evt.crewLoad`,
-`watch.end.crewLoad`, `mc.assumed`, `conj.along` and `conj.noneElse`; reworded `evt.abortCrewSafe`, `watch.beat.crewSafe`,
-`watch.say.crewSafe`, `watch.end.crewSafeTitle`, `setup.faults.presetNote.ariane501`, and in Thai `hud.abort.landed`. No recorded flight moves: the changes touch the time of the Ariane 501
-preset, an event that only an abort raises, the list of close approaches, a note on the Monte Carlo page, the time at which Watch launches Electron, the
+`watch.end.crewLoad`, `mc.assumed`, `conj.along`, `conj.noneElse` and `vehicle.ariane5g.notes`; reworded `evt.abortCrewSafe`, `watch.beat.crewSafe`,
+`watch.say.crewSafe`, `watch.end.crewSafeTitle`, `setup.faults.presetNote.ariane501`, and in Thai `hud.abort.landed`. No recorded flight moves: the changes touch the time and the vehicle of the Ariane 501
+preset (a new historical one, whose solid motors alone fly a thrust history), an event that only an abort raises, the list of close approaches, a note on the Monte Carlo page, the time at which Watch launches Electron, the
 texts of lesson 3.3, and the preset's name in a mission saved with the old Ariane 501 failure, which keeps its own time.
 
 ### Angara-A5 on its published figures (2026-12-25)

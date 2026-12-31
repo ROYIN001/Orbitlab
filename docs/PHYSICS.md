@@ -775,7 +775,7 @@ engine-out: its share of `engineFraction` (thrust and flow alike), with the engi
 ascent (with the failures layer or without it, since G05), the attached stack is lost when q·α —
 the dynamic pressure times the total angle of attack — exceeds 300 kPa·°. A re-entry, flown at a
 large angle of attack on purpose, is not judged by it. The fleet's healthy ascents stay under 135 kPa·°
-(Angara A5; calm and shear winds, measured over all eighteen vehicles), much of it late in the
+(Angara A5; calm and shear winds, measured over all eighteen vehicles; the first Ariane 5, §13.15, 115), much of it late in the
 ascent where q is small and α large.
 
 **The accidents re-created** (tests/control-faults.test.ts; calm wind, LEO):
@@ -785,12 +785,13 @@ ascent where q is small and α large.
   not — three sensors wrong the same way outvote nothing.
 - **Ariane 501, 4 June 1996**: both inertial reference systems shut down on the same software
   exception and the on-board computer flew their diagnostic words. The inquiry board counts from H0,
-  the main engine's ignition: the exception at H0+36.7 s, "approx. 30 seconds after lift-off", and
-  the break-up at about H0+39 s, 3.7 to 4 km up. A flight here counts from lift-off, so all three
-  IMUs of Ariane 6 (the fleet's nearest vehicle) fail at T+30 s: without the FDIR the nozzles go to
-  their stops and the vehicle breaks up at T+33.0 s, 4.65 km up; with it, the loop is opened and
-  the vehicle — aerodynamically unstable — breaks up at T+34.5 s, 5.1 km up. Until 29 December 2026
-  the preset struck at T+36.7 s, 6.7 s too late, and the vehicle broke up 6.6 km up.
+  the main engine's ignition: the exception at H0+36.7 s and the break-up at about H0+39 s, 3.7 to
+  4 km up. A flight here counts from lift-off, which was the boosters' ignition at H0+7.5 s, so all
+  three IMUs of the first Ariane 5 (§13.15) fail at T+29.2 s: without the FDIR the computer steers by
+  the false attitude and the vehicle breaks up at T+32.1 s, 4.1 km up (T+31.5 s in flight); with it,
+  the loop is opened and the vehicle — aerodynamically unstable — breaks up at T+36.7 s, 5.4 km up.
+  Until 29 December 2026 the preset struck at T+36.7 s, on Ariane 6, which broke up 6.6 km up; on
+  Ariane 6 at the right second it is 4.6 km, for that vehicle climbs faster.
 - **Vega VV17, 17 November 2020**: two cables of the AVUM's nozzle actuators swapped at
   integration. The AVUM+ nozzle wired backwards from stage 4: at its burn the stage tumbles (up
   to 168° off its attitude), and the orbit is 242 × 500 km instead of 500 × 500 km. The gimbal
@@ -1275,6 +1276,10 @@ profile is a function of the fraction *burned*, and
 so a 1.52 → 0.48 ramp burns 11 % longer, which moved Ariane 6's P120C separation from T+140 s
 to T+153 s against a published 130–140 s. Instead p(f) = P(1 − cf) with c the root of
 ln(1/(1−c)) = Pc, which makes that integral exactly 1 for any peak — 1.2 → 0.82, 1.52 → 0.60.
+A thrust that rises before it falls has no such ramp: a motor with a published history
+(`EngineSpec.thrustCurve`, points of time and thrust with straight lines between; only Ariane 5's P230,
+§13.15) flies that instead, its level read at the fraction burned, which is the history's area so far
+(`solidLevel`). Its mean over the burn is 1 by construction, so the burn time is again the grain's.
 A solid **first stage** gets the same ignition factor as a solid **booster**; applying it only
 to boosters made the same P120C count differently on Vega-C and on Ariane 6, and understated
 Vega-C's liftoff thrust-to-weight by a third.
@@ -5057,6 +5062,44 @@ trajectory and its phases (initial roll, huntest, upcontrol, Kepler, final) — 
 geometry: lift up to the pull-out, the lift rolled to fly the range, the reversals. The mains' deployment
 height (10,000 ft), the reefing's steps, the drogues' drag coefficient, the SM's drift and break-up and the
 thrusters' specific impulse are the model's.
+
+**13.15 The first Ariane 5 (flight 501).** The vehicle `ariane5g` in `HISTORICAL_VEHICLES`, for the
+accident of 4 June 1996 (§2i, tests/control-faults.test.ts); no Watch mission flies it. Lift-off is H0+7.5 s
+everywhere below: the main engine is lit at H0 and proved on the pad, and the boosters light 7.5 s later
+([ESA, 6 June 1996](https://esa.int/Newsroom/Press_Releases/Flight_501_failure-_first_information)).
+
+| | Value | Source |
+|---|---|---|
+| Lift-off mass | 746 t with 6 t for a transfer orbit | [ESA](https://www.esa.int/Our_Activities/Launchers/Launch_vehicles/Ariane_5_Generic); the stages below add up to it |
+| Boosters (EAP), two | 277.5 t each with 237.65 t of propellant, 641.8 MN·s in 128.8 s: 4,984 kN and 275.4 s in vacuum | [Brügge](https://b14643.eu/Spacerockets_1/West_Europe/Ariane-5/Design/Ariane-5G.htm); the mean and the Isp are ESA Bulletin 104's |
+| Their thrust history | 6.0 MN in vacuum at ignition (5.4 at sea level), 6.7 after 20 s, about 4.0 at 40 s, 6.0 at 110 s, nothing at 129 s | TU Delft, memorandum M-712 (2013), §2, after that Bulletin; it has the low "between 30-40 s" |
+| Core (EPC) | 170.3 t with 158.11 t; Vulcain 885 kN at sea level, 1,125 kN and 431 s in vacuum, 594 s | Brügge |
+| Upper stage (EPS) and equipment bay | 12.39 t with 9.71 t; Aestus 27.5 kN, 324 s | Brügge; ESA (1994); [astronautix](http://www.astronautix.com/a/ariane5g.html) |
+| Fairing | the short one, 2.0 t, on a Speltra, 0.7 t, in which the lower two Cluster satellites stood; off at H0+193 s | Brügge; French Wikipedia; ESA N° 40-1998 (flight 503) |
+| Steering | the boosters' nozzles up to 7.3° | [ESA](https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Boosters_EAP) (M-712 has 6°, which breaks the vehicle up at the same moment); Vulcain's 6° and Aestus's 5° are estimates |
+
+The pitch-over, 19°, is the one figure set on a flight, and not on this one: it lets the boosters go where
+Ariane 503's went, 62 km up at H0+143 s
+([ESA N° 40-1998](https://www.esa.int/Newsroom/Press_Releases/ARIANE-5_completes_an_outstandingly_successful_test_flight)).
+The climb of 501 is then a check, with the 4.7 t of its four satellites:
+
+| | flight | point mass | six-DOF |
+|---|---|---|---|
+| H0+37 s (T+29.5 s), height | 3,500 m | 3,375 m (−4 %) | 3,406 m (−3 %) |
+| the same, speed | 857 km/h | 914 km/h (+7 %) | 916 km/h (+7 %) |
+| break-up | about H0+39 s (T+31.5 s), 3.7 to 4 km | — | T+32.1 s, 4.06 km |
+| flight 503's boosters leave (H0+143 s, T+135.5 s; the model with 6 t, in calm air) | 62 km | 61.6 km | 64.4 km |
+
+*What stands in.* The lift-off mass of 501 itself is not published; the four satellites' 4.7 t leaves the
+stack 1.3 t under the 746. The first EPS burned once, for some 16 minutes on flight 503, straight on
+from the core; the app's sequencer parks first and breaks so long a burn into passes of the perigee, so its
+EPS relights, as the later one could. The aerodynamics are the shape's estimate, as for every vehicle.
+
+*What the accident does not check.* The inquiry has the nozzles at full deflection and the vehicle torn apart at an
+angle of attack of more than 20°. The model's autopilot limits the rate it asks for, so its boosters' nozzles
+swing 1.3°, and the vehicle is lost at 10°, on the load all vehicles share (§2i). The one makes it last longer and the
+other shorter: that it is lost 0.6 s after the real one says little about either, and the height says that the
+climb is right.
 
 ## Glossary (EN / RU / TH)
 

@@ -841,6 +841,7 @@ end at a gate; PROGRESS's register holds each package's state.
   - Soyuz-2.1b leaves a first orbit of 200 × 440 km where two launch kits plan 140 × 425 km (F22), and Proton-M climbs lower than its guide's typical ascent (F21).
 
   Long March 2D, 3B/E and 5, Vulcan and Starship are not compared; see
-  "Assumptions and limitations" in [PHYSICS.md](PHYSICS.md). The three historical vehicles are
+  "Assumptions and limitations" in [PHYSICS.md](PHYSICS.md). The first Ariane 5 is set beside
+  flight 501's height and speed at one second and flight 503's booster separation (PHYSICS.md §13.15). The three historical vehicles are
   flown on their own missions and set beside the orbits those reached
   ([SIXDOF-VEHICLE-DATA.md](SIXDOF-VEHICLE-DATA.md)).

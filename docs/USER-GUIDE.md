@@ -2184,7 +2184,9 @@ The two R-7s of 1957 and 1961 are in the vehicle list too, after the fleet and m
 (8K72K)** with its small Blok E third stage; each carries its own spacecraft (Sputnik 1, the
 Vostok capsule) and flies from Gagarin's Start. **Mercury-Redstone** is there too, with the
 **Mercury capsule** under its escape tower, from Launch Complex 5 at the Cape. Try them on other
-orbits if you like — they are tested on the flights they made.
+orbits if you like — they are tested on the flights they made. **Ariane 5G**, the first Ariane 5, is
+there for the accident of its first flight: the scenario *Ariane 501* of the control-system failures
+flies it.
 
 **Saturn V** is in the list too, with **Apollo CSM and LM** on top, from LC-39A as it stood in
 1969 — the Mobile Launcher and its red umbilical tower, whose arms swing away as the rocket

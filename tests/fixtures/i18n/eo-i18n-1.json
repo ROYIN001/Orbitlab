@@ -2,27 +2,27 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "b120c4aeeec4383361c08edf2830dd960040ca5e",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request of Phase 5's fix set (S20-phase5, topic 1; 2026-12-29). 15 keys differ between the dumps, 14 of them in all three languages: 9 new (abort.load.across, abort.load.emergency, abort.load.nominal, abort.load.over, conj.along, conj.noneElse, evt.crewLoad, mc.assumed, watch.end.crewLoad), 5 reworded (evt.abortCrewSafe, setup.faults.presetNote.ariane501, watch.beat.crewSafe, watch.end.crewSafeTitle, watch.say.crewSafe) and hud.abort.landed in Thai only. Every other key reads as on the base."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request of Phase 5's fix set (S20-phase5, topic 1; 2026-12-31). 16 keys differ between the dumps, 15 of them in all three languages: 10 new (abort.load.across, abort.load.emergency, abort.load.nominal, abort.load.over, conj.along, conj.noneElse, evt.crewLoad, mc.assumed, vehicle.ariane5g.notes, watch.end.crewLoad), 5 reworded (evt.abortCrewSafe, setup.faults.presetNote.ariane501, watch.beat.crewSafe, watch.end.crewSafeTitle, watch.say.crewSafe) and hud.abort.landed in Thai only. Every other key reads as on the base."
   },
-  "unionKeys": 5266,
+  "unionKeys": 5267,
   "languages": {
     "en": {
-      "keys": 5266,
-      "ownKeys": 5266,
-      "raw": "283e146f4aec8c821ed8e99e5560f14c35a5a34e9843de80b7240edfb24ceb76",
-      "resolved": "0809d3685852fc431d0616120177d354ae9ffcd07e3059b429b669adc0367de6"
+      "keys": 5267,
+      "ownKeys": 5267,
+      "raw": "89089f7005684c3471754c51797c151c7a1c05cd9334a1c81bc36592fea27a17",
+      "resolved": "ac3ead54a47b1e17a3fd97066ae2c431ab76b104b65fbf388606a4e373b7a703"
     },
     "th": {
-      "keys": 5266,
-      "ownKeys": 5266,
-      "raw": "bcfd207ec1c985bc32c5b8711d3468ecda709d4a3483fc889d179734632b02c5",
-      "resolved": "48e734f2bb09f6e67c14e524d3876ab60bafe6f178eef9c41eed7972cb2190f9"
+      "keys": 5267,
+      "ownKeys": 5267,
+      "raw": "17d69327b93ef9b762d26884b56787dbdb40c17138b3faded72182a768888800",
+      "resolved": "ccf568440fcae40de96efc6a418023171449d0d4d066f0b11573e2ecaf933ee3"
     },
     "ru": {
-      "keys": 5266,
-      "ownKeys": 5266,
-      "raw": "3325396abfdb502ec96fdb5041cf364c605e91f2c045511d49261ca10bd6e5c7",
-      "resolved": "5c8c1532d4a56822d42584d2801c08407d0722a2688ce31f1b6e958a730f937a"
+      "keys": 5267,
+      "ownKeys": 5267,
+      "raw": "94230936459673048c5d317bab1e82b4ca2cbaad2d6d47dff834caa5ce16d80b",
+      "resolved": "55c4c7580b5ebcd320066196c4eb2e2f46f6c6d86f9d2fb7d3d3bc3b38b7ef30"
     }
   },
   "segments": {
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "bb4dc8ccc89521727ddabc83d443204c99d9e51ef2cd516ac27f0079c5309423",
+    "setup": "aeb32ecca75a88870d60e371dcf5b09b2ba044c365e1a54c49b394adbbb998fe",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",
@@ -110,7 +110,7 @@
     "unc": "cb96a4112a478aea1dcee0e44869ad2e668fc795245bcbc064178cdd4fa7b5ad",
     "use": "689339d2582afb2b34b2c5833f207a6f6af9c26feb1efd2fcd1971612d146c81",
     "validation": "fdf3bbd52b3c2d27efcd8a047c52894abd4249b6d768b58ae221d973a8499810",
-    "vehicle": "ae757ccf01c027ce5e2673d02588ee366d3c4d74ef0c25a4ab69ade528fb24b6",
+    "vehicle": "5cf6542e16fe39889d44f47caf7fa7b54c361334dcf6e5055a6d339c883ad2ce",
     "wall": "41fe28194a93c611e04beda05b0da07b4bfa607e17ce0781a7b4757c279d7251",
     "watch": "5eaa27d9de9ff5fb9047125bd432d1f2214741b3d8795df55d6fd4e63d922cba",
     "work": "4a71fb42d769172a13837d63ee42825d82c0b545c7bd824e02ffb8979a7ee5c6",

@@ -1050,8 +1050,8 @@ describe('configure_mission: the navigation (roadmap G02)', () => {
 describe('the control system\'s failures (roadmap G08)', () => {
   it('sets failures from a preset or a list, keeps them across edits, and turns them off with null', () => {
     const configure = tool(tools, 'configure_mission');
-    configure.execute({ vehicleId: 'ariane64', controlFaults: { preset: 'ariane501', fdir: true } });
-    expect(host.panel.state.dynamics?.controlFaults).toEqual({ faults: [{ kind: 'imuFailure', time: 30, units: 'all' }], fdir: true, preset: 'ariane501' });
+    configure.execute({ vehicleId: 'ariane5g', controlFaults: { preset: 'ariane501', fdir: true } });
+    expect(host.panel.state.dynamics?.controlFaults).toEqual({ faults: [{ kind: 'imuFailure', time: 29.2, units: 'all' }], fdir: true, preset: 'ariane501' });
     configure.execute({ windScenario: 'shear' });
     expect(host.panel.state.dynamics?.controlFaults?.preset).toBe('ariane501');
     configure.execute({ controlFaults: { faults: [{ kind: 'gyroBias', time: 30, units: [1, 2], axis: 'pitch', magnitude: 2 }] } });

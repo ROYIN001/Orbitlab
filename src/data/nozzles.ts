@@ -132,6 +132,10 @@ export const NOZZLES: Readonly<Record<string, NozzleRecord>> = {
   'Zefiro 40': { family: 'solid', expansionRatio: 25 },
   'Zefiro 9': { family: 'solid', expansionRatio: 58 },
   'AVUM+ (RD-869)': { family: 'hypergolic', expansionRatio: 60, chamberPressure: 2.04 * MPa },
+  // --- Ariane 5G (historical)
+  'Vulcain': { family: 'hydrolox', expansionRatio: 45.1, chamberPressure: 10 * MPa },
+  'P230': { family: 'solid', expansionRatio: 11 },
+  'Aestus': { family: 'hypergolic', expansionRatio: 84, chamberPressure: 1.1 * MPa },
   // --- Long March
   'YF-77': { family: 'hydrolox', expansionRatio: 49, chamberPressure: 10.1 * MPa },
   'YF-100': { family: 'kerolox', expansionRatio: 35, chamberPressure: 18 * MPa },
@@ -301,6 +305,19 @@ export const NOZZLE_SOURCES: Readonly<Record<string, NozzleProvenance>> = {
   'AVUM+ (RD-869)': {
     expansionRatio: { estimate: 'nothing published: a small vacuum engine of this class, ε in the tens (not in the RD-843’s published figures, searched 2026-10-17)' },
     chamberPressure: { source: 'https://en.wikipedia.org/wiki/RD-843 (infobox, 2.04 MPa; the AVUM+ flies the RD-843, which uses the RD-869’s chamber: src/data/parts.ts). The infobox’s own citation was not checked: the page could not be opened from this session' },
+  },
+  // --- Ariane 5G (historical)
+  'Vulcain': {
+    expansionRatio: { source: 'https://en.wikipedia.org/wiki/Vulcain_(rocket_engine) (Vulcain 1)' },
+    chamberPressure: { source: 'https://en.wikipedia.org/wiki/Vulcain_(rocket_engine) (Vulcain 1)' },
+  },
+  'P230': {
+    expansionRatio: { source: 'B. T. C. Zandbergen (TU Delft), Some typical solid propellant rocket motors, M-712 version 2.0 (2013), §2: throat 0.900 m, exit 2.99 m, “11,0:1 expansion ratio”' },
+    note: 'the exit area flown is the thrust pair’s, 6.0 m², for the 7.0 m² of the published exit diameter: the page’s 6.0 MN in vacuum and 5.4 MN at sea level leave 0.6 MN to the air',
+  },
+  'Aestus': {
+    expansionRatio: { source: 'https://en.wikipedia.org/wiki/Aestus' },
+    chamberPressure: { source: 'https://en.wikipedia.org/wiki/Aestus' },
   },
   // --- Long March
   'YF-77': {

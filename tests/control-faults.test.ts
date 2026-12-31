@@ -279,23 +279,25 @@ describe('accidents re-created (roadmap G08)', () => {
     const p = CONTROL_FAULT_PRESETS[key];
     return flyTo(new Simulation(mission(p.vehicleId, { faults: [...p.faults], fdir }), { headless: true }), until);
   };
-  it('Ariane 501: every IMU fails 30 s after lift-off (H0+36.7 s) and the vehicle breaks up seconds later, FDIR or not; without it, within 20 % of the real 3.7 to 4 km up', () => {
-    for (const fdir of [false, true]) {
-      const sim = fly('ariane501', fdir, 60);
-      const breakup = sim.events.find((e) => e.key === 'evt.aeroBreakup');
-      expect(breakup, `fdir ${fdir}`).toBeDefined();
-      expect(breakup!.t).toBeGreaterThan(30.8);
-      expect(breakup!.t).toBeLessThan(36.3);
-      // as it was flown, with nothing to vote the units out: the inquiry board has it breaking up at H0+39 s
-      // (T+32.3 s), 3.7 to 4 km up; the bound, 20 % outside that, was set before the run. With the FDIR, which
-      // opens the loop, it lasts 1.5 s longer and climbs to 5.1 km. Ariane 501 had only a switch to the stand-by
-      // unit, which had already failed the same way, and it flew on the failed unit's words.
-      if (!fdir) {
-        expect(sim.state.altitude / 1e3).toBeGreaterThan(3.7 * 0.8);
-        expect(sim.state.altitude / 1e3).toBeLessThan(4 * 1.2);
-      }
-      expect(sim.events.some((e) => e.key === 'evt.fdirImuLost')).toBe(fdir);
+  it('Ariane 501: every IMU of the first Ariane 5 fails at H0+36.7 s, T+29.2 s, and it breaks up within a second and 10 % of where the real one did', () => {
+    // H0 is the main engine's ignition; the boosters lit, and it lifted off, at H0+7.5 s (ESA, 6 June 1996)
+    expect(CONTROL_FAULT_PRESETS.ariane501).toEqual({ vehicleId: 'ariane5g', faults: [{ kind: 'imuFailure', time: 29.2, units: 'all' }] });
+    const withFour = (fdir: boolean) => flyTo(new Simulation({ ...mission('ariane5g', { faults: [...CONTROL_FAULT_PRESETS.ariane501.faults], fdir }),
+      payloadMassOverride: 4700 }, { headless: true }), 60);
+    // as it was flown, with nothing to vote the units out: the inquiry board has it breaking up at H0+39 s, 3.7 to 4 km up.
+    // Ariane 501 had only a switch to the stand-by unit, which had already failed the same way, and it flew on the failed unit's words.
+    for (const sim of [fly('ariane501', false, 60), withFour(false)]) {
+      const breakup = sim.events.find((e) => e.key === 'evt.aeroBreakup')!;
+      expect(Math.abs(breakup.t - (39 - 7.5)), `T+${breakup.t}`).toBeLessThan(1);
+      expect(sim.state.altitude / 1e3).toBeGreaterThan(3.7 * 0.9);
+      expect(sim.state.altitude / 1e3).toBeLessThan(4 * 1.1);
+      expect(sim.events.some((e) => e.key === 'evt.fdirImuLost')).toBe(false);
     }
+    // the FDIR opens the loop: it lasts some four seconds longer, and is lost all the same
+    const sim = withFour(true), breakup = sim.events.find((e) => e.key === 'evt.aeroBreakup')!;
+    expect(sim.events.some((e) => e.key === 'evt.fdirImuLost')).toBe(true);
+    expect(breakup.t).toBeGreaterThan(33);
+    expect(breakup.t).toBeLessThan(40);
   }, 60000);
 
   it('Proton-M 2013: yaw rate read backwards from lift-off; the vehicle is lost within twenty seconds', () => {

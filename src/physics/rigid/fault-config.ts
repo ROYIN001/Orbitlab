@@ -52,9 +52,9 @@ export const CONTROL_FAULT_PRESETS: Readonly<Record<string, { vehicleId: string;
   proton2013: { vehicleId: 'protonm', faults: [{ kind: 'rateInverted', time: 0, units: 'all', axis: 'yaw' }] },
   // Ariane 501, 4 June 1996: both inertial reference systems shut down on the same software exception,
   // and the on-board computer flew their diagnostic words as attitude. The inquiry board counts from H0,
-  // the main engine's ignition: H0 + 36.7 s, "approx. 30 seconds after lift-off";
-  // a flight here counts from lift-off.
-  ariane501: { vehicleId: 'ariane64', faults: [{ kind: 'imuFailure', time: 30, units: 'all' }] },
+  // the main engine's ignition: H0 + 36.7 s. A flight here counts from lift-off, the boosters' ignition
+  // at H0 + 7.5 s (ESA, 6 June 1996).
+  ariane501: { vehicleId: 'ariane5g', faults: [{ kind: 'imuFailure', time: 29.2, units: 'all' }] },
   // Vega VV17, 17 November 2020: two cables of the AVUM's nozzle actuators were swapped at integration.
   vega17: { vehicleId: 'vegac', faults: [{ kind: 'actuatorPolarity', time: 0, stage: 3, engine: 'all' }] },
   // Not an accident: one of Falcon 9's outer engines driven to its stop at T+60 s.

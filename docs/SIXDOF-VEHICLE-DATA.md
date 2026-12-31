@@ -520,6 +520,12 @@ Three vehicles for the historical lessons (5.3–5.5), each flown on the mission
   three-axis RCS (`STAGE_RCS.sivb`, 650 N, Isp 280 s, 300 kg; E). Masses are from the AS-506
   flight evaluation report. There is no fairing: the escape tower's 4.2 t, dropped at T+197 s,
   is not modelled.
+- **Ariane 5G (flight 501, 1996; added 2026-12-31)**: `epc`, two `eap` strap-ons and `eps`. The
+  boosters' nozzles gimbal ±7.3° (ESA); the Vulcain's ±6° and the Aestus's ±5° are estimates.
+  Loads: LOX over LH2 at 5.12 in the core (LOX forward), a solid grain, and N₂O₄ over MMH at 2.05
+  in the EPS. The hydrazine thrusters of the equipment bay (400 N, Isp 220 s, 35 kg; E) roll the core
+  and hold the EPS on three axes. It is here for the accident, and its climb is set beside flight 501's in
+  PHYSICS.md §13.15.
 - **The physical forecast** (`physicalApsides`) uses the shared Earth field.
   For a revolution beyond the two-day limit, such as Apollo 11's translunar
   orbit, the caller retains the osculating apsides.

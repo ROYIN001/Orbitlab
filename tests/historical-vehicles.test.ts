@@ -27,6 +27,8 @@ import { physicalApsides } from '../src/physics/rigid/orbit-prediction';
 import { validateConfigInput } from '../src/config/validation';
 import { WATCH_MISSIONS, watchMissionSettings, type WatchMissionId } from '../src/ui/watch-missions';
 import { compareEvents, simPayloadOrbit } from '../src/ui/flown';
+import { orbitById } from '../src/data/orbits';
+import { liftoffMass, liftoffThrust } from '../src/physics/vehicle';
 import { expectFlownMr3, flyMr3 } from './mr3-harness';
 import { expectFlownVostok1, flyVostok1 } from './vostok1-harness';
 import { captureFrame } from '../src/physics/frame';
@@ -122,6 +124,52 @@ describe('the flights they are here for, point-mass', () => {
         expect(Math.abs(row.delta!), `${id} ${row.key}: ${log}`).toBeLessThan(Math.max(20, 0.1 * row.real));
       }
     });
+});
+
+// The first Ariane 5 (docs/PHYSICS.md §13.15): no Watch mission flies it, the control failures' preset does. Its figures are the
+// maker's and ESA's, its pitch-over alone was set by Ariane 503's booster separation; the climb to 501's last second is a check.
+describe('Ariane 5G, the vehicle of flight 501', () => {
+  const climb = (model: 'pointMass' | 'sixDof', orbit: string, payloadMassOverride: number) => new Simulation({
+    vehicleId: 'ariane5g', satelliteId: 'comsat', siteId: 'kourou', orbit: orbitById(orbit), launchTime: new Date('2026-09-19T12:00:00Z'), payloadMassOverride,
+    guidance: guidanceForVehicle(vehicleById('ariane5g'), undefined, model), guidanceResolved: true,
+    failure: { ...watchMissionSettings('vostok1').failure }, boosterRecovery: false, dynamics: { model, wind: 'calm', seed: 1 },
+  }, { headless: true });
+  const until = (sim: Simulation, t: number) => { while (!sim.isFailed() && sim.state.t < t) sim.step(Math.min(sim.suggestedDt(), t - sim.state.t)); return sim; };
+
+  it('weighs, pushes and burns as published', () => {
+    const v = vehicleById('ariane5g'), core = v.stages[0], eap = core.boosters![0], eps = v.stages[1];
+    // 746 t with its rated 6 t for a transfer orbit (ESA)
+    expect(Math.abs(liftoffMass(v, 6000) / 1e3 - 746)).toBeLessThan(2);
+    // the boosters give 92 % of the thrust at lift-off (ESA), 5.4 MN each
+    expect((liftoffThrust(v) - core.engine.thrustSL) / liftoffThrust(v)).toBeCloseTo(0.92, 2);
+    expect(burn(eap.propellantMass, eap.engine.thrustVac, eap.engine.ispVac)).toBeCloseTo(128.8, 0);
+    expect(Math.abs(burn(core.propellantMass, core.engine.thrustVac, core.engine.ispVac) - 594)).toBeLessThan(2);
+    expect(Math.abs(burn(eps.propellantMass, eps.engine.thrustVac, eps.engine.ispVac) - 1100)).toBeLessThan(25);
+  });
+
+  it.each(['pointMass', 'sixDof'] as const)('climbs as 501 did until its last second, within 10 %%, %s', (model) => {
+    // ESA, 6 June 1996: at H0 + 37 s, 29.5 s after the boosters lit, 3,500 m up at 857 km/h, with the four Clusters on top
+    const sim = until(climb(model, 'leo', 4700), 29.5), { r, v } = sim.state;
+    expect(sim.state.altitude, `${sim.state.altitude}`).toBeGreaterThan(3500 * 0.9);
+    expect(sim.state.altitude).toBeLessThan(3500 * 1.1);
+    const speed = norm(sub(v, cross(v3(0, 0, 7.292115e-5), r)));
+    expect(speed, `${speed}`).toBeGreaterThan(857 / 3.6 * 0.9);
+    expect(speed).toBeLessThan(857 / 3.6 * 1.1);
+  }, 60_000);
+
+  it.each(['pointMass', 'sixDof'] as const)('lets its boosters go where Ariane 503 did, %s', (model) => {
+    // ESA N° 40-1998: 2 min 23 s after H0, 62 km up; the pitch-over was set on it
+    const sim = until(climb(model, 'gto', 6000), 140), sep = sim.events.find((e) => e.key === 'evt.boosterSep')!;
+    expect(Math.abs(sep.t - 135.5)).toBeLessThan(2);
+    const at = until(climb(model, 'gto', 6000), 135.5).state.altitude / 1e3;
+    expect(Math.abs(at - 62), `${at}`).toBeLessThan(5);
+  }, 120_000);
+
+  it('takes its rated 6 t to a transfer orbit, point-mass', () => {
+    const sim = climb('pointMass', 'gto', 6000);
+    while (!sim.isFailed() && sim.state.t < 50_000 && !sim.events.some((e) => e.key === 'evt.targetOrbit' || e.key === 'evt.offTargetOrbit')) sim.step(sim.suggestedDt());
+    expect(sim.events.at(-1)!.key, sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ')).toBe('evt.targetOrbit');
+  }, 120_000);
 });
 
 describe('Vostok-1\'s plane', () => {

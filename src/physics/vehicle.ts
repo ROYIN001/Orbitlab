@@ -402,6 +402,43 @@ export function solidProfile(fractionBurned: number, peakFactor = 1.2): number {
   return p * (1 - solidTail(p) * f);
 }
 
+/** A thrust history's area up to each of its points, and over the whole burn; kept per curve. */
+const curveAreas = new WeakMap<[number, number][], number[]>();
+function curveArea(curve: [number, number][]): number[] {
+  let areas = curveAreas.get(curve);
+  if (!areas) {
+    areas = [0];
+    for (let i = 1; i < curve.length; i++) areas.push(areas[i - 1] + (curve[i][0] - curve[i - 1][0]) * (curve[i][1] + curve[i - 1][1]) / 2);
+    curveAreas.set(curve, areas);
+  }
+  return areas;
+}
+
+/**
+ * A solid motor's thrust over its mean at the fraction of the grain it has burned: its published history
+ * (`EngineSpec.thrustCurve`) where it has one, else the falling ramp of `solidProfile`.
+ *
+ * The grain burns as the thrust, so the fraction burned is the history's area so far, and between two points, where the
+ * thrust runs straight in time at the slope s, F² = F₀² + 2 s ΔA. The mean over the burn time is 1 whatever the curve is.
+ */
+export function solidLevel(e: EngineSpec, fractionBurned: number): number {
+  const curve = e.thrustCurve;
+  if (!curve || curve.length < 2) return solidProfile(fractionBurned, e.peakFactor);
+  const areas = curveArea(curve), total = areas[areas.length - 1];
+  const area = Math.min(1, Math.max(0, fractionBurned)) * total;
+  let i = 1;
+  while (i < curve.length - 1 && areas[i] <= area) i++;
+  const [t0, f0] = curve[i - 1], [t1, f1] = curve[i];
+  const thrust = Math.sqrt(Math.max(0, f0 * f0 + 2 * ((f1 - f0) / (t1 - t0)) * (area - areas[i - 1])));
+  return thrust * (curve[curve.length - 1][0] - curve[0][0]) / total;
+}
+/** The highest of it over the burn. */
+export function solidPeak(e: EngineSpec): number {
+  const curve = e.thrustCurve;
+  if (!curve || curve.length < 2) return e.peakFactor ?? 1.2;
+  return Math.max(...curve.map(([, f]) => f)) * (curve[curve.length - 1][0] - curve[0][0]) / curveArea(curve)[curve.length - 1];
+}
+
 /**
  * Propellant fractions held back for recovery, core and strap-ons.
  *
@@ -633,11 +670,11 @@ export class VehicleModel {
    */
   private solidProfileFor(st: StageState): number {
     const usable = Math.max(1e-9, st.spec.propellantMass - (st.index === 0 ? this.recoveryReserve * st.spec.propellantMass : 0));
-    return solidProfile(1 - this.usablePropellant(st) / usable, st.spec.engine.peakFactor);
+    return solidLevel(st.spec.engine, 1 - this.usablePropellant(st) / usable);
   }
   private solidProfileForBooster(b: BoosterState): number {
     const usable = Math.max(1e-9, b.spec.propellantMass * (1 - this.boosterRecoveryReserve));
-    return solidProfile(1 - this.usableBoosterPropellant(b) / usable, b.spec.engine.peakFactor);
+    return solidLevel(b.spec.engine, 1 - this.usableBoosterPropellant(b) / usable);
   }
 
   totalMass(): number {
@@ -1467,10 +1504,10 @@ export function liftoffMass(spec: VehicleSpec, payloadMass: number): number {
 export function liftoffThrust(spec: VehicleSpec): number {
   const st = spec.stages[0];
   const core = st.engine;
-  let T = core.count * engineThrustAt(core, P0, core.solid ? solidProfile(0, core.peakFactor) : 1);
+  let T = core.count * engineThrustAt(core, P0, core.solid ? solidLevel(core, 0) : 1);
   for (const b of st.boosters ?? []) {
     if ((b.igniteAt ?? 0) > 0) continue;
-    T += b.count * b.engine.count * engineThrustAt(b.engine, P0, b.engine.solid ? solidProfile(0, b.engine.peakFactor) : 1);
+    T += b.count * b.engine.count * engineThrustAt(b.engine, P0, b.engine.solid ? solidLevel(b.engine, 0) : 1);
   }
   return T;
 }

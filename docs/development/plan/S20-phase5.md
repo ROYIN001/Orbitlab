@@ -46,7 +46,7 @@ Six places where the site answers wrongly or invites a wrong reading.
 
 1. **Falcon 9 turns over after its first stage is cut off**, on the ascent the app designs, with recovery on: up to about once round in calm air and twice in wind, and the flight is still called a success. Phase 4 mended it (#376, taken into #374). Flown with the two together, 15 flights (1 to 11.4 t, to 500 km and to a transfer orbit, the first stage home at sea, on a ship and on its pad, in calm air, crosswind and shear): the nose sweeps 7 to 25° in the 40 s after the cut-off, 94 to 731° before, and every flight reaches its orbit.
 2. **Craft docked to a station were counted as close approaches**, with a probability of collision.
-3. **The Ariane 501 accident** began 6.7 s late: the app counts from lift-off and the inquiry from the main engine's ignition.
+3. **The Ariane 501 accident** began 6.7 s late: the app counts from lift-off and the inquiry from the main engine's ignition. It also flew on Ariane 6, which climbs faster: at the right second that still broke up 4.65 km up, against 3.7 to 4 in flight. The owner asked on 31 December for that to be mended before the set goes on the site; the first Ariane 5 is now a vehicle of its own ([PHYSICS](../../PHYSICS.md) §13.15), and it breaks up 4.1 km up.
 4. **The Soyuz escape said that the crew was safe** at every landing, whatever load they took.
 5. **The Monte Carlo page** did not say that its dispersions are assumed, nor that the share of runs lost is not the rocket's failure rate.
 6. **Electron in Watch**, opened within about four minutes after the day's launch time, flew about 1° out of its plane.

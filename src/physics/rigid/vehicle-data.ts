@@ -116,7 +116,7 @@ export const PROPELLANT_DENSITY: Record<Exclude<PropellantFamily, 'solid'>, read
   kerolox: [1141, 810], hydrolox: [1141, 71], methalox: [1141, 423], hypergolic: [1443, 791],
 };
 /** The stages of historical flights (C01) whose loads are their own flight's, not the fleet's: kept out of the family medians. */
-export const HISTORICAL_LOAD_IDS: ReadonlySet<string> = new Set(['sic506', 'sii506', 'sivb506']);
+export const HISTORICAL_LOAD_IDS: ReadonlySet<string> = new Set(['sic506', 'sii506', 'sivb506', 'epc', 'eap', 'eps']);
 
 /** Estimates (E): family and mixture ratio from each engine's published figures, tank order from the stage's layout. */
 export const PROPELLANT_LOADS: Readonly<Record<string, PropellantLoad>> = {
@@ -135,6 +135,10 @@ export const PROPELLANT_LOADS: Readonly<Record<string, PropellantLoad>> = {
   sic506: { family: 'kerolox', mixtureRatio: 2.32, oxidizerForward: true },
   sii506: { family: 'hydrolox', mixtureRatio: 5.18, oxidizerForward: false },
   sivb506: { family: 'hydrolox', mixtureRatio: 4.41, oxidizerForward: false },
+  // Ariane 5G: 132.27 t of LOX over 25.84 t of LH2 (Arianespace); the EPS's MMH and N2O4
+  epc: { family: 'hydrolox', mixtureRatio: 5.12, oxidizerForward: true },
+  eap: { family: 'solid' },
+  eps: { family: 'hypergolic', mixtureRatio: 2.05, oxidizerForward: true },
   // Atlas V / Vulcan
   ccb: { family: 'kerolox', mixtureRatio: 2.72, oxidizerForward: true },
   gem63: { family: 'solid' },
@@ -227,6 +231,10 @@ export const STAGE_STEERING: Readonly<Record<string, StageSteering>> = {
   sic506: { gimbalDeg: 6, steer: 'tvc', steerable: 4 },
   sii506: { gimbalDeg: 7, steer: 'tvc', steerable: 4 },
   sivb506: { gimbalDeg: 7, steer: 'tvc' },
+  // Ariane 5G: the P230's nozzle turns up to 7.3° (ESA; 6° in TU Delft's M-712); Vulcain's and Aestus's travels are estimates
+  epc: { gimbalDeg: 6, steer: 'tvc', estimated: true },
+  eap: { gimbalDeg: 7.3, steer: 'tvc' },
+  eps: { gimbalDeg: 5, steer: 'tvc', estimated: true },
   // Atlas V / Vulcan
   ccb: { gimbalDeg: 8, steer: 'tvc' },
   gem63: { gimbalDeg: 0, steer: 'tvc' },
@@ -328,6 +336,9 @@ export const STAGE_RCS: Readonly<Record<string, StageRcs>> = {
   // C01: the S-IVB's auxiliary propulsion system, two modules of 147 lbf
   // hypergolic thrusters; the S-II rolls on its gimballed engines.
   sivb: { axes: 'all', forceN: 650, isp: 280, propellantKg: 300 },
+  // Ariane 5G's hydrazine thrusters sit on the equipment bay and roll the core too
+  epc: { axes: 'roll', forceN: 400, isp: 220, propellantKg: 35 },
+  eps: { axes: 'all', forceN: 400, isp: 220, propellantKg: 35 },
 };
 
 export interface ChamberGeometry {
