@@ -329,11 +329,24 @@ describe('what the builder says', () => {
     }
   }, 20_000);
 
-  it('turns the checker\'s problems into sentences naming the field, with its words as detail', () => {
-    const d = withValue(designFromTemplate('theos2', 'x', 'x'), 'power.cellEff', 29.5);
+  it('turns the checker\'s problems into sentences naming the field and what it takes', () => {
+    const start = designFromTemplate('theos2', 'x', 'x');
+    const d = withValue(start, 'power.cellEff', 29.5);
     const says = problemTexts(satelliteDesignProblems(d));
-    expect(says).toEqual([{ key: 'build.sat.warn.field', level: 'fail', values: { field: { key: 'build.sat.f.cellEff' } }, detail: 'power.cellEff must be at most 0.5 (got 29.5)' }]);
+    expect(says).toEqual([{ key: 'build.sat.warn.range', level: 'fail', values: { field: { key: 'build.sat.f.cellEff' }, range: { range: 'power.cellEff' } } }]);
     expect(() => designFigures(d, JD)).toThrow(RangeError);
+    // each problem that is not one box's own range has its own sentence
+    const keys = (x: typeof d): string[] => problemTexts(satelliteDesignProblems(x)).map((s) => s.key);
+    expect(keys({ ...start, name: ' ' })).toEqual(['build.sat.warn.name']);
+    expect(keys(withValue(start, 'orbit.apogee', start.orbit.perigee - 1000))).toEqual(['build.sat.warn.apsides']);
+    expect(keys(withValue(start, 'propulsion.propellant', 14_000))).toEqual(['build.sat.warn.tanks']);
+    // a dry mass past its range does not blame the propellant too
+    expect(problemTexts(satelliteDesignProblems(withValue(start, 'bus.dryMass', 1e6))).map((s) => s.values.field)).toEqual([{ key: 'build.sat.f.dryMass' }]);
+    // every number box of every template, emptied, is answered by its range and not by the checker's English
+    for (const f of SATELLITE_FIELDS) {
+      const own = problemTexts(satelliteDesignProblems(withValue(start, f.path, Number.NaN))).filter((s) => (s.values.field as { key: string } | undefined)?.key === f.key);
+      for (const s of own) expect(s.detail, f.path).toBeUndefined();
+    }
   });
 });
 

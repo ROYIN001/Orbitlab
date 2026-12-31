@@ -58,6 +58,7 @@ import { DEG, R_EARTH, GEO_ALTITUDE } from '../physics/constants';
 import { ORBIT_PRESETS } from '../data/orbits';
 import { SATELLITE_TEMPLATES, satelliteTemplateById } from '../data/satellite-templates';
 import { SATELLITE_LIMITS, satelliteDesignProblems, type SatelliteDesignIssue } from '../config/satellite-design';
+import { CRAFT_LIMITS } from '../orbit/budget';
 import { SITE_INCLINATION_DEG } from '../orbit/presets';
 import { orbitFacts, sunSynchronousInclination, apsidesToAE, type Orbit } from '../orbit/kepler';
 import { betaAngle, eclipseDuration, eclipseYear, sampledEclipse, worstEclipse } from '../orbit/eclipse';
@@ -683,8 +684,8 @@ export function designFigures(design: SatelliteDesign, jd: number, opts: FigureO
 
 // ─── what the builder says ──────────────────────────────────────────────────
 
-/** A sentence's number, a word to translate, or a word that is data. */
-export type SatValue = Fig | { key: string } | string;
+/** A sentence's number, a word to translate, what a box takes (its field's path), or a word that is data. */
+export type SatValue = Fig | { key: string } | { range: string } | string;
 
 export type SatLevel = 'fail' | 'warn' | 'note';
 
@@ -697,16 +698,32 @@ export interface SatText {
   detail?: string;
 }
 
+/** An issue's field as `SATELLITE_FIELDS` names it (`adcs.inertia[1]` is `adcs.inertia.1`). */
+export const issuePath = (i: SatelliteDesignIssue): string => i.path.replace(/\[(\d+)\]/g, '.$1');
+
+/** Whether an issue is of one box alone, whose own range answers it. */
+export const outOfRange = (i: SatelliteDesignIssue): boolean => /^must be (a finite number|at least|at most|above|a whole number)/.test(i.message);
+
+/** The issues to say: a dry mass past its own range takes the propellant with it, and that one goes when the mass is put right. */
+export const toldIssues = (issues: readonly SatelliteDesignIssue[]): SatelliteDesignIssue[] =>
+  issues.filter((i) => i.path !== 'propulsion.propellant' || outOfRange(i) || !issues.some((x) => x.path === 'bus.dryMass'));
+
 /**
  * What is wrong with a design that the checker refuses, as sentences: the
- * field's name where it has one, and the checker's own words as detail.
+ * field's name and the range it takes, or what it does not agree with, and
+ * the checker's own words as detail where those do not say it.
  */
 export function problemTexts(issues: readonly SatelliteDesignIssue[]): SatText[] {
-  return issues.slice(0, 6).map((i): SatText => {
-    const field = fieldByPath(i.path.replace(/\[(\d+)\]/g, '.$1'));
-    return field
-      ? { key: 'build.sat.warn.field', level: 'fail', values: { field: { key: field.key } }, detail: `${i.path} ${i.message}` }
-      : { key: 'build.sat.warn.invalid', level: 'fail', values: {}, detail: i.path ? `${i.path} ${i.message}` : i.message };
+  return toldIssues(issues).slice(0, 6).map((i): SatText => {
+    const path = issuePath(i), field = fieldByPath(path);
+    if (path === 'name') return { key: 'build.sat.warn.name', level: 'fail', values: {} };
+    if (!field) return { key: 'build.sat.warn.invalid', level: 'fail', values: {}, detail: i.path ? `${i.path} ${i.message}` : i.message };
+    if (outOfRange(i)) return { key: 'build.sat.warn.range', level: 'fail', values: { field: { key: field.key }, range: { range: path } } };
+    if (path === 'orbit.apogee') return { key: 'build.sat.warn.apsides', level: 'fail', values: {} };
+    if (path === 'propulsion.propellant') {
+      return { key: 'build.sat.warn.tanks', level: 'fail', values: { share: { value: SATELLITE_LIMITS.propellantFraction, unit: 'fraction' }, max: { value: CRAFT_LIMITS.mass.max, unit: 'kg' } } };
+    }
+    return { key: 'build.sat.warn.field', level: 'fail', values: { field: { key: field.key } }, detail: `${i.path} ${i.message}` };
   });
 }
 
