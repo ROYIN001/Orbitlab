@@ -1,6 +1,6 @@
 # S20 Phase 5, topic 5: the satellite designer on real satellites
 
-> **Fourth issue, 2026-12-31.** The owner chose Thaicom 8 for the communications satellite, in GSAT-10's place. §5.1 says how each figure that nobody publishes of it is estimated. It was written and committed before the design was in the app or on the bench. The array's rule, its two examinations and every bound stay as they were; GSAT-10 stays in the open set of the first examination.
+> **Fourth issue, 2026-12-31.** The owner chose Thaicom 8 for the communications satellite, in GSAT-10's place. §5.1 says how each figure that nobody publishes of it is estimated. It was written and committed before the design was in the app or on the bench. The review after it mended words and one reading, which edge of the body is which, and moved no figure and no margin; every such line says so. The array's rule, its two examinations and every bound stay as they were; GSAT-10 stays in the open set of the first examination.
 >
 > **Third issue, 2026-12-29.** A fourth reader worked every number of the second issue out again and found the formulas right and 17 faults, 3 of them blocking, most in the readers' sheet of §4.3: a dawn–dusk satellite with a wing that turns was read as a wing edge-on to the Sun, two sizes of area could both be taken, and the batteries had no reading rule. The author of the grader then found 7 more, among them that a satellite of the closed set stands in the paper that gave the rule its radiation in medium orbit. All are answered below. Still before the closed set is opened.
 >
@@ -280,29 +280,37 @@ Built by Orbital ATK on its GEOStar-2 bus for Thaicom, launched on a Falcon 9 on
 
 1. the figure of its twins, the satellites on the same bus with four panels a wing and a payload of about 5 kW, 24 Ku-band channels first. Several twins that agree: the figure. That do not: the mean, of a ratio where the size differs;
 2. the figure the maker prints for the bus, or for the kind of part;
-3. the designer's own figure for a satellite of this kind, as it stood for GSAT-10.
+3. the designer's own figure for a satellite of this kind, as it stood for GSAT-10. These carry the label without a text.
 
 | Field | Value | Kind | From |
 |---|---|---|---|
 | design life | 15 years | published | the operator, the maker, SpaceX |
-| dry mass | 1270 kg | estimate, 1 | dry over lift-off mass of Amazonas 4A 1241/3000, SKY Mexico-1 1250/3000 and Intelsat New Dawn 1283/3000: 0.419 × 3025, to 10 kg. Range 1220 to 1400 |
+| dry mass | 1270 kg | estimate, 1 | dry over lift-off mass of Amazonas 4A 1241/3000, SKY Mexico-1 1250/3000 and Intelsat New Dawn 1283/3000: 0.419 × 3025, to 10 kg. Range 1220 to 1400. *Review:* they are the three on this bus that lifted off at 3000 kg, nearest to 3025; Optus D3, a twin by step 1, lifted off at 2500 kg with 1188 kg dry (0.475) and would make it 1316 kg. SatBeams, which gives SKY Mexico-1's dry mass, has 2475 kg for its lift-off, where its launch kit has 3000 |
 | propellant | 1755 kg | estimate | 3025 less the dry mass, both propulsion systems and the pressurant together |
-| body | 1.75 × 1.7 × 1.8 m | estimate, 2 | the bus module (Hall, AMOS 2011, for Galaxy 15). The kits' 4.7 × 2.5 × 3.2 m of Amazonas 4A cannot be the bare box |
-| panels' area | 29.1 m² | estimate, 1 | eight panels, published, of 2.17 × 1.68 m, measured on the line drawing of Galaxy XII in its launch kit, scaled by its printed span. Range 25.6 to 31 |
+| body | 1.75 m high × 1.7 m wide × 1.8 m long | estimate, 2 | the maker's sheet for the bus, p. 4; Hall (AMOS 2011) has the same three for Galaxy 15. *Review:* the first commit had the three on other edges; no margin moved. The kits' 4.7 × 2.5 × 3.2 m of Amazonas 4A cannot be the bare box |
+| panels' area | 29.1 m² | estimate, from the bus | eight panels, published, of 3.64 m² (2.17 × 1.68 m), measured on the line drawing of Galaxy XII in its launch kit, scaled by its printed span. Range 25.6 to 31. *Review:* Galaxy XII and 15 have two panels a wing, so they are not twins by step 1; and the spans of Amazonas 4A, SES-2 and New Dawn, 23 to 25.6 m, would allow 32 to 36 m² if their panels and not their yokes are longer |
 | cells | 28.3 % | estimate, 2 | UTJ is published; the figure is Spectrolab's for its UTJ cell, whose maker here is not said |
-| mount | `oneAxis` | estimate, 1 | Galaxy 15's panels "articulate about an axis aligned with Earth's N/S poles" (Hall) |
-| batteries | 9680 Wh | estimate, 1 | two of 4840 Wh, printed for SES-8 and eleven more satellites of the bus |
+| mount | `oneAxis` | estimate, from the bus | Galaxy 15's panels "articulate about an axis aligned with Earth's N/S poles" (Hall) |
+| batteries | 9680 Wh | estimate, 1 | two of more than 4840 Wh, printed for SES-8 and eleven more satellites of the bus. *Review:* not the mean with Amazonas 4A (more than 5053) and Optus D3 (5140 when new), because AMC-21's sheet has 9680 Wh as the total at the end of life |
 | depth allowed | 0.8 | estimate | the shared figure for this orbit; also what Saft rates its cell for |
-| bus load | 1000 W | estimate, 1 | the least that end-of-life power leaves after the payload's on a twin (SKY Mexico-1, 6.0 less 5.0 kW). Range 600 to 1300 |
+| bus load | 1000 W | estimate, 1, with one exception | the least that end-of-life power leaves after the payload's on a twin (SKY Mexico-1, 6.0 less 5.0 kW). Range 600 to 1300. *Review:* the least and not the mean, because what is left on each twin (1.0, 1.28, 1.75 and 2.2 kW) holds its power margin too, so each is an upper limit. With the mean, 1.6 kW, the payload would have 2.7 kW |
 | payload load | the rule below | estimate | published: about 5 kW |
 | engine | 450 N, 326 s | estimate, 2 | IHI's product page for the BT-4, which the press names on this satellite; IHI's brochure has 329 s and its releases 500 N |
 | Δv to the ring | 1487 m/s | worked out | 347 × 90,190 km at 21.2° (Jonathan's Space Report 726), two burns, the change of plane shared so that their sum is least |
-| transmitter | 120 W | estimate, 1 | SES-8's tubes, 24 channels and about 5 kW too |
-| antenna | the round dish of 35.7 dBi | estimate, 1 | 55 dBW over Thailand (range 52 to 57), from Amazonas 4A's 47 dBW contour and the two beams' areas, with 1.5 dB lost before the antenna. Its reflectors of 2.4 to 2.7 m shape the beam |
+| transmitter | 120 W | estimate, 1 | SES-8's tubes, 24 channels and about 5 kW too; Optus D3 has 125 W |
+| antenna | the round dish of 35.7 dBi | estimate, 1 | 55 dBW over Thailand (range 52 to 57), from Amazonas 4A's 47 dBW contour and the two beams' areas, with 1.5 dB lost before the antenna. Its reflectors of 2.4 to 2.7 m shape the beam. *Review:* this reads the outline that Thaicom draws, which has no level on it, as the same kind of line; Star One C3's map, worked the same way, gives 52.5 dBW |
 | carrier | 11.52 GHz, 59.4 Mbit/s, 3.65 dB | published, worked out | LyngSat's list for 11,520 MHz: DVB-S2, 8PSK 2/3, 30 Msymbol/s. ETSI EN 302 307-1, Table 13: 1.980636 bit a symbol and an E_s/N₀ of 6.62 dB, without a receiver's own loss |
 | receiver | a 0.6 m dish, 250 K, 4 dB | estimate | a home set as sold in Thailand for this satellite, in rain that Bangkok passes 0.2 % of the time (an operator's slide at an ITU seminar, 12.2 GHz) |
 | pointing | 0.1° | estimate, 2 | the maker's sheet for payloads hosted on this bus |
 | wheels, dipole, centre of pressure | 50 N·m·s, 10 A·m², 0.3 m | estimate, 3 | as for GSAT-10 |
+
+In the template from its first commit, `89b0e1d6`, and missing from the table until the review:
+
+| Field | Value | Kind | From |
+|---|---|---|---|
+| regulator | `DET` | estimate, 3 | as for GSAT-10; the maker's sheet for the bus says only that its power is regulated to 36 V. With `PPT` the payload would have 3.0 kW |
+| loss before the antenna | 1.5 dB | an assumption | it cancels in the EIRP, which the antenna's row is made to give |
+| inertia | a uniform box | estimate | the lift-off mass in the body above, without the wings, as for the other satellites |
 
 **The loads.** The published 5 kW goes on the bench first, with the bus load above. If the array or the battery is short on any day of the year from the bench's date, the rule of §5 holds: the load is what is estimated, never the array. The payload's load is then the most, in whole hundreds of watts, with neither short on any of those days, and the text says that the maker prints about 5 kW and what this array gives. No other figure of the table moves, whatever the bench says; if the Δv is short, the design carries the label and B9 has failed.
 

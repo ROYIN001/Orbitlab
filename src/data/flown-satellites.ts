@@ -59,6 +59,7 @@ const TH8_OPERATOR = 'Thaicom, Thaicom 8 data sheet (https://sky-brokers.com/wp-
 const TH8_PRESS = 'Spaceflight Now, 27 May 2016 (https://spaceflightnow.com/2016/05/27/spacex-logs-successful-late-afternoon-launch-for-thaicom/)';
 const TH8_CARRIER = 'LyngSat, Thaicom 8 (https://www.lyngsat.com/Thaicom-8.html, updated 29 December 2026)';
 const TH8_DVB = 'ETSI EN 302 307-1, Table 13 (https://www.etsi.org/deliver/etsi_en/302300_302399/30230701/01.04.01_60/en_30230701v010401p.pdf)';
+const G2_BUS = 'Orbital on the bus (https://www.manualsdir.com/manuals/569835/orbital-geostar-2-bus.html';
 const G2_HALL = 'D. Hall, AMOS 2011 (https://amostech.com/TechnicalPapers/2011/NROC/HALL.pdf), p. 1, on Galaxy 15, which has the same bus';
 const G2_SES8 = 'SES-8, with the same bus, 24 channels and about 5 kW too (Orbital, https://sky-brokers.com/wp-content/uploads/2020/12/Datasheet-SES-8-Satellite-built-by-OSC.pdf, p. 2)';
 const BT4 = 'IHI on its BT-4 engine (https://www.ihi.co.jp/ia/en/products/space/satprop/index.html)';
@@ -91,6 +92,9 @@ const SHARED_ESTIMATES = ['power.Id', 'power.degPerYear'];
 const NASA_STATION = 'The designer\'s receiving station, not one known to serve this satellite: ';
 const STATION_SOURCES = Object.fromEntries(Object.entries(NEN_SOURCES).map(([path, source]) => [path, NASA_STATION + source]));
 const STATION = Object.keys(NEN_SOURCES);
+/** The geostationary ring is a definition, so its height and inclination are nobody's estimate. */
+const RING = 'The geostationary ring: one turn in a sidereal day, 35 786 km over the equator (src/data/orbits.ts)';
+const RING_SOURCES = { 'orbit.perigee': RING, 'orbit.apogee': RING, 'orbit.inclination': RING };
 
 // ─── the satellites ─────────────────────────────────────────────────────────
 
@@ -218,7 +222,7 @@ const goes16: SatelliteTemplate = {
     payload: null,
   },
   sources: {
-    ...SHARED_SOURCES,
+    ...SHARED_SOURCES, ...RING_SOURCES,
     lifeYears: `${GOES}, p. 2-1: 15 years on orbit`,
     'bus.dryMass': `${GOES}, p. 19-2: 5191.64 kg at lift-off, less the fuel and oxidiser. NASA gives 2857 kg without the helium (https://www.goes-r.gov/spacesegment/spacecraft.html)`,
     'propulsion.propellant': `${GOES}, p. 19-2: 1627.7 kg of hydrazine and 699.7 kg of oxidiser`,
@@ -284,7 +288,8 @@ const galileo: SatelliteTemplate = {
   estimates: [...SHARED_ESTIMATES, 'bus.dryMass', 'power.payloadW', 'power.busW', 'power.dod', 'propulsion.isp', 'comms.txPowerW', 'comms.txAntennaD', 'comms.requiredEbN0'],
 };
 
-const thaicomSize = { width: 1.75, height: 1.8, depth: 1.7 };
+const thaicomSize = { width: 1.7, height: 1.75, depth: 1.8 };
+const thaicomBody = `Not published. ${G2_BUS}?page=4), p. 4: 1.75 m high, 1.7 m wide and 1.8 m long. ${G2_HALL}, has the same 1.75 × 1.7 × 1.8 m`;
 /** kg at lift-off, and dry by the mean ratio of three sister satellites (the brief's §5.1). */
 const THAICOM_LAUNCH_MASS = 3025, THAICOM_DRY_MASS = 1270;
 const thaicom8: SatelliteTemplate = {
@@ -302,18 +307,19 @@ const thaicom8: SatelliteTemplate = {
     payload: null,
   },
   sources: {
-    ...SHARED_SOURCES,
-    lifeYears: `${TH8_OPERATOR}: 15 years. The maker and SpaceX say the same`,
-    'bus.dryMass': 'Not published. Three satellites on the same bus lifted off at 3000 kg: Amazonas 4A, 1241 kg dry (Hispasat, https://www.hispasat.com/en/fleet-and-infrastructure/satellite-fleet/hispasat-74w-1), Intelsat New Dawn, 1283 kg (Arianespace, https://sky-brokers.com/wp-content/uploads/2020/10/Arianespace-Launchkit-YahSat-Y1A.pdf, p. 7), and SKY Mexico-1, 1250 kg (https://satbeams.com/satellites/2660-sky-mexico-1). This is their mean share, 0.419, of 3025 kg',
-    'propulsion.propellant': `${TH8_PRESS}: 3025 kg at lift-off, less the estimated dry mass. It is the fuel of both its propulsion systems, which the page burns in one engine. The operator prints about 3000 kg and the maker less than 3200 kg`,
-    'bus.size.width': `Not published. ${G2_HALL}: 1.75 × 1.7 × 1.8 m, without the antennas`, 'bus.size.height': `Not published. ${G2_HALL}: 1.75 × 1.7 × 1.8 m, without the antennas`, 'bus.size.depth': `Not published. ${G2_HALL}: 1.75 × 1.7 × 1.8 m, without the antennas`,
-    'power.payloadW': `${TH8_MAKER}, p. 1: about 5 kW. The array as this page works it out does not carry that at the end of its life, so this is the most that it does carry, in whole hundreds of watts`,
-    'power.busW': 'Not published. SKY Mexico-1, a satellite of the same kind, has 6.0 kW at the end of its life (Arianespace, https://sky-brokers.com/wp-content/uploads/2025/11/Arianespace-Launchkit-VA223-DIRECTV-15.pdf) and a payload of about 5.0 kW',
-    'power.arrayArea': `${TH8_MAKER}, p. 2: two wings of four panels. The panels' size is not published: 2.17 × 1.68 m each, measured on the drawing of Galaxy XII, with the same bus, in its launch kit (https://sky-brokers.com/wp-content/uploads/2021/01/Arianespace-Launchkit-Panamsat-Galaxy-XII.pdf, p. 8)`,
-    'power.cellEff': `${TH8_MAKER}, p. 2: UTJ cells. 28.3 % is Spectrolab's for its cell of that name (https://www.spectrolab.com/DataSheets/cells/PV%20UTJ%20Cell%205-20-10.pdf); whose cells these are is not said`,
+    ...SHARED_SOURCES, ...RING_SOURCES,
+    lifeYears: `${TH8_OPERATOR}: 15 years. SpaceX says the same, and the maker at least 15`,
+    'bus.dryMass': 'Not published. Three satellites on the same bus lifted off at 3000 kg: Amazonas 4A, 1241 kg dry (Hispasat, https://www.hispasat.com/en/fleet-and-infrastructure/satellite-fleet/hispasat-74w-1), Intelsat New Dawn, 1283 kg (Arianespace, https://sky-brokers.com/wp-content/uploads/2020/10/Arianespace-Launchkit-YahSat-Y1A.pdf, p. 7), and SKY Mexico-1, 1250 kg (https://satbeams.com/satellites/2660-sky-mexico-1, which has 2475 kg at lift-off; its launch kit, https://sky-brokers.com/wp-content/uploads/2025/11/Arianespace-Launchkit-VA223-DIRECTV-15.pdf, p. 4, has 3000 kg). This is their mean share, 0.419, of 3025 kg',
+    'propulsion.propellant': `${TH8_PRESS}: 3025 kg at lift-off, less the estimated dry mass. It is the fuel of both its propulsion systems, which the page burns in one engine, and the gas that pushes it. The operator prints about 3000 kg and the maker less than 3200 kg`,
+    'bus.size.width': thaicomBody, 'bus.size.height': thaicomBody, 'bus.size.depth': thaicomBody,
+    'power.payloadW': `${TH8_MAKER}, p. 1: about 5 kW. The array as this page works it out does not carry that at the end of its life, so this is the most that it does carry beside the bus's load, in whole hundreds of watts. At SES-8's 5 kW for 24 channels it would feed about 15 of them`,
+    'power.busW': 'Not published. SKY Mexico-1, a satellite of the same kind, has 6.0 kW at the end of its life (Arianespace, https://sky-brokers.com/wp-content/uploads/2025/11/Arianespace-Launchkit-VA223-DIRECTV-15.pdf, p. 4) and a payload of about 5.0 kW (Orbital, https://www.manualsdir.com/manuals/569875/orbital-skym-1.html, p. 1). It is the least of four such satellites, 1.0 to 2.2 kW, since each remainder holds a margin too',
+    'power.arrayArea': `${TH8_MAKER}, p. 2: two wings of four panels. The panels' size is not published: 3.64 m² each (2.17 × 1.68 m), measured on the drawing of Galaxy XII, with the same bus, in its launch kit (https://sky-brokers.com/wp-content/uploads/2021/01/Arianespace-Launchkit-Panamsat-Galaxy-XII.pdf, p. 8)`,
+    'power.cellEff': `${TH8_MAKER}, p. 2: UTJ cells. 28.3 % is Spectrolab's for its cells of that name under 32 cm² (https://www.spectrolab.com/DataSheets/cells/PV%20UTJ%20Cell%205-20-10.pdf); its larger ones have 27.6 to 27.7 %. Whose cells these are is not said`,
     'power.mount': `Not published for this satellite. ${G2_HALL}: the panels turn about an axis in line with the Earth's poles`,
     'power.Id': idSource(DEFAULT_PACKING, PANEL_HEAT.high),
-    'power.batteryWh': `${TH8_MAKER}, p. 2: lithium-ion batteries, with no size. Two of 4840 Wh are printed for ${G2_SES8} and for eleven more satellites on this bus`,
+    'power.regulation': `Not published. ${G2_BUS}), p. 1, says only that its power is regulated to 36 V. Direct energy transfer is the designer's own choice for a satellite of this kind`,
+    'power.batteryWh': `${TH8_MAKER}, p. 2: lithium-ion batteries, with no size. Two of more than 4840 Wh are printed for ${G2_SES8} and for eleven more satellites on this bus; Amazonas 4A has two of more than 5053 Wh`,
     'power.dod': SOURCE.dodGeo,
     'propulsion.thrust': `${BT4}: 450 N. Its own releases say 500 N. That this satellite has one is from the press (https://www.nasaspaceflight.com/2016/05/falcon-9-thaicom-8-launch/)`,
     'propulsion.isp': `${BT4}: 326 s. Its brochure has 329 s. The small thrusters that hold the satellite in its place give less`,
@@ -321,15 +327,15 @@ const thaicom8: SatelliteTemplate = {
     'adcs.pointingDeg': 'Not published for this satellite. Orbital on payloads hosted on the same bus (https://www.manualsdir.com/manuals/569838/orbital-geostar-hosted-payloads.html?page=2), p. 2: 0.1° or better',
     'comms.txPowerW': `Not published for this satellite. ${G2_SES8}: 120 W for each channel`,
     'comms.frequency': `${TH8_CARRIER}: 11 520 MHz, one of its television channels for South-East Asia`,
-    'comms.txAntennaD': `Not published. This is the round dish of 35.7 dBi, which gives 55 dBW over Thailand. The 55 dBW, good to about 3 dB, are worked out from the 47 dBW of Amazonas 4A's map (https://www.hispasat.com/en/fleet-and-infrastructure/satellite-fleet/hispasat-74w-1) by the size of the two beams. Its real reflectors, 2.4 to 2.7 m, shape the beam (${TH8_MAKER}, p. 2)`,
+    'comms.txAntennaD': `Not published. This is the round dish of 35.7 dBi, which gives 55 dBW over Thailand from 120 W with 1.5 dB lost before it. The 1.5 dB are an assumption. The 55 dBW, good to about 3 dB, are worked out from the 47 dBW of Amazonas 4A's map (https://sky-brokers.com/wp-content/uploads/2020/10/Hispasat-74W-1-Satellite-footprint.pdf) by the size of the two beams, if the outline that Thaicom draws is the same kind of line. Star One C3's map, worked the same way, gives 52.5 dBW. Its real reflectors, 2.4 to 2.7 m, shape the beam (${TH8_MAKER}, p. 2)`,
     'comms.dataRate': `Worked out from 30 million symbols a second in 8PSK 2/3 (${TH8_CARRIER}) at 1.980636 bits each (${TH8_DVB})`,
     'comms.requiredEbN0': `Worked out from the E_s/N₀ of 6.62 dB for 8PSK 2/3 (${TH8_DVB}). A real receiver needs a little more`,
-    'comms.rxAntennaD': 'A 60 cm dish sold in Thailand for this satellite (https://www.storetexshop.com/product/5647/)',
-    'comms.rxNoiseK': 'A home receiver in rain that takes 4 dB: about 100 K in a clear sky and 250 K then. Worked out from what sellers claim for its amplifier (https://www.9sats.com/product/177649-170959/lnb-ku-band-thaisat-uni-s2-universal)',
-    'comms.losses': 'Rain at Bangkok, 12.2 GHz: 4 dB, passed 0.2 % of the time (an operator\'s slides at an ITU seminar, 2012, https://www.itu.int/dms_pub/itu-r/md/12/iturka.band/c/R12-ITURKA.BAND-C-0017!!PDF-E.pdf)',
+    'comms.rxAntennaD': 'A 60 cm dish sold in Thailand for this satellite (https://www.storetexshop.com/product/5647/%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B8%88%E0%B8%B2%E0%B8%99%E0%B8%94%E0%B8%B2%E0%B8%A7%E0%B9%80%E0%B8%97%E0%B8%B5%E0%B8%A2%E0%B8%A1-psi-60cm-%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%A1-lnb-universal-infosat-%E0%B8%A3%E0%B8%B8%E0%B9%88%E0%B8%99-true-8-%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B8%A3%E0%B8%B1%E0%B8%9A-thaicom-5-6-8)',
+    'comms.rxNoiseK': 'A home receiver in rain that takes 4 dB: about 100 K in a clear sky and 250 K then. An estimate from 50 K for the sky and the feed and 0.7 dB for the amplifier; sellers claim 0.3 dB (https://www.9sats.com/product/177649-170959/lnb-ku-band-thaisat-uni-s2-universal), which would give about 70 K and 220 K',
+    'comms.losses': 'Rain at Bangkok, 12.2 GHz: 4 dB, passed 0.2 % of the time (an operator\'s slides at an ITU seminar, 2012, https://www.itu.int/dms_pub/itu-r/md/12/iturka.band/c/R12-ITURKA.BAND-C-0017!!PDF-E.pdf). Nothing is added for the receiver\'s own loss, which a real set has',
   },
   estimates: [
-    ...SHARED_ESTIMATES, 'bus.dryMass', 'bus.size.width', 'bus.size.height', 'bus.size.depth', 'power.payloadW', 'power.busW', 'power.arrayArea', 'power.cellEff', 'power.mount', 'power.batteryWh', 'power.dod',
+    ...SHARED_ESTIMATES, 'bus.dryMass', 'bus.size.width', 'bus.size.height', 'bus.size.depth', 'power.payloadW', 'power.busW', 'power.arrayArea', 'power.cellEff', 'power.mount', 'power.regulation', 'power.batteryWh', 'power.dod',
     'propulsion.thrust', 'propulsion.isp', 'propulsion.propellant', 'adcs.pointingDeg', 'comms.txPowerW', 'comms.txAntennaD', 'comms.rxAntennaD', 'comms.rxNoiseK', 'comms.losses',
   ],
 };

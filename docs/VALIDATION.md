@@ -4942,10 +4942,28 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
   lift-off, about 5 kW for the payload, two wings of four panels and the kind of their cells, the
   orbit it was left in, and a signal it sends. The rest is estimated by a rule written before the
   design was on the bench ([brief §5.1](development/plan/S20-P5-satellite.md)): first from its sister
-  satellites on the same bus, then from the maker's figures for the bus or the part. The sisters'
-  launch kits print 6.0 to 7.0 kW at the end of life; this calculation gives 5.05 kW on the hardest
-  day, 16 to 28 % less, inside the spread that the two examinations measured. Its EIRP of 55 dBW is
-  good to about 3 dB.
+  satellites on the same bus, then from the maker's figures for the bus or the part, and last from the
+  designer's own figures for a satellite of this kind (the wheels, the magnetic dipole, the regulator).
+  - **Power.** The launch kits of seven sisters with four panels a wing print 6.0 to 7.0 kW at the end
+    of life. Four more print 4.0 to 5.1 kW and were not used: Optus D2's 4.0 kW is the power of its
+    transmitters' tubes on its maker's sheet, and the others look like a payload's or a battery's
+    figure. This calculation gives 5.05 kW at the array on the hardest day, 16 to 28 % less, and
+    4.29 kW at the loads, 28 to 39 % less; the kits do not say which of the two they print, nor for
+    which season. Galaxy XII, whose drawing gave the panels' size and whose cells its maker calls only
+    multi-junction, is printed with 2.64 kW on four of them, 660 W each, where this calculation gives
+    631 W. The later sisters print 750 to 875 W each, so their panels may be larger or their cells
+    better than is taken here.
+  - **The payload's 3.2 kW** is the rule's round figure and no measure of precision: 3.3 kW is short by
+    0.2 %, and with the 27.6 % of the cell maker's larger cells it would be 3.1 kW. It would be 2.7 kW
+    with the mean of the four sisters' bus loads, 1.6 kW; 3.0 kW with peak-power tracking; and 2.7 to
+    3.5 kW over the panels' range of 25.6 to 31 m².
+  - **Fuel.** The Δv margin counts all of it at 326 s. With hydrazine thrusters of 223 s for the 15
+    years in place it is about 170 m/s.
+  - **Link.** The EIRP of 55 dBW is a judgement, good to about 3 dB: one sister's map gives 55.9 dBW and
+    another's 52.5, if the outline that Thaicom draws is the same kind of line. The margin of 3.1 dB is
+    0.1 dB above the line at which the page warns. That is with no loss counted for the receiver
+    itself, at the 10° elevation at which the page reads every link; at Bangkok, which sees the
+    satellite 59.9° up, it is 4.0 dB. The real link may be under the line or well over it.
 
 ### Attitude (D06)
 

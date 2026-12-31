@@ -1044,8 +1044,9 @@ returns.
   builder's paper and 10 kg in another catalogue. **THEOS-2**'s array, battery and loads are not
   published. **Thaicom 8** has the most estimates: its lift-off mass, its life, the number of its
   panels, its transfer orbit and the signal it sends are published, and most of the rest comes from
-  satellites on the same bus. Its maker gives the payload about 5 kW, and the design has the 3.2 kW
-  that its array carries here at the end of its life. A satellite that shapes its beam over the Earth
+  satellites on the same bus. Its maker says that the payload uses about 5 kW; the array worked
+  out here can give it 3.2 kW at the end of its life, beside 1 kW for the bus, so the design has that.
+  The real satellite is not short of power for it. A satellite that shapes its beam over the Earth
   has, here, the round dish with the same gain.
 - **The ground station** that receives the downlink is the satellite's own where it is published: 16.4 m
   for GOES-16 and 11.3 m for SMAP. For Thaicom 8 (a 60 cm dish at home, in heavy rain) and Galileo (a
