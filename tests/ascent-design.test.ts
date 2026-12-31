@@ -571,6 +571,20 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(ellipse.best).toMatchObject({ onTarget: true });
   }, 300_000);
 
+  it('goes on to a smaller remainder where the insertion higher up arrives with too little to spare, and to the next height where one is out of reach', () => {
+    // 112 kg to 1900 km: from 285 km the mission arrived with less than 100 m/s to spare, the search fell back on 190 km, which misses, and took that for the one that had arrived
+    // 180 kg to 1400 km: 300 km is not enough and 400 km on its path out of reach, and the launch ended 160 km low; on the path to 190 km the nose swung by 17 deg on the way to 400
+    for (const [payload, height, inclination] of [[112, 1900e3, 80], [180, 1400e3, 42]] as const) {
+      const { config, best } = designAscent(mission('electron', 'mahia', { perigee: height, apogee: height, inclination }, payload, { satelliteId: 'cubesats' }));
+      expect(best).toMatchObject({ onTarget: true, reserve: 1, direct: false });
+      expect(best!.lowAltitude).toBeGreaterThan(LOW_INSERTION.electron.altitudes[0]);
+      expect(flyToTarget(config!, config!.guidance).onOrbit).toBe(true);
+      const nose: { watch?: NoseWatch } = {};
+      toInsertion(config!, (flown) => (nose.watch ??= new NoseWatch(flown)).sample());
+      for (const swing of nose.watch!.swings()) expect(swing.deg).toBeLessThan(7);
+    }
+  }, 300_000);
+
   it('stores the turn of the vehicles in the table, and of no other', () => {
     expect([...practice.STORED_TURN].sort()).toEqual(['electron', 'falcon9']);
     const { config } = designAscent(mission('vegac', 'kourou', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 1500));
@@ -748,7 +762,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
       expect(nose.watch!.swings()[0].deg).toBeLessThan(7);
       return { ends: config!.guidance.parkingAltitude, throttle: config!.guidance.design!.boostThrottle, left: config!.guidance.design!.coreLeft };
     };
-    // F31 (118 kg to 750 km) and F18 (50 kg to 1 200 km) on the programme of a heavy payload; ten flights with 90 to 100 kg to 550 to 583 km at 40.5 to 42 deg
+    // F31 (118 kg to 750 km) and F18 (50 kg to 1 200 km) on the programme of a heavy payload; ten flights with 90 to 100 kg to 550 to 575 km at 40.5 to 42 deg
     expect(at(118, 750e3, 98.34)).toEqual({ ends: far.altitude, throttle: boostThrottleFor('electron', 150, false), left: CORE_LEFT.electron.share });
     expect(at(100, 575e3, 42)).toMatchObject({ ends: east.altitude, throttle: boostThrottleFor('electron', 100, false) });
     // F22 and F83 went lower at that inclination, F51 and F84 at the next ones, and F53 just under 700 km
@@ -757,7 +771,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(at(240, 700e3, 40).ends).toBe(low);
   }, 240_000);
 
-  it('aims a low ellipse over the poles past its apogee by what the field takes off it', () => {
+  it('aims a low ellipse over the poles short of its apogee, by what the field adds to it', () => {
     const target = { perigee: 200e3, apogee: 500e3, inclination: 97.4 };
     const { config, best } = designAscent(mission('electron', 'mahia', target, 150));
     expect(best).toMatchObject({ direct: true, onTarget: true, published: true });

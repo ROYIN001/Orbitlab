@@ -4,7 +4,7 @@ export { OWN_LOW_INSERTION, parkingCutoff } from './insertion-heights';
 /**
  * The launch vehicles whose operators give two burns as the way into a low circular orbit: up to an ellipse that only
  * touches the target's height, a coast, and a burn there (plan S20-LV, §2 step 5). `planMission` picks the low orbit: for a
- * vehicle whose last stage must do more of the climb (Electron, Vega-C) the first burn ends near 200 km (190 on Electron's designed ascents, `LOW_INSERTION`). The others go straight in: MHI draws
+ * vehicle whose last stage must do more of the climb (Electron, Vega-C) the first burn ends near 200 km (190 on most of Electron's designed ascents, higher on some: `LOW_INSERTION`). The others go straight in: MHI draws
  * H-IIA's low-orbit capability for "1 burn mode", and the H3 and PSLV flights of S20-LV §3 had one cut-off, at the target.
  */
 export const TWO_BURN_INSERTION: Readonly<Record<string, true>> = { falcon9: true, falconheavy: true, ariane64: true, vegac: true, electron: true };
@@ -47,9 +47,8 @@ export const ELLIPSE_IN_ONE_BURN: Readonly<Record<string, true>> = { pslvxl: tru
  * The path these launch vehicles leave the atmosphere on. Their published flights pass one height at one time whatever they carry and wherever they go
  * (`altitude`, m, at `t` s), so a light payload does not climb steeper there, as the most mass left in orbit would have it. A flight into a high ellipse
  * has a lower path of its own on PSLV (`transferAltitude`), and one whose booster flies back to the launch site a steeper one on Falcon 9
- * (`returnAltitude`). Electron's flights climb higher with more on board, as far as they were read (225 kg): `byPayload` is the height, m, by payload, kg. Above
- * that it comes down again, where a heavier rocket would reach the same height only by lifting its nose, and the second stage then swing it back (S20-LV §20).
- * Not in it: Falcon Heavy, for which no two flights with heights were found.
+ * (`returnAltitude`). Electron's flights with 150 kg climb higher than its light ones: `byPayload` is the height, m, by payload, kg. Above 225 kg no flight was
+ * read, and the height is a choice (S20-LV §20): lower leaves the kick stage more propellant, and lets the nose fall and rise further at the staging. Not in it: Falcon Heavy, for which no two flights with heights were found.
  */
 export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number; byPayload?: Points }>> = {
   falcon9: { t: 117, altitude: 37.7e3, returnAltitude: 43.4e3 },
@@ -58,7 +57,7 @@ export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; 
   vegac: { t: 145, altitude: 63e3 },
   ariane64: { t: 143, altitude: 86e3 },
   pslvxl: { t: 109, altitude: 69e3, transferAltitude: 57e3 },
-  electron: { t: 140, altitude: 60e3, byPayload: [[100, 60e3], [150, 62e3], [225, 62e3], [300, 57e3]] },
+  electron: { t: 140, altitude: 60e3, byPayload: [[100, 60e3], [150, 62e3], [225, 62e3], [300, 58.5e3], [310, 57e3]] },
 };
 
 /**
@@ -140,7 +139,7 @@ export const STORED_TURN: readonly string[] = ['falcon9', 'electron'];
 
 /**
  * Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off; on Electron, any that the plan's 200 km orbit reaches); so is a circle to whose plane the last stage has to turn by more than `straightWhereTurned`, deg, which takes what it has. Others go to the plan's own low orbit.
- * `higher`: the circles from `from`, m, up (in planes of `inclination`, deg) to which the flights end that burn higher, at `altitude`, on a first-stage path through `path`, m, at `BOOST_PATH`'s time, with the throttle of a payload of `boostAs`, kg. A payload that cannot pay for it goes the ordinary way.
+ * `higher`: the circles from `from`, m, up (in planes of `inclination`, deg) to which the flights end that burn higher. `altitude`, `path` (the first stage's height, m, at `BOOST_PATH`'s time) and `boostAs` (the payload, kg, whose throttle it flies) are a fit to those flights, a compromise between their heights, their speeds and a steady nose. A payload that cannot pay for it goes the ordinary way.
  */
 export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number; straightWhereTurned?: number; higher?: readonly { from: number; inclination?: readonly [number, number]; altitude: number; path: number; boostAs?: number }[] }>> = {
   vegac: { altitudes: [276e3, 231e3], heaviest: [1800] },
@@ -176,7 +175,7 @@ export const INSERTION_SOURCES = {
     vegac: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t',
     ariane64: 'Arianespace, launch kits of VA267 and VA268: 87 and 86 km at booster separation, T+145 and 143 s',
     pslvxl: 'ISRO, brochures: 68 to 69 km at PS1 separation, T+108 to 111 s, on PSLV-C40, C52, C54 and C61 to low circles; 56 to 58 km on C39, C57 and C59 to high ellipses',
-    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): 51 to 62 km at T+140 s, 57 in the middle, on 15 flights of 2020 to 2026 with 15 to 105 kg, nearest over the whole climb on 59 to 60; 60 to 64 km on five with 150 kg and more, nearest on 62; 71 km on two with 11 kg, F36 and F37. No flight with more than 224 kg was read: 57 km at 300 kg is where the model’s nose swings least at staging',
+    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): at T+140 s 50 to 67 km, 58 in the middle, on 39 flights of 2020 to 2026 with 15 to 120 kg, the first of them nearest over the whole climb on 59 to 60; 61 to 64 km on five with 150 kg, nearest on 62; 54, 60 and 61 km with 138, 165 and 224 kg (F83, F40, F34); 71 km on two with 11 kg, F36 and F37. Above 224 kg a choice, not a reading: at 300 kg to 180 × 500 km the model has 57 m/s left and a nose that swings by 6.9° on 57 km, 42 m/s and 5.5° on 58.5, and is not always taken there on 60 to 62',
   },
   CORE_LEFT: {
     h3: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)',
@@ -198,6 +197,6 @@ export const INSERTION_SOURCES = {
   LOW_INSERTION: {
     vegac: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)',
     falcon9: 'webcast overlays of 2025 and 2026 (flightreplay): level at the first cut-off at 150 to 161 km above the equatorial radius, from which the app counts, for circles of 450 to 900 km (Amazon, BlueBird, Globalstar, CHORUS), at 131 to 135 km for Starlink’s of about 290 km; 175 km on OneWeb 21. The overlay counts from the ground below, 3 to 8 km more there (S20-LV §18)',
-    electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends 203 to 210 km over the ground on 9 of the 10 graded flights to near-polar orbits (96 to 98°) that show it (223 km on F48), where the model’s ends at 214 with 200 km above the equatorial radius, from which the app counts, and at 204 with 190; at 550 km, their own height, on F36 and F37, whose kick stage turned the plane by 6.6°, and not on F94, F96, F97 and F101, with 1.1 to 1.4° to turn. `higher`: 310 and 334 km on the two read flights to 750 and 1 200 km (F31, F18); 229 to 331 km, 266 in the middle, on ten to 550 to 575 km in planes of 40.5 to 42°, where three to 430 and 470 km in the planes of 42° end at 190 to 212 km, and seven to 543 to 575 km in planes of 38 and of 43 to 50° at 185 to 220. Rocket Lab gives no reason',
+    electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends 203 to 210 km over the ground on 13 of the 15 flights to 500 to 650 km in near-polar planes (96 to 98°) that show it (223 km on F44 and F48), where the model’s ends at 214 with 200 km above the equatorial radius, from which the app counts, and at 204 with 190; at 550 km, their own height, on F36 and F37, whose kick stage turned the plane by 6.6°, and not on F94, F96, F97 and F101, with 1.1 to 1.4° to turn. `higher`: 310 and 334 km on the two read flights to 750 and 1 200 km (F31, F18; 67 and 65 km at T+140 s), where the fit ends at 299 and passes 69; 229 to 331 km, 266 in the middle, on ten to 550 to 575 km in planes of 40.5 to 42° (56 to 63 km at T+140 s), where the fit ends at 260 and passes 62. Nine of the ten are at 42°; the one at 40.5°, F33, from Wallops, is the 331 km. Three to 430 and 470 km in the planes of 42° end at 190 to 212 km, and seven to 543 to 575 km in planes of 38 and of 43 to 50° at 185 to 220. F39 (99.45°), which went to 575 km and then to 1 000, ended it at 229 and flies the ordinary way. Rocket Lab gives no reason',
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;

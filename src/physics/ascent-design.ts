@@ -76,9 +76,9 @@ const affords = (c: Pick<DesignCandidate, 'spare' | 'reserve'>, kickStage?: bool
 /**
  * The low insertions tried where a vehicle's kick stage (`CORE_LEFT`) cannot pay for the burns from the plan's own, the lowest first: `altitude`, m, and the height, m, its
  * first stage then passes at `BOOST_PATH`'s time. On the path to the plan's own the second stage has to lift the nose to come so high, and drops it at the staging before
- * (by 7 to 17 deg on Electron with 150 to 214 kg to 1200 to 1600 km, 4 at the most on these; 80 km for the higher one leaves some payloads short of it).
+ * (by 7 to 17 deg on Electron with 150 to 214 kg to 1200 to 1600 km, 6 at the most on these). A much higher path leaves some payloads short of the insertion.
  */
-const KICK_STAGE_LOW = [{ altitude: 300e3, path: 66e3 }, { altitude: 400e3, path: 75e3 }] as const;
+const KICK_STAGE_LOW = [{ altitude: 300e3, path: 67e3 }, { altitude: 350e3, path: 71e3 }, { altitude: 400e3, path: 75e3 }] as const;
 /** An upper stage that cannot hold its height at this acceleration, m/s², gains from coasting up first. */
 const WEAK_STAGE = 4.8;
 
@@ -247,18 +247,20 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   let flown = 0, outcome: DesignOutcome, kept: DesignOutcome | undefined;
   const count = onProgress && ((): void => onProgress(++flown));
   const spare = (o: DesignOutcome | undefined): number => o?.best?.spare ?? -Infinity;
-  // the first of the published remainders with which the mission ends on its target with something to spare (a six-DOF's choice is not marked itself: the point mass's is)
+  // a six-DOF's choice is not marked itself: the point mass's is
+  const arrives = (o: DesignOutcome): boolean => o.best?.onTarget ?? o.candidates.some((c) => c.onTarget);
+  // the first of the published remainders with which the mission ends on its target with something to spare
   do {
     const share = shares.shift();
     outcome = designWith(cfg, count, maxTime, share, shares.length > 0);
-    if (!outcome.candidates.some((c) => c.onTarget)) continue;
+    if (!arrives(outcome)) continue;
     if (!outcome.config && shares.length) passed.push(share);
     if (outcome.config && (!kept || spare(outcome) > spare(kept))) kept = outcome;
   } while (shares.length && !(kept && affords(kept.best!, left?.kickStage)) && outcome.reason !== 'suborbital' && outcome.reason !== 'published');
   // a remainder passed over, for too little to spare or for a turn that would not be stored, is better than no ascent, or one that misses: the smallest such first
   while (!kept && passed.length) {
     const again = designWith(cfg, count, maxTime, passed.pop(), false);
-    if (again.config && again.candidates.some((c) => c.onTarget)) kept = again;
+    if (again.config && arrives(again)) kept = again;
   }
   return kept ?? outcome;
 }
@@ -426,13 +428,17 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   // One burn is the way of a payload light enough to leave a reserve after it; with less, the two burns are looked at too, and win where they reach the target.
   const enough = (c: DesignCandidate): boolean => !once || !c.direct || c.reserve >= ONE_BURN_RESERVE;
   const bestOf = (direct: boolean): DesignCandidate | null => {
+    let asPublished: DesignCandidate | null = null;
     // a light payload's one long burn climbs on a steeper path of its own
     if (boost && !(direct && once)) {
-      let flown = false, from = candidates.length;
+      let flown = false, from = candidates.length, tight: DesignCandidate | undefined;
+      // of the insertions higher up that end on the target with little to spare, the one with the most
+      const keep = (c: DesignCandidate): void => { if (!tight || (c.spare ?? 0) > (tight.spare ?? 0)) tight = c; };
       // the flights to some orbits end that burn higher up, where the payload leaves what it takes
       if (!direct && reachable && higher && flyBoostPath(direct, { lowAltitude: higher.altitude, ...(higher.boostAs !== undefined ? { boostAs: higher.boostAs } : {}) }, Math.max(higher.path, leaves ?? 0))) {
         const found = choose(direct, candidates.slice(from));
         if (found?.onTarget && affords(found, kickStage)) return found;
+        if (found?.onTarget) keep(found);
       }
       from = candidates.length;
       // PSLV's way into a high ellipse, by the shortest coast that reaches it
@@ -453,7 +459,6 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
       }
       // too much is owed for a small kick stage's own burns: the stage before it goes higher up first
       if (kickStage && !direct && reachable) {
-        let arrives: DesignCandidate | undefined;
         for (const { altitude: lowAltitude, path } of KICK_STAGE_LOW) {
           const before = candidates.length;
           if (lowAltitude > target.perigee || !flyBoostPath(direct, { lowAltitude }, Math.max(path, leaves ?? 0))) continue;
@@ -461,19 +466,22 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
           const higher = choose(direct, candidates.slice(before));
           if (!higher?.onTarget) continue;
           if (affords(higher, kickStage)) return higher;
-          arrives ??= higher;
+          keep(higher);
         }
-        if (arrives) return arrives;
       }
+      if (tight) return tight;
       // the search below is for the last remainder: a smaller one is worth more than another pitch-over
       if (kickStage && more) return found;
+      if (kickStage) asPublished = found;
     }
     if (direct && once) search(direct, { throttle: LONG_BURN_THROTTLE });
     else {
       const lowAltitude = !direct && reachable ? lowInsertions.find((h) => h <= target.perigee) : undefined;
       for (const coastS of direct ? coasts : [undefined]) search(direct, { ...(coastS !== undefined ? { coastS } : {}), ...(lowAltitude !== undefined ? { lowAltitude } : {}) });
     }
-    return choose(direct);
+    // Where no ascent reaches the target the vehicle still climbs as its flights do: another pitch-over ends nearly as far from it, and swings the nose at the staging.
+    const searched = choose(direct);
+    return asPublished && !searched?.onTarget ? asPublished : searched;
   };
   let best: DesignCandidate | null = null;
   const left = [...ways];

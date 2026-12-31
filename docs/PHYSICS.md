@@ -1633,7 +1633,7 @@ The six-DOF flies the same numbers, but for Angara-A5 with and without its Briz-
 an edited programme flies the table's 1.5° in both models. The two historical R-7s pitch over at 50 m, the others at
 200 m.
 
-A kick wider than 8° takes a second a degree, but for Proton-M's: it was 18°, and is 14° since its first stage has its published thrust (VALIDATION.md, F21). The kicks were chosen with the ascent plan (§5.1), over kicks of
+A kick wider than 8° takes a second a degree, but for two. Proton-M's was 18°, and is 14° since its first stage has its published thrust (VALIDATION.md, F21). Electron's was 28°, and is 12° in the same 28 s since its first stage flies the throttle and the path of its webcasts (VALIDATION.md, §3). The kicks were chosen with the ascent plan (§5.1), over kicks of
 1.5 to 32° and pitch rates of 0.3 to 1 °/s, and two things were asked of each:
 
 - **The gravity turn arrives in thin air near the pitch the plan has there**, so that the closed loop has little to turn the nose
@@ -1726,8 +1726,8 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
   `src/data/insertion-practice.ts`), and Electron at one time and a height set by its payload. The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
-  vehicles without such a path. Electron climbs higher with more on board, as its flights do: 60 km at T+140 s with 100 kg and less, 62 km
-  with 150 to 225 kg, the most that a flight read carried; above that the path comes down again, to 57 km with 300 kg, where the nose swings least at the staging. Falcon 9 has two paths, a steeper one when the booster flies back to the
+  vehicles without such a path. Electron passes 60 km at T+140 s with 100 kg and less and 62 km
+  with 150 to 225 kg, the most that a flight read carried; above that the path comes down again, to 58.5 km with 300 kg and 57 with 310, for the propellant it saves the kick stage. Falcon 9 has two paths, a steeper one when the booster flies back to the
   launch site; its design also carries the throttle read from its webcasts, with a bucket that comes later
   the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
@@ -1745,8 +1745,8 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   100 kg and one for 150, and cuts the first stage off with 5 % of its load left, as the speed it gains on them asks (`CORE_LEFT`). Where the mission does not end on its
   target so, has less than 100 m/s to spare after the burns it owes (three standard deviations of what drawn flights have), or needs the kick stage's engine to end the
   climb, the search is made again with 4, 3, 2, 1 and 0 %, and the one with the most to spare is kept where none has that much. The kick stage ended the climb on none of the
-  flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes to 300 km first, or to 400 where that is not enough, on
-  an ellipse that touches the target's height, its first stage on a path through 66 or 75 km at T+140 s, so that no engine has to lift the nose for it, and into the whole of one that reaches above 2000 km.
+  flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes to 300 km first, or to 350 or 400 where that is not enough, on
+  an ellipse that touches the target's height, its first stage on a path through 67, 71 or 75 km at T+140 s, so that no engine has to lift the nose for it, and into the whole of one that reaches above 2000 km.
   The kick stage's burn at the apoapsis is planned while the spent stage below is still on, and is timed for the stage that flies it
   (`burnTimeFor`), so that half of it lies before the apoapsis; six-DOF plans it again once that stage is off.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
@@ -2441,15 +2441,15 @@ configuration, and the column that matters is whether it agrees with the outcome
 | Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+69 952 s | 250 × 35 715 km | T+1 113 s | warn ✓ |
 | Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | insertion given up T+1 400 s | — | T+747 s | fail ✓ |
 | Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+20 809 s | 251 × 35 769 km | T+747 s | warn ✓ |
-| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 389 s | 574 × 600 km | T+549 s | ok ✓ |
-| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 267 s | 574 × 600 km | T+550 s | ok ✓ |
+| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 475 s | 574 × 600 km | T+549 s | ok ✓ |
+| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 345 s | 573 × 600 km | T+550 s | ok ✓ |
 | Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+3 786 s | 412 × 424 km | T+979 s | warn ✓ |
 | Long March 3B/E · comsat 5.5 t → GTO, Xichang | target orbit T+789 s | 256 × 35 849 km | T+639 s | warn ✓ |
 | Ariane 64 · comsat 5.5 t → GTO, Kourou | target orbit T+19 867 s | 249 × 35 719 km | T+826 s | ok ✓ |
 | Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 124 s | 500 × 519 km | T+353 s | ok ✓ |
 | PSLV-XL · earth-obs 1.75 t → 500 km, Sriharikota | target orbit T+3 304 s | 500 × 517 km | T+536 s | ok ✓ |
 
-(Flown again on 2026-12-24, on the ascent plan, Vega-C on 2026-12-25, Soyuz-2.1b and Proton-M on 2026-12-29; the orbits are the osculating ones of the mission's last instant.)
+(Flown again on 2026-12-24, on the ascent plan, Vega-C on 2026-12-25, Soyuz-2.1b and Proton-M on 2026-12-29, Soyuz-2.1b's two sun-synchronous rows on 2026-12-31, when its Fregat's first burn began to be timed by its own engine; the orbits are the osculating ones of the mission's last instant.)
 
 Two rows that belong to the sweep are not in the table because the launch would not be
 licensed rather than not flown: Soyuz-2.1b to a sun-synchronous orbit **from Baikonur** and
