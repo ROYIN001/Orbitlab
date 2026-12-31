@@ -12,6 +12,10 @@ const fresh = (id: string): SatelliteDesign => designFromTemplate(id, 'd1', 'Tes
 const wingsOf = (id: string): number => (EVERY.find((t) => t.id === id) as { wings?: number }).wings ?? 2;
 /** The panels its maker prints for a wing: Thaicom 8's sheet, GOES-16's data book. */
 const PRINTED: Record<string, number> = { thaicom8: 4, goes16: 5 };
+/** The satellites whose fixed array is one row of three panels, one of them on a face of the body: SMAP, in JPL's file. */
+const ROW = ['smap'];
+/** Whether the wings turn, as the satellites' sources say; the teaching designs of before keep their side view. */
+const turns = (id: string, mount: string): boolean => mount === 'oneAxis' || (mount === 'tracking' && SATELLITE_TEMPLATES.some((t) => t.id === id));
 const draw = (d: SatelliteDesign) => {
   const r = satelliteDrawing(d);
   if (!r.ok) throw new Error(`not drawable: ${r.invalid.join(', ')}`);
@@ -24,7 +28,7 @@ describe('R3.3 satellite drawing', () => {
       const d = fresh(tpl.id);
       const g = draw(d);
       expect(g.bus).toEqual(d.bus.size);
-      const drawnArea = g.wings ? wingsOf(tpl.id) * g.wings.span * g.wings.height : g.cells?.area ?? 0;
+      const drawnArea = g.wings ? wingsOf(tpl.id) * g.wings.span * g.wings.height + (g.facePanel?.area ?? 0) : g.cells?.area ?? 0;
       expect(drawnArea).toBeCloseTo(d.power.arrayArea, 9);
       for (const p of g.parts) expect(PART_TAB[p]).toBeTruthy();
     }
@@ -88,9 +92,11 @@ describe('R3.3 satellite drawing', () => {
       const g = draw(fresh(tpl.id));
       if (!g.wings) { expect(g.stowed).toBeNull(); expect(g.assumptions).not.toContain('stowedPanels'); continue; }
       const st = g.stowed!;
-      // wings along the flight fold on faces as wide as the bus is deep; those of one axis stand across it, on faces as wide as the bus is wide
+      // a row folds over its middle panel, on the body's face: nothing is beside the bus
+      if (ROW.includes(tpl.id)) { expect([st.panelsPerWing, st.extent.width], tpl.id).toEqual([0, g.facePanel!.width]); expect(g.assumptions).not.toContain('stowedPanels'); continue; }
+      // wings along the flight fold on faces as wide as the bus is deep; those that turn stand across it, on faces as wide as the bus is wide
       const { width, depth } = tpl.design.bus.size;
-      const face = tpl.design.power.mount === 'oneAxis' ? width : depth;
+      const face = turns(tpl.id, tpl.design.power.mount) ? width : depth;
       const printed = PRINTED[tpl.id] ?? (tpl as { panels?: number }).panels;
       expect(st.panelsPerWing, tpl.id).toBe(printed ?? Math.max(1, Math.ceil(g.wings.span / face - 1e-9)));
       expect(st.extent.width).toBeLessThanOrEqual(g.extent.width + 1e-9);
@@ -99,11 +105,11 @@ describe('R3.3 satellite drawing', () => {
     }
   });
 
-  it('draws wings that turn about one axis along the flight, across the page, and the others from the side (S20 Phase 5)', () => {
+  it('draws wings that turn along the flight, across the page, and the others from the side (S20 Phase 5)', () => {
     for (const tpl of EVERY) {
       const d = fresh(tpl.id);
       const g = draw(d);
-      const along = d.power.mount === 'oneAxis';
+      const along = turns(tpl.id, d.power.mount);
       expect(g.view).toBe(along ? 'along' : 'side');
       expect(g.across).toBe(along ? d.bus.size.depth : d.bus.size.width);
     }

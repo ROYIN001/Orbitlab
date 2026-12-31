@@ -4,11 +4,12 @@
  * December 2026; walk of the page, rulings F2 and U3). Written from the
  * rulings, before the code.
  *
- * - THE KINDS are eight and no more: `sister` (from satellites on the same
- *   bus), `rule` (this page's array rule), `closes` (set so that the design
- *   closes), `workedOut` (from published figures), `part` (the maker of the
- *   part), `receiver` (a usual ground receiver), `typical` (a usual value for
- *   this kind of satellite) and `chosen` (the designer's choice).
+ * - THE KINDS are nine and no more: `sister` (from satellites on the same bus),
+ *   `rule` (this page's array rule), `closes` (set so that the design closes),
+ *   `workedOut` (taken or worked out from published figures), `part` (the maker
+ *   of the part), `receiver` (a usual ground receiver), `typical` (a usual
+ *   value for this kind of satellite), `chosen` (this page's choice) and, since
+ *   ruling R2 of the round after, `leftEmpty` (the orbit needs no figure).
  * - EVERY ESTIMATE HAS ONE: each number and each menu of each template, the
  *   seven that flew and the seven before them. A path in no list is `typical`.
  *   A template's `why` names estimates only. A sourced figure and one of the
@@ -16,7 +17,7 @@
  * - THE WORDS: `sat.why.<kind>` in three languages, in that language's letters,
  *   one sentence of at most 140 characters, no em dash, no two alike.
  * - THAICOM 8's kinds follow the "From" column of the brief's §5.1, where that
- *   settles them; the rest are held to be one of the eight.
+ *   settles them; the rest are held to be one of the nine.
  * - THE EVIDENCE stays the source's own English text, and neither it nor a word
  *   of the satellite pages names a file or a function of this repository, or
  *   uses what was read on two sites whose robots files bar this kind of reader.
@@ -29,7 +30,7 @@ import { en } from '../src/i18n/en';
 import { ru } from '../src/i18n/ru';
 import { th } from '../src/i18n/th';
 
-const KINDS = ['sister', 'rule', 'closes', 'workedOut', 'part', 'receiver', 'typical', 'chosen'];
+const KINDS = ['sister', 'rule', 'closes', 'workedOut', 'part', 'receiver', 'typical', 'chosen', 'leftEmpty'];
 const DICTS = { en, ru, th } as unknown as Record<string, Record<string, string>>;
 const EVERY = [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES];
 /** The menus, which carry marks as the numbers do. */
@@ -43,7 +44,7 @@ const whyOf = (t: SatelliteTemplate): Record<string, string> => (t as { why?: Re
 const marked = (d: SatelliteDesign): string[] => [...SATELLITE_FIELDS.map((f) => f.path).filter((p) => valueAt(d, p) !== undefined), ...MENUS];
 
 describe('why a figure is an estimate', () => {
-  it('is one of eight kinds, for every estimate of every satellite', () => {
+  it('is one of nine kinds, for every estimate of every satellite', () => {
     for (const t of EVERY) {
       const d = design(t.id);
       const without = marked(d).filter((path) => { const o = origin(d, path); return o.kind === 'estimate' && !KINDS.includes(o.why ?? ''); });

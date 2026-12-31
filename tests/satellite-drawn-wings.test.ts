@@ -3,11 +3,12 @@
  * Phase 5, the owner's "go on mending" of 31 December 2026, ruling U1), read
  * from the SVG the bench shows. Written from the ruling, before the code.
  *
- * - AN ARRAY THAT TURNS ABOUT ONE AXIS turns about the one in line with the
- *   Earth's poles, ±Y, so its wings stand out along ±Y, at right angles to the
- *   flight. Its picture is taken along the flight: +Y to the right and +Z, the
- *   Earth, down; the bus is as wide on the page as it is deep. Any other mount
- *   is drawn as it was: +X, the flight, to the right.
+ * - AN ARRAY THAT TURNS, on one axis or with the body turning too (`tracking`:
+ *   ruling R4 of the next round), turns about ±Y, across the flight, so its
+ *   wings stand out along ±Y. Its picture is taken along the flight: +Y to the
+ *   right and +Z, the Earth, down; the bus is as wide on the page as it is
+ *   deep. Any other mount is drawn as it was, +X, the flight, to the right,
+ *   and so are the teaching designs of before, which held lessons open on.
  * - THE WINGS are as many as the satellite has: one on GOES-16 (its data book)
  *   and on Sentinel-2 (its mount's source), two on Thaicom 8 and on Galileo,
  *   and two where nothing is said. All together they have the design's area at
@@ -73,23 +74,28 @@ function bus(root: Shape): { x: number; width: number; height: number } {
   return { x: r.num('x'), width: r.num('width'), height: r.num('height') };
 }
 
-/** The deployed wings' boxes: rectangles that share a side of the bus are one wing, however its panels are drawn. */
-function wings(root: Shape): { left: Shape[]; right: Shape[] } {
-  const b = bus(root), parts = root.find('sd-wing');
-  return { left: parts.filter((w) => w.num('x') < b.x), right: parts.filter((w) => w.num('x') > b.x) };
+/**
+ * The deployed wings' boxes: rectangles that share a side of the bus are one
+ * wing, however its panels are drawn. One across the bus is on its face (`middle`).
+ */
+function wings(root: Shape): { left: Shape[]; middle: Shape[]; right: Shape[] } {
+  const b = bus(root), parts = root.find('sd-wing'), mid = b.x + b.width / 2;
+  return { left: parts.filter((w) => w.num('x') + w.num('width') < mid), middle: parts.filter((w) => w.num('x') < mid && w.num('x') + w.num('width') > mid), right: parts.filter((w) => w.num('x') > mid) };
 }
 const area = (parts: Shape[]): number => parts.reduce((sum, w) => sum + w.num('width') * w.num('height'), 0);
 
 const WINGED = [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES].filter((t) => ['tracking', 'oneAxis', 'sunSide'].includes(t.design.power.mount)).map((t) => t.id);
 /** What the satellites' own sources say; the others have as many as their template says, or two. */
 const WINGS: Record<string, number> = { goes16: 1, sentinel2: 1, thaicom8: 2, galileo: 2 };
+/** Seen along the flight: the array turns, and the satellite is not one of the teaching designs of before with the body turning too. */
+const along = (id: string, mount: string): boolean => mount === 'oneAxis' || (mount === 'tracking' && SATELLITE_TEMPLATES.some((t) => t.id === id));
 const wingsOf = (id: string): number => WINGS[id] ?? ([...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES].find((t) => t.id === id) as { wings?: number }).wings ?? 2;
 
 describe('the wings in the satellite\'s picture', () => {
-  it('stand at right angles to the flight where the array turns about one axis, and along it elsewhere', () => {
+  it('stand at right angles to the flight where the array turns, and along it elsewhere', () => {
     for (const id of WINGED) {
       const d = design(id);
-      expect(axes(picture(d)), id).toEqual({ right: d.power.mount === 'oneAxis' ? '+Y' : '+X', down: '+Z' });
+      expect(axes(picture(d)), id).toEqual({ right: along(id, d.power.mount) ? '+Y' : '+X', down: '+Z' });
     }
     // Thaicom 8 and GOES-16 are the ones it was wrong of
     expect([design('thaicom8').power.mount, design('goes16').power.mount]).toEqual(['oneAxis', 'oneAxis']);
@@ -103,17 +109,19 @@ describe('the wings in the satellite\'s picture', () => {
       const root = picture(withChoice(d, 'mount', mount)), b = bus(root);
       return [axes(root).right, Number(((b.width / b.height) * 1.5).toFixed(2))];
     };
-    expect(seen('oneAxis')).toEqual(['+Y', 2]);
-    for (const mount of ['tracking', 'sunSide', 'body', 'spinner', 'zenith']) expect(seen(mount), mount).toEqual(['+X', 1]);
+    for (const mount of ['oneAxis', 'tracking']) expect(seen(mount), mount).toEqual(['+Y', 2]);
+    for (const mount of ['sunSide', 'body', 'spinner', 'zenith']) expect(seen(mount), mount).toEqual(['+X', 1]);
   });
 
   it('are as many as the satellite has, with the area the design gives them together', () => {
     for (const id of WINGED) {
-      const d = design(id), root = picture(d), { left, right } = wings(root);
+      const d = design(id), root = picture(d), { left, middle, right } = wings(root);
       const sides = [left, right].filter((side) => side.length > 0);
       expect(sides, `${id}: wings`).toHaveLength(wingsOf(id));
+      // SMAP's three panels are one row, the middle one on a face of its body (ruling R3 of the next round)
+      expect(middle, `${id}: on the body`).toHaveLength(id === 'smap' ? 1 : 0);
       const scale = bus(root).height / d.bus.size.height;
-      expect(Math.abs(area([...left, ...right]) / scale ** 2 / d.power.arrayArea - 1), `${id}: area`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(area([...left, ...middle, ...right]) / scale ** 2 / d.power.arrayArea - 1), `${id}: area`).toBeLessThanOrEqual(0.01);
       if (sides.length === 2) expect(Math.abs(area(left) / area(right) - 1), `${id}: two alike`).toBeLessThanOrEqual(0.01);
     }
   });

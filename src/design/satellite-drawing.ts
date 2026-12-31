@@ -14,11 +14,15 @@
  * area, no engine, no camera.
  *
  * How many wings, and how many panels in each, the satellite's template says
- * where its sources do; two equal wings where they do not.
+ * where its sources do; two equal wings where they do not. SMAP's sources count
+ * three panels in one flat row, the middle one on a face of the body.
  *
  * The page shows the satellite's side, its flight to the right. An array that
- * turns about one axis turns about the axis across the flight, so its wings
- * stand along ±Y: such a satellite is drawn seen along its flight instead.
+ * turns, whether its body turns too (`tracking`) or not (`oneAxis`), turns about
+ * the axis across the flight, so its wings stand along ±Y: such a satellite is
+ * drawn seen along its flight instead. The teaching designs of before S20
+ * Phase 5 (`group: 'earlier'`) keep the side view for `tracking`: held lessons
+ * open on them, and their picture must not change under a student.
  *
  * DOM-free and dictionary-free (the UI words it), like the satellite model.
  */
@@ -35,7 +39,8 @@ export type DrawingAssumption =
   | 'wingsKnown' // its two wings drawn equal, each as tall as the bus
   | 'wingOne' // its one wing, as tall as the bus, on a side nobody names
   | 'panels' // a wing in the panels its sources count
-  | 'panelsFace' // or in as many as lie flat against the side of the bus: nobody says how many
+  | 'panelsFace' // or in as many as lie flat against the side of the bus: the design does not say how many
+  | 'panelRow' // three equal panels in a row, as tall as the bus, the middle one on a face of it
   | 'bodyCells' // body-mounted cells on the bus's faces
   | 'topCells' // cells that look straight up: an area as seen from there, on no face the design names
   | 'bodyCellsExceed' // more cell area than the body's sunward faces can hold
@@ -46,7 +51,7 @@ export type DrawingAssumption =
   | 'stowedPanels'; // R3.3: stowed, a wing's panels folded flat against the side of the bus, as thick as `STOWED_PANEL_THICKNESS`
 
 export interface SatelliteDrawing {
-  /** 'side': the flight (+X) to the right. 'along': seen along the flight, +Y to the right, for wings that turn about one axis. */
+  /** 'side': the flight (+X) to the right. 'along': seen along the flight, +Y to the right, for wings that turn. */
   view: 'side' | 'along';
   /** the body's edges, m */
   bus: { width: number; height: number; depth: number };
@@ -54,6 +59,8 @@ export interface SatelliteDrawing {
   across: number;
   /** an array on wings: how many, each wing's span and height, m, its area, m², and the panels it unfolds from */
   wings: { count: 1 | 2; span: number; height: number; area: number; panels: number } | null;
+  /** a panel of the array on a face of the body, behind it on the page, with a wing at each of its edges: its width, m, and its area, m² */
+  facePanel: { width: number; area: number } | null;
   /** body or spinner cells: the area, m² */
   cells: { area: number; mount: 'body' | 'spinner' } | null;
   /** the dish's diameter, m */
@@ -70,8 +77,9 @@ export interface SatelliteDrawing {
   /**
    * R3.3: the satellite as it rides to orbit, wings folded: each wing's panels
    * (those its sources count, or as many as lie flat against the side of the
-   * bus) and the stowed extent. Null without wings: body and spinner cells,
-   * the dish, the camera and the engine are drawn the same either way.
+   * bus; none where they fold over the panel on the body's face) and the
+   * stowed extent. Null without wings: body and spinner cells, the dish, the
+   * camera and the engine are drawn the same either way.
    */
   stowed: { panelsPerWing: number; panelThickness: number; extent: DrawingExtent } | null;
 }
@@ -110,14 +118,21 @@ export function satelliteDrawing(d: SatelliteDesign): SatelliteDrawingResult {
   const parts: SatellitePart[] = ['bus'];
   const area = d.power.arrayArea;
   const template = satelliteTemplateById(d.template);
-  const view = area > 0 && d.power.mount === 'oneAxis' ? 'along' : 'side';
+  const turning = d.power.mount === 'oneAxis' || (d.power.mount === 'tracking' && template?.group !== 'earlier');
+  const view = area > 0 && turning ? 'along' : 'side';
   // the wings stand on the two faces at the sides of the page: `face` is how wide those are
   const [across, face] = view === 'along' ? [depth, width] : [width, depth];
   let wings: SatelliteDrawing['wings'] = null;
+  let facePanel: SatelliteDrawing['facePanel'] = null;
   let cells: SatelliteDrawing['cells'] = null;
   if (area > 0) {
     parts.push('arrays');
-    if (hasWings(d.power.mount)) {
+    if (d.power.mount === 'sunSide' && template?.panelRow) {
+      const panel = area / template.panelRow;
+      facePanel = { width: panel / height, area: panel };
+      wings = { count: 2, span: panel / height, height, area: panel, panels: 1 };
+      assumptions.push('panelRow');
+    } else if (hasWings(d.power.mount)) {
       // as tall as the bus: the design gives the area only
       const count = template?.wings ?? 2;
       const span = area / count / height;
@@ -146,21 +161,22 @@ export function satelliteDrawing(d: SatelliteDesign): SatelliteDrawingResult {
   // below the bus: the dish (as deep as a third of its diameter) or the camera's barrel; above: the nozzle
   const below = Math.max(antenna ? antenna.diameter / 3 : 0, camera ? camera.aperture : 0);
   const above = engine ? nozzleHeight(height, across) : 0;
-  /** the extent with `wing` m beside the body: on both its sides, or on the right alone */
+  /** the extent with `wing` m beside the body, or beside the panel on its face where that is wider: on both its sides, or on the right alone */
   const extent = (wing: number): DrawingExtent => {
-    const dish = (antenna?.diameter ?? 0) / 2;
-    const left = Math.max(across / 2 + (wings?.count === 2 ? wing : 0), dish), right = Math.max(across / 2 + wing, dish);
+    const dish = (antenna?.diameter ?? 0) / 2, body = Math.max(across, facePanel?.width ?? 0) / 2;
+    const left = Math.max(body + (wings?.count === 2 ? wing : 0), dish), right = Math.max(body + wing, dish);
     return { width: left + right, height: height + below + above, left };
   };
   let stowed: SatelliteDrawing['stowed'] = null;
   if (wings) {
-    stowed = { panelsPerWing: wings.panels, panelThickness: STOWED_PANEL_THICKNESS, extent: extent(wings.panels * STOWED_PANEL_THICKNESS) };
-    assumptions.push('stowedPanels');
+    const panelsPerWing = facePanel ? 0 : wings.panels;
+    stowed = { panelsPerWing, panelThickness: STOWED_PANEL_THICKNESS, extent: extent(panelsPerWing * STOWED_PANEL_THICKNESS) };
+    if (!facePanel) assumptions.push('stowedPanels');
   }
   return {
     ok: true,
-    drawing: { view, bus: { width, height, depth }, across, wings, cells, antenna, camera, engine, parts, assumptions,
-      extent: extent(wings ? wings.span + WING_GAP * across : 0), stowed },
+    drawing: { view, bus: { width, height, depth }, across, wings, facePanel, cells, antenna, camera, engine, parts, assumptions,
+      extent: extent(wings ? wings.span + (facePanel ? 0 : WING_GAP * across) : 0), stowed },
   };
 }
 

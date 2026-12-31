@@ -162,11 +162,12 @@ export type EstimateKind =
   | 'sister' // from satellites on the same bus
   | 'rule' // this page's array rule
   | 'closes' // set so that the design closes
-  | 'workedOut' // from published figures
+  | 'workedOut' // taken or worked out from published figures that differ, or give only a part
   | 'part' // the maker of the part
   | 'receiver' // a usual ground receiver
   | 'typical' // a usual value for this kind of satellite
-  | 'chosen'; // the designer's choice
+  | 'chosen' // the designer's choice
+  | 'leftEmpty'; // no figure at all: the orbit does not need one
 
 /**
  * Where a design starts (map §2.5; src/data/satellite-templates.ts, track B).
@@ -197,6 +198,8 @@ export interface SatelliteTemplate {
   /** Its array's wings, and the panels of each, where its sources say. Only the drawing reads them (src/design/satellite-drawing.ts). */
   wings?: 1 | 2;
   panels?: number;
+  /** Or its fixed array is one flat row of so many panels, the middle one on a face of the body (SMAP). */
+  panelRow?: 3;
   /**
    * Where each figure comes from, by its path in `design` (`'power.cellEff'`):
    * a URL or a citation with its page. A figure with no entry is an estimate,

@@ -6,7 +6,8 @@
  * (src/design/satellite-launch.ts), to the design's own orbit, on the vehicle
  * the student picks. Until one is picked the menu begins with the rocket that
  * really launched the satellite the design starts from, where the app has it
- * (`realRocket`; said under the menu), else with the Launch section's own.
+ * (`realRocket`; said under the menu, and so is which rocket stands in where
+ * the app has not got it), else with the Launch section's own.
  *
  * Before the button it says, in words, what will fly: the vehicle and its
  * site, the target (a preset's name, or the custom orbit's apsides and
@@ -165,7 +166,7 @@ export class SatelliteFly {
     parts.push(field(t('build.sat.fly.vehicle'), pick, 'bx-field bsat-fly-vehicle'));
     const real = realRocket(d);
     if (real) {
-      const values = { name: real.name, vehicle: real.vehicle?.name ?? '' };
+      const values = { name: real.name, vehicle: (real.vehicle ?? own).name };
       parts.push(this.note(t(!real.vehicle ? 'build.sat.fly.real.none' : real.name === real.vehicle.name ? 'build.sat.fly.real.same' : 'build.sat.fly.real.first', values), 'small'));
     }
 

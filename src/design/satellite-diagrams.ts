@@ -15,7 +15,7 @@
  *
  * DOM-free and dictionary-free, like the drawing (./satellite-drawing.ts).
  */
-import type { SatelliteFigures } from './satellite-model';
+import { printsOver, type SatelliteFigures } from './satellite-model';
 
 export interface EclipseDiagram {
   /** fraction of a revolution in shadow on the figures' day, and on the year's worst */
@@ -54,13 +54,13 @@ export interface LinkDiagram {
   /** dB, the margin and the floor it is held to */
   margin: number;
   floor: number;
-  /** the margin clears the floor */
+  /** the margin is not under the floor, as both are printed (the check's own reading, `satelliteChecks`) */
   closes: boolean;
 }
 
 export function linkDiagram(f: SatelliteFigures, floor: number): LinkDiagram {
   const margin = f.link.margin.value;
-  return { range: f.link.range.value, beamwidth: f.link.beamwidth?.value ?? null, margin, floor, closes: margin >= floor };
+  return { range: f.link.range.value, beamwidth: f.link.beamwidth?.value ?? null, margin, floor, closes: !printsOver('dB', floor, margin) };
 }
 
 export interface FootprintDiagram {

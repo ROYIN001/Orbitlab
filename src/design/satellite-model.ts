@@ -469,15 +469,26 @@ export function withChoice(design: SatelliteDesign, which: 'mount' | 'regulation
  * unchanged (`sourced`, with the source's text); the template's figure with
  * no source, or one its sources give only for a class (`estimate`, with why
  * it has that value and the source where there is one); what the requirements
- * page set in the design it opened (`required`); or the student's own
- * (`yours`).
+ * page set in the design it opened (`required`); a sun-synchronous orbit's
+ * inclination, which the page works out again when the height changes
+ * (`follows`); or the student's own (`yours`).
  */
 export type FieldOrigin =
-  | { kind: 'sourced'; source: string } | { kind: 'estimate'; why: EstimateKind; source?: string } | { kind: 'required' } | { kind: 'yours' };
+  | { kind: 'sourced'; source: string } | { kind: 'estimate'; why: EstimateKind; source?: string } | { kind: 'required' } | { kind: 'follows' } | { kind: 'yours' };
 
 /** The value at `path` as the design is read: a payload no one rests in the shadow (an absent field) works there. */
 export const readAt = (design: SatelliteDesign, path: string): unknown =>
   (path === 'power.payloadInEclipse' ? design.power.payloadInEclipse !== false : valueAt(design, path));
+
+/** Whether the inclination is the one the page works out for the height (`syncOrbit`), to the 0.001° it is rounded to. */
+function inclinationWorkedOut({ orbit: o }: SatelliteDesign): boolean {
+  const i = o.sso ? ssoInclinationDeg(o.perigee, o.apogee) : null;
+  return i !== null && sameValue(o.inclination, i, 1e-3);
+}
+
+/** Why a box the design leaves empty is empty: an orbit along the equator has no node, and no burn into place is counted; any other is read at a value of this page's. */
+const emptyWhy = (design: SatelliteDesign, path: string): EstimateKind =>
+  (path === 'propulsion.insertionDv' || (path === 'orbit.raan' && design.orbit.inclination === 0) ? 'leftEmpty' : 'chosen');
 
 /** Two values of a design the same: numbers to 1e-9, or to `within`. */
 const sameValue = (a: unknown, b: unknown, within = 0): boolean =>
@@ -487,18 +498,19 @@ export function fieldOrigin(design: SatelliteDesign, path: string): FieldOrigin 
   const now = readAt(design, path);
   // a sun-synchronous inclination is rounded to 0.001° when the design is next changed (`syncOrbit`)
   if (design.required && Object.hasOwn(design.required, path) && sameValue(now, design.required[path], path === 'orbit.inclination' && design.orbit.sso ? 1e-3 : 0)) return { kind: 'required' };
+  const changed: FieldOrigin = { kind: path === 'orbit.inclination' && inclinationWorkedOut(design) ? 'follows' : 'yours' };
   const tpl = satelliteTemplateById(design.template);
-  if (!tpl) return { kind: 'yours' };
+  if (!tpl) return changed;
   const start = designFromTemplate(tpl.id, design.id, design.name);
-  // a sun-synchronous design's inclination follows its size: it is the template's as long as the flag is
   const same = sameValue(now, readAt(start, path));
   // the yearly loss follows the life and the orbit: while it is the rule's it is the rule's estimate, not a number the student gave
   const follows = path === 'power.degPerYear' && lossIsRules(design) && lossIsRules(start);
-  if (!same && !follows) return { kind: 'yours' };
+  if (!same && !follows) return changed;
   const source = tpl.sources[path];
   if (source !== undefined && !tpl.estimates?.includes(path)) return { kind: 'sourced', source };
-  // an empty box the design may leave so is read at a value this page chose
-  const why = tpl.why?.[path] ?? (now === undefined ? 'chosen' : 'typical');
+  const why = tpl.why?.[path] ?? (now === undefined ? emptyWhy(design, path) : 'typical');
+  // a node left empty over the equator, and the orbit since turned away from it: it is read at 0°, and the template's words are not on that
+  if (why === 'leftEmpty' && emptyWhy(design, path) !== why) return { kind: 'estimate', why: emptyWhy(design, path) };
   return { kind: 'estimate', why, ...(source === undefined ? {} : { source }) };
 }
 
@@ -743,6 +755,24 @@ export function problemTexts(issues: readonly SatelliteDesignIssue[]): SatText[]
 }
 
 /**
+ * A share, a margin in dB or a battery's energy as the page prints it: in
+ * percent, dB or Wh, to `digits` decimals (`sayFig`, src/ui/build/satellite-text.ts,
+ * takes them from here). The checks on the link and on the battery compare
+ * these. The requirements page sizes a transmitter to 3 dB by turning the link
+ * round, and the bench then finds 3 dB less 1.4e-14; and a battery sized for
+ * 720 km is drained by 30.04 % of its 30 % at 700 km. Neither is a fault that
+ * a sentence could show, as it would say that 3.0 dB is under 3.0 dB.
+ */
+export function printed({ value, unit }: { value: number; unit: 'fraction' | 'dB' | 'J' }): { shown: number; digits: number } {
+  const v = unit === 'fraction' ? value * 100 : unit === 'J' ? value / 3600 : value;
+  const digits = unit === 'J' && v >= 10 ? 0 : 1;
+  return { shown: Number(v.toFixed(digits)), digits };
+}
+/** Whether `a` is more than `b` as they are printed. */
+export const printsOver = (unit: Parameters<typeof printed>[0]['unit'], a: number, b: number): boolean =>
+  printed({ value: a, unit }).shown > printed({ value: b, unit }).shown;
+
+/**
  * What the figures say is wrong or thin, as sentences: will not work
  * (`fail`), may work but something is short (`warn`). The notes on what is
  * an estimate are `estimateTexts`.
@@ -759,8 +789,8 @@ export function satelliteChecks(design: SatelliteDesign, fig: SatelliteFigures):
   }
   // cells on the top face leave their battery the loads near dawn and dusk too, on the day that draws the most
   const up = pw.topFace;
-  if (pw.depth.value > 1) out.push({ key: up ? 'build.sat.warn.batteryUp' : 'build.sat.warn.battery', level: 'fail', values: { need: pw.batteryNeeded, have: pw.battery } });
-  else if (pw.depth.value > design.power.dod + 1e-9) {
+  if (pw.depth.value > 1 && printsOver('J', pw.batteryNeeded.value, pw.battery.value)) out.push({ key: up ? 'build.sat.warn.batteryUp' : 'build.sat.warn.battery', level: 'fail', values: { need: pw.batteryNeeded, have: pw.battery } });
+  else if (printsOver('fraction', pw.depth.value, design.power.dod)) {
     out.push({ key: up ? 'build.sat.warn.batteryDeepUp' : 'build.sat.warn.batteryDeep', level: 'warn', values: { depth: pw.depth, dod: fl(design.power.dod, 'fraction'), need: pw.batteryNeeded } });
   }
   // the top face's share of the Sun is a circle's (`sunOnMount`), good to an eccentricity of about 0.02
@@ -771,7 +801,7 @@ export function satelliteChecks(design: SatelliteDesign, fig: SatelliteFigures):
   }
   if (!dv.engine && fig.orbit.region === 'geo') out.push({ key: 'build.sat.warn.geoNoEngine', level: 'warn', values: { dh: dv.graveyardRise! } });
   const ln = fig.link;
-  if (ln.margin.value < LINK_MARGIN_THRESHOLD) {
+  if (printsOver('dB', LINK_MARGIN_THRESHOLD, ln.margin.value)) {
     out.push({
       key: ln.margin.value < 0 ? 'build.sat.warn.linkNone' : 'build.sat.warn.linkThin', level: ln.margin.value < 0 ? 'fail' : 'warn',
       values: { margin: ln.margin, rate: fl(design.comms.dataRate, 'bit/s'), floor: fl(LINK_MARGIN_THRESHOLD, 'dB'), max: ln.maxRate },

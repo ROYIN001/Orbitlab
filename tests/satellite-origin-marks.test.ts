@@ -31,7 +31,7 @@ describe('a source\'s text on the page', () => {
 });
 
 describe('an estimate no template explains', () => {
-  it('is this page\'s choice where the design leaves the box empty, and a usual value elsewhere', () => {
+  it('is a box left empty where the orbit does not need it, this page\'s choice where another box is empty, and a usual value elsewhere', () => {
     let empty = 0;
     for (const tpl of [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES]) {
       const d = designFromTemplate(tpl.id, 'x', 'x');
@@ -40,7 +40,8 @@ describe('an estimate no template explains', () => {
         if (o.kind !== 'estimate' || tpl.why?.[path]) continue;
         const absent = valueAt(d, path) === undefined;
         if (absent) empty++;
-        expect(o.why, `${tpl.id} ${path}`).toBe(absent ? 'chosen' : 'typical');
+        const unneeded = path === 'propulsion.insertionDv' || (path === 'orbit.raan' && d.orbit.inclination === 0);
+        expect(o.why, `${tpl.id} ${path}`).toBe(!absent ? 'typical' : unneeded ? 'leftEmpty' : 'chosen');
       }
     }
     expect(empty).toBeGreaterThan(0);

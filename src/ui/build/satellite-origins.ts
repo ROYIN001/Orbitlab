@@ -2,7 +2,7 @@
  * Where the satellite builder's numbers come from, on screen (Principle 4;
  * S20 Phase 5, the owner's "go on mending"): the mark beside a field's name,
  * ≈ for an estimate, ✓ for a sourced figure and ↦ for one the requirements
- * page set, a button that opens the reason under the boxes; and at the head
+ * page set or this page works out from the height, a button that opens the reason under the boxes; and at the head
  * of each group of boxes one line that counts them, with their words, and
  * opens the reasons of them all. A number the student changed says so in a
  * word.
@@ -20,12 +20,13 @@ import { typeset } from './satellite-text';
 
 const WORD_KEY: Readonly<Record<FieldOrigin['kind'], string>> = {
   sourced: 'build.sat.origin.sourced', estimate: 'build.stat.estimate', yours: 'build.sat.origin.yours', required: 'build.sat.origin.required',
+  follows: 'build.sat.origin.follows',
 };
 /** The signs, and the order a group's reasons are listed in. */
-const GLYPH = { estimate: '≈', required: '↦', sourced: '✓' } as const;
+const GLYPH = { estimate: '≈', required: '↦', follows: '↦', sourced: '✓' } as const;
 const WHY_KEY: Readonly<Record<EstimateKind, string>> = {
   sister: 'sat.why.sister', rule: 'sat.why.rule', closes: 'sat.why.closes', workedOut: 'sat.why.workedOut',
-  part: 'sat.why.part', receiver: 'sat.why.receiver', typical: 'sat.why.typical', chosen: 'sat.why.chosen',
+  part: 'sat.why.part', receiver: 'sat.why.receiver', typical: 'sat.why.typical', chosen: 'sat.why.chosen', leftEmpty: 'sat.why.leftEmpty',
 };
 
 /** What each field's box says of itself now, for its mark's button and its group's line. */
@@ -50,7 +51,7 @@ function reason(names: readonly string[], o: FieldOrigin): HTMLElement[] {
   const say = el('p', 'bsat-why-say');
   const name = el('strong');
   name.append(typeset(names.join(', ')));
-  const why = o.kind === 'estimate' ? t(WHY_KEY[o.why]) : o.kind === 'required' ? t('build.sat.origin.required.why') : '';
+  const why = o.kind === 'estimate' ? t(WHY_KEY[o.why]) : o.kind === 'required' ? t('build.sat.origin.required.why') : o.kind === 'follows' ? t('build.sat.origin.follows.why') : '';
   say.append(name, ` (${t(WORD_KEY[o.kind])})${why ? `: ${why}` : ''}`);
   if (!('source' in o) || !o.source) return [say];
   const from = el('p', 'bsat-why-source', `${t('build.sat.origin.evidence')} `);
@@ -176,6 +177,7 @@ function groupLine(grid: HTMLElement): void {
   line.replaceChildren(...part('estimate', t('build.sat.origin.estimates', { n: count('estimate'), of: fields.length })),
     ...(count('sourced') ? part('sourced', t('build.sat.origin.sourcedCount', { n: count('sourced') })) : []),
     ...(count('required') ? part('required', t('build.sat.origin.requiredCount', { n: count('required') })) : []),
+    ...(count('follows') ? part('follows', t('build.sat.origin.followsCount', { n: count('follows') })) : []),
     el('span', 'bsat-origins-from', t('build.sat.origin.whereFrom')));
   if (known === 0) { list.hidden = true; line.setAttribute('aria-expanded', 'false'); }
   else if (!list.hidden) list.replaceChildren(...reasonsOf(fields));

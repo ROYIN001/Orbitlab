@@ -216,7 +216,7 @@ const theos2: SatelliteTemplate = {
     'bus.dryMass', 'propulsion.isp', 'adcs.residualDipole',
     'payload.focalLength', 'payload.pixelPitch', 'payload.pixels',
   ],
-  why: { 'bus.dryMass': 'workedOut', 'payload.focalLength': 'workedOut', 'payload.pixelPitch': 'workedOut', 'payload.pixels': 'workedOut' },
+  why: { 'bus.dryMass': 'workedOut', 'payload.focalLength': 'workedOut', 'payload.pixelPitch': 'chosen', 'payload.pixels': 'chosen' },
 };
 
 /** The seven teaching designs the builder started from before S20 Phase 5: out of the picker, and kept, unchanged, for the drafts, lessons and worksheets that name them. */

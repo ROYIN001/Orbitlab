@@ -12,7 +12,7 @@
 import { getLang, t } from '../../i18n';
 import { RAD } from '../../physics/constants';
 import type { SatelliteDesignIssue } from '../../config/satellite-design';
-import { SHOWN, fieldByPath, issuePath, outOfRange, problemTexts, toldIssues, type Fig, type FieldUnit, type SatLevel, type SatText, type SatValue } from '../../design/satellite-model';
+import { SHOWN, fieldByPath, issuePath, outOfRange, printed, problemTexts, toldIssues, type Fig, type FieldUnit, type SatLevel, type SatText, type SatValue } from '../../design/satellite-model';
 import { el, hhmm, num, sci } from '../orbit/dom';
 import { unbroken } from './figures';
 import { keepUnits } from '../keep-units';
@@ -53,13 +53,13 @@ export function sayFig(f: Fig, digits?: number): string {
     case 'm': s = distance(v); break;
     case 'rad': s = `${num(v * RAD, digits ?? 1)}°`; break;
     case 'h': s = hhmm(v); break;
-    case 'fraction': s = `${num(v * 100, digits ?? 1)} %`; break;
+    case 'fraction': s = `${num(v * 100, digits ?? printed({ value: v, unit: f.unit }).digits)} %`; break;
     case 'count': s = n(4); break;
     case 'ratio': s = `${n(1)} ×`; break;
     case 'per-year': s = n(0); break;
     case 'per-day': s = n(2); break;
     case 'W': s = `${n(Math.abs(v) < 10 ? 2 : Math.abs(v) < 100 ? 1 : 0)} ${t('build.sat.u.W')}`; break;
-    case 'J': s = `${num(v / 3600, digits ?? (v / 3600 < 10 ? 1 : 0))} ${t('build.sat.u.Wh')}`; break;
+    case 'J': s = `${num(v / 3600, digits ?? printed({ value: v, unit: f.unit }).digits)} ${t('build.sat.u.Wh')}`; break;
     case 'W/m2': s = `${n(0)} ${t('build.sat.u.Wm2')}`; break;
     case 'm2': s = `${n(Math.abs(v) < 1 ? 3 : Math.abs(v) < 10 ? 2 : 1)} ${t('build.eng.u.m2')}`; break;
     case 'kg': s = `${n(Math.abs(v) < 100 ? 1 : 0)} ${t('u.kg')}`; break;
@@ -71,7 +71,7 @@ export function sayFig(f: Fig, digits?: number): string {
     case 'N·m·s': s = `${flexible(v)} ${t('build.sat.u.Nms')}`; break;
     case 'A·m2': s = `${flexible(v)} ${t('build.sat.u.Am2')}`; break;
     case 'T': s = `${num(v * 1e6, digits ?? 1)} ${t('build.sat.u.uT')}`; break;
-    case 'dB': s = `${n(1)} ${t('build.sat.u.dB')}`; break;
+    case 'dB': s = `${n(printed({ value: v, unit: f.unit }).digits)} ${t('build.sat.u.dB')}`; break;
     case 'dBi': s = `${n(1)} ${t('build.sat.u.dBi')}`; break;
     case 'dBW': s = `${n(1)} ${t('build.sat.u.dBW')}`; break;
     case 'dBW/Hz': s = `${n(1)} ${t('build.sat.u.dBWHz')}`; break;

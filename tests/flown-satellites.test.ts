@@ -25,12 +25,12 @@
  *   estimate names a field the design has, or one of the three it leaves empty
  *   on purpose: the node, the burn into place, the payload in the shadow;
  * - WHY (added on 2026-12-31, before the run): every estimate of the seven has a
- *   kind, one of the eight, and a text, so none is bare; nothing that is not an
+ *   kind, one of the nine, and a text, so none is bare; nothing that is not an
  *   estimate has a kind; and no text of any template names a file of this code,
  *   the earlier seven's too, since students read them;
  * - THE GEOSTATIONARY RING is a definition and nobody's estimate: Thaicom 8's
  *   and GOES-16's perigee, apogee and inclination are 'sourced', and the text
- *   says so. The height is 35 786 km, exactly, which is within 0.5 km (the last
+ *   says so. The height is 35,786 km, exactly, which is within 0.5 km (the last
  *   digit) of a circle turned once in 86 164.0905 s, and the inclination is 0;
  * - HOW MANY figures are published or worked out ('sourced') and how many are
  *   estimates, which the owner is told: counted with `fieldOrigin` over the
@@ -210,7 +210,7 @@ describe('the satellites the designer starts from', () => {
   });
 
   it('say of every estimate what it rests on, in a kind and in a text that names no file of this code', () => {
-    const kinds: readonly EstimateKind[] = ['sister', 'rule', 'closes', 'workedOut', 'part', 'receiver', 'typical', 'chosen'];
+    const kinds: readonly EstimateKind[] = ['sister', 'rule', 'closes', 'workedOut', 'part', 'receiver', 'typical', 'chosen', 'leftEmpty'];
     for (const t of SATELLITE_TEMPLATES) {
       const d = design(t.id);
       // the numbers, and the five menus the bench marks
@@ -241,7 +241,7 @@ describe('the satellites the designer starts from', () => {
       for (const path of ['orbit.perigee', 'orbit.apogee', 'orbit.inclination']) {
         const o = fieldOrigin(d, path);
         expect(o.kind, `${id} ${path}`).toBe('sourced');
-        if (o.kind === 'sourced') for (const word of [/geostationary/, /sidereal day/, /35 786 km/, /equator/]) expect(o.source, `${id} ${path}`).toMatch(word);
+        if (o.kind === 'sourced') for (const word of [/geostationary/, /sidereal day/, /35,786 km/, /equator/]) expect(o.source, `${id} ${path}`).toMatch(word);
       }
     }
   });
@@ -504,26 +504,30 @@ describe('Thaicom 8, estimated as the brief\'s §5.1 rules', () => {
     const named: Record<string, RegExp[]> = {
       lifeYears: [/15 years/, /at least 15/],
       // the page that gives SKY Mexico-1's dry mass has another lift-off mass than its launch kit
-      'bus.dryMass': [/Amazonas 4A, 1241 kg/, /New Dawn, 1283 kg/, /SKY Mexico-1, 1250 kg \([^)]*satbeams[^)]*2475 kg at lift-off[^)]*3000 kg\)/, /0\.419/, /3025 kg/],
-      'propulsion.propellant': [/3025 kg/, /3000 kg/, /3200 kg/, /both its propulsion systems/, /gas that pushes it/],
+      'bus.dryMass': [/Amazonas 4A, 1,241 kg/, /New Dawn, 1,283 kg/, /SKY Mexico-1, 1,250 kg \([^)]*satbeams[^)]*2,475 kg at lift-off[^)]*3,000 kg\)/, /0\.419/, /3,025 kg/],
+      'propulsion.propellant': [/3,025 kg/, /3,000 kg/, /3,200 kg/, /both its propulsion systems/, /gas that pushes it/],
       'bus.size.width': body, 'bus.size.height': body, 'bus.size.depth': body,
       'power.arrayArea': [/four panels/, /2\.17 × 1\.68 m/, /Galaxy XII/],
       // 28.3 % is the maker's figure for its small cells only
       'power.cellEff': [/UTJ/, /28\.3 % is [^.]*under 32 cm²/, /27\.6 to 27\.7 %/, /spectrolab/],
       'power.mount': [/Galaxy 15/, /HALL\.pdf/],
-      'power.regulation': [/Not published/, /geostar-2-bus/, /36 V/, /[Dd]irect energy transfer/, /designer's own choice/],
-      'power.batteryWh': [/more than 4840 Wh/, /SES-8/, /eleven more/, /Amazonas 4A has two of more than 5053 Wh/],
+      'power.regulation': [/Not published/, /geostar-2-bus/, /36 V/, /Direct energy transfer is kept from the design of another communications satellite/],
+      'power.batteryWh': [/more than 4,840 Wh/, /SES-8/, /eleven more/, /Amazonas 4A has two of more than 5,053 Wh/],
       'power.dod': [/80%/],
       'power.busW': [/SKY Mexico-1/, /6\.0 kW/, /5\.0 kW/, /least of four/, /1\.0 to 2\.2 kW/],
-      'power.payloadW': [/about 5 kW/, /whole hundreds of watts/, /SES-8's 5 kW for 24 channels/, /about 19 of them/, /up to 5550 W after 15 years/],
+      'power.payloadW': [/about 5 kW/, /whole hundreds of watts/, /SES-8's 5 kW for 24 channels/, /about 19 of them/, /up to 5,550 W after 15 years/],
       // counted, with the cell's size assumed
       'power.Id': [/Packing 0\.89/, /counted on the maker's drawing/, /0\.87 to 0\.92/, /24 rows of about 52 cells/, /26\.62 cm²/, /is an assumption/, /3\.25 of the panel's 3\.64 m²/],
-      'adcs.wheelH': [/Not published\. Chosen/], 'adcs.residualDipole': [/Not published\. Chosen/], 'adcs.cpOffset': [/Not published\. Chosen/], 'comms.lineLoss': [/Not published: an assumption/],
+      // how these three came to be, and what stands beside them only for comparison
+      'adcs.wheelH': [/^Not published\. 50 N·m·s is kept from this site's earlier teaching design/, /For comparison, GOES-16/],
+      'adcs.residualDipole': [/^Not published\. 10 A·m² is kept from this site's earlier teaching design/, /For comparison, FireSat/],
+      'adcs.cpOffset': [/^Not published\. 0\.3 m is kept from the design of another communications satellite/, /For comparison, FireSat/],
+      'comms.lineLoss': [/Not published: an assumption/],
       'propulsion.thrust': [/BT-4/, /450 N/, /500 N/], 'propulsion.isp': [/BT-4/, /326 s/, /329 s/],
-      'propulsion.insertionDv': [/347 × 90 190 km at 21\.2°/, /Report 726/],
+      'propulsion.insertionDv': [/347 × 90,190 km at 21\.2°/, /Report 726/],
       'comms.txPowerW': [/SES-8/, /120 W/],
       'comms.txAntennaD': [/35\.7 dBi/, /55 dBW/, /1\.5 dB lost before it/, /good to about 3 dB/, /47 dBW/, /Amazonas 4A/, /Star One C3/, /52\.5 dBW/],
-      'comms.frequency': [/lyngsat/, /11 520 MHz/], 'comms.dataRate': [/lyngsat/, /30 million symbols/, /8PSK 2\/3/, /1\.980636/, /etsi/],
+      'comms.frequency': [/lyngsat/, /11,520 MHz/], 'comms.dataRate': [/lyngsat/, /30 million symbols/, /8PSK 2\/3/, /1\.980636/, /etsi/],
       'comms.requiredEbN0': [/6\.62 dB/, /etsi/, /real receiver needs a little more/],
       'comms.rxAntennaD': [/60 cm/], 'comms.rxNoiseK': [/250 K/, /4 dB/, /0\.7 dB/, /0\.3 dB/], 'comms.losses': [/4 dB/, /0\.2 %/, /12\.2 GHz/, /Bangkok/],
       'adcs.pointingDeg': [/0\.1°/, /hosted/],
