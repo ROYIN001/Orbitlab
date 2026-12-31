@@ -20,7 +20,7 @@
  * The one place the review departs from the setup panel is the probe. The
  * panel flies it only when the static budget calls the mission marginal —
  * short of the orbit on paper, or at 90 % of the rated payload or more — or the
- * core is held back beside its strap-ons (`marginalMission`), because for the catalogue the ratings are published
+ * core is held back beside its strap-ons, or a slow last stage has the end of the ascent to fly (`marginalMission`), because for the catalogue the ratings are published
  * figures and a comfortable margin on them is real. A vehicle of one's own has
  * ratings its designer typed (the spec requires them and nothing computes them
  * yet: the Phase 3 map's question 7), and an inflated rating makes every
@@ -48,6 +48,7 @@ import { probeForVerdict, type InsertionProbe } from '../physics/autotune';
 import { RAD } from '../physics/constants';
 import { marginalMission, missionCapability, assessMission, type Capability, type VerdictAssessment } from '../config/verdict-core';
 import { designWarnings, isCatalogueEntry } from './warnings';
+import { missionLoads } from '../data/vehicles';
 
 /**
  * The mission a vehicle is reviewed for: a `MissionConfig` without the vehicle,
@@ -101,7 +102,7 @@ export function assessReadinessVerdict(spec: VehicleSpec, mission: ReadinessMiss
   const site = siteById(mission.siteId);
   const satellite = missionSatellite(mission);
   return assessMission({
-    spec, site, orbit: mission.orbit, satellite, payloadMass: mission.payloadMassOverride ?? satellite.mass,
+    spec: missionLoads(spec, mission), site, orbit: mission.orbit, satellite, payloadMass: mission.payloadMassOverride ?? satellite.mass,
     inclinationDeg: resolveTarget(mission.orbit, site, mission.launchTime).inclination * RAD,
     plan, insertion, failureMode: mission.failure.mode, siteReassigned: false,
   });
@@ -143,12 +144,19 @@ export function assessReadiness(spec: VehicleSpec, mission: ReadinessMission): R
   const { vehicleId: _vehicleId, vehicleSpec: _vehicleSpec, ...flown } = mission as ReadinessMission & Partial<Pick<MissionConfig, 'vehicleId' | 'vehicleSpec'>>;
   const cfg: MissionConfig = { ...flown, vehicleId: spec.id, ...(catalogue ? {} : { vehicleSpec: spec }) };
   const site = siteById(mission.siteId);
+  const loaded = missionLoads(spec, mission);
   let plan: MissionPlan | null = null;
-  try { plan = planMission(cfg, site, spec); } catch { plan = null; }
+  try { plan = planMission(cfg, site, loaded); } catch { plan = null; }
   let capability: Capability | null = null;
   if (!plan) items.push({ step: 'plan', code: 'noPlan', level: 'warn', params: {} });
   else {
-    capability = missionCapability(spec, satellite, payloadMass, plan);
+    // The design is reviewed with the last stage full. Loaded for this mission it may be light enough to climb with, and then the
+    // plan has it do so: the warning that it will not would be about a flight that is not flown. Both use the same mass and floor.
+    if (!plan.weakFinalStage) {
+      const at = items.findIndex((i) => i.code === 'weakUpperStage' && i.stage === spec.stages.length - 1);
+      if (at >= 0) items.splice(at, 1);
+    }
+    capability = missionCapability(loaded, satellite, payloadMass, plan);
     items.push({ step: 'capability', code: 'capability', level: 'info', params: {
       ascentMargin: plan.ascentMargin, ascentShortfall: capability.ascentShortfall, burnShortfall: capability.burnShortfall,
       singleShot: capability.singleShot ? 1 : 0, stranded: capability.stranded ? 1 : 0,
@@ -158,7 +166,7 @@ export function assessReadiness(spec: VehicleSpec, mission: ReadinessMission): R
   // 5. The probe: always for a vehicle of one's own, the panel's gate for a
   // catalogue entry; point-mass either way, as the panel flies it.
   let insertion: InsertionProbe | null = null;
-  if (!catalogue || (plan && marginalMission(spec, satellite, payloadMass, plan, mission.orbit))) {
+  if (!catalogue || (plan && marginalMission(loaded, satellite, payloadMass, plan, mission.orbit))) {
     try {
       // the whole flight: the review names the event it ended with
       insertion = probeForVerdict(cfg, true);

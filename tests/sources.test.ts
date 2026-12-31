@@ -289,9 +289,9 @@ describe('LV-1: the source ledger of Soyuz-2.1a, Soyuz-2.1b, Angara-A5, Falcon 9
 describe('KPI-20: the parts of the whole catalogue that cite nothing for some or all of their numbers', () => {
   /** On 2026-12-28, after LV-1. Take an id out when its part gets a source; never put one in. */
   const STILL_UNCITED: Record<string, readonly string[]> = {
-    engines: ['rd276', 'rd0210', 'rd0213', 'rd180', 'gem63', 'rl10c1', 'be4', 'gem63xl', 'rl10c11', 'vinci', 'yf77', 'yf100', 'yf75d', 'le9',
+    engines: ['rd180', 'gem63', 'rl10c1', 'be4', 'gem63xl', 'rl10c11', 'vinci', 'yf77', 'yf100', 'yf75d', 'le9',
       'srb3', 'le5b3', 's139', 'psomxl', 'vikas', 'l25', 'raptor2', 'raptor2-rvac'],
-    stages: ['p3', 'ccb', 'centaur3', 'centaur5', 'ulpm', 'cz5s2', 'ps1', 'ps2', 'ps4', 'superheavy', 'ship'],
+    stages: ['ccb', 'centaur3', 'centaur5', 'ulpm', 'cz5s2', 'ps1', 'ps2', 'ps4', 'superheavy', 'ship'],
     strapons: ['p120c', 'psomg', 'psoma'],
     fairings: ['atlasv551', 'vulcan', 'longmarch2d', 'longmarch3be', 'h2a202', 'longmarch5', 'pslvxl'],
   };
@@ -299,7 +299,7 @@ describe('KPI-20: the parts of the whole catalogue that cite nothing for some or
   /** Sources in words, without an address: read by hand on 2026-12-28, each says where its figures come from. */
   const IN_WORDS: Record<string, readonly string[]> = {
     engines: ['rutherford-vac', 'srba3', 'rd107-8d74ps', 'rd108-8d75ps', 'rd107-8d74k', 'rd108-8d75k', 'rd0109', 'f1', 'j2'],
-    stages: ['blokI-rd0124', 'core'],
+    stages: ['core'],
     strapons: ['side'],
     fairings: ['soyuz21a', 'soyuz21a-crew', 'soyuz21b', 'electron'],
   };
