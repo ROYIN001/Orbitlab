@@ -24,6 +24,7 @@ export const classroomTh: Record<string, string> = {
   'classroom.data.space-weather': 'สภาพอวกาศ',
   'classroom.data.satellites': 'แค็ตตาล็อกดาวเทียม',
   'classroom.data.earth-orientation': 'การวางตัวของโลก',
+  'classroom.data.set-scatter': 'ความต่างระหว่างชุดค่าวงโคจร',
   'classroom.unknown': 'ไม่พร้อมใช้งาน',
   'classroom.storage': 'พื้นที่จัดเก็บโดยประมาณของเว็บไซต์นี้ในเบราว์เซอร์: ใช้แล้ว {used}; พร้อมใช้ {available}',
   'classroom.storageUnavailable': 'เบราว์เซอร์ไม่สามารถประมาณพื้นที่จัดเก็บได้ ผลการตรวจสอบทรัพยากรแสดงแยกไว้',

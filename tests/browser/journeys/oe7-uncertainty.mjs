@@ -94,7 +94,7 @@ export default async function uncertainty(t) {
       check(await find('select.origin').evaluate((s, soon) => [2, 3].every(i => s.options[i].disabled && s.options[i].text.endsWith(soon[3 - i])), words.soon),
         'the two sources that cannot be chosen are not named so');
       const typed = await find('.grid input').evaluateAll(inputs => inputs.map(input => input.valueAsNumber));
-      check(typed.length === 4 && typed.every(x => x > 0) && typed[3] === 1500, 'missing default figures ' + typed);
+      check(typed.length === 4 && typed.every(x => x > 0), 'missing default figures ' + typed);
       check(await find('.cards b').count() === 3 && (await cards()).every(m => m > 0), 'expected three cards');
       check(await chart.locator('path[stroke-dasharray="5 5"]').count() === 1 && await chart.locator('path[stroke-width="2.2"]').count() === 3,
         'expected three curves and the dashed straight-line radial one');
@@ -110,7 +110,8 @@ export default async function uncertainty(t) {
       check((await text('.info')).endsWith(first), 'the first sample is not the start');
       const start = await cards();
       check(start.every((m, i) => Math.abs(m / typed[i] - 1) < 2e-3), 'the start is not the typed figures: ' + start + ' against ' + typed);
-      check(last[1] > 3 * start[1], 'the slider did not move the figures: ' + start + ' to ' + last);
+      // how fast it grows is the object's own and changes with the day's data: a day of the growth typed, at the least
+      check(last[1] > start[1] && last[1] > 0.9 * Math.hypot(typed[1], typed[3]), 'the slider did not move the figures: ' + start + ' to ' + last + ' with ' + typed);
       await range.press('ArrowRight');
       check(Date.parse(await text('time')) - Date.parse(first) === 600_000 && await text('.elapsed') === '+00:10:00', 'sample step');
 

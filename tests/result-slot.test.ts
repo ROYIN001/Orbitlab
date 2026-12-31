@@ -177,8 +177,8 @@ class SlowProvider implements DataProvider {
   readonly asked: { id: string; answer: ReturnType<typeof later<Dataset<unknown>>> }[] = [];
   constructor(readonly mode: 'online' | 'offline') {}
   load<K extends DatasetId>(id: K): Promise<Dataset<DatasetTypes[K]>> {
-    // the Earth's orientation is not what these tests are about: none, at once (UT1 is taken for UTC)
-    if (id === 'earthOrientation') return Promise.reject(new Error('not in this test'));
+    // the Earth's orientation and the objects' own scatter are not what these tests are about: none, at once (UT1 is taken for UTC, the error's growth is the usual one)
+    if (id === 'earthOrientation' || id === 'setScatter') return Promise.reject(new Error('not in this test'));
     const answer = later<Dataset<unknown>>();
     this.asked.push({ id, answer });
     return answer.promise as Promise<Dataset<DatasetTypes[K]>>;
