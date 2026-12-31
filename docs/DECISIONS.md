@@ -1415,6 +1415,7 @@ In the thread of topic 5, on a card with a Thai page of the seven satellites bef
 | Question | Owner's answer | Application |
 |---|---|---|
 | "ให้หน้าออกแบบดาวเทียมแบบใหม่ขึ้นเว็บ Orbitlab ไหม", a card whose options were to put it on the site with GSAT-10 as the communications satellite, or to change that one to Thaicom 8 first. The second said "ได้ดาวเทียมสื่อสารของไทย แต่ตัวเลขราวครึ่งหนึ่งจะเป็นค่าประมาณ" and "ต้องทดสอบและตรวจใหม่ก่อนขึ้นเว็บ" | "เปลี่ยนเป็น Thaicom 8 ก่อน" (2026-12-31, 00:01:42Z) | Thaicom 8 takes GSAT-10's place among the seven. How its unpublished figures are estimated was written before the design was tried ([brief §5.1](development/plan/S20-P5-satellite.md)). The owner is asked once more before the merge, and told that more than half of its figures are estimates. |
+| "ให้หน้าออกแบบดาวเทียมแบบใหม่ที่มี Thaicom 8 ขึ้นเว็บ Orbitlab ไหม", the card that asked once more, with Thaicom 8 in the page | "แก้ต่อ" (go on mending; 2026-12-31, 10:42Z), typed instead of picking an option | Read so: the page does not go on the site yet; what the card named is mended first; then the owner gets a new table of the seven satellites and is asked once more ([brief §5.1](development/plan/S20-P5-satellite.md), its fifth issue; [report](development/reports/S20-P5-satellite.md)). |
 
 ## Follow-through at GK1 (S08 §08.6)
 

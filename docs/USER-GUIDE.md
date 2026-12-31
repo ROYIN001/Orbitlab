@@ -895,7 +895,8 @@ part of this section says what those estimates mean.
   Engineer level, **Payload in the Earth's shadow** says whether the payload works there or rests, as
   a camera that looks by day does. Each
   number carries a mark beside its name: ≈ for an **estimate**, ✓ for a **sourced** one, ↦ for one
-  **from the requirements page**, or the word **yours** once you have changed it. Press a mark, by
+  **from the requirements page** or for a Sun-synchronous inclination **worked out from the height** you
+  gave, or the word **yours** once you have changed it. Press a mark, by
   mouse, finger or keyboard, and the reason opens under the box: what kind of estimate it is, and
   what it rests on, with the sources as links. The line at the head of each group counts its
   estimates and opens the reasons of them all.
@@ -905,8 +906,8 @@ part of this section says what those estimates mean.
   they call for, the downlink's margin and highest data rate, and the camera's detail on the ground,
   its swath and the finest detail its aperture allows. **What works and what does not** says, in
   words and numbers, what **Will not work** and each **Warning**, and the figure it is about carries
-  the same sign in **At a glance**. **What is an estimate** counts and names the figures you start
-  from that are estimates; under it each part of the method has a line that opens to its whole note.
+  the same sign in **At a glance**. **What is an estimate** counts and names the starting values
+  that are estimates; under it each part of the method has a line that opens to its whole note.
 - **The design date.** The figures are worked out for one day, shown at the top of both levels:
   the Sun's angle to the orbit, and with it the eclipse and the power, change through the year. It
   is today on your own calendar unless you set it, and **Today** brings it back. It is kept with
@@ -929,8 +930,8 @@ checks accept the design.
 
 - **Launch vehicle:** the Launch section's current rocket, then the fleet. Until you pick one, the
   rocket that launched the real satellite is chosen where this app has it: Falcon 9 for NAPA-2 and
-  Thaicom 8, Soyuz-2.1b for Galileo. For the others the box names the real rocket and says that it is
-  not here. The box
+  Thaicom 8, Soyuz-2.1b for Galileo. For the others the box names the real rocket, says that it is
+  not here and names the one that stands in its place, the Launch section's own; you may choose another. The box
   says what will fly: the rocket and its launch site, the target orbit (a preset's name, or "a
   custom orbit of 520 × 540 km, sun-synchronous with the ascending node at 22:30"), the mass with
   full tanks, what the satellite's own engine will do, and whether it fits the fairing. That last is
@@ -979,8 +980,10 @@ ECSS's fixed levels for the air's drag.
 Above the tabs, the satellite is drawn from the design itself: the bus to its edges, the array
 on its wings, cells on the body or round it (spinner), the dish and the camera's
 aperture, and an engine when it has one — nothing it does not have. GOES-16 and Sentinel-2 have one
-wing; a satellite whose sources do not count its wings is drawn with two. Wings that turn about one
-axis stand out to the sides of the flight, so such a satellite is drawn as seen along its flight.
+wing; SMAP has three panels in a row, the middle one on a face of the body; a satellite whose sources
+do not count its wings is drawn with two. Wings that turn stand out to the sides of the flight, so such
+a satellite is drawn as seen along its flight. (An earlier teaching design whose wings track the Sun is
+still drawn from its side.)
 Where the design gives no figure (where each part sits, how many panels a wing folds into), the
 drawing assumes and lists the assumption under it. The open tab's subsystem is highlighted; each part's button opens its tab. A design with
 wings can be drawn **Deployed** or **Stowed for launch** — the wings folded flat against the bus's
@@ -1067,8 +1070,8 @@ returns.
   here can give it 4.1 kW at the end of its life, beside 1 kW for the bus, so the payload has 4.1 kW in
   this design. The gap comes from the estimate here; it does not
   mean that the real satellite is short of power. Every estimate says what it rests on: a satellite on
-  the same bus, the array's rule, a published figure it is worked out from, the maker of the part, or
-  plainly that it was chosen, and why. A satellite that shapes its beam over the Earth
+  the same bus, the array's rule, a published figure it is worked out from, the maker of the part, an
+  earlier teaching design of this site that it is kept from, or plainly that it was chosen. A satellite that shapes its beam over the Earth
   has, here, the round dish with the same gain.
 - **The ground station** that receives the downlink is the satellite's own where it is published: 16.4 m
   for GOES-16 and 11.3 m for SMAP. For Thaicom 8 (a 60 cm dish at home, in heavy rain) and Galileo (a

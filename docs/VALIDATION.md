@@ -5031,6 +5031,16 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
   beside each says so. THEOS-2 and SMAP
   are short of the Δv of a controlled re-entry, which their sources do not say is planned, and SMAP
   of 3 % of its array; the text beside each says so.
+- **The reasons beside the estimates were written after the numbers, and no number moved**
+  (`tests/satellite-kept-figures.test.ts`). Each of the 189 was held against the history of the file:
+  41 are figures of an earlier design of this site, most of them of its teaching designs, and say that
+  they are kept from it or the same as in it; what another satellite has stands beside them for
+  comparison, and is not where they came from.
+- **A check compares what it prints.** The checks on the link's margin and on the battery's depth read
+  both figures with the decimals the page shows (dB and percent to 0.1). Before, a design opened from
+  the requirements page, whose transmitter is sized to a margin of 3 dB, could come back 1.4e-14 dB
+  under it and be warned of. The array, the Δv and the wheel are compared unrounded, as before: SMAP's
+  array stays 3.3 % short.
 - **NAPA-2's mass:** the template has the 7.6 kg of its builder's paper; GCAT's catalogue has 10 kg,
   which the case study and the earlier template keep. With the Sun as measured, 7.6 kg comes down
   16 % before the date it did and 10 kg 18 % after (±25 % allowed, both met).
@@ -5054,8 +5064,9 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
   lift-off, about 5 kW for the payload, two wings of four panels and the kind of their cells, the
   orbit it was left in, and a signal it sends. The rest is estimated by a rule written before the
   design was on the bench ([brief §5.1](development/plan/S20-P5-satellite.md)): first from its sister
-  satellites on the same bus, then from the maker's figures for the bus or the part, and last from the
-  designer's own figures for a satellite of this kind (the wheels, the magnetic dipole, the regulator).
+  satellites on the same bus, then from the maker's figures for the bus or the part, and last from this
+  site's own earlier designs of a satellite of this kind (the wheels, the magnetic dipole, the centre of
+  pressure, the regulator).
   - **The packing of its cells, 0.89,** was not in that rule's table. It had stood at the array rule's
     default, 0.74, and the payload then came out at 3.2 kW. It is counted on the drawing of the
     satellite in its maker's sheet, by two seats apart and by a third who checked them: 24 rows of about
