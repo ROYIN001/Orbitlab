@@ -102,9 +102,9 @@ export default async function r3BenchDrawings(t) {
     const shown = await page.inputValue(`[data-k="sb:${path}"]`);
     t.check(shown.replace(/\D/g, '').replace(/^0+/, '').length <= 4, `the box of ${path} shows ${shown}, as if it were known that well`);
   }
-  await page.locator('.bsb-panel .bsat-origins-line').click();
-  t.check(/7[.,]8 W/.test(await page.locator('.bsb-panel .bsat-origins-list').innerText()), 'the group\'s list does not say what NAPA-2\'s load rests on');
-  await page.locator('.bsb-panel .bsat-origins-line').click();
+  await page.locator('.bsb-sources summary').click();
+  t.check(/7[.,]8 W/.test(await page.locator('.bsb-source-list').innerText()), 'the list of sources does not say what NAPA-2\'s load rests on');
+  await page.locator('.bsb-sources summary').click();
   await page.locator('.bsb-preview').scrollIntoViewIfNeeded();
   const mount = page.locator('[data-k="sb:mount"]');
   if (await mount.count()) await mount.selectOption('tracking');
