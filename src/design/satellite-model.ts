@@ -754,23 +754,35 @@ export function problemTexts(issues: readonly SatelliteDesignIssue[]): SatText[]
   });
 }
 
+/** The units whose figures a check sets against each other. */
+export type CheckedUnit = 'fraction' | 'dB' | 'J' | 'W' | 'm/s' | 'N·m·s';
+
 /**
- * A share, a margin in dB or a battery's energy as the page prints it: in
- * percent, dB or Wh, to `digits` decimals (`sayFig`, src/ui/build/satellite-text.ts,
- * takes them from here). The checks on the link and on the battery compare
- * these. The requirements page sizes a transmitter to 3 dB by turning the link
- * round, and the bench then finds 3 dB less 1.4e-14; and a battery sized for
- * 720 km is drained by 30.04 % of its 30 % at 700 km. Neither is a fault that
- * a sentence could show, as it would say that 3.0 dB is under 3.0 dB.
+ * A figure that a check compares, as the page prints it: to `digits` decimals,
+ * in percent, Wh or its own unit, and as a number × 10 to the `exponent` where
+ * it would need many zeros (`sayFig`, src/ui/build/satellite-text.ts, takes
+ * both from here, and halves are rounded as it rounds them). The checks on the
+ * array, the battery, the Δv, the link and the wheel compare these. The
+ * requirements page sizes a transmitter to 3 dB by turning the link round, and
+ * the bench then finds 3 dB less 1.4e-14; an array sized for 440 km gives
+ * 0.3 W too little at 439. Neither is a fault that a sentence could show, as it
+ * would say that 3.0 dB is under 3.0 dB. The design lessons hold the unrounded
+ * figure to their bounds (`withinDesignBound`, src/lessons/design-lesson.ts)
+ * and show as many decimals as tell the two apart.
  */
-export function printed({ value, unit }: { value: number; unit: 'fraction' | 'dB' | 'J' }): { shown: number; digits: number } {
-  const v = unit === 'fraction' ? value * 100 : unit === 'J' ? value / 3600 : value;
-  const digits = unit === 'J' && v >= 10 ? 0 : 1;
-  return { shown: Number(v.toFixed(digits)), digits };
+export function printed({ value, unit }: { value: number; unit: CheckedUnit }): { shown: number; digits: number; exponent: number } {
+  const v = unit === 'fraction' ? value * 100 : unit === 'J' ? value / 3600 : value, size = Math.abs(v);
+  const exponent = unit === 'N·m·s' && v !== 0 && (size < 0.01 || size >= 1e6) ? Math.floor(Math.log10(size)) : 0;
+  let digits = 1;
+  if (!Number.isFinite(v)) return { shown: v, digits, exponent };
+  if (unit === 'W') digits = size < 10 ? 2 : size < 100 ? 1 : 0;
+  else if (unit === 'J') digits = v >= 10 ? 0 : 1;
+  else if (unit === 'N·m·s') digits = exponent === 0 && size < 1 ? 3 : 2;
+  const text = (v / 10 ** exponent).toLocaleString('en', { maximumFractionDigits: digits, useGrouping: false });
+  return { shown: Number(`${text}e${exponent}`), digits, exponent };
 }
 /** Whether `a` is more than `b` as they are printed. */
-export const printsOver = (unit: Parameters<typeof printed>[0]['unit'], a: number, b: number): boolean =>
-  printed({ value: a, unit }).shown > printed({ value: b, unit }).shown;
+export const printsOver = (unit: CheckedUnit, a: number, b: number): boolean => printed({ value: a, unit }).shown > printed({ value: b, unit }).shown;
 
 /**
  * What the figures say is wrong or thin, as sentences: will not work
@@ -784,7 +796,7 @@ export function satelliteChecks(design: SatelliteDesign, fig: SatelliteFigures):
   if (fig.orbit.noSso) out.push({ key: 'build.sat.warn.noSso', level: 'warn', values: { i: fl(design.orbit.inclination * DEG, 'rad') } });
   const pw = fig.power;
   if (pw.unfit) out.push({ key: 'build.sat.warn.mount', level: 'fail', values: { date: jdDate(pw.darkestJd), sun: fl(MIN_SUN, 'fraction') } });
-  else if (pw.margin !== null && pw.margin.value < -1e-9) {
+  else if (printsOver('W', pw.required.value, pw.eolPower.value)) {
     out.push({ key: 'build.sat.warn.power', level: 'fail', values: { have: pw.eolPower, need: pw.required, area: pw.areaNeeded } });
   }
   // cells on the top face leave their battery the loads near dawn and dusk too, on the day that draws the most
@@ -796,8 +808,9 @@ export function satelliteChecks(design: SatelliteDesign, fig: SatelliteFigures):
   // the top face's share of the Sun is a circle's (`sunOnMount`), good to an eccentricity of about 0.02
   if (up && fig.orbit.eccentricity.value > 0.02) out.push({ key: 'build.sat.warn.eccentricUp', level: 'warn', values: {} });
   const dv = fig.dv;
-  if (dv.engine && dv.margin.value < 0) {
-    out.push({ key: 'build.sat.warn.dv', level: 'warn', values: { available: dv.available, required: dv.required, short: fl(-dv.margin.value, 'm/s') } });
+  if (dv.engine && printsOver('m/s', dv.required.value, dv.available.value)) {
+    // the two print at least 0.1 m/s apart, so what is missing is never "0.0"
+    out.push({ key: 'build.sat.warn.dv', level: 'warn', values: { available: dv.available, required: dv.required, short: fl(Math.max(-dv.margin.value, 0.1), 'm/s') } });
   }
   if (!dv.engine && fig.orbit.region === 'geo') out.push({ key: 'build.sat.warn.geoNoEngine', level: 'warn', values: { dh: dv.graveyardRise! } });
   const ln = fig.link;
@@ -807,9 +820,9 @@ export function satelliteChecks(design: SatelliteDesign, fig: SatelliteFigures):
       values: { margin: ln.margin, rate: fl(design.comms.dataRate, 'bit/s'), floor: fl(LINK_MARGIN_THRESHOLD, 'dB'), max: ln.maxRate },
     });
   }
-  const at = fig.attitude;
-  if (at.wheelMargin !== null && at.wheelMargin.value < 1) {
-    out.push({ key: 'build.sat.warn.wheel', level: 'warn', values: { have: fl(design.adcs.wheelH, 'N·m·s'), need: (at.wheelNeeded ?? at.biasNeeded)! } });
+  const momentum = fig.attitude.wheelNeeded ?? fig.attitude.biasNeeded;
+  if (momentum && printsOver('N·m·s', momentum.value, design.adcs.wheelH)) {
+    out.push({ key: 'build.sat.warn.wheel', level: 'warn', values: { have: fl(design.adcs.wheelH, 'N·m·s'), need: momentum } });
   }
   if (fig.drag.problem) {
     out.push({ key: fig.drag.problem === 'low' ? 'build.sat.warn.ballisticLow' : 'build.sat.warn.ballisticHigh', level: 'warn', values: { b: fig.drag.ballistic } });

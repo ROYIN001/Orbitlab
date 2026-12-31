@@ -33,7 +33,10 @@ function rate(v: number): string {
 }
 
 /** A small or a large quantity: a plain number, or × 10ⁿ where it would need many zeros. */
-const flexible = (v: number, d = 2): string => (v !== 0 && (Math.abs(v) < 0.01 || Math.abs(v) >= 1e6) ? sci(v, d) : num(v, Math.abs(v) < 1 ? 3 : d));
+function flexible(value: number): string {
+  const { digits, exponent } = printed({ value, unit: 'N·m·s' });
+  return exponent ? sci(value, digits) : num(value, digits);
+}
 
 /**
  * The decimals a C_D·A/m (m²/kg) is shown with: four, and below 0.001 as
@@ -58,14 +61,14 @@ export function sayFig(f: Fig, digits?: number): string {
     case 'ratio': s = `${n(1)} ×`; break;
     case 'per-year': s = n(0); break;
     case 'per-day': s = n(2); break;
-    case 'W': s = `${n(Math.abs(v) < 10 ? 2 : Math.abs(v) < 100 ? 1 : 0)} ${t('build.sat.u.W')}`; break;
+    case 'W': s = `${n(printed({ value: v, unit: f.unit }).digits)} ${t('build.sat.u.W')}`; break;
     case 'J': s = `${num(v / 3600, digits ?? printed({ value: v, unit: f.unit }).digits)} ${t('build.sat.u.Wh')}`; break;
     case 'W/m2': s = `${n(0)} ${t('build.sat.u.Wm2')}`; break;
     case 'm2': s = `${n(Math.abs(v) < 1 ? 3 : Math.abs(v) < 10 ? 2 : 1)} ${t('build.eng.u.m2')}`; break;
     case 'kg': s = `${n(Math.abs(v) < 100 ? 1 : 0)} ${t('u.kg')}`; break;
     case 'm2/kg': s = `${n(ballisticDigits(Math.abs(v)))} ${t('u.m2kg')}`; break;
     case 'kg/m3': s = `${v === 0 ? '0' : sci(v, 2)} ${t('build.sat.u.kgm3')}`; break;
-    case 'm/s': s = `${n(1)} ${t('u.ms')}`; break;
+    case 'm/s': s = `${n(printed({ value: v, unit: f.unit }).digits)} ${t('u.ms')}`; break;
     case 'm/s/yr': s = `${n(2)} ${t('build.sat.u.msYear')}`; break;
     case 'N·m': s = `${v === 0 ? '0' : sci(v, 2)} ${t('build.sat.u.Nm')}`; break;
     case 'N·m·s': s = `${flexible(v)} ${t('build.sat.u.Nms')}`; break;

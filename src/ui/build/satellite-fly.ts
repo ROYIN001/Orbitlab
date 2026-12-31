@@ -7,7 +7,8 @@
  * the student picks. Until one is picked the menu begins with the rocket that
  * really launched the satellite the design starts from, where the app has it
  * (`realRocket`; said under the menu, and so is which rocket stands in where
- * the app has not got it), else with the Launch section's own.
+ * the app has not got it, and that another must be chosen where this one
+ * cannot fly the satellite), else with the Launch section's own.
  *
  * Before the button it says, in words, what will fly: the vehicle and its
  * site, the target (a preset's name, or the custom orbit's apsides and
@@ -96,8 +97,8 @@ export class SatelliteFly {
   private message: string | null = null;
   /** the verdicts worked out, by `verdictKey` */
   private readonly verdicts = new Map<string, Feasibility>();
-  /** the verdict last shown, kept on screen (faded) while the typing goes on */
-  private shown: { light: () => HTMLElement; alts: HTMLElement } | null = null;
+  /** the verdict last shown, kept on screen (faded) while the typing goes on; `change` when it fails and another rocket here may do better */
+  private shown: { light: () => HTMLElement; alts: HTMLElement; change: boolean } | null = null;
   /** the fleet's search under way: what it was started for, and the box on screen it will fill */
   private scan: { key: string; timer: ReturnType<typeof setTimeout> | null; box: HTMLElement } | null = null;
   private lastRefused = false;
@@ -164,11 +165,7 @@ export class SatelliteFly {
       this.render(refused);
     });
     parts.push(field(t('build.sat.fly.vehicle'), pick, 'bx-field bsat-fly-vehicle'));
-    const real = realRocket(d);
-    if (real) {
-      const values = { name: real.name, vehicle: (real.vehicle ?? own).name };
-      parts.push(this.note(t(!real.vehicle ? 'build.sat.fly.real.none' : real.name === real.vehicle.name ? 'build.sat.fly.real.same' : 'build.sat.fly.real.first', values), 'small'));
-    }
+    const under = parts.length;
 
     let launch: DesignLaunch | null = null;
     let cannot = refused;
@@ -211,6 +208,14 @@ export class SatelliteFly {
         parts.push(this.note(t('build.sat.fly.after'), 'small'));
       }
     }
+    // under the menu, now that the verdict below is known: where the rocket that stands in cannot fly it, the note says so too
+    const real = realRocket(d);
+    if (real) {
+      const values = { name: real.name, vehicle: (real.vehicle ?? own).name };
+      const change = !cannot && flight.vehicle === own && !!this.shown?.change;
+      parts.splice(under, 0, this.note(t(!real.vehicle ? (change ? 'build.sat.fly.real.cannot' : 'build.sat.fly.real.none')
+        : real.name === real.vehicle.name ? 'build.sat.fly.real.same' : 'build.sat.fly.real.first', values), 'small'));
+    }
     if (cannot) this.stopScan();
     const go = button('watch-btn primary bx-fly-btn', `${t('build.ex.fly')} ›`, () => this.fly());
     go.dataset.k = `${this.prefix}fly`;
@@ -248,15 +253,15 @@ export class SatelliteFly {
       return [last, this.shown.alts];
     }
     const alts = el('div', 'bsat-fly-alts');
-    let choose = false;
+    let change = false;
     if (v.level === 'fail') {
       const others = this.offered(own, mission).filter((f) => f.vehicle.id !== flight.vehicle.id);
-      choose = !picked && others.some((f) => (this.kept(d, f)?.level ?? 'ok') !== 'fail');
+      change = others.some((f) => (this.kept(d, f)?.level ?? 'ok') !== 'fail');
       this.paintAlts(alts, d, others);
-      if (others.some((f) => !this.kept(d, f))) this.startScan(d, flight, others, alts, choose);
+      if (others.some((f) => !this.kept(d, f))) this.startScan(d, flight, others, alts, change);
       else this.stopScan();
     } else this.stopScan();
-    this.shown = { light: () => (choose ? this.choice(flight.vehicle) : this.light(v)), alts };
+    this.shown = { light: () => (change && !picked ? this.choice(flight.vehicle) : this.light(v)), alts, change };
     return [this.shown.light(), alts];
   }
 
@@ -318,9 +323,9 @@ export class SatelliteFly {
    * Work the offered vehicles' verdicts out a few at a time between frames,
    * then say which can fly it. A search already under way for the same
    * design and vehicle goes on, and fills the box now on screen. Where the
-   * student was told to `choose` and none can, the box is drawn again to say so.
+   * student was told to `change` the rocket and none can, the box is drawn again to say so.
    */
-  private startScan(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[], box: HTMLElement, choose: boolean): void {
+  private startScan(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[], box: HTMLElement, change: boolean): void {
     const key = this.verdictKey(d, flight);
     if (this.scan?.key === key) { this.scan.box = box; return; }
     this.stopScan();
@@ -333,7 +338,7 @@ export class SatelliteFly {
       while (todo.length && performance.now() < until) this.verdictOf(d, todo.shift()!);
       if (todo.length) { scan.timer = setTimeout(step, 0); return; }
       this.scan = null;
-      if (choose && others.every((f) => this.kept(d, f)?.level === 'fail')) this.render(this.lastRefused);
+      if (change && others.every((f) => this.kept(d, f)?.level === 'fail')) this.render(this.lastRefused);
       else this.paintAlts(scan.box, d, others);
     };
     scan.timer = setTimeout(step, 0);

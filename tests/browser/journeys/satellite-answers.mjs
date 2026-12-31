@@ -18,6 +18,10 @@
  * - "FLY IT" begins with the rocket that really launched the satellite, where the
  *   app has that very one and it can lift it, and says it is; none of the seven
  *   opens on a red "Not flyable as set" for a rocket the student did not pick.
+ *   Of the four whose rocket the app does not have it names the one that the menu
+ *   shows as chosen; and where the box says that this one cannot fly the
+ *   satellite (GOES-16 on Soyuz-2.1a), so does that note, until the student
+ *   chooses one that can.
  */
 import { EXPLORE, FLOWN, dictionary, pick, satTools, toLevel } from '../satellite-page.mjs';
 
@@ -25,6 +29,11 @@ export const timeoutMs = 300_000;
 
 const at = (key) => `${EXPLORE} [data-k="${key}"]`;
 const set = async (page, key, value) => { await page.fill(at(key), String(value)); await page.press(at(key), 'Tab'); };
+/** What a text of the dictionary says where its places are filled in, or null where `text` is not that one. */
+const filled = (template, text) => {
+  const at = new RegExp(`^${template.split(/\{(\w+)\}/).map((part, i) => (i % 2 ? `(?<${part}>.+?)` : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('')}$`);
+  return at.exec(text)?.groups ?? null;
+};
 const settled = (t, page) => t.until(async () => !(await page.$(`${EXPLORE} .bsat-glance.stale`)), { timeoutMs: 15_000 });
 
 /** Where the page's parts stand, from the top of the document, in the order a reader goes down it. */
@@ -148,12 +157,20 @@ export default async function satelliteAnswers(t) {
   const fly = () => page.evaluate((root) => {
     const box = document.querySelector(`${root} .bsat-fly`), menu = box.querySelector('[data-k="sx:flyVehicle"]');
     return {
-      vehicle: menu.value, option: menu.selectedOptions[0].textContent, text: window.__sat.squash([...[...box.querySelectorAll('p')].filter((n) => n.getClientRects().length).map((n) => n.innerText), menu.selectedOptions[0].textContent].join(' ')),
-      fail: !!box.querySelector('.status-note.fail, .bsat-fly-verdict[data-verdict="fail"]'), verdict: !!box.querySelector('.bsat-fly-verdict'),
+      vehicle: menu.value, option: menu.selectedOptions[0].textContent, notes: [...box.querySelectorAll('p.bx-note')].filter((n) => n.getClientRects().length).map((n) => window.__sat.squash(n.innerText)), text: window.__sat.squash([...[...box.querySelectorAll('p')].filter((n) => n.getClientRects().length).map((n) => n.innerText), menu.selectedOptions[0].textContent].join(' ')),
+      cannot: ['choose', 'fail'].includes(box.querySelector('.bsat-fly-verdict')?.dataset.verdict), fail: !!box.querySelector('.status-note.fail, .bsat-fly-verdict[data-verdict="fail"]'), verdict: !!box.querySelector('.bsat-fly-verdict'),
       others: box.querySelectorAll('[data-k^="sx:flyOn:"]').length, stale: !!box.querySelector('.stale'),
     };
   }, EXPLORE);
   const real = /\b(really|real|actual|actually|flew|flown|launched (it|this|by|on))\b/i;
+  /** The note on a real rocket that the app does not have: which sentence it is, and the rocket it names. */
+  const standIn = (said) => {
+    for (const key of ['none', 'cannot']) for (const note of said.notes) {
+      const f = filled(en[`build.sat.fly.real.${key}`] ?? '', note);
+      if (f) return { key, note, ...f };
+    }
+    return null;
+  };
   for (const id of FLOWN) {
     if (!await pick(t, app, id)) return;
     const said = await t.until(async () => { const f = await fly(); return !f.stale && (f.others > 0 || (f.verdict && !f.fail)) ? f : null; }, { timeoutMs: 60_000 }) || await fly();
@@ -164,6 +181,19 @@ export default async function satelliteAnswers(t) {
     }
     // Vega, Atlas V 541 and Delta II are not in the app: Vega-C and Atlas V 551 are others
     if (['gistda-theos2', 'goes16', 'smap'].includes(id)) t.check(!real.test(said.option), `${id}: Fly it calls ${said.vehicle} the rocket that launched it: "${said.option}"`);
+    if (['gistda-theos2', 'sentinel2', 'smap', 'goes16'].includes(id)) {
+      const note = standIn(said), chosen = filled(en['build.sat.fly.current'], said.option)?.name ?? said.option;
+      if (!t.check(note, `${id}: Fly it does not say which rocket stands in for the real one: ${said.notes.slice(0, 2).join(' | ').slice(0, 300)}`)) continue;
+      t.check(chosen.length > 3 && note.vehicle === chosen, `${id}: Fly it puts "${note.vehicle}" in the real rocket's place, and the menu shows "${chosen}"`);
+      t.check(note.key === (said.cannot ? 'cannot' : 'none'), `${id}: the box says that ${chosen} ${said.cannot ? 'cannot' : 'can'} fly it, and the note on the real rocket says "${note.note}"`);
+      if (id === 'goes16') {
+        t.check(said.cannot, 'GOES-16 on Soyuz-2.1a is not told to choose another rocket: the note for that case is not tried here');
+        // the student chooses one that can: the note no longer asks for it
+        await page.locator(`${EXPLORE} [data-k^="sx:flyOn:"]`).first().click();
+        const after = await t.until(async () => { const f = await fly(); return !f.stale && f.verdict && !f.cannot ? f : null; }, { timeoutMs: 15_000 });
+        t.check(after && standIn(after)?.key !== 'cannot', `GOES-16 on ${after?.option}, which can fly it: the note still says "${after ? standIn(after)?.note : ''}"`);
+      }
+    }
   }
   // a rocket the student picks gets its own verdict, red when it cannot
   if (!await pick(t, app, 'rtaf-napa2')) return;

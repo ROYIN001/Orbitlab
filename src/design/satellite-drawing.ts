@@ -18,7 +18,7 @@
  * three panels in one flat row, the middle one on a face of the body.
  *
  * The page shows the satellite's side, its flight to the right. An array that
- * turns, whether its body turns too (`tracking`) or not (`oneAxis`), turns about
+ * turns, whether its body is taken to turn too (`tracking`) or not (`oneAxis`), turns about
  * the axis across the flight, so its wings stand along ±Y: such a satellite is
  * drawn seen along its flight instead. The teaching designs of before S20
  * Phase 5 (`group: 'earlier'`) keep the side view for `tracking`: held lessons

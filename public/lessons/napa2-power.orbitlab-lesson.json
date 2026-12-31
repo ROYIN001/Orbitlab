@@ -120,9 +120,9 @@
           "th": "ค่าเผื่อคือส่วนที่กำลังไฟฟ้าจากเซลล์เมื่อสิ้นอายุการใช้งานมากกว่าที่ดาวเทียมต้องใช้ กำลังไฟฟ้าที่เซลล์ผลิตได้แปรผันตรงกับพื้นที่เซลล์ ค่าเผื่อจึงเพิ่มเร็วกว่าพื้นที่ พื้นที่ 0.068 ตร.ม. ของแบบนี้ให้กำลังไฟฟ้ามากกว่าที่ต้องใช้ราว 4 %"
         },
         {
-          "en": "Wings that track the Sun (the \"Solar array\" menu) need less area for the same power than cells on the body, which see the Sun at a slant.",
-          "ru": "Панелям, следящим за Солнцем (меню «Солнечная батарея»), для той же мощности нужна меньшая площадь, чем элементам на корпусе, которые освещаются под углом.",
-          "th": "ปีกที่หันตามดวงอาทิตย์ (เมนู \"แผงเซลล์แสงอาทิตย์\") ใช้พื้นที่น้อยกว่าเซลล์บนตัวดาวเทียมเพื่อให้ได้กำลังไฟฟ้าเท่ากัน เพราะเซลล์บนตัวรับแสงเป็นมุมเอียง"
+          "en": "Wings that track the Sun (the \"How the solar array is mounted\" menu) need less area for the same power than cells on the body, which see the Sun at a slant.",
+          "ru": "Панелям, следящим за Солнцем (меню «Установка солнечной батареи»), для той же мощности нужна меньшая площадь, чем элементам на корпусе, которые освещаются под углом.",
+          "th": "ปีกที่หันตามดวงอาทิตย์ (เมนู \"วิธีติดตั้งแผงเซลล์แสงอาทิตย์\") ใช้พื้นที่น้อยกว่าเซลล์บนตัวดาวเทียมเพื่อให้ได้กำลังไฟฟ้าเท่ากัน เพราะเซลล์บนตัวรับแสงเป็นมุมเอียง"
         },
         {
           "en": "The eclipse is under \"At a glance\". By hand: with the Sun in the orbit's plane the shadow takes (1/π)·acos(√(h² + 2Rh) / (R + h)) of a revolution, about 37 % of NAPA-2's 95 minutes; its orbit never has the Sun quite in the plane, so a little less.",

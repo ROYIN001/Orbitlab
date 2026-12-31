@@ -12,8 +12,10 @@
  *   Russian life box, and one figure for the revolution in the caption and in
  *   the table.
  * - THE DRAWING'S WORDS follow the satellite: wings that turn are drawn along
- *   the flight, and say so; of Galileo, Sentinel-2 and THEOS-2 also that the
- *   body turns about the line to the Earth, which GOES-16's does not. GOES-16's
+ *   the flight, and say so; of Galileo, Sentinel-2 and THEOS-2 also that this
+ *   design takes the body to turn about the line to the Earth (an assumption:
+ *   Sentinel-2's real wing turns about one axis and leans), which it does not
+ *   of GOES-16. GOES-16's
  *   one wing is not "two equal wings", and nobody says of SMAP's three panels
  *   that nobody counts them.
  * - The bench's title stands at the top of its head on a wide screen, not at the
@@ -117,7 +119,7 @@ export default async function satelliteUnits(t) {
     const own = id === 'gistda-theos2' ? theos : await says(id);
     if (!t.check(own?.axes, `${id}: the bench does not say how it draws`)) continue;
     t.check(/\+Y\b/.test(own.axes) && !/\+Y out of the page/i.test(own.axes), `${id}'s wings turn, and the axes are those of a view from the side: "${own.axes}"`);
-    t.check(body.test(own.axes), `${id}: the axes sentence does not say that the body turns about the line to the Earth too: "${own.axes}"`);
+    t.check(/\btaken\b/i.test(body.exec(own.axes)?.[0] ?? ''), `${id}: the axes sentence does not say that the body is taken to turn about the line to the Earth too, as this design's assumption: "${own.axes}"`);
   }
   t.check(!body.test(thai.axes), `Thaicom 8's body does not turn, and the axes sentence says "${body.exec(thai.axes)?.[0]}"`);
   const smap = await says('smap');

@@ -12,15 +12,26 @@
  * 2.94 dB is 2.9 dB and is. The depth of discharge and the depth allowed are
  * printed in per cent with one decimal. The same holds everywhere the page
  * shows the check: the sentences, and the radio diagram's caption and beam.
+ *
+ * The solar array, the Δv and the wheel are held to the same rule since the
+ * last points of 31 December 2026. An orbit that the table passes, brought
+ * down by a kilometre, was told in red that "the array gives 1,829 W, and the
+ * loads need 1,829 W": the array is a hair short of what it was sized for. The
+ * figures are rounded here as `sayFig` prints them, halves too, since a
+ * student types a wheel of 1.005 N·m·s. What is really short keeps its
+ * sentence word for word.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { setLang } from '../src/i18n';
+import { en } from '../src/i18n/en';
+import { ru } from '../src/i18n/ru';
+import { th } from '../src/i18n/th';
 import { LINK_MARGIN_THRESHOLD } from '../src/orbit/link';
 import { julianDate } from '../src/physics/orbital';
 import { linkDiagram } from '../src/design/satellite-diagrams';
 import { DEFAULT_FORM, benchDesign, missionRequirements, templateDesign, tradeOptionsFor } from '../src/design/requirements-page';
 import { tradeRow } from '../src/design/requirement-trades';
-import { designFigures, satelliteChecks, withValue, type SatText, type SatelliteFigures } from '../src/design/satellite-model';
+import { designFigures, printsOver, satelliteChecks, withValue, type SatText, type SatelliteFigures } from '../src/design/satellite-model';
 import type { SatelliteDesign } from '../src/design/satellite-spec';
 import { sayFig, saySat } from '../src/ui/build/satellite-text';
 
@@ -41,7 +52,12 @@ const withDepth = (d: SatelliteDesign, f: SatelliteFigures, depth: number): Sate
 });
 
 /** What a figure reads on screen, as a number (English: a point for the decimals, a comma for the thousands). */
-const read = (text: string): number => Number.parseFloat(text.replace(/−/g, '-').replace(/,/g, ''));
+function read(text: string): number {
+  const n = Number.parseFloat(text.replace(/−/g, '-').replace(/,/g, ''));
+  // "4.73 × 10⁻⁴"
+  const power = /× 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/.exec(text)?.[1];
+  return power ? Number(`${n}e${[...power].map((c) => (c === '⁻' ? '-' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))).join('')}`) : n;
+}
 const shownDb = (dB: number): number => read(sayFig({ value: dB, unit: 'dB' }));
 const shownShare = (v: number): number => read(sayFig({ value: v, unit: 'fraction' }));
 
@@ -53,8 +69,11 @@ const PAIRS: Readonly<Record<string, readonly [string, string]>> = {
   'build.sat.warn.batteryDeepUp': ['depth', 'dod'],
   'build.sat.warn.battery': ['need', 'have'],
   'build.sat.warn.batteryUp': ['need', 'have'],
+  'build.sat.warn.power': ['have', 'need'],
+  'build.sat.warn.dv': ['available', 'required'],
+  'build.sat.warn.wheel': ['have', 'need'],
 };
-/** Every sentence among these whose two numbers read the same, in the three languages. */
+/** Every sentence among these whose two numbers read the same, in the three languages ("10.00 W" and "10.0 W" too). */
 function equalNumbers(says: readonly SatText[], what: string): string[] {
   const out: string[] = [];
   for (const lang of ['en', 'ru', 'th'] as const) {
@@ -63,7 +82,7 @@ function equalNumbers(says: readonly SatText[], what: string): string[] {
       const pair = PAIRS[s.key];
       if (!pair) continue;
       const [a, b] = pair.map((k) => sayFig(s.values[k] as never));
-      if (a === b) out.push(`${what}: ${saySat(s)}`);
+      if (a === b || (lang === 'en' && read(a) === read(b))) out.push(`${what}: ${saySat(s)}`);
     }
   }
   setLang('en');
@@ -167,6 +186,86 @@ describe('the depth to which the battery is used', () => {
   });
 });
 
+/** One check that sets what the design has against what it needs, with both put in by hand: the figures follow them as in the model. */
+interface Held {
+  key: string;
+  unit: 'W' | 'm/s' | 'N·m·s';
+  /** needs of the sizes the satellites have, and the last printed digit there */
+  needs: readonly (readonly [number, number])[];
+  put(d: SatelliteDesign, f: SatelliteFigures, have: number, need: number): { d: SatelliteDesign; f: SatelliteFigures };
+}
+const HELD: readonly (readonly [string, Held])[] = [
+  ['the solar array', {
+    key: 'build.sat.warn.power', unit: 'W', needs: [[8.0337, 0.01], [45.27, 0.1], [598.4, 1], [1829.2, 1], [5104.3, 1]],
+    put: (d, f, have, need) => ({ d, f: { ...f, power: { ...f.power, eolPower: { value: have, unit: 'W' }, required: { value: need, unit: 'W' }, margin: { value: have / need - 1, unit: 'fraction' } } } }),
+  }],
+  ['the tanks', {
+    key: 'build.sat.warn.dv', unit: 'm/s', needs: [[31.93, 0.1], [31.96, 0.1], [184.84, 0.1], [2549.81, 0.1]],
+    put: (d, f, have, need) => ({ d, f: { ...f, dv: { ...f.dv, available: { value: have, unit: 'm/s' }, required: { value: need, unit: 'm/s' }, margin: { value: have - need, unit: 'm/s' } } } }),
+  }],
+  ['the wheel', {
+    key: 'build.sat.warn.wheel', unit: 'N·m·s', needs: [[0.000473, 0.000001], [0.00473, 0.00001], [0.0237, 0.001], [0.5312, 0.001], [8.243, 0.01], [25.03, 0.01]],
+    put: (d, f, have, need) => ({
+      d: withValue(d, 'adcs.wheelH', have),
+      f: { ...f, attitude: { ...f.attitude, wheelNeeded: { value: need, unit: 'N·m·s' }, biasNeeded: null, wheelMargin: { value: have / need, unit: 'ratio' } } },
+    }),
+  }],
+];
+
+describe.each(HELD)('%s, held to what the design needs', (_what, h) => {
+  const d = templateDesign('sentinel2'), f = designFigures(d, JD0);
+  const reads = (value: number): number => read(sayFig({ value, unit: h.unit }));
+  const said = (have: number, need: number): { says: SatText[]; short: boolean } => {
+    const put = h.put(d, f, have, need), says = satelliteChecks(put.d, put.f);
+    return { says, short: says.some((s) => s.key === h.key) };
+  };
+
+  it('is short when it reads short, and only then', () => {
+    const wrong: string[] = [];
+    for (const [need, digit] of h.needs) {
+      for (const have of [...steps(need - 2.5 * digit, need + 2.5 * digit, 0.02 * digit), need, need * (1 - 1e-15), need * (1 - 1e-6)]) {
+        const { says, short } = said(have, need);
+        if (short !== reads(have) < reads(need)) wrong.push(`${have} of ${need} reads ${sayFig({ value: have, unit: h.unit })} of ${sayFig({ value: need, unit: h.unit })}, and the page says ${short ? 'it is short' : 'nothing'}`);
+        wrong.push(...equalNumbers(says, `${have} of ${need}`));
+        // what is missing is a number too, not 0.0
+        const more = says.find((s) => s.key === 'build.sat.warn.dv')?.values.short;
+        if (more && !(read(sayFig(more as never)) > 0)) wrong.push(`${have} of ${need}: ${saySat(says.find((s) => s.key === h.key)!)}`);
+      }
+    }
+    expect(wrong.slice(0, 5)).toEqual([]);
+  });
+
+  it('is still short when it is, by one of its last printed digits', () => {
+    for (const [need, digit] of h.needs) expect(said(need - 1.6 * digit, need).short, String(need)).toBe(true);
+  });
+});
+
+describe('numbers as a student types them', () => {
+  it('a wheel typed as the need reads is enough, halves in the last digit too', () => {
+    const d = templateDesign('sentinel2'), wheel = HELD[2][1], f = designFigures(d, JD0), wrong: string[] = [];
+    // the box's number, and a need that is more and reads the same
+    for (const [have, need] of [[0.000473, 0.00047349], [0.0125, 0.01301], [0.5005, 0.50102], [1.005, 1.0061], [1.015, 1.0202], [8.325, 8.3341]]) {
+      expect(sayFig({ value: have, unit: 'N·m·s' }), String(have)).toBe(sayFig({ value: need, unit: 'N·m·s' }));
+      const put = wheel.put(d, f, have, need);
+      wrong.push(...satelliteChecks(put.d, put.f).filter((s) => s.key === wheel.key).map(saySat));
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('no battery at all, and no wheel, are still short', () => {
+    const d = withValue(templateDesign('sentinel2'), 'power.batteryWh', 0), says = satelliteChecks(d, designFigures(d, JD0));
+    expect(battery(says)).toEqual(['build.sat.warn.battery']);
+    expect(printsOver('fraction', Infinity, 0.3)).toBe(true);
+    const still = withValue(templateDesign('sentinel2'), 'adcs.wheelH', 0);
+    expect(satelliteChecks(still, designFigures(still, JD0)).map((s) => s.key)).toContain('build.sat.warn.wheel');
+  });
+
+  it('a depth of 30.25 % typed for the battery is not over itself', () => {
+    const d = withValue(templateDesign('sentinel2'), 'power.dod', 0.3025), f = designFigures(d, JD0);
+    expect(battery(satelliteChecks(d, withDepth(d, f, 0.3034)))).toEqual([]);
+  });
+});
+
 describe('the rows of the requirements page', () => {
   /** The orbits the readers opened: passing on the page's own form, and warned of on the bench (753, 720, 639, 561 and 500 km). */
   const OPENED: readonly (readonly [string, readonly (readonly [number, number])[]])[] = [
@@ -182,11 +281,12 @@ describe('the rows of the requirements page', () => {
     return { d: opened.design, says: satelliteChecks(opened.design, opened.figures), km: row.altitude / 1e3 };
   };
 
-  it.each(OPENED)('%s: an orbit that the table passes opens with no word against its downlink or its battery', (template, cycles) => {
+  it.each(OPENED)('%s: an orbit that the table passes opens with no word against its downlink, its battery or its array', (template, cycles) => {
     const said: string[] = [];
     for (const [revs, days] of cycles) {
       const { says, km } = open(template, revs, days);
-      for (const s of says) if (PAIRS[s.key]) said.push(`${km.toFixed(0)} km: ${saySat(s)}`);
+      // (THEOS-2's Δv is really short of a controlled re-entry, which the table does not ask for)
+      for (const s of says) if (PAIRS[s.key] && s.key !== 'build.sat.warn.dv') said.push(`${km.toFixed(0)} km: ${saySat(s)}`);
     }
     expect(said).toEqual([]);
   }, 60_000);
@@ -203,7 +303,61 @@ describe('the rows of the requirements page', () => {
   }, 60_000);
 });
 
+describe('an orbit that the table passes, brought down on the bench', () => {
+  /** Sentinel-2's at 720, 666 and 440 km and THEOS-2's at 639 km: a kilometre lower the array gives what the loads need, to the watt. */
+  it.each([['sentinel2', 29, 2], ['sentinel2', 44, 3], ['sentinel2', 77, 5], ['gistda-theos2', 59, 4]] as const)('%s, %i revolutions in %i days: no number is short of itself', (template, revs, days) => {
+    const form = { ...DEFAULT_FORM, template }, tpl = templateDesign(template), req = missionRequirements(form);
+    const row = tradeRow(req, tpl, { revs, days }, tradeOptionsFor(form, JD0, null))!;
+    expect(row.meets).toBe(true);
+    const opened = benchDesign(tpl, row, req, JD0, form.activity, 'opened', 'Opened');
+    if (!opened.ok) throw new Error(opened.key);
+    const wrong: string[] = [];
+    let short = 0;
+    for (const down of [0, 1, 2, 5, 10, 20]) {
+      const h = row.altitude - down * 1e3, low = withValue(withValue(opened.design, 'orbit.perigee', h), 'orbit.apogee', h), f = designFigures(low, JD0);
+      const says = satelliteChecks(low, f);
+      wrong.push(...equalNumbers(says, `${down} km down`));
+      const red = says.some((s) => s.key === 'build.sat.warn.power');
+      if (red !== read(sayFig(f.power.eolPower)) < read(sayFig(f.power.required))) wrong.push(`${down} km down: ${sayFig(f.power.eolPower)} of ${sayFig(f.power.required)}, and the page says ${red ? 'it is short' : 'nothing'}`);
+      short += Number(red);
+    }
+    expect(wrong.slice(0, 5)).toEqual([]);
+    // twenty kilometres down it is a few watts short, and is told so
+    expect(short).toBeGreaterThan(0);
+  }, 60_000);
+});
+
+describe('the radio diagram\'s caption', () => {
+  it('says at exactly the floor that the margin is at or over it', () => {
+    expect(en['build.sat.diagram.linkCloses']).toMatch(/\bat or over\b/);
+    expect(ru['build.sat.diagram.linkCloses']).toMatch(/не ниже/);
+    expect(th['build.sat.diagram.linkCloses']).toMatch(/ไม่ต่ำกว่า/);
+  });
+});
+
 describe('what does not change', () => {
+  const OCTOBER = julianDate(new Date(Date.UTC(2026, 9, 1)));
+  /** A sentence as it reads, whatever its spaces are. */
+  const plain = (s: SatText): string => `${s.level}: ${saySat(s).replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/[\u200b\u2060]/g, '')}`;
+  const shorts = (d: SatelliteDesign, jd: number): string[] => satelliteChecks(d, designFigures(d, jd)).filter((s) => PAIRS[s.key]).map(plain);
+
+  it('what is really short is told word for word as before: SMAP\'s array and its Δv, THEOS-2\'s Δv, and nothing on the other five', () => {
+    expect(shorts(templateDesign('smap'), OCTOBER)).toEqual([
+      'fail: At the end of its life the array gives 1,541 W in sunlight, and the loads need 1,593 W: it needs 8.17 m² of panels.',
+      'warn: The tanks hold 190.0 m/s; the Δv budget needs 202.7 m/s, 12.6 m/s more.',
+    ]);
+    expect(shorts(templateDesign('gistda-theos2'), OCTOBER)).toEqual(['warn: The tanks hold 149.2 m/s; the Δv budget needs 184.8 m/s, 35.6 m/s more.']);
+    for (const id of ['rtaf-napa2', 'thaicom8', 'sentinel2', 'goes16', 'galileo']) expect(shorts(templateDesign(id), OCTOBER), id).toEqual([]);
+  });
+
+  it('so is Sentinel-2\'s Δv in the 440 km orbit that the table passes', () => {
+    const form = { ...DEFAULT_FORM, template: 'sentinel2' }, tpl = templateDesign('sentinel2'), req = missionRequirements(form);
+    const row = tradeRow(req, tpl, { revs: 77, days: 5 }, tradeOptionsFor(form, JD0, null))!;
+    const opened = benchDesign(tpl, row, req, JD0, form.activity, 'opened', 'Opened');
+    if (!opened.ok) throw new Error(opened.key);
+    expect(shorts(opened.design, JD0)).toEqual(['warn: The tanks hold 266.6 m/s; the Δv budget needs 285.4 m/s, 18.8 m/s more.']);
+  }, 60_000);
+
   it('SMAP\'s array is still 3.3 % short of its loads, and the page still says so in red', () => {
     // on the design date of docs/VALIDATION.md's table of the seven satellites
     const d = templateDesign('smap'), f = designFigures(d, julianDate(new Date(Date.UTC(2026, 9, 1))));

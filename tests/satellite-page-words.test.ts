@@ -18,6 +18,10 @@
  * note on a rocket the app does not have says which one stands in its place;
  * a line that names menus speaks of values, not of numbers; the English source
  * texts write thousands with a comma, and the Thai texts quote with “ and ”.
+ *
+ * THE LAST POINTS of that day: the rocket that stands in for one the app does
+ * not have cannot always fly the satellite (GOES-16 on Soyuz-2.1a). Then the
+ * note says so, as the rest of its box does, and that another must be chosen.
  */
 import { describe, expect, it } from 'vitest';
 import { TEMPLATE_TEXT, designFromTemplate } from '../src/design/satellite-model';
@@ -83,6 +87,19 @@ describe('what the second round asked of the words', () => {
       for (const word of say[lang]) expect(text, lang).toMatch(word);
       // its name, or a place for the name of the one that is chosen
       expect(/Soyuz-2\.1a/.test(text) || new Set(text.match(/\{\w+\}/g)).size > 1, `${lang}: ${text}`).toBe(true);
+    }
+  });
+
+  it('says of a stand-in that cannot fly the satellite that it stands there now, that it cannot, and that another must be chosen', () => {
+    const say = {
+      en: [/\bnow\b/i, /\bcannot\b/i, /\b(choose|must)\b/i], ru: [/сейчас|теперь/i, /не (выведет|сможет|может)/i, /выберите|нужно выбрать/i], th: [/ตอนนี้|ขณะนี้/, /ไม่ได้/, /ต้องเลือก|ให้เลือก/],
+    };
+    const mayChoose = { en: /\b(may|you can)\b/i, ru: /можно|можете/i, th: /เลือกลำอื่นได้/ };
+    for (const lang of LANGS) {
+      const text = DICTS[lang]['build.sat.fly.real.cannot'] ?? '';
+      for (const word of say[lang]) expect(text, lang).toMatch(word);
+      expect(text, lang).not.toMatch(mayChoose[lang]);
+      expect([...new Set(text.match(/\{\w+\}/g))].sort(), lang).toEqual(['{name}', '{vehicle}']);
     }
   });
 

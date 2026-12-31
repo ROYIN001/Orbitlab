@@ -2,27 +2,27 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "9cdcb33c14acd9c6abf4ba0ac8927aad87dd529e",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on main b120c4ae, whose src/ is the base's own, and on the pull request of the satellite designer on real satellites (S20 Phase 5, topic 5; 2026-12-31, after the owner's \"go on mending\"). Between the six dumps: in all three languages alike 99 keys more, 2 fewer (build.sat.tpl.group.class, build.sat.bench.sources) and 34 reworded; 1 more reworded in English and Thai (build.sat.tpl.navigation.about) and 2 in Russian (build.sat.origin.sourced, build.sat.u.years). Every one is under build.sat., build.req. or sat.why.; all others in order."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on main b120c4ae, whose src/ is the base's own, and on the pull request of the satellite designer on real satellites (S20 Phase 5, topic 5; 2026-12-31, after the owner's \"go on mending\"). Between the six dumps: in all three languages alike 100 keys more, 2 fewer (build.sat.tpl.group.class, build.sat.bench.sources) and 34 reworded; 1 more reworded in English and Thai (build.sat.tpl.navigation.about) and 2 in Russian (build.sat.origin.sourced, build.sat.u.years). Every one is under build.sat., build.req. or sat.why.; all others in order."
   },
-  "unionKeys": 5354,
+  "unionKeys": 5355,
   "languages": {
     "en": {
-      "keys": 5354,
-      "ownKeys": 5354,
-      "raw": "3d24a420b106000edf2ca4e313bb281885e34f51809afe222c0ec3e27685e5be",
-      "resolved": "fa3494c08708b4815e0ba6318b836aa378ec081adc041616400066708bcffa32"
+      "keys": 5355,
+      "ownKeys": 5355,
+      "raw": "937c415c0b347dc1f63cdf1e0626f3eacb85e0a361639f5851998082158e9dc5",
+      "resolved": "44fb3a279a0eb7b295e51556607769cf40b2a84a1b6638fafaad55aed9aacb2a"
     },
     "th": {
-      "keys": 5354,
-      "ownKeys": 5354,
-      "raw": "d0d14f676eaf17816ddaa6b19675070c7ba4190ec87b2bd75a49e8cc21e0293d",
-      "resolved": "ad1594a733987d368faa02d0d6ab99e80a22a4661ee854c5408ce2e1b7d2f492"
+      "keys": 5355,
+      "ownKeys": 5355,
+      "raw": "bfbe72587b3dfbdae8ace9db85921adde2ca3e20206a0e71d7dc902dd498f1bd",
+      "resolved": "5187a2df200c6fcb5de479902c0ccc714b17ab3ad7ea97c3bd7926dcbccfaba4"
     },
     "ru": {
-      "keys": 5354,
-      "ownKeys": 5354,
-      "raw": "d18d5db812b180038acd1d2ceefc453dfc92ecfc6c76946afaaf0c419a0e2ede",
-      "resolved": "a83f37868a1f1a48367e1ee18d075a386956c44be8a4ba69c8e68e327286acbf"
+      "keys": 5355,
+      "ownKeys": 5355,
+      "raw": "3fcf19b24e395bd12aabbd28e4c17c5709c5f287f20222aff268b75d7f53e638",
+      "resolved": "886dfe52617a64995191ce1e175afa89a35cd58048b9ac8d500a046c7f211b3d"
     }
   },
   "segments": {
@@ -32,7 +32,7 @@
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
     "assess": "99c612012756632ce38ef1f2f2b0d6aa815850c22320dcb8ba061f921c7ecb33",
-    "build": "c994f0a8f66788dac1526cef1f6bbd26e58cde8d2ff67efcf2def71bdabbd662",
+    "build": "d164db685d82cf84138da77b62feca50d9b5c2633df4095523c9440d7cc71f7a",
     "cam": "6b71b587459f77dc41d2e76a012141f4fc8200e0199c258be334ef4a3d9d0f05",
     "cases": "bcd1e9770154057291f80e414feafeb4b2dc7fd4a0b3808b014087169a88be2f",
     "cdm": "a5283dfa328161b1fb9c42d88829f1050f4975966de3a714ececd2dbd4f7cb2e",

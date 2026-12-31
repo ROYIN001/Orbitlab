@@ -6,8 +6,10 @@
  * - AN ARRAY WHOSE WINGS TURN turns them about ±Y, so they stand out at right
  *   angles to the flight: about the one axis in line with the Earth's poles
  *   (`oneAxis`), or about that and, with the whole body, about the line to the
- *   Earth (`tracking`: what the page's sources say of Galileo and of
- *   Sentinel-2; ruling R4 of the round after). The picture is taken along the
+ *   Earth (`tracking`: what the page's sources say of Galileo, and what the
+ *   design takes for Sentinel-2 and THEOS-2; ruling R4 of the round after). The
+ *   note on the axes says it as the design's assumption, since it stands on all
+ *   of them (the last points of that day). The picture is taken along the
  *   flight: +Y to the right and +Z, the Earth, down; the bus is as wide on the
  *   page as it is deep. Any other mount is drawn as it was: +X, the flight, to
  *   the right. So is every design that a lesson opens: the lessons are held,
@@ -266,6 +268,12 @@ describe('the note on the axes', () => {
     const which = keys.filter((k) => says(k).some(Boolean));
     expect(which, keys.join()).toHaveLength(1);
     expect(says(which[0]), which[0]).toEqual([true, true, true]);
+    // as what this design takes, not as a fact: Sentinel-2's real wing turns about one axis and leans, and the page takes it as following the Sun
+    const TAKEN: Record<string, RegExp> = { en: /\btaken\b|\bassum/i, ru: /принят|считается|считаем/i, th: /ถือว่า|สมมติ/ };
+    for (const lang of Object.keys(DICTS)) {
+      const part = DICTS[lang][which[0]].split(/\. |ภาพนี้/).find((p) => TURN[lang].test(p) && EARTH[lang].test(p) && TAKEN[lang].test(p));
+      expect(part, `${lang}: ${DICTS[lang][which[0]]}`).toBeDefined();
+    }
     // still seen along the flight: +Y along the wings, +X into the page
     for (const d of Object.values(DICTS)) for (const axis of ['+X', '+Y', '+Z']) expect(d[which[0]]).toContain(axis);
   });
