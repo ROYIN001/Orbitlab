@@ -194,6 +194,9 @@ export interface SatelliteTemplate {
   orbit?: SatelliteDesign['orbit'];
   /** everything else a design starts with */
   design: Omit<SatelliteDesign, 'id' | 'name' | 'template' | 'kind' | 'orbit'>;
+  /** Its array's wings, and the panels of each, where its sources say. Only the drawing reads them (src/design/satellite-drawing.ts). */
+  wings?: 1 | 2;
+  panels?: number;
   /**
    * Where each figure comes from, by its path in `design` (`'power.cellEff'`):
    * a URL or a citation with its page. A figure with no entry is an estimate,
@@ -209,9 +212,6 @@ export interface SatelliteTemplate {
   estimates?: readonly string[];
   /** Why each estimate is one, by its path: the reader's first sentence on it. A path in `estimates` without one is 'typical'. */
   why?: Partial<Record<string, EstimateKind>>;
-  /** Its array's wings, and the panels of each, where its sources say. Only the drawing reads them (src/design/satellite-drawing.ts). */
-  wings?: 1 | 2;
-  panels?: number;
 }
 
 /**
