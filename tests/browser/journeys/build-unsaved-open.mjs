@@ -15,7 +15,7 @@
  * is the one kept (review of f00b288). Then the question in Thai and Russian,
  * each with a screenshot for the owner.
  *
- * FX-1 s5: a new start asks the same question, in "Your designs". The
+ * FX-1 s5: a new start asks the same question. The
  * rocket designer's "Start again" over the renamed parts design: asked, and
  * "Save it, then open" keeps the new name in its record; its vehicle picker
  * over a stretched remix: asked, and Cancel keeps the stretch. The satellite
@@ -147,7 +147,7 @@ export default async function buildUnsavedOpen(t) {
 
   // FX-1 s5: "Start again" over the renamed parts design asks; "Save it, then open" keeps the name, then starts again
   const rocketName = page.locator(`${ROCKET} [data-k="name"]`);
-  const headAsk = page.locator(`${ROCKET} .bx-store [role="alert"]`);
+  const headAsk = page.locator(`${ROCKET} [role="alert"]`, { hasText: 'not saved' });
   await page.click(`${ROCKET} [data-k="mode:parts"]`);
   await rocketName.fill('Parts, once more');
   await page.click(`${ROCKET} [data-k="new"]`);

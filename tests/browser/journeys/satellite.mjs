@@ -109,10 +109,11 @@ export default async function satellite(t) {
   t.check(await page.inputValue(`${grid} [data-k="sx:flyVehicle"]`) === 'falcon9' && /real satellite was launched on Falcon/.test(await page.locator(`${grid} .bsat-fly`).innerText()),
     `Fly it does not begin with NAPA-2's own Falcon 9: ${await page.inputValue(`${grid} [data-k="sx:flyVehicle"]`)}`);
   t.check(await t.until(async () => (await verdictOf()) === 'ok ready', { timeoutMs: 15_000 }), `the verdict on Falcon 9 is ${await verdictOf()}, not ready`);
-  // before the click (task I2): the Launch section's verdict on its own Soyuz-2.1a, in the setup panel's words —
+  // before the click (task I2): the Launch section's verdict on a Soyuz-2.1a the student picks, in the setup panel's words —
   // not flyable as set, since with no restartable upper stage its insertion is final — and the rockets that can fly it
   await page.selectOption(`${grid} [data-k="sx:flyVehicle"]`, 'soyuz21a');
-  const verdictBefore = await t.until(verdictOf, { timeoutMs: 15_000 });
+  await t.until(async () => (await verdictOf()) === 'fail noRestart', { timeoutMs: 15_000 });
+  const verdictBefore = await verdictOf();
   t.check(verdictBefore === 'fail noRestart', `Fly it does not say NAPA-2 on Soyuz-2.1a is not flyable as set: ${verdictBefore}`);
   t.check((await page.locator(`${grid} .bsat-fly-verdict .status-title`).innerText().catch(() => '')).includes('Not flyable as set'),
     'the verdict is not in the setup panel\'s words');

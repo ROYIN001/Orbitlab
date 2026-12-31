@@ -382,6 +382,43 @@ describe('M-BUILD-007: a design lesson\'s design is put aside, not replaced', ()
   }, 60_000);
 });
 
+/** A stand-in for any node of the page: whatever is read of it, called or set on it is taken, and nothing is drawn. */
+const anyNode = (): unknown => new Proxy(function () { /* a node */ }, {
+  get: (_, k) => (k === Symbol.toPrimitive ? () => '' : anyNode()), apply: () => anyNode(), set: () => true,
+});
+
+describe('a saved design set aside by a lesson and renamed in the list meanwhile (S20 Phase 5, ruling U11)', () => {
+  it('has its new name when the lesson is left, and Save does not bring the old one back', async () => {
+    vi.stubGlobal('document', { createElement: anyNode });
+    const designs = storeWith(memory());
+    const ws = new SatelliteWorkspace();
+    // the level's own store, whose host decides what a rename reaches
+    const level = new SatelliteLevel(ws, {} as never);
+    Object.assign(level, { renderHead: vi.fn() });
+    const s = Object.assign(level.store, { store: designs, render: vi.fn() }) as unknown as StoreUnderTest<'satellite'> & {
+      rename(id: string, name: string): Promise<void>; refresh(): Promise<void>;
+    };
+    ws.rename('Design A');
+    expect(await s.save(false)).toBeNull();
+    const id = ws.recordId!;
+    ws.enterLesson(desk());
+    await s.rename(id, 'Design B');
+    expect((await designs.get(id))!.name).toBe('Design B');
+    // the lesson's own design is another one, and keeps its name
+    expect([ws.design.name, ws.recordId]).toEqual(['Lesson start', null]);
+
+    ws.leaveLesson();
+    expect([ws.design.name, ws.recordId]).toEqual(['Design B', id]);
+    expect(await s.unsaved()).toBe(false);
+    expect(await s.save(false)).toBeNull();
+    expect((await everyKept(designs, 'satellite')).map((r) => [r.name, (r.design as SatelliteDesign).name])).toEqual([['Design B', 'Design B']]);
+
+    // the design on screen follows as it did
+    await s.rename(id, 'Design C');
+    expect(ws.design.name).toBe('Design C');
+  }, 60_000);
+});
+
 describe('M-BUILD-007: opening a saved rocket over the rocket designer\'s draft', () => {
   async function kept() {
     const designs = storeWith(memory());

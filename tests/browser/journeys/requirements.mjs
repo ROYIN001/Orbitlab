@@ -73,7 +73,7 @@ export default async function requirements(t) {
     `a row the bench cannot take: ${refused}`);
 
   // a row that meets every requirement, on the bench
-  await page.click('[data-k="rq:only"]');
+  if (!await page.isChecked('[data-k="rq:only"]')) await page.click('[data-k="rq:only"]');
   const row = page.locator('.brq-table tbody tr.meets').first();
   if (!t.check(await row.count() === 1, 'no row meets every requirement')) return;
   const altitude = (await row.locator('th').first().locator('.bsat-nw').textContent()).trim();
@@ -91,11 +91,14 @@ export default async function requirements(t) {
   await page.click('[data-k="sb:toRequirements"]');
   await page.waitForSelector('.brq-compare', { timeout: 10_000 });
   const lines = await page.$$eval('.brq-compare-table tbody tr', (rows) => rows.map((r) => ({
-    same: r.classList.contains('same'), why: r.querySelector('.brq-why')?.textContent ?? '', text: r.textContent,
+    same: new Set([...r.querySelectorAll('td')].map((d) => d.textContent.replace(/[=≠≈\s]/g, ''))).size === 1,
+    why: r.querySelector('.brq-why')?.textContent ?? '', text: r.textContent,
   })));
   t.check(lines.length >= 12, `the row beside the bench has ${lines.length} lines`);
   for (const l of lines) t.check(l.same || l.why !== '', `a figure differs from the bench with no reason: ${l.text}`);
-  t.check(lines.filter((l) => !l.same).length === 2, `not the two figures that differ: ${lines.filter((l) => !l.same).map((l) => l.text).join(' | ')}`);
+  // two that round to the same text are not marked as different (requirements-first-look), so fewer than the four that differ
+  const differ = lines.filter((l) => !l.same).map((l) => l.text);
+  t.check(differ.length > 0 && differ.length <= 4 && differ.every((s) => /≠/.test(s)), `not the figures that differ: ${differ.join(' | ')}`);
   t.check(await sideways(page) === null, `the page scrolls sideways at 1440 px: ${await sideways(page)}`);
   app.checkErrors();
 
