@@ -17,9 +17,10 @@
  *   never names a file of this repository.
  * - THE REASON IS THE FIGURE'S OWN: the sentence of the kind recorded for that
  *   satellite and that box (tests/fixtures/satellites/estimate-kinds.json), and
- *   no other kind's, under the box and in its group's list, on all seven
- *   satellites. A reader swapped two sentences and gave Galileo false kinds,
- *   and this journey, which took any kind's sentence for right, stayed green.
+ *   no other kind's, under the box and in its group's list, on Explore and on
+ *   every tab of the bench, for all seven satellites. A reader swapped two
+ *   sentences and gave Galileo false kinds, and this journey, which took any
+ *   kind's sentence for right, stayed green.
  * - AN INCLINATION THAT FOLLOWS THE HEIGHT is not the student's: after a new
  *   height it has ↦, and the reason says that the page worked it out from there.
  * - THE TABLES of results use the same grey mark; orange is for warnings.
@@ -47,7 +48,7 @@ function kindsIn(text, dict) {
   return said.filter(([, v]) => { const there = rest.includes(v); rest = rest.split(v).join('|'); return there; }).map(([kind]) => kind);
 }
 
-/** The lists behind the groups' lines: each estimate stands under the sentence of its own kind, and what is sourced under none. */
+/** The lists behind the groups' lines: each estimate stands under the sentence of its own kind, and what is sourced under none. The paths they name. */
 async function listsAreTrue(t, app, id, dict, where) {
   const read = await app.page.evaluate(() => {
     const { squash } = window.__sat, bare = (x) => squash(x).replace(/\s/g, ''), out = [];
@@ -62,8 +63,7 @@ async function listsAreTrue(t, app, id, dict, where) {
     document.querySelectorAll('[data-test-mark]').forEach((n) => n.removeAttribute('data-test-mark'));
     return { lists: out, marks: window.__sat.marks().map((m) => ({ path: m.path, group: m.group, kind: m.kind, name: bare(m.label), label: m.label })) };
   });
-  const wrong = [];
-  let found = 0;
+  const wrong = [], found = [];
   for (const m of read.marks) {
     const kind = WHY[id][m.path];
     if (!kind) { wrong.push(`${m.path} is not in the record`); continue; }
@@ -71,7 +71,7 @@ async function listsAreTrue(t, app, id, dict, where) {
     const items = read.lists.find((l) => l.group === m.group)?.items ?? [];
     const own = items.filter((i) => i.names.split(',').includes(m.name)), at = own.length ? own : items.filter((i) => i.names.includes(m.name));
     if (!at.length) { wrong.push(`${m.path} ("${m.label}") is in no list`); continue; }
-    found++;
+    found.push(m.path);
     const said = at.map((i) => kindsIn(i.text, dict).join('+') || 'sourced');
     if (!said.includes(kind)) wrong.push(`${m.path} is said to be ${said.join(' and ')}, and is ${kind}`);
   }
@@ -229,10 +229,11 @@ export default async function satelliteMarks(t) {
   await page.press(`${EXPLORE} [data-k="sx:power.busW"]`, 'Tab');
 
   // the other satellites count true as well, and every figure of the seven stands under its own reason
+  const seen = {};
   for (const id of [...FLOWN.filter((x) => x !== 'thaicom8'), 'thaicom8']) {
     if (!await pick(t, app, id)) return;
     await countsAreTrue(t, app, `Explore, ${id}`, how);
-    t.log(`${id}: ${await listsAreTrue(t, app, id, th, `Explore, ${id}`)} figures under their own reason`);
+    seen[id] = new Set(await listsAreTrue(t, app, id, th, `Explore, ${id}`));
   }
 
   // the bench, on every tab
@@ -244,7 +245,7 @@ export default async function satelliteMarks(t) {
     if (!(await marks(app)).length) continue; // Thaicom 8 has no camera
     if (!await marksStand(t, app, 'th', `the bench's ${tab} tab`)) break;
     if (!await countsAreTrue(t, app, `the bench's ${tab} tab`, how)) break;
-    await listsAreTrue(t, app, 'thaicom8', th, `the bench's ${tab} tab`);
+    for (const path of await listsAreTrue(t, app, 'thaicom8', th, `the bench's ${tab} tab`)) seen.thaicom8.add(path);
   }
   // every estimate of the power tab opens a reason that speaks Thai
   await page.click('#bsb-tab-power');
@@ -276,6 +277,24 @@ export default async function satelliteMarks(t) {
     t.check(table.orange.length === 0, `the ${tab} tab's table marks an estimate in the colour of a warning: ${some(table.orange)}`);
     t.check(table.spelled.length === 0, `the ${tab} tab's table does not use the figures' sign: ${some(table.spelled)}`);
   }
+  // the bench has boxes that Explore has not (an engine's thrust, the wheels): its lists for the other six, tab by tab
+  for (const id of FLOWN.filter((x) => x !== 'thaicom8')) {
+    if (!await toLevel(t, app, 'explore') || !await pick(t, app, id) || !await toLevel(t, app, 'engineer')) return;
+    for (const tab of TABS) {
+      if (!await page.locator(`#bsb-tab-${tab}`).isEnabled()) continue;
+      await page.click(`#bsb-tab-${tab}`);
+      await page.waitForTimeout(150);
+      if (!(await marks(app)).length) continue;
+      for (const path of await listsAreTrue(t, app, id, th, `the bench's ${tab} tab, ${id}`)) seen[id].add(path);
+    }
+  }
+  // and the two pages between them show every figure of the record
+  for (const id of FLOWN) {
+    const unread = Object.keys(WHY[id]).filter((path) => !seen[id].has(path));
+    t.log(`${id}: ${seen[id].size} figures read in the lists, of ${Object.keys(WHY[id]).length} in the record`);
+    t.check(unread.length === 0, `${id}: figures in the record that neither Explore nor the bench lists: ${some(unread)}`);
+  }
+
   // a new height on an orbit that follows the Sun: the page works the inclination out again, and it is not the student's
   if (!await toLevel(t, app, 'explore') || !await pick(t, app, 'sentinel2')) return;
   const tilt = () => page.inputValue(`${EXPLORE} [data-path="orbit.inclination"]`), before = await tilt();
@@ -284,6 +303,9 @@ export default async function satelliteMarks(t) {
     await page.press(`${EXPLORE} [data-path="${path}"]`, 'Tab');
   }
   if (t.check(await t.until(async () => (await tilt()) !== before, { timeoutMs: 5000 }), `a new height left the inclination of a sun-synchronous orbit at ${before}`)) {
+    // the figures of the new orbit come a moment later, and would be read as part of the reason
+    const glance = () => page.evaluate((at) => document.querySelector(`${at} .bsat-glance`)?.classList.contains('stale') ? null : window.__sat.squash(document.querySelector(at).innerText), EXPLORE);
+    await t.until(async () => { const now = await glance(); await page.waitForTimeout(400); return now !== null && now === await glance(); }, { timeoutMs: 20_000 });
     const m = (await marks(app)).find((x) => x.path === 'orbit.inclination');
     if (t.check(m.found && m.sign.includes('↦'), `the inclination that the page worked out from the new height is marked "${m.sign || th['build.sat.origin.yours']}", not ↦`)) {
       const got = await opened(t, app, 'orbit.inclination', 'mouse');
