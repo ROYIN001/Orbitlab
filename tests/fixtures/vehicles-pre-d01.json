@@ -1145,7 +1145,7 @@
   "guidanceDefaults": {
    "kickAngle": 4.5,
    "maxTurnRate": 0.6,
-   "pitchMax": 15
+   "pitchMax": 16
   },
   "height": 70,
   "id": "falconheavy",
@@ -1211,7 +1211,7 @@
     "length": 42,
     "name": "Center core",
     "propellantMass": 408989,
-    "throttleWithBoosters": 0.55
+    "throttleWithBoosters": 0.5
    },
    {
     "accentColor": "#222",

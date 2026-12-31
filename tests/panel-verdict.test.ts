@@ -408,11 +408,12 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    * On the FAA's propellant (2026-12-30) the second stage is 1.8 t lighter where it is
    * handed over low, climbs better and arrives with more: 31 t to 500 km, 27 t to the
    * station; 32 and 28 t are left short with nothing in the tanks, 35 and 31 t fall back.
+   * With the core at 50 % and 16° of pitch (2026-12-31) 30 and 26 t arrive, 31 and 27 t are left short.
    */
   const circle200: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 200e3, inclination: 28.6, raanMode: 'free' };
   it.each([
-    ['leo', 31000, 'ok', ''], ['leo', 32000, 'warn', 'has 0 m/s left, and this orbit is at least 236 m/s away'], ['leo', 35000, 'fail', 'does not reach orbit'],
-    ['iss', 27000, 'ok', ''], ['iss', 28000, 'warn', 'has 0 m/s left'], ['iss', 31000, 'fail', 'does not reach orbit'],
+    ['leo', 30000, 'ok', ''], ['leo', 31000, 'warn', 'has 0 m/s left, and this orbit is at least 365 m/s away'], ['leo', 35000, 'fail', 'does not reach orbit'],
+    ['iss', 26000, 'ok', ''], ['iss', 27000, 'warn', 'has 0 m/s left'], ['iss', 31000, 'fail', 'does not reach orbit'],
     [circle200, 30000, 'ok', ''], [circle200, 32000, 'warn', 'has 0 m/s left'], [circle200, 35000, 'fail', 'does not reach orbit'],
   ] as const)('flies Falcon Heavy with its boosters coming home before it says yes: %o, %i kg, %s', (orbit, mass, level, says) => {
     const { plan, insertion, verdict } = verdictFor('falconheavy', 'cape', orbit, 'cubesats', mass, {}, true);

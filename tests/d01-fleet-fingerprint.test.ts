@@ -134,6 +134,8 @@
  * The propellant the FAA prints for Falcon 9 and Falcon Heavy (2026-12-30, S20-LV §20;
  * docs/VALIDATION.md §10), and Falcon 9's kick of 3.2°, move their two rows. Before: `falcon9/leo/50`
  * 57e6127e64ad1832, `falconheavy/leo/50` c6d9b3c5d8000a35. The others are unchanged.
+ * Falcon Heavy's core at 50 % beside its side boosters, 55 before, and 16° of pitch, 15 before
+ * (2026-12-31, docs/VALIDATION.md §10), move `falconheavy/leo/50` alone. Before: 5fdda560774f0693.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -146,7 +148,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'protonm/leo/50': '21663fe64c7cb3ae',
   'angaraa5/leo/50': 'ee9dedea6f70b41b',
   'falcon9/leo/50': '27bd141b24369936',
-  'falconheavy/leo/50': '5fdda560774f0693',
+  'falconheavy/leo/50': 'f1e3992c39d7c610',
   'atlasv551/leo/50': '85c59e6582956cd7',
   'vulcan/leo/50': 'c1f4c16f7f0d9098',
   'ariane64/leo/50': 'e7b212f4c6f511c5',

@@ -874,3 +874,5 @@ L5's wording was open to two readings. The second reader first took "first cut-o
 - NAOS (1.4 t to 590 km) did climb in one burn, but gently: the design is up to 100 km above it. CSG-3 is alike (S20-LV §14).
 - CRS-32 climbs harder than the model, as CRS-34 did: about 260 m/s. The app has no cargo Dragon.
 - SpainSat NG I, with its booster expended, flew up to 19 km lower than the model from T+210 to 330 s.
+
+**Falcon Heavy, found by the heavy run (31 December 2026).** With the FAA's propellant (§20) its six-DOF flight with 24.0 t to a transfer orbit ran dry some 25 m/s short, the one case of 493 that failed. Its core now throttles to 50 % beside the side boosters, 55 before, and its nose may rise to 16°. Figures, what was tried first and what it costs: [VALIDATION.md](../../VALIDATION.md) §10.

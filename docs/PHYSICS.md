@@ -1605,7 +1605,7 @@ know. Two consequences worth knowing about:
 | Angara-A5 / Briz-M | 3.5 | 8 | 0.18 to 0.41, by payload | 25 |
 | Angara-A5 | 3.5 | 8 | 0.41 | 25 |
 | Falcon 9 Block 5 | 3.2 | 8 | 0.60 | 35 |
-| Falcon Heavy | 4.5 | 8 | 0.60 | 15 |
+| Falcon Heavy | 4.5 | 8 | 0.60 | 16 |
 | Atlas V 551 | 24.0 | 24 | 0.60 | 25 |
 | Vulcan Centaur VC4 | 4.0 | 8 | 0.60 | 40 |
 | Ariane 64 | 18.0 | 18 | 0.80 | 35 |
@@ -1678,10 +1678,10 @@ strap-ons does not lift off.
 can fly back from. With 4.5° a Falcon 9 first stage came down 0.7 to 11 km short of LZ-1; with 9° Falcon Heavy's side
 boosters came down 4 km short; with 6° Super Heavy ran dry in six-DOF. The three fly the widest kicks that bring their
 boosters home in both flight models over the payloads tried (Falcon 9 1.3 to 13 t back to the pad and 5.5 to 15.6 t to the
-drone ship, Falcon Heavy 4 to 30 t, Starship 15.6 t). Falcon Heavy's pitch limit is 15° for its core: the higher a light payload's core parts, the further out its drone ship
-stands. With Arabsat-6A's payload that is 1,159 km in the point mass and 1,235 km in six-DOF, against the 967 km of the
-real flight and the 930 km of the law before the plan; with 20° it is 1,253 and 1,309 km. The limit has a price in the point mass: with all three
-boosters coming home, 25 to 30 t to 500 km miss their orbit on 15° and reach it on 20°. In six-DOF they reach it on 15° as well. Until December 2026 Falcon 9 had a pair of
+drone ship, Falcon Heavy 4 to 30 t, Starship 15.6 t). Falcon Heavy's pitch limit is 16° for its core: the higher a light payload's core parts, the further out its drone ship
+stands. With Arabsat-6A's payload that is 1,193 km in the point mass and 1,267 km in six-DOF, against the 967 km of the
+real flight and the 930 km of the law before the plan; with 18° it is 1,235 km in the point mass. The limit has a price there: with the side
+boosters back on land and the core on its ship, 26 t reach 500 km on 16° and 30 t on 17°, which puts the ship past 1,200 km. Until December 2026 Falcon 9 had a pair of
 its own in six-DOF, 3.5° at 0.30 °/s, fitted to webcasts with the law before the plan (VALIDATION.md F5); with it the
 returning flights swung the nose 8 to 17° in the coast after the stages part, where the table's pair swings it 3.3° at most.
 
@@ -2372,7 +2372,7 @@ limit — no guidance defects are left, see "Guidance defects" below — `n/a` =
 | Vostok-K (8K72K) | - - - | - - - | — | — |
 
 The largest payload the model delivers to each preset on the vehicles' own guidance, found by bisection, against the
-published figure (point mass, measured on 2026-12-25 on the ascent plan, Soyuz-2.1b and Proton-M on 2026-12-29; a `>` is the top of the search, 115 % of the
+published figure (point mass, measured on 2026-12-25 on the ascent plan, Soyuz-2.1b and Proton-M on 2026-12-29, Falcon Heavy on 2026-12-31; a `>` is the top of the search, 115 % of the
 rating). Bisection assumes the passing region is contiguous in payload mass, which is not always true near the limit.
 
 | vehicle | leo (500 km) | iss (420 km) | sso (600 km) | gto |
@@ -2383,7 +2383,7 @@ rating). Bisection assumes the passing region is contiguous in payload mass, whi
 | Angara-A5 / Briz-M | 6.4 t / 24.5 t | — | 3.5 t / 24.5 t | 6.4 t / 5.2 t |
 | Angara-A5 | — (no restart; 23.7 t / 24.5 t to 200 km) | — | — | — |
 | Falcon 9 | 23.2 t / 22.8 t | 22.3 t / 22.8 t | — | 9.2 t / 8.3 t |
-| Falcon Heavy | 57.0 t / 63.8 t | 55.0 t / 63.8 t | — | 24.7 t / 26.7 t |
+| Falcon Heavy | 57.4 t / 63.8 t | 55.2 t / 63.8 t | — | 24.7 t / 26.7 t |
 | Atlas V 551 | 21.2 t / 18.9 t | 20.5 t / 18.9 t | — | > 10.2 t / 8.9 t |
 | Vulcan Centaur VC4 | 22.3 t / 21.4 t | 20.8 t / 21.4 t | — | > 13.3 t / 11.6 t |
 | Ariane 64 | > 24.8 t / 21.6 t | 23.3 t / 21.6 t | > 17.3 t / 15.0 t | > 13.2 t / 11.5 t |
@@ -2926,21 +2926,21 @@ tests/rigid-return.test.ts, tests/heavy/falcon-heavy-returns.test.ts):
 |---|---|---|---|
 | Falcon 9, Bandwagon-1 (1.3 t, 590 km, 45.4°) | point mass | first stage → LZ-1 | 3 m |
 | | six-DOF | first stage → LZ-1 | 3 m |
-| Falcon Heavy, Arabsat-6A (6.465 t, GTO) | point mass | side boosters → LZ-1, LZ-2 | 1 m, 2 m |
-| | | core → drone ship, 1,159 km downrange | 7 m |
-| | six-DOF | side boosters → LZ-1, LZ-2 | 3 m, 3 m |
-| | | core → drone ship, 1,235 km downrange | 2 m |
+| Falcon Heavy, Arabsat-6A (6.465 t, GTO) | point mass | side boosters → LZ-1, LZ-2 | 3 m, 2 m |
+| | | core → drone ship, 1,193 km downrange | 5 m |
+| | six-DOF | side boosters → LZ-1, LZ-2 | 3 m, 2 m |
+| | | core → drone ship, 1,267 km downrange | 2 m |
 | Starship (15.6 t, 500 km) | point mass | Super Heavy → tower | 1 m, caught |
 | | six-DOF | Super Heavy → tower | 2 m, caught |
 
 The rows were measured on 2026-12-24, on the ascents the whole-burn plan flies (§5.1), to the metre, and the core's in the point mass again on
-2026-12-25. Those before them, on the published first-stage masses (VALIDATION.md, F11), missed by 0.0 to 2.1 m.
+2026-12-25. Falcon Heavy's are of 2026-12-31. Those before them, on the published first-stage masses (VALIDATION.md, F11), missed by 0.0 to 2.1 m.
 
 These are flights in calm air. The prediction knows no wind, and in six-DOF the crosswind and the shear the app offers put most returns off their mark, before 2026-12-25
 as after: Falcon 9 comes down 50 m from LZ-1 at 16 m/s in the shear and 32 m from the centre of its ship in the crosswind, one of Arabsat-6A's side boosters breaks
 on its pad in the crosswind, and Falcon Heavy's core missed its ship by 95 to 286 m in all five flights tried.
 
-The drone ship ends up 1,159 km downrange in the point mass, where Of Course I Still Love You was 967 km out for the
+The drone ship ends up 1,193 km downrange in the point mass, where Of Course I Still Love You was 967 km out for the
 real flight: the core parts at 108 km and is thrown higher than flown. The ascents before the plan put it 930 km out.
 
 A stage that has landed or been caught is no longer integrated, but it stays in the state: it
