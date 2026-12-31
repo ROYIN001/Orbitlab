@@ -286,7 +286,7 @@ export class Simulation {
     const site = siteById(cfgIn.siteId);
     const pad = cfgIn.padId ? site.pads?.find((p) => p.id === cfgIn.padId) : undefined;
     this.site = pad ? { ...site, latitude: pad.latitude, longitude: pad.longitude } : site;
-    this.vehicleSpec = designedVehicle(openTopVehicle(vehicleSpec, missionSatellite(cfgIn)), cfgIn.guidance.design);
+    this.vehicleSpec = designedVehicle(openTopVehicle(vehicleSpec, missionSatellite(cfgIn), cfgIn), cfgIn.guidance.design);
     // Per-vehicle guidance defaults fill in every parameter the caller left at
     // the library default, so the UI (and any caller that does not merge them
     // itself) flies each launcher with its own pitch program.

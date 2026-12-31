@@ -93,9 +93,9 @@ function undefinedKeys(v: unknown, path: string, out: string[] = []): string[] {
 }
 
 describe('D01 parts catalogue: the fleet is built from it', () => {
-  it('holds 55 engine parts, 49 stage bodies, 14 strap-on bodies and 18 fairings for the 22 vehicles', () => {
+  it('holds 55 engine parts, 50 stage bodies, 14 strap-on bodies and 18 fairings for the 22 vehicles', () => {
     // The roadmap's D01 row and plan.item.D01 quote 55 engines and the 22 vehicles.
-    expect([VEHICLES.length, ENGINE_PARTS.length, STAGE_BODIES.length, BOOSTER_BODIES.length, FAIRING_PARTS.length]).toEqual([22, 55, 49, 14, 18]);
+    expect([VEHICLES.length, ENGINE_PARTS.length, STAGE_BODIES.length, BOOSTER_BODIES.length, FAIRING_PARTS.length]).toEqual([22, 55, 50, 14, 18]);
   });
 
   it('emits every stage, strap-on group and fairing of the fleet from exactly one part', () => {

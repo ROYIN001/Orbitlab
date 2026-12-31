@@ -63,7 +63,7 @@
  * Language-free and DOM-free: only the verdict's decision is needed. SI.
  */
 import type { MissionConfig, OrbitSpec, VehicleSpec } from '../types';
-import { RATING_ORBITS, isCatalogueVehicle, vehicleById, vehicleDataId } from '../data/vehicles';
+import { RATING_ORBITS, isCatalogueVehicle, missionLoads, vehicleById, vehicleDataId } from '../data/vehicles';
 import { orbitById } from '../data/orbits';
 import { siteById } from '../data/sites';
 import { satelliteById } from '../data/satellites';
@@ -168,7 +168,8 @@ export function delivers(spec: VehicleSpec, ref: RatingOrbitRef, payloadKg: numb
   // its own reading (`orbitClassOf`), not by `ref.rating`: a LEO rating orbit
   // at 95° or more is "sso" to it, and would be capped by a typed payloadSSO.
   const cap = Math.max(1, payloadKg);
-  const rated: VehicleSpec = { ...spec, payloadLEO: cap, payloadGTO: cap, ...(spec.payloadSSO !== undefined ? { payloadSSO: cap } : {}) };
+  const loaded = missionLoads(spec, ref);
+  const rated: VehicleSpec = { ...loaded, payloadLEO: cap, payloadGTO: cap, ...(spec.payloadSSO !== undefined ? { payloadSSO: cap } : {}) };
   const site = siteById(ref.siteId);
   // A catalogue entry flies as itself; anything else inline, as a custom vehicle does.
   const catalogue = isCatalogueVehicle(spec.id) && vehicleById(spec.id) === spec;
@@ -181,7 +182,7 @@ export function delivers(spec: VehicleSpec, ref: RatingOrbitRef, payloadKg: numb
     dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919 },
   };
   let plan: MissionPlan | null = null;
-  try { plan = planMission(cfg, site, spec); } catch { plan = null; }
+  try { plan = planMission(cfg, site, loaded); } catch { plan = null; }
   const inclinationDeg = resolveTarget(ref.orbit, site, launchTime).inclination * RAD;
   const verdictWith = (insertion: ReturnType<typeof probeInsertion> | null) => assessMission({
     spec: rated, site, orbit: ref.orbit, satellite,
