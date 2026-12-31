@@ -931,7 +931,8 @@ checks accept the design.
 - **Launch vehicle:** the Launch section's current rocket, then the fleet. Until you pick one, the
   rocket that launched the real satellite is chosen where this app has it: Falcon 9 for NAPA-2 and
   Thaicom 8, Soyuz-2.1b for Galileo. For the others the box names the real rocket, says that it is
-  not here and names the one that stands in its place, the Launch section's own; you may choose another. The box
+  not here and names the one that stands in its place, the Launch section's own; you may choose another, and
+  where that one cannot fly the satellite (GOES-16 on Soyuz-2.1a) the box says so and that you must. The box
   says what will fly: the rocket and its launch site, the target orbit (a preset's name, or "a
   custom orbit of 520 × 540 km, sun-synchronous with the ascending node at 22:30"), the mass with
   full tanks, what the satellite's own engine will do, and whether it fits the fairing. That last is

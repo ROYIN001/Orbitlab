@@ -5036,12 +5036,15 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
   41 are figures of an earlier design of this site, most of them of its teaching designs, and say that
   they are kept from it or the same as in it; what another satellite has stands beside them for
   comparison, and is not where they came from.
-- **A check compares what it prints.** The checks on the link's margin and on the battery's depth read
-  both figures with the decimals the page shows (dB and percent to 0.1). Before, a design opened from
-  the requirements page, whose transmitter is sized to a margin of 3 dB, could come back 1.4e-14 dB
-  under it and be warned of. The array, the Δv and the wheel are compared unrounded, as before: SMAP's
-  array stays 3.3 % short. What is left of the fault: an array sized for one height is a hair short at
-  the next, and its line can then print the same watts for what it gives and what the loads need.
+- **A check compares what it prints.** The checks on the link's margin, the battery's depth, the array,
+  the Δv and the wheel read both figures with the decimals the page shows, halves rounded as the page
+  rounds them. Before, a design opened from the requirements page, whose transmitter is sized to a margin
+  of 3 dB, could come back 1.4e-14 dB under it and be warned of, and one brought a kilometre lower was
+  told in red that its array gives 1,829 W where the loads need 1,829 W. What is really short stays so,
+  word for word: SMAP's array, 1,541 W of 1,593 W, and the Δv of SMAP and THEOS-2. The design lessons
+  still hold the unrounded figure to their bounds, and show as many decimals as tell the two apart: read
+  as printed, a power margin of 9.96 % would pass a floor of 10 % that it has failed until now
+  (`tests/design-lessons.test.ts`), and a record handed in with it would no longer agree with its re-check.
 - **NAPA-2's mass:** the template has the 7.6 kg of its builder's paper; GCAT's catalogue has 10 kg,
   which the case study and the earlier template keep. With the Sun as measured, 7.6 kg comes down
   16 % before the date it did and 10 kg 18 % after (±25 % allowed, both met).
