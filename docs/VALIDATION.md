@@ -4958,7 +4958,9 @@ every run, so a later change of the rule shows against it.
   published cell type and were read as triple-junction from their launch year, and the four errors
   above +80 % are among them. The three whose type is published had the default 28 % for their
   efficiency. A published type is no promise either: GIOVE-A, published as silicon, came out 47.3 %
-  too low.
+  too low. Worked out again on 2026-12-31: those guessed cells hold two thirds of all the squared error
+  of this set and the next one together. Both official results stay as they are, since the cleaned
+  figures were made after the answers were seen.
 
 **The second examination, 2026-12-30: outside class C again, by the spread and no longer by the
 mean.** The first had left a narrower question open, how far off the array is when the cells are
@@ -5015,7 +5017,7 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
 | --- | --- | --- | --- | --- |
 | NAPA-2 | +9.1 %, 2027-05-25 | 8.6 % | no engine | 22.0 dB |
 | THEOS-2 | +1.7 %, 2027-06-27 | 13.2 % | −35.6 m/s | 22.6 dB |
-| Thaicom 8 | +2.2 %, 2027-06-23 | 55.9 % | +574.2 m/s | 3.1 dB |
+| Thaicom 8 | +1.2 %, 2027-06-23 | 67.9 % | +574.2 m/s | 3.1 dB |
 | Sentinel-2 | +1.8 %, 2027-06-27 | 17.2 % | +52.5 m/s | 10.2 dB |
 | GOES-16 | +5.3 %, 2027-06-23 | 39.3 % | +161.4 m/s | 14.7 dB |
 | Galileo | +24.2 %, 2027-09-07 | 36.3 % | +192.0 m/s | 27.2 dB |
@@ -5025,7 +5027,7 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
   Sentinel-2, science by NAPA-2, and the others by the one satellite of their kind. NAPA-2 and
   Sentinel-2 close on loads chosen to fit their arrays: NAPA-2 on 4.5 W where its builder's paper has
   7.8 W, Sentinel-2 on 0.93 kW where ESA's SP-1322/2 prints 1.4 kW at work, and so does Thaicom 8, on
-  4.2 kW of which the payload has 3.2 kW, where its maker prints about 5 kW for the payload; the text
+  5.1 kW of which the payload has 4.1 kW, where its maker prints about 5 kW for the payload; the text
   beside each says so. THEOS-2 and SMAP
   are short of the Δv of a controlled re-entry, which their sources do not say is planned, and SMAP
   of 3 % of its array; the text beside each says so.
@@ -5054,19 +5056,29 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
   design was on the bench ([brief §5.1](development/plan/S20-P5-satellite.md)): first from its sister
   satellites on the same bus, then from the maker's figures for the bus or the part, and last from the
   designer's own figures for a satellite of this kind (the wheels, the magnetic dipole, the regulator).
+  - **The packing of its cells, 0.89,** was not in that rule's table. It had stood at the array rule's
+    default, 0.74, and the payload then came out at 3.2 kW. It is counted on the drawing of the
+    satellite in its maker's sheet, by two seats apart and by a third who checked them: 24 rows of about
+    52 cells on a panel, less about 25, are 3.25 m² of the panel's 3.64 m² if each is the smaller cell of
+    Spectrolab's sheet, 26.62 cm². The range is 0.87 to 0.92. The count uses no power figure, but it was
+    made after the shortfall had been seen, so it is no blind estimate. It is this satellite's own:
+    Galaxy XII and 14, Horizons-2 and Telkom 2, with fewer panels a wing, fit less.
   - **Power.** The launch kits of seven sisters with four panels a wing print 6.0 to 7.0 kW at the end
     of life. Four more print 4.0 to 5.1 kW and were not used: Optus D2's 4.0 kW is the power of its
     transmitters' tubes on its maker's sheet, and the others look like a payload's or a battery's
-    figure. This calculation gives 5.05 kW at the array on the hardest day, 16 to 28 % less, and
-    4.29 kW at the loads, 28 to 39 % less; the kits do not say which of the two they print, nor for
-    which season. Galaxy XII, whose drawing gave the panels' size and whose cells its maker calls only
-    multi-junction, is printed with 2.64 kW on four of them, 660 W each, where this calculation gives
-    631 W. The seven sisters above print 750 to 875 W each, so their panels may be larger or their cells
-    better than is taken here.
-  - **The payload's 3.2 kW** is the rule's round figure and no measure of precision: 3.3 kW is short by
-    0.2 %, and with the 27.6 % of the cell maker's larger cells it would be 3.1 kW. It would be 2.7 kW
-    with the mean of the four sisters' bus loads, 1.56 kW; 3.0 kW with peak-power tracking; and 2.7 to
-    3.5 kW over the panels' range of 25.6 to 31 m².
+    figure. This calculation gives 6.07 kW at the array on the hardest day, from 1 % more to 13 % less,
+    and 5.16 kW at the loads, 14 to 26 % less; the kits do not say which of the two they print, nor for
+    which season. Square to the Sun after 15 years it is 6.84 kW, 5 % over the seven's mean of 6.50 kW,
+    where the default packing gave 12 % under it. Galaxy XII, whose drawing gave the panels' size and
+    whose cells its maker calls only multi-junction, is printed with 2.64 kW on four of them, 660 W each,
+    where this calculation gives 855 W square to the Sun and 759 W on the hardest day, 30 and 15 % more.
+    The seven sisters above print 750 to 875 W each.
+  - **The payload's 4.1 kW** is the rule's round figure and no measure of precision: the most is 4.16 kW,
+    and on the published 5 kW the array is 14 % short and would need 33.8 m². With the 27.6 % of the cell
+    maker's larger cells it would be 4.0 kW; 3.6 kW with the mean of the four sisters' bus loads,
+    1.56 kW; 3.8 kW with peak-power tracking; 4.0 to 4.3 kW over the packing's range; and 3.5 to 4.4 kW
+    over the panels' range of 25.6 to 31 m². Its maker offers the bus for payloads of up to 5.55 kW after
+    15 years.
   - **Fuel.** The Δv margin counts all of it at 326 s. If all that is left once it is in the ring is
     burnt in hydrazine thrusters of 223 s (NASA TM-113111, Table III), for the 15 years in place, the
     last raise and the margin itself, the margin is about 170 m/s.

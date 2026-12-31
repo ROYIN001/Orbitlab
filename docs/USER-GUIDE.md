@@ -1052,9 +1052,12 @@ returns.
   published. **Thaicom 8** has the largest share of estimates, 30 of its 40 figures: its lift-off
   mass, its life, the number of its panels, its transfer orbit and the signal it sends are published,
   and much of the rest comes from satellites on the same bus. Its maker says that the payload uses
-  about 5 kW; the array worked out here can give it 3.2 kW at the end of its life, beside 1 kW for the
-  bus, so the payload has 3.2 kW in this design. The gap comes from the estimate here; it does not
-  mean that the real satellite is short of power. A satellite that shapes its beam over the Earth
+  about 5 kW, and offers the bus for payloads of up to 5.55 kW after 15 years; the array worked out
+  here can give it 4.1 kW at the end of its life, beside 1 kW for the bus, so the payload has 4.1 kW in
+  this design. The gap comes from the estimate here; it does not
+  mean that the real satellite is short of power. Every estimate says what it rests on: a satellite on
+  the same bus, the array's rule, a published figure it is worked out from, the maker of the part, or
+  plainly that it was chosen, and why. A satellite that shapes its beam over the Earth
   has, here, the round dish with the same gain.
 - **The ground station** that receives the downlink is the satellite's own where it is published: 16.4 m
   for GOES-16 and 11.3 m for SMAP. For Thaicom 8 (a 60 cm dish at home, in heavy rain) and Galileo (a
