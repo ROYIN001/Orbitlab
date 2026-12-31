@@ -1,5 +1,7 @@
 # S20 Phase 5, topic 5: the satellite designer on real satellites
 
+> **Fourth issue, 2026-12-31.** The owner chose Thaicom 8 for the communications satellite, in GSAT-10's place. §5.1 says how each figure that nobody publishes of it is estimated. It was written and committed before the design was in the app or on the bench. The array's rule, its two examinations and every bound stay as they were; GSAT-10 stays in the open set of the first examination.
+>
 > **Third issue, 2026-12-29.** A fourth reader worked every number of the second issue out again and found the formulas right and 17 faults, 3 of them blocking, most in the readers' sheet of §4.3: a dawn–dusk satellite with a wing that turns was read as a wing edge-on to the Sun, two sizes of area could both be taken, and the batteries had no reading rule. The author of the grader then found 7 more, among them that a satellite of the closed set stands in the paper that gave the rule its radiation in medium orbit. All are answered below. Still before the closed set is opened.
 >
 > **Second issue, 2026-12-29.** Three readers who had not written it looked for faults in the first issue (same day, not committed) and found 49 that would have changed an answer or spoiled the examination, 18 of them blocking: the reading rules left one satellite open to two readings, the packing was taken from sources that disagree, a cant had been ignored, and an error at the beginning of life hid behind one of opposite sign at the end. Every one is answered here. The bounds of §4 were fixed before the rule was in the app and before the closed set of §4.2 was opened; where this issue changes a bound of the first it is made tighter (B2) or able to fail (B4, B5, B8, B9).
@@ -11,7 +13,7 @@
 - **ปัญหาวันนี้:** แบบดาวเทียมห้าจากเจ็ดแบบในหน้า Build แต่งขึ้น สามแบบเชื้อเพลิงไม่พอสำหรับภารกิจของตัวเอง และสูตรแผงโซลาร์ให้กำลังไฟสูงกว่าที่ประกาศไว้ 16 ถึง 57 % ในหกดวงจากเจ็ดดวงที่ลองเทียบ นักเรียนจึงได้แผงที่เล็กเกินไป
 - **สาเหตุที่พบ:** แอปเรียกช่องนี้ว่า "พื้นที่เซลล์" แต่ตัวเลขที่ดาวเทียมจริงประกาศมักเป็นพื้นที่แผงทั้งแผ่น ซึ่งมีเซลล์จริงราวสามในสี่ นอกจากนี้แอปยังคิดความร้อนของแผงน้อยไป ไม่คิดว่าแผงที่หมุนได้แกนเดียวหันหาดวงอาทิตย์ได้ไม่ตรงทั้งปี และให้เซลล์เสื่อมช้าเกินจริง
 - **วิธีแก้:** คิดทีละสาเหตุจากเอกสารของผู้ผลิตเซลล์และของ NASA โดยไม่ปรับตัวเลขให้ตรงผล แล้วสอบกับดาวเทียม 19 ดวงที่ผู้เขียนสูตรยังไม่เคยเปิดดูค่า เกณฑ์ผ่านเขียนไว้ในส่วนที่ 4 ก่อนเปิด
-- **แบบใหม่:** GOES-16 (อากาศ) Galileo (นำทาง) Sentinel-2 (สำรวจโลก) SMAP (วิทยาศาสตร์) GSAT-10 (สื่อสาร) ส่วน NAPA-2 และ THEOS-2 ยังอยู่ แต่ใช้ตัวเลขที่ตรวจใหม่ ทางเลือกของประเภทสื่อสารคือไทยคม 8 ซึ่งข้อมูลราวครึ่งหนึ่งต้องประมาณเอง
+- **แบบใหม่:** GOES-16 (อากาศ) Galileo (นำทาง) Sentinel-2 (สำรวจโลก) SMAP (วิทยาศาสตร์) และไทยคม 8 (สื่อสาร) ซึ่งคุณเลือกแทน GSAT-10 ข้อมูลของไทยคม 8 เกินครึ่งไม่มีใครเผยแพร่ จึงประมาณจากดาวเทียมพี่น้องที่ใช้โครงเดียวกัน และมีป้ายบอกทุกค่า ส่วน NAPA-2 และ THEOS-2 ยังอยู่ แต่ใช้ตัวเลขที่ตรวจใหม่
 - **สิ่งที่คุณจะเห็นขยับ:** พื้นที่แผง กำลังไฟ และแบตเตอรี่ของแบบใหม่ ชื่อช่อง "พื้นที่เซลล์" และคำอธิบายของแบบทั้งเจ็ด ส่วนงานที่นักเรียนบันทึกไว้และบทเรียนที่มีอยู่ยังเปิดได้ด้วยแบบเดิม ตัวเลขขยับราว 3 % ตามระยะจากดวงอาทิตย์ ตารางก่อนและหลังจะส่งให้คุณดูก่อนรวม
 
 ## 1. What is settled
@@ -20,7 +22,7 @@
 - **The plan the owner approved** for this topic: "เลิกใช้แม่แบบที่แต่งขึ้น แล้วใช้ข้อมูลของดาวเทียมจริงแทน เช่น GOES-R, Galileo และ Sentinel-2 จากนั้นแก้กำลังไฟของแผงโซลาร์".
 - **D-47** ([DECISIONS](../../DECISIONS.md)): "(ค) ผสม: ทุกประเภทมีแบบที่ทำได้จริงหนึ่งแบบ กรณีขาดมีป้าย". Every type has one design that works, and a design that falls short says so.
 - **M-ORBIT-046** ([S13](S13-r4-vehicle-realism.md)): the requirements page and the bench use one rule for the array, the battery and the lifetime, or show the difference with its reason. The tests of d06 and d07 change only with a before-and-after table the owner approves; the "sourced" and "estimate" labels stay.
-- **The communications template** is GSAT-10, the lane's recommendation, taken by the project's coordinator and not yet answered by the owner. It stands beside the before-and-after table with Thaicom 8 as the alternative.
+- **The communications template** is Thaicom 8: the owner's answer of 2026-12-31, 00:01 UTC, on the card that asked to merge the seven satellites with GSAT-10 among them ("เปลี่ยนเป็น Thaicom 8 ก่อน"). The card said that about half of its figures would be estimates and that it is tested and reviewed again before it is on the site. The owner is asked once more before the merge.
 - **NAPA-2's mass** (7.6 kg in its builder's paper, 10 kg in the catalogue the app cites) has been put to the owner and is unanswered. This topic works on 7.6 kg as a proposal, one constant to turn back.
 - **Out of the topic:** a mass budget by part, heat, strength, radiation dose, cost. The structure pages' own power estimate (`src/structure-host/power-env.ts`) keeps its 0.77, with a cell area; it is not a satellite of this designer.
 
@@ -81,7 +83,7 @@ L = RF × 0.983 × 0.99 × 0.99 × (1 − 0.0025)^years: the cells' remaining fa
 | Mount | k | Flown by |
 |---|---|---|
 | `tracking`: a wing that follows the Sun about two axes, or about one with the body turning in yaw, or fixed on a craft that turns to the Sun in daylight | 1 | Galileo, Pleiades |
-| `oneAxis` (new): a wing that turns once a revolution, its axis along the orbit's normal | cos β | GOES-R; GSAT-10 (an estimate: usual, not published) |
+| `oneAxis` (new): a wing that turns once a revolution, its axis along the orbit's normal | cos β | GOES-R; Thaicom 8 (published for Galaxy 15, a satellite on the same bus) |
 | `sunSide` (new): a fixed wing whose normal is the orbit's normal, for a dawn–dusk orbit; its side is the one the Sun is on for most of the year | s · sin β, s = ±1 | SMAP |
 | `body`: cells on a face kept toward the Sun | cos 23.5° | as today |
 | `zenith` (new): cells on the top face of a craft that keeps its base to the Earth; a circular orbit's formula, good to e of about 0.02 | cos β · P / (π · T_d) | NAPA-2 (an assumption, §3.6) |
@@ -215,7 +217,7 @@ A missing local time on a Sun-synchronous orbit is 22:30, marked.
 | B6 | NAPA-2: 25·cos β/π at its node of 02:06 on 2021-07-25 against 8.0 W on average | within ±20 % | yes: 6.85 W, −14 % |
 | B7 | NAPA-2's re-entry against the date it came down | within the repository's ±25 % | yes: −16 % at 7.6 kg, +18 % at 10 kg |
 | B8 | each template's fuel and engine, where a source publishes the total Δv of the satellite in the same mass state: Isp·g₀·ln(m₀/m₁) at least that total, and at most 1.05 of the capability if one is given; where only a burn is published, that burn's fuel | as written, the burn within ±5 % | partly |
-| B9 | each template on the bench | `goes16`, `galileo` and `gsat10` without a shortfall; at least one of `sentinel2` and `gistda-theos2` and at least one of `smap` and `rtaf-napa2` without one; any other shortfall carries a D-47 label that names it | partly |
+| B9 | each template on the bench | `goes16`, `galileo` and the communications satellite (`gsat10` until the fourth issue, `thaicom8` since) without a shortfall; at least one of `sentinel2` and `gistda-theos2` and at least one of `smap` and `rtaf-napa2` without one; any other shortfall carries a D-47 label that names it | partly |
 | B10 | the requirements page and the bench on THEOS-2, the same loads and the same date | array and battery within 1 % | 0.003 % in a prototype |
 
 **B5** grades the rows of the batteries' table that have a load in the shadow, a length, an energy and a depth that is `reached` or `expected`.
@@ -262,11 +264,49 @@ Each is the satellite as flown. A figure is published, worked out from published
 | `galileo` | Galileo FOC, navigation | 23,222 km, 56° | 730 kg, 667 kg | 10.8 m², `tracking` |
 | `sentinel2` | Sentinel-2, Earth observation | 786 km, 98.62°, 22:30 ascending | 1144 kg, 1011 kg | 7.2 m² laid with cells, `tracking` (the cant, §3.3) |
 | `smap` | SMAP, science | 685 km class, 98.12°, 18:00 ascending | 944 kg, 863 kg | 7.9 m², `sunSide` |
-| `gsat10` | GSAT-10, communications | geostationary | 3400 kg, 1494 kg | 32.2 m² (an estimate), `oneAxis` (an estimate) |
+| `thaicom8` | Thaicom 8, communications | geostationary | 3025 kg, 1270 kg (an estimate) | 29.1 m² (an estimate), `oneAxis` (an estimate): §5.1 |
 | `gistda-theos2` | THEOS-2, Earth observation | 621 km, 22:15 ascending | 455 kg, 425 kg (an estimate: sources differ) | an estimate, `tracking`: fixed wings, the craft turned to the Sun in daylight as THEOS was |
 | `rtaf-napa2` | NAPA-2, science | 520 × 540 km, 97.5°, 02:06 ascending (worked out, §3.6) | 7.6 kg | from 25 W peak, `zenith` |
 
 **The seven old templates stay in the code and leave the picker.** A kept draft, a lesson, a worksheet and EduSat name them by id, and their answers must not change under a student. They are labelled "the earlier teaching design" where one is open. `src/data/satellites.ts`, the Launch section's catalogue, does not change.
+
+### 5.1 Thaicom 8, and what is estimated of it
+
+Built by Orbital ATK on its GEOStar-2 bus for Thaicom, launched on a Falcon 9 on 27 May 2016. Collected on 31 December 2026 by three seats and checked by a fourth, every quote against its saved text: `phase5-satellite/thaicom8/collected.json` in the project's folder.
+
+**Published of it, or worked out from what is:** a life of 15 years, 3025 kg at lift-off (Spaceflight Now; the operator and SpaceX print about 3000, the maker at most 3200), about 5 kW for the payload, two wings of four panels with UTJ cells, the transfer orbit it was tracked in, a carrier it sends to South-East Asia. **Published by nobody we could read:** dry mass, propellant, the panels' area or power, the batteries, the loads, the transmitters' power, the EIRP, the pointing, the wheels.
+
+**The rule for the second list,** in this order. A figure so found is an estimate, carries the label, and its source says what it is taken from:
+
+1. the figure of its twins, the satellites on the same bus with four panels a wing and a payload of about 5 kW, 24 Ku-band channels first. Several twins that agree: the figure. That do not: the mean, of a ratio where the size differs;
+2. the figure the maker prints for the bus, or for the kind of part;
+3. the designer's own figure for a satellite of this kind, as it stood for GSAT-10.
+
+| Field | Value | Kind | From |
+|---|---|---|---|
+| design life | 15 years | published | the operator, the maker, SpaceX |
+| dry mass | 1270 kg | estimate, 1 | dry over lift-off mass of Amazonas 4A 1241/3000, SKY Mexico-1 1250/3000 and Intelsat New Dawn 1283/3000: 0.419 × 3025, to 10 kg. Range 1220 to 1400 |
+| propellant | 1755 kg | estimate | 3025 less the dry mass, both propulsion systems and the pressurant together |
+| body | 1.75 × 1.7 × 1.8 m | estimate, 2 | the bus module (Hall, AMOS 2011, for Galaxy 15). The kits' 4.7 × 2.5 × 3.2 m of Amazonas 4A cannot be the bare box |
+| panels' area | 29.1 m² | estimate, 1 | eight panels, published, of 2.17 × 1.68 m, measured on the line drawing of Galaxy XII in its launch kit, scaled by its printed span. Range 25.6 to 31 |
+| cells | 28.3 % | estimate, 2 | UTJ is published; the figure is Spectrolab's for its UTJ cell, whose maker here is not said |
+| mount | `oneAxis` | estimate, 1 | Galaxy 15's panels "articulate about an axis aligned with Earth's N/S poles" (Hall) |
+| batteries | 9680 Wh | estimate, 1 | two of 4840 Wh, printed for SES-8 and eleven more satellites of the bus |
+| depth allowed | 0.8 | estimate | the shared figure for this orbit; also what Saft rates its cell for |
+| bus load | 1000 W | estimate, 1 | the least that end-of-life power leaves after the payload's on a twin (SKY Mexico-1, 6.0 less 5.0 kW). Range 600 to 1300 |
+| payload load | the rule below | estimate | published: about 5 kW |
+| engine | 450 N, 326 s | estimate, 2 | IHI's product page for the BT-4, which the press names on this satellite; IHI's brochure has 329 s and its releases 500 N |
+| Δv to the ring | 1487 m/s | worked out | 347 × 90,190 km at 21.2° (Jonathan's Space Report 726), two burns, the change of plane shared so that their sum is least |
+| transmitter | 120 W | estimate, 1 | SES-8's tubes, 24 channels and about 5 kW too |
+| antenna | the round dish of 35.7 dBi | estimate, 1 | 55 dBW over Thailand (range 52 to 57), from Amazonas 4A's 47 dBW contour and the two beams' areas, with 1.5 dB lost before the antenna. Its reflectors of 2.4 to 2.7 m shape the beam |
+| carrier | 11.52 GHz, 59.4 Mbit/s, 3.65 dB | published, worked out | LyngSat's list for 11,520 MHz: DVB-S2, 8PSK 2/3, 30 Msymbol/s. ETSI EN 302 307-1, Table 13: 1.980636 bit a symbol and an E_s/N₀ of 6.62 dB, without a receiver's own loss |
+| receiver | a 0.6 m dish, 250 K, 4 dB | estimate | a home set as sold in Thailand for this satellite, in rain that Bangkok passes 0.2 % of the time (an operator's slide at an ITU seminar, 12.2 GHz) |
+| pointing | 0.1° | estimate, 2 | the maker's sheet for payloads hosted on this bus |
+| wheels, dipole, centre of pressure | 50 N·m·s, 10 A·m², 0.3 m | estimate, 3 | as for GSAT-10 |
+
+**The loads.** The published 5 kW goes on the bench first, with the bus load above. If the array or the battery is short on any day of the year from the bench's date, the rule of §5 holds: the load is what is estimated, never the array. The payload's load is then the most, in whole hundreds of watts, with neither short on any of those days, and the text says that the maker prints about 5 kW and what this array gives. No other figure of the table moves, whatever the bench says; if the Δv is short, the design carries the label and B9 has failed.
+
+**B8** has nothing to ask of it: no total Δv and no burn is published.
 
 ## 6. The work
 
