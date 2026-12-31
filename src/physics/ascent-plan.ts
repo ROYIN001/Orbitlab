@@ -229,6 +229,8 @@ export const plannedPitch = (p: AscentPlan, t: number): number => pitchAt(p.line
 export const LOST = 1;
 /** Then how long it is kept before the next look, s. */
 const SEEK_AGAIN = 10;
+/** Below this height the air stops a stack that sinks into it on its way to an orbit, m. The plan knows no air. */
+const AIR_TOP = 90e3;
 
 /** The plan from `from` at `t` to `target`, starting from the one before it, the pitch held between `min` and `max`, rad, the nose swung from where it is (`nose`, rad above the horizon) at `rate` rad/s at most. */
 export function planAscent(t: number, from: PlanState, burn: readonly PlanSegment[], target: PlanTarget, min: number, max: number, before?: AscentPlan, nose?: number, rate?: number): AscentPlan {
@@ -277,6 +279,11 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
   /** When the next coast ahead begins, s from now: a burn that has to run past it ends much later than one that ends before it. */
   const coast = burn.findIndex((g, i) => i > 0 && g.a0 === 0), nextCoast = coast < 0 ? Infinity : burn.slice(0, coast).reduce((sum, g) => sum + g.tb, 0);
   let kept: AscentPlan | undefined;
+  /**
+   * How far a line looked for afresh is from its target; one that dives through the air to it is no answer. Electron's second stage a few metres a second short
+   * of its orbit, the kick stage makes up for it in minutes, and the line that got there best sank to the ground and rose again: the nose was put 15° down.
+   */
+  const far = (p: AscentPlan): number => p.end.low < Math.min(from.r, R_EARTH + AIR_TOP) ? Infinity : miss(p.end);
   /** How far a fresh line turns the nose from the plan it would replace, at the weight a correction is held by. */
   const aside = (p: AscentPlan): number => square((Math.max(min, Math.min(max, p.line.p0)) - Math.max(min, Math.min(max, kept!.line.p0))) / LINE_SCALE);
   if (before) {
@@ -304,13 +311,13 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
   const level = Math.max(1, timeFor(burn, speed(target.r) - from.vh)), turning = level * (from.vh + speed(target.r)) / 2 / from.r;
   let best: AscentPlan | undefined;
   for (const steady of [false, true]) {
-    if (best && (miss(best.end) < LOST || !(best.end.t > nextCoast))) break;
+    if (best && (far(best) < LOST || !(best.end.t > nextCoast))) break;
     for (const a of [1, 0.5, 0]) for (const b of [0, 0.5, 1]) {
       const p = correct({ p0: min + (max - min) * a, p1: min + (max - min) * b - turning, span: level, min, max }, false, 20, steady);
-      const far = miss(p.end), least = best ? miss(best.end) : Infinity;
-      if (!best || (kept ? far + aside(p) < least + aside(best) : far < LOST && least < LOST ? p.end.t < best.end.t : far < (steady ? LOST : least))) best = p;
+      const its = far(p), least = best ? far(best) : Infinity;
+      if (!best || (kept ? its + aside(p) < least + aside(best) : its < LOST && least < LOST ? p.end.t < best.end.t : its < (steady ? LOST : least))) best = p;
     }
   }
-  if (kept && !(miss(best!.end) + aside(best!) < miss(kept.end) / 4)) { kept.sought = t; return kept; }
+  if (kept && !(far(best!) + aside(best!) < miss(kept.end) / 4)) { kept.sought = t; return kept; }
   return best!;
 }
