@@ -14,6 +14,10 @@
  *   the bench, in four digits at most, until the student changes it; it was
  *   "yours", 6.008917 m².
  * - On a phone's card the Δv line keeps to the card's edge as the others do.
+ * - AN ORBIT THAT PASSES HERE HAS NO WORD AGAINST ITS DOWNLINK OR ITS BATTERY
+ *   on the bench: five of the twelve opened with "only 3.0 dB of margin, under
+ *   the usual 3.0 dB", a rounding error of the last digit of a number that is
+ *   sized to be 3 (the second round, ruling R5).
  */
 import { BENCH, dictionary, install, MARK, satTools } from '../satellite-page.mjs';
 
@@ -66,6 +70,27 @@ export default async function requirementsFirstLook(t) {
     await page.locator('[data-k="rq:only"]').click();
   } else await page.locator('[data-k="rq:only"]').click();
   if (!t.check(await t.until(async () => { const x = await table(page); return x.meets > 0 && x.unmet === 0; }, { timeoutMs: 5000 }), 'the box does not leave only the orbits that pass')) return;
+
+  // every orbit that passes, opened in turn: the bench does not say that its margin is under itself
+  const piece = (key) => th[key].split(/\{\w+\}/).map((x) => x.replace(/\s+/g, ' ').trim()).sort((a, b) => b.length - a.length)[0];
+  const AGAINST = ['linkThin', 'linkNone', 'batteryDeep', 'battery'].map((k) => piece(`build.sat.warn.${k}`));
+  const against = [];
+  for (let k = 0; k < Math.min(pass, 40); k++) {
+    if (!t.check(await page.waitForSelector('.brq-table tbody tr.meets .brq-open', { timeout: 15_000 }).then(() => true, () => false), 'the table did not come back')) return;
+    const row = page.locator('.brq-table tbody tr.meets').nth(k);
+    const name = (await row.innerText()).replace(/\s+/g, ' ').slice(0, 40);
+    await row.locator('.brq-open').click();
+    await page.waitForSelector(`${BENCH} #bsb-tab-power`, { timeout: 30_000 });
+    for (const tab of ['power', 'radio']) {
+      await page.click(`#bsb-tab-${tab}`);
+      await page.waitForTimeout(150);
+      const text = await page.evaluate((at) => document.querySelector(at).innerText.replace(/\s+/g, ' '), BENCH);
+      const said = AGAINST.find((x) => text.includes(x));
+      if (said) against.push(`row ${k + 1} (${name}): "${text.slice(Math.max(0, text.indexOf(said) - 60), text.indexOf(said) + 110)}"`);
+    }
+    await page.evaluate(() => { location.hash = '#/build/engineer/requirements'; });
+  }
+  t.check(against.length === 0, `${against.length} of the ${pass} orbits that pass open with a word against them: ${against.slice(0, 2).join(' | ')}`);
 
   // an orbit that passes, on the bench: what the page worked out is the page's, in four digits
   await page.locator('.brq-table tbody tr.meets .brq-open').first().click();

@@ -31,20 +31,25 @@ describe('a source\'s text on the page', () => {
 });
 
 describe('an estimate no template explains', () => {
-  it('is a box left empty where the orbit does not need it, this page\'s choice where another box is empty, and a usual value elsewhere', () => {
-    let empty = 0;
+  it('is a box left empty where the orbit needs none, this page\'s choice where it does, and a usual value where there is one', () => {
+    const empty = { leftEmpty: 0, chosen: 0 };
     for (const tpl of [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES]) {
       const d = designFromTemplate(tpl.id, 'x', 'x');
       for (const { path } of SATELLITE_FIELDS) {
         const o = fieldOrigin(d, path);
         if (o.kind !== 'estimate' || tpl.why?.[path]) continue;
-        const absent = valueAt(d, path) === undefined;
-        if (absent) empty++;
-        const unneeded = path === 'propulsion.insertionDv' || (path === 'orbit.raan' && d.orbit.inclination === 0);
-        expect(o.why, `${tpl.id} ${path}`).toBe(!absent ? 'typical' : unneeded ? 'leftEmpty' : 'chosen');
+        if (valueAt(d, path) !== undefined) { expect(o.why, `${tpl.id} ${path}`).toBe('typical'); continue; }
+        if (path === 'propulsion.insertionDv') expect(o.why, `${tpl.id} ${path}`).toBe('leftEmpty');
+        // the node, where the orbit is not sun-synchronous and so has a box for it
+        if (path !== 'orbit.raan' || d.orbit.sso) continue;
+        const why = d.orbit.inclination === 0 ? 'leftEmpty' : 'chosen';
+        expect(o.why, `${tpl.id} ${path}`).toBe(why);
+        empty[why]++;
       }
     }
-    expect(empty).toBeGreaterThan(0);
+    // over the equator, and on an orbit with a node that this page puts at 0°
+    expect(empty.leftEmpty).toBeGreaterThan(0);
+    expect(empty.chosen).toBeGreaterThan(0);
   });
 });
 

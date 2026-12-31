@@ -15,19 +15,69 @@
  * - THE REASON speaks the reader's language first (the kinds' own sentences),
  *   then the source in English with its addresses as links in a new tab, and
  *   never names a file of this repository.
+ * - THE REASON IS THE FIGURE'S OWN: the sentence of the kind recorded for that
+ *   satellite and that box (tests/fixtures/satellites/estimate-kinds.json), and
+ *   no other kind's, under the box and in its group's list, on all seven
+ *   satellites. A reader swapped two sentences and gave Galileo false kinds,
+ *   and this journey, which took any kind's sentence for right, stayed green.
+ * - AN INCLINATION THAT FOLLOWS THE HEIGHT is not the student's: after a new
+ *   height it has ↦, and the reason says that the page worked it out from there.
  * - THE TABLES of results use the same grey mark; orange is for warnings.
  *
  * In Thai, the language it was found in; the words also in English and Russian.
  */
+import { readFileSync } from 'node:fs';
 import { keyOn, press } from '../harness.mjs';
 import { BENCH, EXPLORE, FLOWN, MARK, dictionary, pick, satTools, toLevel } from '../satellite-page.mjs';
 
 export const timeoutMs = 300_000;
 
 const TABS = ['power', 'propulsion', 'attitude', 'radio', 'camera', 'lifetime'];
+/** What each box of each satellite is, by satellite and path: sourced, or the kind of its estimate. */
+const WHY = JSON.parse(readFileSync(new URL('../../fixtures/satellites/estimate-kinds.json', import.meta.url), 'utf8')).kinds;
 const mark = (app) => app.page.locator('[data-test-mark]');
 const marks = (app) => app.page.evaluate(() => window.__sat.marks());
 const some = (list) => `${list.slice(0, 4).join(', ')}${list.length > 4 ? ` and ${list.length - 4} more` : ''}`;
+
+/** The kinds whose sentence stands in a text; where one kind's sentence is part of another's, the longer one alone. */
+function kindsIn(text, dict) {
+  const squash = (x) => x.replace(/\s+/g, ' ').trim();
+  let rest = squash(text);
+  const said = Object.entries(dict).filter(([k]) => k.startsWith('sat.why.')).map(([k, v]) => [k.slice('sat.why.'.length), squash(v)]).sort((a, b) => b[1].length - a[1].length);
+  return said.filter(([, v]) => { const there = rest.includes(v); rest = rest.split(v).join('|'); return there; }).map(([kind]) => kind);
+}
+
+/** The lists behind the groups' lines: each estimate stands under the sentence of its own kind, and what is sourced under none. */
+async function listsAreTrue(t, app, id, dict, where) {
+  const read = await app.page.evaluate(() => {
+    const { squash } = window.__sat, bare = (x) => squash(x).replace(/\s/g, ''), out = [];
+    for (const { group } of window.__sat.lines()) {
+      if (!window.__sat.tagLine(group)) { out.push({ group, items: [] }); continue; }
+      const line = document.querySelector('[data-test-mark]');
+      line.click();
+      const list = document.getElementById(line.getAttribute('aria-controls'));
+      out.push({ group, items: [...(list?.querySelectorAll('li') ?? [])].map((li) => ({ names: [...li.querySelectorAll('strong')].map((n) => bare(n.textContent)).join(','), text: squash(li.textContent) })) });
+      line.click();
+    }
+    document.querySelectorAll('[data-test-mark]').forEach((n) => n.removeAttribute('data-test-mark'));
+    return { lists: out, marks: window.__sat.marks().map((m) => ({ path: m.path, group: m.group, kind: m.kind, name: bare(m.label), label: m.label })) };
+  });
+  const wrong = [];
+  let found = 0;
+  for (const m of read.marks) {
+    const kind = WHY[id][m.path];
+    if (!kind) { wrong.push(`${m.path} is not in the record`); continue; }
+    if ((kind === 'sourced') !== (m.kind === 'sourced')) wrong.push(`${m.path} is marked ${m.kind} and recorded ${kind}`);
+    const items = read.lists.find((l) => l.group === m.group)?.items ?? [];
+    const own = items.filter((i) => i.names.split(',').includes(m.name)), at = own.length ? own : items.filter((i) => i.names.includes(m.name));
+    if (!at.length) { wrong.push(`${m.path} ("${m.label}") is in no list`); continue; }
+    found++;
+    const said = at.map((i) => kindsIn(i.text, dict).join('+') || 'sourced');
+    if (!said.includes(kind)) wrong.push(`${m.path} is said to be ${said.join(' and ')}, and is ${kind}`);
+  }
+  t.check(wrong.length === 0, `${where}: reasons that are not the figure's own: ${some(wrong)}`);
+  return found;
+}
 
 /** Every mark on screen, as it stands before anybody presses it. */
 async function marksStand(t, app, lang, where) {
@@ -90,13 +140,12 @@ async function closed(t, app, path, how) {
   }
 }
 
-/** The reason's words: the reader's language first, one of the kinds' sentences, then the evidence. */
-function reasonSpeaks(t, got, path, lang, dict, { source = true } = {}) {
-  const at = `the reason of ${path} in ${lang}`;
+/** The reason's words: the reader's language first, the sentence of this figure's own kind and no other, then the evidence. */
+function reasonSpeaks(t, got, id, path, lang, dict, { source = true } = {}) {
+  const at = `the reason of ${id}'s ${path} in ${lang}`, kind = WHY[id][path];
   t.check(got.top >= got.box.bottom - 2, `${at} does not stand under its box (${got.top?.toFixed(0)} px, the box ends at ${got.box.bottom.toFixed(0)})`);
-  const kinds = Object.entries(dict).filter(([k]) => k.startsWith('sat.why.')).map(([, text]) => text.replace(/\s+/g, ' ').trim());
-  const said = kinds.find((text) => got.text.includes(text));
-  if (!t.check(said, `${at} has none of the kinds' sentences: "${got.text.slice(0, 160)}"`)) return;
+  const kinds = kindsIn(got.text, dict), said = dict[`sat.why.${kind}`]?.replace(/\s+/g, ' ').trim();
+  if (!t.check(kinds.length === 1 && kinds[0] === kind, `${at} is that of ${kinds.join(' and ') || 'no kind'}, and the figure is ${kind}: "${got.text.slice(0, 160)}"`)) return;
   t.check(got.text.includes(MARK[lang].estimate) || got.text.includes(MARK[lang].sourced), `${at} does not say the mark's word`);
   if (source) {
     const english = got.text.search(/https?:|[A-Z][a-z]+(?: [A-Za-z]+){2}/);
@@ -122,10 +171,10 @@ export default async function satelliteMarks(t) {
 
   // by mouse and by keyboard: open, under the box, in Thai, and away again
   const dry = await opened(t, app, 'bus.dryMass', 'mouse');
-  if (dry) { reasonSpeaks(t, dry, 'bus.dryMass', 'th', th); await app.shot('reason-th'); await closed(t, app, 'bus.dryMass', 'mouse'); }
+  if (dry) { reasonSpeaks(t, dry, 'thaicom8', 'bus.dryMass', 'th', th); await app.shot('reason-th'); await closed(t, app, 'bus.dryMass', 'mouse'); }
   const load = await opened(t, app, 'power.payloadW', 'keyboard');
   if (load) {
-    reasonSpeaks(t, load, 'power.payloadW', 'th', th);
+    reasonSpeaks(t, load, 'thaicom8', 'power.payloadW', 'th', th);
     t.check(await page.evaluate(() => window.__sat.onMark()) === 'power.payloadW', 'the keyboard did not stay on the mark it opened');
     await closed(t, app, 'power.payloadW', 'keyboard');
     t.check(await page.evaluate(() => window.__sat.onMark()) === 'power.payloadW', 'the keyboard did not stay on the mark it closed');
@@ -155,7 +204,6 @@ export default async function satelliteMarks(t) {
   if (t.check(list, 'the group\'s line opened no list')) {
     const missing = power.filter((m) => m.kind === 'estimate' && (m.number || how.way === 'menus') && !list.text.includes(m.label)).map((m) => m.label);
     t.check(missing.length === 0, `the list does not name every estimate of its group: ${some(missing)}`);
-    t.check(Object.entries(th).some(([k, text]) => k.startsWith('sat.why.') && list.text.includes(text)), 'the list gives no kind\'s sentence in Thai');
     t.check(list.bare.length === 0 && list.links.every((a) => a.target === '_blank'), `the list's addresses are not links in a new tab: ${list.bare[0] ?? ''}`);
     await app.shot('group-list-th');
     await page.evaluate((g) => window.__sat.tagLine(g), power[0].group);
@@ -174,8 +222,12 @@ export default async function satelliteMarks(t) {
   await page.fill(`${EXPLORE} [data-k="sx:power.busW"]`, '1000');
   await page.press(`${EXPLORE} [data-k="sx:power.busW"]`, 'Tab');
 
-  // the other satellites count true as well
-  for (const id of FLOWN.filter((x) => x !== 'thaicom8')) { if (!await pick(t, app, id)) return; await countsAreTrue(t, app, `Explore, ${id}`, how); }
+  // the other satellites count true as well, and every figure of the seven stands under its own reason
+  for (const id of [...FLOWN.filter((x) => x !== 'thaicom8'), 'thaicom8']) {
+    if (!await pick(t, app, id)) return;
+    await countsAreTrue(t, app, `Explore, ${id}`, how);
+    t.log(`${id}: ${await listsAreTrue(t, app, id, th, `Explore, ${id}`)} figures under their own reason`);
+  }
 
   // the bench, on every tab
   await pick(t, app, 'thaicom8');
@@ -186,6 +238,7 @@ export default async function satelliteMarks(t) {
     if (!(await marks(app)).length) continue; // Thaicom 8 has no camera
     if (!await marksStand(t, app, 'th', `the bench's ${tab} tab`)) break;
     if (!await countsAreTrue(t, app, `the bench's ${tab} tab`, how)) break;
+    await listsAreTrue(t, app, 'thaicom8', th, `the bench's ${tab} tab`);
   }
   // every estimate of the power tab opens a reason that speaks Thai
   await page.click('#bsb-tab-power');
@@ -193,7 +246,7 @@ export default async function satelliteMarks(t) {
   for (const m of (await marks(app)).filter((x) => x.kind === 'estimate')) {
     const got = await opened(t, app, m.path, 'mouse');
     if (!got) break;
-    reasonSpeaks(t, got, m.path, 'th', th, { source: false });
+    reasonSpeaks(t, got, 'thaicom8', m.path, 'th', th, { source: false });
     await closed(t, app, m.path, 'mouse');
   }
   await app.shot('bench-power-th');
@@ -217,6 +270,21 @@ export default async function satelliteMarks(t) {
     t.check(table.orange.length === 0, `the ${tab} tab's table marks an estimate in the colour of a warning: ${some(table.orange)}`);
     t.check(table.spelled.length === 0, `the ${tab} tab's table does not use the figures' sign: ${some(table.spelled)}`);
   }
+  // a new height on an orbit that follows the Sun: the page works the inclination out again, and it is not the student's
+  if (!await toLevel(t, app, 'explore') || !await pick(t, app, 'sentinel2')) return;
+  const tilt = () => page.inputValue(`${EXPLORE} [data-path="orbit.inclination"]`), before = await tilt();
+  for (const path of ['orbit.perigee', 'orbit.apogee']) {
+    await page.fill(`${EXPLORE} [data-path="${path}"]`, '600');
+    await page.press(`${EXPLORE} [data-path="${path}"]`, 'Tab');
+  }
+  if (t.check(await t.until(async () => (await tilt()) !== before, { timeoutMs: 5000 }), `a new height left the inclination of a sun-synchronous orbit at ${before}`)) {
+    const m = (await marks(app)).find((x) => x.path === 'orbit.inclination');
+    if (t.check(m.found && m.sign.includes('↦'), `the inclination that the page worked out from the new height is marked "${m.sign || th['build.sat.origin.yours']}", not ↦`)) {
+      const got = await opened(t, app, 'orbit.inclination', 'mouse');
+      t.check(got && /ความสูง/.test(got.text), `the reason of that inclination does not speak of the height: "${got?.text.slice(0, 160)}"`);
+      if (got) { await app.shot('inclination-from-height-th'); await closed(t, app, 'orbit.inclination', 'mouse'); }
+    }
+  }
   app.checkErrors();
   await app.context.close();
 
@@ -230,7 +298,7 @@ export default async function satelliteMarks(t) {
       await countsAreTrue(t, other, `Explore in ${lang}`, how);
       const got = await opened(t, other, 'bus.dryMass', touch ? 'touch' : 'mouse');
       if (got) {
-        reasonSpeaks(t, got, 'bus.dryMass', lang, dictionary(lang));
+        reasonSpeaks(t, got, 'thaicom8', 'bus.dryMass', lang, dictionary(lang));
         await other.shot(`reason-${lang}`);
         await closed(t, other, 'bus.dryMass', touch ? 'touch' : 'mouse');
       }

@@ -11,8 +11,11 @@
  * - ONE FORM: subscripts, not bare underscores (P_t, E_b), "15 лет" in the
  *   Russian life box, and one figure for the revolution in the caption and in
  *   the table.
- * - THE DRAWING'S WORDS follow the satellite: a wing about one axis is drawn
- *   along the flight, and says so; GOES-16's one wing is not "two equal wings".
+ * - THE DRAWING'S WORDS follow the satellite: wings that turn are drawn along
+ *   the flight, and say so; of Galileo, Sentinel-2 and THEOS-2 also that the
+ *   body turns about the line to the Earth, which GOES-16's does not. GOES-16's
+ *   one wing is not "two equal wings", and nobody says of SMAP's three panels
+ *   that nobody counts them.
  * - The bench's title stands at the top of its head on a wide screen, not at the
  *   foot of an empty box.
  */
@@ -109,6 +112,18 @@ export default async function satelliteUnits(t) {
   t.check(thai.axes && goes.axes === thai.axes && thai.axes !== theos.axes, `a wing about one axis is drawn along the flight and says the same axes as one that tracks: "${thai.axes}"`);
   t.check(/\bY\b/.test(thai.axes) && !/\+Y out of the page/i.test(thai.axes), `the axes sentence of a view along the flight: "${thai.axes}"`);
   t.check(!/two (equal )?wings/i.test(goes.all), `GOES-16 has one wing, and the drawing says "${/[^.]*two (equal )?wings[^.]*/i.exec(goes.all)?.[0]}"`);
+  const body = /[^.]*\bturn[^.]*\bEarth\b[^.]*|[^.]*\bEarth\b[^.]*\bturn[^.]*/i;
+  for (const id of ['gistda-theos2', 'galileo', 'sentinel2']) {
+    const own = id === 'gistda-theos2' ? theos : await says(id);
+    if (!t.check(own?.axes, `${id}: the bench does not say how it draws`)) continue;
+    t.check(/\+Y\b/.test(own.axes) && !/\+Y out of the page/i.test(own.axes), `${id}'s wings turn, and the axes are those of a view from the side: "${own.axes}"`);
+    t.check(body.test(own.axes), `${id}: the axes sentence does not say that the body turns about the line to the Earth too: "${own.axes}"`);
+  }
+  t.check(!body.test(thai.axes), `Thaicom 8's body does not turn, and the axes sentence says "${body.exec(thai.axes)?.[0]}"`);
+  const smap = await says('smap');
+  t.check(smap && !/nobody|no source/i.test(smap.all), `SMAP's sources count three panels, and the drawing says "${/[^.]*(nobody|no source)[^.]*/i.exec(smap?.all ?? '')?.[0]}"`);
+  await wide.shot('bench-smap');
+  await says('thaicom8');
   t.log(`the bench's head at ${thai.head.toFixed(0)} px, its first line at ${(thai.eyebrow ?? thai.title)?.toFixed(0)}, its title at ${thai.title?.toFixed(0)}`);
   t.check((thai.eyebrow ?? thai.title) - thai.head < 40, `the bench's title stands ${((thai.eyebrow ?? thai.title) - thai.head).toFixed(0)} px down its head at 1440 px`);
   await wide.shot('bench-head');

@@ -13,13 +13,18 @@
  * - What the template gave and the page left keeps the template's origin.
  * - The mark lasts as long as the design: in the draft this browser keeps, in
  *   a saved record and in a file.
+ *
+ * AN INCLINATION THAT FOLLOWS THE HEIGHT is not the student's (second round of
+ * mends, 31 December 2026, ruling R6): a sun-synchronous orbit's box is greyed
+ * out and the page writes it, so a new height left "yours" on a number that
+ * nobody typed. What the mark says is in tests/satellite-reason-on-screen.test.ts.
  */
 import { describe, expect, it } from 'vitest';
 import { julianDate } from '../src/physics/orbital';
 import { satelliteDesignProblems } from '../src/config/satellite-design';
 import { DEFAULT_FORM, benchDesign, missionRequirements, templateDesign, tradeOptionsFor } from '../src/design/requirements-page';
 import { tradeRow } from '../src/design/requirement-trades';
-import { SATELLITE_FIELDS, designFromTemplate, fieldOrigin, keptSatelliteText, restoreKeptSatellite, valueAt, withValue } from '../src/design/satellite-model';
+import { SATELLITE_FIELDS, designFromTemplate, fieldOrigin, keptSatelliteText, restoreKeptSatellite, valueAt, withSso, withValue } from '../src/design/satellite-model';
 import { designDocument, designFileText, parseDesignDocument, readDesignFileText, type DesignRecord } from '../src/design/design-store';
 import type { SatelliteDesign } from '../src/design/satellite-spec';
 import { en } from '../src/i18n/en';
@@ -68,6 +73,31 @@ describe('a design opened from the requirements page', () => {
     // changed twice, and an emptied box, are the student's too
     expect(kindOf(withValue(mine, 'power.arrayArea', 8), 'power.arrayArea')).toBe('yours');
     expect(kindOf(withValue(d, 'power.batteryWh', Number.NaN), 'power.batteryWh')).toBe('yours');
+  });
+
+  it('does not give the student an inclination that the page worked out again for another height', () => {
+    const to = (d: SatelliteDesign, perigee: number, apogee: number): SatelliteDesign => withValue(withValue(d, 'orbit.apogee', apogee), 'orbit.perigee', perigee);
+    // as opened from the requirements page, and as a satellite starts
+    for (const d of [opened('sentinel2'), opened('gistda-theos2'), ...['rtaf-napa2', 'gistda-theos2', 'sentinel2', 'smap', 'theos2'].map((id) => designFromTemplate(id, 'x', 'x'))]) {
+      const at = `${d.template}${d.required ? ', opened from the requirements page' : ''}`, { perigee, apogee } = d.orbit;
+      for (const [low, high] of [[480e3, 480e3], [700e3, 700e3], [perigee, apogee + 100e3]]) {
+        const mine = to(d, low, high), where = `${at}, ${low / 1e3} × ${high / 1e3} km`;
+        expect(Math.abs(mine.orbit.inclination - d.orbit.inclination), where).toBeGreaterThan(0.01);
+        expect(kindOf(mine, 'orbit.inclination'), where).not.toBe('yours');
+        expect(kindOf(mine, 'orbit.apogee'), where).toBe('yours');
+        // the height put back, the inclination says what it said
+        expect(fieldOrigin(to(mine, perigee, apogee), 'orbit.inclination'), where).toEqual(fieldOrigin(d, 'orbit.inclination'));
+      }
+    }
+  });
+
+  it('still gives the student the inclination that they type, on an orbit that does not follow the Sun', () => {
+    for (const d of [designFromTemplate('galileo', 'x', 'x'), withSso(designFromTemplate('sentinel2', 'x', 'x'), false)]) {
+      const mine = withValue(d, 'orbit.inclination', 57);
+      expect(mine.orbit.inclination, d.template).toBe(57);
+      expect(kindOf(mine, 'orbit.inclination'), d.template).toBe('yours');
+      expect(kindOf(withValue(mine, 'orbit.perigee', 600e3), 'orbit.inclination'), d.template).toBe('yours');
+    }
   });
 
   it('is still so in the draft, in a saved design and in a file', () => {

@@ -4,12 +4,14 @@
  * December 2026; walk of the page, rulings F2 and U3). Written from the
  * rulings, before the code.
  *
- * - THE KINDS are nine and no more: `sister` (from satellites on the same bus),
- *   `rule` (this page's array rule), `closes` (set so that the design closes),
- *   `workedOut` (taken or worked out from published figures), `part` (the maker
- *   of the part), `receiver` (a usual ground receiver), `typical` (a usual
- *   value for this kind of satellite), `chosen` (this page's choice) and, since
- *   ruling R2 of the round after, `leftEmpty` (the orbit needs no figure).
+ * - THE KINDS are nine and no more: `sister` (from satellites on the same
+ *   bus), `rule` (this page's array rule), `closes` (set so that the design
+ *   closes), `workedOut` (taken or worked out from published figures), `part`
+ *   (the maker of the part), `receiver` (a usual ground receiver), `typical`
+ *   (a usual value for this kind of satellite), `chosen` (chosen by this page) and, since the
+ *   second round, `leftEmpty` (a box that this orbit does not need). Which
+ *   figure has which is recorded, satellite by satellite, in
+ *   tests/fixtures/satellites/estimate-kinds.json (satellite-estimate-kinds).
  * - EVERY ESTIMATE HAS ONE: each number and each menu of each template, the
  *   seven that flew and the seven before them. A path in no list is `typical`.
  *   A template's `why` names estimates only. A sourced figure and one of the
@@ -63,6 +65,8 @@ describe('why a figure is an estimate', () => {
         const o = origin(d, path);
         if (o.kind !== 'estimate') expect(o.why, `${t.id} ${path}`).toBeUndefined();
         else if (!why[path]) expect(o.why, `${t.id} ${path}`).toBe('typical');
+        // no figure that is there is one left empty
+        expect(o.why === 'leftEmpty' && valueAt(d, path) !== undefined, `${t.id} ${path}: ${o.why}`).toBe(false);
         // what the source says is still the evidence
         expect(o.source, `${t.id} ${path}`).toBe(t.sources[path]);
       }
