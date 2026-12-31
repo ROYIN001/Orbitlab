@@ -4,7 +4,7 @@
 > - หน้าเว็บบอกว่าดาวเทียมอาจคลาดจากตำแหน่งที่คำนวณได้เท่าใด โดยใช้ตารางปี 2008 กับการโตวันละ 1.5 กม. ตามแนวโคจร งานนี้เทียบตารางนั้นกับวงโคจรจริงที่วัดได้แม่นยำของดาวเทียม 18 ดวงเป็นครั้งแรก (4 ดวงใช้ชุดค่าของปี 2026 อีก 14 ดวงใช้ชุดค่าของปี 2012-13)
 > - ตารางเดิมใกล้ค่าจริงภายในสองเท่าเพียง 28 จาก 100 จุดตรวจ ส่วนวิธีใหม่ซึ่งดูจากชุดค่าย้อนหลัง 30 วันของวัตถุนั้นเองได้ 80 จาก 100 เฉพาะดาวเทียมปี 2026 ได้ 36 จาก 36 (ตารางเดิม 17 จาก 36)
 > - เศษซาก Fengyun-1C: ตามเกณฑ์ที่เขียนไว้ครั้งแรก (นับวันที่ 1 ด้วย) ไม่มีวิธีใดผ่าน ที่ 3 และ 7 วันวิธีใหม่ได้ 73 จาก 100 ตารางเดิม 48
-> - เกณฑ์ที่เขียนไว้ครั้งแรกต้องผ่านทั้งสองกลุ่ม **ถ้าตัดสินตามนั้นตรง ๆ คำตอบคือ "ยังไม่แสดงว่าดีกว่า" และงานต้องหยุดที่การบอกบนหน้าเว็บว่าตารางเดิมพลาดเท่าไร** งานเดินต่อโดยอ้างข้อแก้ไขเกณฑ์ข้อที่ 4 ซึ่งเขียนหลังเห็นข้อมูลครึ่งที่เปิด แต่ก่อนเปิดครึ่งที่ปิดไว้ (เหตุผลอยู่ในข้อ 3) ข้อแก้ไขนั้นไม่ได้เขียนว่ายกเลิกการหยุด การทำต่อเป็นการตีความของผู้ทำงานเอง เจ้าของจึงควรตัดสินเรื่องนี้ก่อนรวม
+> - เกณฑ์ที่เขียนไว้ครั้งแรกต้องผ่านทั้งสองกลุ่ม **ถ้าตัดสินตามนั้นตรง ๆ คำตอบคือ "ยังไม่แสดงว่าดีกว่า" และงานต้องหยุดที่การบอกบนหน้าเว็บว่าตารางเดิมพลาดเท่าไร** งานเดินต่อโดยอ้างข้อแก้ไขเกณฑ์ข้อที่ 4 ซึ่งเขียนหลังเห็นข้อมูลครึ่งที่เปิด แต่ก่อนเปิดครึ่งที่ปิดไว้ (เหตุผลอยู่ในข้อ 3) ข้อแก้ไขนั้นไม่ได้เขียนว่ายกเลิกการหยุด การทำต่อเป็นการตีความของผู้ทำงานเอง เจ้าของได้รับแจ้งเรื่องนี้บนการ์ดก่อนรวม และตอบ "ให้ขึ้นเว็บ" (31 ธันวาคม 2026)
 > - วิธีใหม่ใกล้ค่าจริงกว่า แต่ไม่ได้แปลว่าเผื่อไว้ปลอดภัยกว่า และยังแคบกว่าความจริงอยู่บ้าง จึงคงชั้น D (ค่าประมาณ) ไว้
 > - ความน่าจะเป็นที่จะชนกันจากข้อมูลสาธารณะไม่นิ่ง การเข้าใกล้ครั้งเดียวกันที่คำนวณล่วงหน้า 7 วันกับ 3 วันต่างกันเกินสิบเท่าใน 84 % ของ 44 กรณี หน้าเว็บจึงให้ "โอกาสผ่านใกล้กว่า 2 กม." เป็นตัวเลขหลัก และบอกความน่าจะเป็นที่จะชนกันเป็นช่วง
 > - ยังไม่ได้ตรวจ: ดาวเทียมค้างฟ้า (รวมไทยคม) วงโคจรที่รีมาก สถานีอวกาศและดาวเทียมที่ต่ำกว่า 890 กม. ในปี 2026 วัตถุที่เพิ่งปล่อย และชุดค่าที่เก่ากว่าราวหนึ่งสัปดาห์
@@ -12,7 +12,7 @@
 | Field | Value |
 |---|---|
 | Package | S20 Phase 5, topic 7 (the last open item of stage 3C: collision probability from an object's own history) |
-| Authorization | Owner's answer "ครบเจ็ดข้อ" on the Phase 5 card, 2026-12-29T09:26Z; the merge is asked separately, because figures, wording and one group of assertions change |
+| Authorization | Owner's answer "ครบเจ็ดข้อ" on the Phase 5 card, 2026-12-29T09:26Z; the merge, asked separately because figures, wording and one group of assertions change: "ให้ขึ้นเว็บ", 2026-12-31T00:02Z |
 | Class | D before and after: an estimate. The rule for leaving class D was not met |
 | Files | `src/orbit/uncertainty.ts`, `set-scatter.ts`, `pass-odds.ts`, `src/provider/set-scatter.ts`, `scripts/refresh-scatter.ts` |
 
@@ -96,7 +96,9 @@ below 450 km (7 objects), about right at 600 to 700 km, 6 times too wide above
   The open half had shown the same failure. The amendment says when "better than
   the table on debris" may be said; it does not say that the stop is lifted.
   Going on was a reading of it by those who did the work, and whether it is
-  right is the owner's to decide with the merge.
+  right was the owner's to decide with the merge. Told so on the card, the owner
+  answered "ให้ขึ้นเว็บ", put it on the site (2026-12-31,
+  [DECISIONS](../../DECISIONS.md)).
 - **History itself helps** on the 18 satellites (+15 points over the formula),
   chiefly on sets from before March 2013, when the archive's sets changed in
   kind. On the four satellites of 2026 the difference is too small to tell (a
