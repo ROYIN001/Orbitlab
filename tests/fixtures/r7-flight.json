@@ -1,0 +1,8 @@
+{
+  "rocket": "soyuz21b",
+  "orbit": "iss",
+  "site": "baikonur",
+  "reviewKg": 6800,
+  "crewKg": 7400,
+  "offWindow": "2026-09-19T11:55"
+}
