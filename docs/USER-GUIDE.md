@@ -894,8 +894,11 @@ part of this section says what those estimates mean.
   propellant, the radio's power and data rate, and the camera's focal length and pixels. At the
   Engineer level, **Payload in the Earth's shadow** says whether the payload works there or rests, as
   a camera that looks by day does. Each
-  number carries a mark: **sourced** (point at the mark to read the source, or see the sources at
-  the Engineer level, where an estimate says what it rests on too), **estimate**, or **yours** once you have changed it.
+  number carries a mark beside its name: ≈ for an **estimate**, ✓ for a **sourced** one, ↦ for one
+  **from the requirements page**, or the word **yours** once you have changed it. Press a mark, by
+  mouse, finger or keyboard, and the reason opens under the box: what kind of estimate it is, and
+  what it rests on, with the sources as links. The line at the head of each group counts its
+  estimates and opens the reasons of them all.
 - **What it gives.** **At a glance** and **The figures** follow every change: the eclipse (on the
   design date, and the year's longest), the array for the day of the year that asks the most of it,
   the battery for the longest eclipse, and the margin you have, the Δv budget against what the tanks hold, the torques the satellite meets and the wheel
@@ -964,18 +967,20 @@ The bench works on the design open in Explore (**Open it in Explore** goes back 
 tabs — **Power**, **Propulsion**, **Attitude**, **Radio**, **Camera** and **Lifetime** — and each
 gives **Its numbers** (every number of that subsystem, among them some Explore does not show: the
 ascending node of a plane that is not sun-synchronous, on Power, and the wavelength the
-diffraction limit is worked at, 0.55 µm unless you change it, an estimate, on Camera), **What they
-give**, and **Where these numbers come from**. **Solar activity for the air** chooses one of
+diffraction limit is worked at, 0.55 µm unless you change it, an estimate, on Camera), with the same
+marks and the same line at their head as in Explore, and **What they give**. **Solar activity for the air** chooses one of
 ECSS's fixed levels for the air's drag.
 
 Above the tabs, the satellite is drawn from the design itself: the bus to its edges, the array
-as two wings (tracking), cells on the body or round it (spinner), the dish and the camera's
-aperture, and an engine when it has one — nothing it does not have. Where the design gives no
-figure (how many wings, where each part sits), the drawing assumes and lists the assumption
-under it. The open tab's subsystem is highlighted; each part's button opens its tab. A design with
+on its wings, cells on the body or round it (spinner), the dish and the camera's
+aperture, and an engine when it has one — nothing it does not have. GOES-16 and Sentinel-2 have one
+wing; a satellite whose sources do not count its wings is drawn with two. Wings that turn about one
+axis stand out to the sides of the flight, so such a satellite is drawn as seen along its flight.
+Where the design gives no figure (where each part sits, how many panels a wing folds into), the
+drawing assumes and lists the assumption under it. The open tab's subsystem is highlighted; each part's button opens its tab. A design with
 wings can be drawn **Deployed** or **Stowed for launch** — the wings folded flat against the bus's
-sides (the folds are an assumption, said under the picture) — and the corner shows the body axes:
-+Z at the Earth, +X along the velocity.
+sides (in the panels its sources count, or in as many as an assumption under the picture says) —
+and the corner shows the body axes: +Z at the Earth, +X along the velocity, +Y across it.
 
 Under the numbers of three tabs is a diagram drawn from those same numbers: on **Power**, the
 orbit seen from above with the arc it spends in the Earth's shadow on the design date (and, dashed,
