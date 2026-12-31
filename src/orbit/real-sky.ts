@@ -14,7 +14,7 @@
  *
  * DOM-free: tests/real-sky.test.ts holds it.
  */
-import { wrapPi } from '../physics/orbital';
+import { julianDate, wrapPi } from '../physics/orbital';
 import { earthAngleAt } from './earth-turn';
 import { v3 } from '../physics/vec3';
 import { orbitFromState, type Orbit, type OrbitState } from './kepler';
@@ -22,6 +22,7 @@ import { groundPoint } from './ground-point';
 import { minutesSinceEpoch, satrecFrom, sgp4, type Satrec, type Sgp4Error } from './sgp4';
 import type { ElementSet } from './tle';
 import type { SatGroupId } from '../provider/satellites';
+import { SCATTER_VALID_DAYS, type SetScatter } from '../provider/set-scatter';
 
 /** Where the satellites on screen came from: a catalogue group, or the user's own file. */
 export type SkySourceId = SatGroupId | 'imported';
@@ -32,6 +33,8 @@ export interface SkyObject {
   source: SkySourceId;
   el: ElementSet;
   sat: Satrec;
+  /** how much its own earlier sets scattered against the usual growth, radial, along, cross; absent without a history (src/orbit/uncertainty.ts) */
+  scatter?: readonly [number, number, number];
 }
 
 /** The element sets of one source, ready to propagate; a set SGP4 refuses at its epoch is kept, and fails when asked. */
@@ -46,6 +49,15 @@ export function skyObjects(sets: readonly ElementSet[], source: SkySourceId): Sk
     out.push({ key, source, el, sat: satrecFrom(el) });
   }
   return out;
+}
+
+/** The factors of a dataset (src/provider/set-scatter.ts) given to the objects they are of, where the element set is of about the same days. */
+export function attachScatter(objects: readonly SkyObject[], table: SetScatter | null): void {
+  const to = table ? julianDate(new Date(table.to)) : 0;
+  for (const o of objects) {
+    const f = table?.factors[String(o.el.satnum)];
+    if (f && Math.abs(elementAge(o.el, to)) <= SCATTER_VALID_DAYS) o.scatter = f; else delete o.scatter;
+  }
 }
 
 const scratchR = [0, 0, 0], scratchV = [0, 0, 0];

@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit",
     "validate:science": "node --experimental-strip-types scripts/validation-report.mjs",
     "snapshots": "node --experimental-strip-types scripts/refresh-snapshots.ts",
+    "scatter": "node --experimental-strip-types scripts/refresh-scatter.ts",
     "shots": "node --experimental-strip-types scripts/shots.ts",
     "icons": "node scripts/icons.mjs",
     "anatomy": "node scripts/anatomy-meshes.mjs",

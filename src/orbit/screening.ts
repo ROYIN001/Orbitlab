@@ -5,7 +5,8 @@
  * it, and each approach nearer than the limit is reported with its time, its
  * miss distance and — from the estimated uncertainty of both element sets
  * (R04, src/orbit/uncertainty.ts) and the size the user gives the pair — an
- * estimated probability of collision.
+ * estimated probability of collision. The page shows that probability as a
+ * range, after the chance of passing within 2 km (src/orbit/pass-odds.ts).
  *
  * That probability is only as good as the uncertainty behind it, and an
  * element set's is hundreds of metres to kilometres: Kelso's analysis of the
