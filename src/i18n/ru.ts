@@ -3040,14 +3040,15 @@ export const ru: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.preview.pose': "Положение на рисунке",
   'build.sat.preview.deployed': "Раскрыт",
   'build.sat.preview.stowed': "Сложен для запуска",
-  'build.sat.preview.assume.stowedPanels': "В сложенном виде каждое крыло нарисовано панелями шириной с ту грань корпуса, к которой они прижаты, толщиной 3 см; проект не задаёт ни того, ни другого.",
+  'build.sat.preview.assume.stowedPanels': 'В сложенном виде панели крыла прижаты к корпусу одна к другой. Их толщина, 3 см, принята условно.',
   'build.sat.preview.assume.axes': "Связанные оси: +Z направлена на Землю, +X — по скорости, +Y — из плоскости рисунка.",
   // --- S20 Phase 5: the satellite bench mended (the drawing's wings, the marks and the reasons) ---
   'build.sat.preview.drawingAlong': '{name}, вид вдоль направления полёта в масштабе проекта',
   'build.sat.preview.wingOne': 'Батарея {a} · на одном крыле',
   'build.sat.preview.assume.wingsKnown': 'Два его крыла нарисованы равными и высотой с корпус; проект задаёт только их площадь.',
   'build.sat.preview.assume.wingOne': 'Единственное крыло нарисовано высотой с корпус; проект задаёт только его площадь. С какой стороны оно стоит, принято условно.',
-  'build.sat.preview.assume.panels': 'Крыло нарисовано из {n} панелей: столько называют источники. В сложенном виде они прижаты к корпусу одна к другой; их толщина, 3 см, принята условно.',
+  'build.sat.preview.assume.panels': 'Крыло нарисовано из {n} панелей: столько называют источники.',
+  'build.sat.preview.assume.panelsFace': 'Крыло нарисовано из панелей шириной с ту грань корпуса, к которой они прижимаются; сколько их на самом деле, источники не говорят.',
   'build.sat.preview.assume.axesAlong': 'Связанные оси: +Z направлена на Землю, +Y идёт вдоль крыльев, +X смотрит по скорости, от нас вглубь рисунка.',
   // --- end of the bench mended ---
   'build.sat.diagram.sun': "Солнце",

@@ -166,7 +166,7 @@ const s2Size = { width: 1.8, height: 3.4, depth: 2.35 };
 const s2Load = `${S2_ESA}, p. 65: 1.4 kW in its working mode. An array of 1700 W cannot give that all round the orbit, and the mean is not published, so the load here is about the most the array carries on any day of the year`;
 const sentinel2: SatelliteTemplate = {
   id: 'sentinel2', group: 'world', derivedFrom: null, kind: 'earthObs', typicalOrbit: 'sso',
-  wings: 1, panelsPerWing: 3, // ESA, https://www.esa.int/Applications/Observing_the_Earth/Copernicus/A_wing_for_Sentinel-2A
+  wings: 1, panels: 3, // ESA, https://www.esa.int/Applications/Observing_the_Earth/Copernicus/A_wing_for_Sentinel-2A
   orbit: { perigee: 786e3, apogee: 786e3, inclination: 98.62, sso: true, ltan: 22.5 },
   design: {
     lifeYears: 7.25,
@@ -210,7 +210,7 @@ const sentinel2: SatelliteTemplate = {
 const goesLoad = `${GOES}, Figure 11-2, read off its bars: the instruments about 930 W, all the rest about 2800 W. P. 19-4 prints the whole: 3535 W in June, and 4410 W in the eclipse, at the end of life. One load stands here for the day and the shadow, so the battery is drained a little less on this page than in the book`;
 const goes16: SatelliteTemplate = {
   id: 'goes16', group: 'world', derivedFrom: null, kind: 'weather', typicalOrbit: 'geo',
-  wings: 1, panelsPerWing: 5, // the data book, p. 19-4
+  wings: 1, panels: 5, // the data book, p. 19-4
   design: {
     lifeYears: 15,
     bus: { dryMass: 2864.24, size: { width: 3.88, height: 6.13, depth: 2.69 }, cd: 2.2, cr: 1.3 },
@@ -252,7 +252,7 @@ const E1 = 1.57542e9;
 const galEirp = `${GAL_OHB}: 35.06 dBW on E1, 32.57 on E5 and 33.20 on E6 at the edge of the Earth; IGS measured 265 W for all three (https://files.igs.org/pub/station/general/igs_satellite_metadata.snx)`;
 const galileo: SatelliteTemplate = {
   id: 'galileo', group: 'world', derivedFrom: null, kind: 'navigation', typicalOrbit: 'glonass',
-  wings: 2, panelsPerWing: 2, // the maker's sheet (GAL_OHB)
+  wings: 2, panels: 2, // the maker's sheet (GAL_OHB)
   orbit: { perigee: 23_222e3, apogee: 23_222e3, inclination: 56, sso: false },
   design: {
     lifeYears: 12,
@@ -297,7 +297,7 @@ const thaicomBody = `Not published. ${G2_BUS}?page=4), p. 4: 1.75 m high, 1.7 m 
 const THAICOM_LAUNCH_MASS = 3025, THAICOM_DRY_MASS = 1270;
 const thaicom8: SatelliteTemplate = {
   id: 'thaicom8', group: 'thai', derivedFrom: null, kind: 'comsat', typicalOrbit: 'geo',
-  wings: 2, panelsPerWing: 4, // the maker's sheet, p. 2
+  wings: 2, panels: 4, // the maker's sheet, p. 2
   design: {
     lifeYears: 15,
     bus: { dryMass: THAICOM_DRY_MASS, size: thaicomSize, cd: 2.2, cr: 1.3 },

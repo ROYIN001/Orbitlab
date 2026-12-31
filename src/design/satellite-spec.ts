@@ -155,7 +155,7 @@ export interface SatelliteDesign {
   sources?: string[];
 }
 
-/** Why an estimate has the value it has; the screen says it in the reader's words (`sat.why.*`). */
+/** What an estimate rests on. */
 export type EstimateKind =
   | 'sister' // from satellites on the same bus
   | 'rule' // this page's array rule
@@ -205,11 +205,11 @@ export interface SatelliteTemplate {
    * labels them estimates, and names the source.
    */
   estimates?: readonly string[];
-  /** Why each estimate has its value, by path. An estimate with no entry is 'typical'. */
-  why?: Partial<Readonly<Record<string, EstimateKind>>>;
+  /** Why each estimate is one, by its path: the reader's first sentence on it. A path in `estimates` without one is 'typical'. */
+  why?: Partial<Record<string, EstimateKind>>;
   /** Its array's wings, and the panels of each, where its sources say. Only the drawing reads them (src/design/satellite-drawing.ts). */
   wings?: 1 | 2;
-  panelsPerWing?: number;
+  panels?: number;
 }
 
 /**

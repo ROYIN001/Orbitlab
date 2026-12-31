@@ -85,11 +85,11 @@ export function renderSatelliteSvg(root: SVGSVGElement, g: SatelliteDrawing, box
       // where one panel ends and the next begins, and rows of cells, for reading it as a wing at a glance
       for (let k = 1; k < g.wings.panels; k++) {
         const x = x0 + (span * k) / g.wings.panels;
-        group.append(svg('line', { x1: f1(x), y1: f1(busTop + (bh - wh) / 2), x2: f1(x), y2: f1(busTop + (bh + wh) / 2) }, 'sd-panelline'));
+        group.append(svg('line', { x1: f1(x), y1: f1(busTop + (bh - wh) / 2), x2: f1(x), y2: f1(busTop + (bh + wh) / 2) }, 'sd-cellline'));
       }
       for (let k = 1; k < 4; k++) {
         const y = busTop + (bh - wh) / 2 + (wh * k) / 4;
-        group.append(svg('line', { x1: f1(x0), y1: f1(y), x2: f1(x0 + span), y2: f1(y) }, 'sd-cellline'));
+        group.append(svg('line', { x1: f1(x0), y1: f1(y), x2: f1(x0 + span), y2: f1(y) }, 'sd-cellrow'));
       }
     }
     root.append(tag(group, 'arrays'));

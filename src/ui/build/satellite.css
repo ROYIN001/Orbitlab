@@ -165,7 +165,9 @@
 .sd-wing { fill: #24426e; stroke: #6ec8ff; stroke-width: 1; }
 .sd-cells { fill: #24426e; stroke: #6ec8ff; stroke-width: 1; opacity: 0.9; }
 .sd-cellline { stroke: #6ec8ff; stroke-width: 0.6; opacity: 0.6; }
-.sd-panelline { stroke: #6ec8ff; stroke-width: 1; }
+/* a wing: the edges of its panels, and fainter rows of cells */
+.sd-wing ~ .sd-cellline { stroke-width: 1; opacity: 1; }
+.sd-cellrow { stroke: #6ec8ff; stroke-width: 0.6; opacity: 0.45; }
 .sd-yoke { stroke: #9aa7b6; stroke-width: 1.5; }
 .sd-dish { fill: #dfe6ee; stroke: #8b98a8; stroke-width: 1; }
 .sd-barrel { fill: #3a4452; stroke: #9aa7b6; stroke-width: 1; }

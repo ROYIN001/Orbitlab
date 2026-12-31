@@ -34,7 +34,8 @@ export type DrawingAssumption =
   | 'wings' // an array as two equal wings, each as tall as the bus: nobody says how many it has
   | 'wingsKnown' // its two wings drawn equal, each as tall as the bus
   | 'wingOne' // its one wing, as tall as the bus, on a side nobody names
-  | 'panels' // the panels of a wing its sources count; stowed, folded flat against the bus
+  | 'panels' // a wing in the panels its sources count
+  | 'panelsFace' // or in as many as lie flat against the side of the bus: nobody says how many
   | 'bodyCells' // body-mounted cells on the bus's faces
   | 'topCells' // cells that look straight up: an area as seen from there, on no face the design names
   | 'bodyCellsExceed' // more cell area than the body's sunward faces can hold
@@ -42,7 +43,7 @@ export type DrawingAssumption =
   | 'antennaFace' // the dish on the Earth-facing face
   | 'cameraFace' // the camera's aperture on the Earth-facing face
   | 'engineFace' // the engine on the face opposite the Earth
-  | 'stowedPanels'; // R3.3: stowed, each wing folded into panels as wide as the side of the bus they lie against
+  | 'stowedPanels'; // R3.3: stowed, a wing's panels folded flat against the side of the bus, as thick as `STOWED_PANEL_THICKNESS`
 
 export interface SatelliteDrawing {
   /** 'side': the flight (+X) to the right. 'along': seen along the flight, +Y to the right, for wings that turn about one axis. */
@@ -120,8 +121,8 @@ export function satelliteDrawing(d: SatelliteDesign): SatelliteDrawingResult {
       // as tall as the bus: the design gives the area only
       const count = template?.wings ?? 2;
       const span = area / count / height;
-      wings = { count, span, height, area: area / count, panels: template?.panelsPerWing ?? Math.max(1, Math.ceil(span / face - 1e-9)) };
-      assumptions.push(count === 1 ? 'wingOne' : template?.wings ? 'wingsKnown' : 'wings');
+      wings = { count, span, height, area: area / count, panels: template?.panels ?? Math.max(1, Math.ceil(span / face - 1e-9)) };
+      assumptions.push(count === 1 ? 'wingOne' : template?.wings ? 'wingsKnown' : 'wings', template?.panels ? 'panels' : 'panelsFace');
     } else if (d.power.mount === 'spinner') {
       cells = { area, mount: 'spinner' };
       assumptions.push('spinner');
@@ -154,7 +155,7 @@ export function satelliteDrawing(d: SatelliteDesign): SatelliteDrawingResult {
   let stowed: SatelliteDrawing['stowed'] = null;
   if (wings) {
     stowed = { panelsPerWing: wings.panels, panelThickness: STOWED_PANEL_THICKNESS, extent: extent(wings.panels * STOWED_PANEL_THICKNESS) };
-    assumptions.push(template?.panelsPerWing ? 'panels' : 'stowedPanels');
+    assumptions.push('stowedPanels');
   }
   return {
     ok: true,

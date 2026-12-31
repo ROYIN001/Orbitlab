@@ -85,15 +85,14 @@ describe('R3.3 satellite drawing', () => {
       if (!g.wings) { expect(g.stowed).toBeNull(); expect(g.assumptions).not.toContain('stowedPanels'); continue; }
       const st = g.stowed!;
       expect(st.panelsPerWing).toBe(g.wings.panels);
-      if (tpl.panelsPerWing) {
-        expect(st.panelsPerWing).toBe(tpl.panelsPerWing);
+      expect(g.assumptions).toContain('stowedPanels');
+      if (tpl.panels) {
+        expect(st.panelsPerWing).toBe(tpl.panels);
         expect(g.assumptions).toContain('panels');
-        expect(g.assumptions).not.toContain('stowedPanels');
       } else {
         const face = g.view === 'along' ? g.bus.width : g.bus.depth;
         expect(st.panelsPerWing).toBe(Math.max(1, Math.ceil(g.wings.span / face - 1e-9)));
-        expect(g.assumptions).toContain('stowedPanels');
-        expect(g.assumptions).not.toContain('panels');
+        expect(g.assumptions).toContain('panelsFace');
       }
       expect(st.extent.width).toBeLessThanOrEqual(g.extent.width + 1e-9);
       expect(st.extent.height).toBe(g.extent.height);

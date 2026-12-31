@@ -3064,14 +3064,15 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.preview.pose': "Pose drawn",
   'build.sat.preview.deployed': "Deployed",
   'build.sat.preview.stowed': "Stowed for launch",
-  'build.sat.preview.assume.stowedPanels': "Stowed, each wing is drawn folded into panels as wide as the side they lie against, 3 cm thick; the design gives neither.",
+  'build.sat.preview.assume.stowedPanels': 'Stowed, a wing\'s panels are drawn folded flat against the bus. Their thickness, 3 cm, is assumed.',
   'build.sat.preview.assume.axes': "The body axes: +Z points at the Earth, +X along the velocity and +Y out of the page.",
   // --- S20 Phase 5: the satellite bench mended (the drawing's wings, the marks and the reasons) ---
   'build.sat.preview.drawingAlong': '{name} seen along its flight, drawn to scale from the design',
   'build.sat.preview.wingOne': 'Array {a} · on one wing',
   'build.sat.preview.assume.wingsKnown': 'Its two wings are drawn equal and as tall as the bus; the design gives their area only.',
   'build.sat.preview.assume.wingOne': 'Its one wing is drawn as tall as the bus; the design gives its area only. Which side it stands on is assumed.',
-  'build.sat.preview.assume.panels': 'A wing is drawn with {n} panels, as its sources say. Stowed, they are folded flat against the bus; their thickness, 3 cm, is assumed.',
+  'build.sat.preview.assume.panels': 'A wing is drawn with {n} panels, as its sources say.',
+  'build.sat.preview.assume.panelsFace': 'A wing is drawn in panels as wide as the side of the bus they fold against; nobody says how many it has.',
   'build.sat.preview.assume.axesAlong': 'The body axes: +Z points at the Earth, +Y along the wings, and +X along the velocity, into the page.',
   // --- end of the bench mended ---
   'build.sat.diagram.sun': "Sun",

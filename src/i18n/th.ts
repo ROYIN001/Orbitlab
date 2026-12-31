@@ -3041,14 +3041,15 @@ export const th: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.preview.pose': "ท่าที่วาด",
   'build.sat.preview.deployed': "กางออก",
   'build.sat.preview.stowed': "พับเก็บสำหรับการปล่อย",
-  'build.sat.preview.assume.stowedPanels': "เมื่อพับเก็บ แต่ละปีกวาดเป็นแผงที่กว้างเท่าด้านของตัวดาวเทียมที่แผงแนบอยู่ หนา 3 ซม. แบบไม่ได้กำหนดทั้งสองค่า",
+  'build.sat.preview.assume.stowedPanels': 'เมื่อพับเก็บ วาดแผงของปีกซ้อนกันแนบกับตัวดาวเทียม ความหนาแผง 3 ซม. เป็นสมมติฐาน',
   'build.sat.preview.assume.axes': "แกนของตัวดาวเทียม: +Z ชี้ไปที่โลก +X ไปตามทิศความเร็ว และ +Y พุ่งออกจากหน้ากระดาษ",
   // --- S20 Phase 5: the satellite bench mended (the drawing's wings, the marks and the reasons) ---
   'build.sat.preview.drawingAlong': '{name} มองตามทิศที่ดาวเทียมบินไป วาดตามสัดส่วนของแบบ',
   'build.sat.preview.wingOne': 'แผงเซลล์ {a} · บนปีกเดียว',
   'build.sat.preview.assume.wingsKnown': 'วาดปีกทั้งสองให้เท่ากันและสูงเท่าตัวดาวเทียม แบบระบุเพียงพื้นที่ของแผง',
   'build.sat.preview.assume.wingOne': 'วาดปีกเดียวของดาวเทียมให้สูงเท่าตัวดาวเทียม แบบระบุเพียงพื้นที่ของแผง ส่วนปีกอยู่ด้านไหนเป็นสมมติฐาน',
-  'build.sat.preview.assume.panels': 'วาดปีกหนึ่งข้างเป็น {n} แผง ตามที่แหล่งอ้างอิงบอก เมื่อพับเก็บ แผงจะซ้อนกันแนบกับตัวดาวเทียม ความหนาแผง 3 ซม. เป็นสมมติฐาน',
+  'build.sat.preview.assume.panels': 'วาดปีกหนึ่งข้างเป็น {n} แผง ตามที่แหล่งอ้างอิงบอก',
+  'build.sat.preview.assume.panelsFace': 'วาดปีกเป็นแผงที่กว้างเท่าด้านของตัวดาวเทียมที่แผงพับแนบอยู่ เพราะไม่มีแหล่งอ้างอิงบอกจำนวนแผง',
   'build.sat.preview.assume.axesAlong': 'แกนของตัวดาวเทียม: +Z ชี้ไปที่โลก +Y ไปตามแนวปีก และ +X ไปตามทิศความเร็ว พุ่งเข้าไปในหน้ากระดาษ',
   // --- end of the bench mended ---
   'build.sat.diagram.sun': "ดวงอาทิตย์",

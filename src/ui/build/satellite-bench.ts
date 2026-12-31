@@ -52,7 +52,7 @@ import { PART_TAB, satelliteDrawing, type DrawingAssumption, type SatellitePart 
 /** R3.3: each assumption the drawing makes, worded. */
 const ASSUMPTION_KEY: Record<DrawingAssumption, string> = {
   wings: 'build.sat.preview.assume.wings', wingsKnown: 'build.sat.preview.assume.wingsKnown', wingOne: 'build.sat.preview.assume.wingOne',
-  panels: 'build.sat.preview.assume.panels', bodyCells: 'build.sat.preview.assume.bodyCells', topCells: 'build.sat.preview.assume.topCells',
+  panels: 'build.sat.preview.assume.panels', panelsFace: 'build.sat.preview.assume.panelsFace', bodyCells: 'build.sat.preview.assume.bodyCells', topCells: 'build.sat.preview.assume.topCells',
   bodyCellsExceed: 'build.sat.preview.assume.bodyCellsExceed', spinner: 'build.sat.preview.assume.spinner',
   antennaFace: 'build.sat.preview.assume.antennaFace', cameraFace: 'build.sat.preview.assume.cameraFace',
   engineFace: 'build.sat.preview.assume.engineFace',
