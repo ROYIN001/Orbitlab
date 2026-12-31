@@ -103,7 +103,7 @@ describe('the requirements form (D07)', () => {
     expect(bad({ tiltDeg: 61 })).toEqual(['tiltDeg']);
     expect(bad({ stations: [] })).toEqual(['stations']);
     expect(bad({ stations: ['atlantis'] })).toEqual(['stations']);
-    expect(bad({ template: 'gsat10' })).toEqual(['template']);
+    expect(bad({ template: 'thaicom8' })).toEqual(['template']);
     expect(bad({ template: 'theos2' })).toEqual(['template']);
     expect(bad({ minDays: 1.5 })).toEqual(['minDays']);
     expect(bad({ minDays: 6, maxDays: 5 })).toEqual(['minDays']);
@@ -118,7 +118,7 @@ describe('the requirements form (D07)', () => {
     expect(restoreForm(JSON.stringify(f))).toEqual(f);
     expect(restoreForm(null)).toEqual(DEFAULT_FORM);
     expect(restoreForm('{')).toEqual(DEFAULT_FORM);
-    expect(restoreForm(JSON.stringify({ gsd: 'big', template: 'gsat10', stations: ['atlantis'], activity: 'extreme' }))).toEqual(DEFAULT_FORM);
+    expect(restoreForm(JSON.stringify({ gsd: 'big', template: 'thaicom8', stations: ['atlantis'], activity: 'extreme' }))).toEqual(DEFAULT_FORM);
     // a form kept before S20 Phase 5 names an invented template: it starts from the satellite that took its place
     for (const [was, now] of [['napa2', 'rtaf-napa2'], ['theos2', 'gistda-theos2'], ['earthObs', 'sentinel2'], ['constructor', 'sentinel2']]) expect(restoreForm(JSON.stringify({ template: was })).template).toBe(now);
     // and the page is told, so it can say that the table is another

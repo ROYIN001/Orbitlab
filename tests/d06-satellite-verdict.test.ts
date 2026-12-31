@@ -30,9 +30,19 @@
  * - The seven satellites that flew (S20 Phase 5) are pinned the same way,
  *   from a probe of 2026-12-29 read before their pins were written. Where the
  *   fleet has the rocket that launched one, the verdict must offer it: Falcon
- *   9 for NAPA-2, Vega for THEOS-2 and Sentinel-2 (Vega-C here), Atlas V for
- *   GOES-16 (the 541 flew it, the 551 is here), Soyuz-2.1b for Galileo. That
- *   one is history, not a record of the app.
+ *   9 for NAPA-2 and Thaicom 8, Vega for THEOS-2 and Sentinel-2 (Vega-C here),
+ *   Atlas V for GOES-16 (the 541 flew it, the 551 is here), Soyuz-2.1b for
+ *   Galileo. That one is history, not a record of the app.
+ * - Thaicom 8 took GSAT-10's place on 2026-12-31. Its pins were worked out from
+ *   the rockets' ratings before they were run, not read from a probe. No rating
+ *   to a geostationary transfer orbit: Soyuz-2.1a and Electron, so 'noRating'.
+ *   3025 kg is under Falcon 9's 8300 and Angara-A5's 5200, and neither flies
+ *   from the equator, so the plane has to be turned: 'inclination', a caution.
+ * - Since PR 380 (2026-12-31) the panel and `designVerdict` prepare the rocket
+ *   for the mission, `openTopVehicle`'s third argument, and the restatement here
+ *   does too. The four rockets pinned below have nothing to prepare (only
+ *   Soyuz-2.1b has a fairing time by site and a load for a low orbit), and no pin
+ *   moved.
  */
 import { describe, expect, it } from 'vitest';
 import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
@@ -65,7 +75,7 @@ function panelVerdict(flight: DesignFlight, designId: string): Feasibility {
   const s = parsed.state;
   const cfg = missionConfigFromState(s);
   const satellite = missionSatellite(s);
-  const spec = openTopVehicle(missionVehicle(s), satellite);
+  const spec = openTopVehicle(missionVehicle(s), satellite, s);
   const site = siteById(s.siteId);
   let plan: MissionPlan | null = null;
   try { plan = planMission(cfg, site, spec); } catch { plan = null; }
@@ -91,10 +101,10 @@ const ROCKETS: Record<string, DesignFlight> = {
 const PINNED: Record<string, Record<keyof typeof ROCKETS, `${Feasibility['level']} ${Feasibility['cause']}`>> = {
   'rtaf-napa2': { soyuz21a: 'fail noRestart', electron: 'ok ready', falcon9: 'ok ready' },
   'gistda-theos2': { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  thaicom8: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   sentinel2: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
   goes16: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   galileo: { soyuz21a: 'fail burnBudget', electron: 'fail overCapacity', falcon9: 'ok ready' },
-  gsat10: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   smap: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
   napa2: { soyuz21a: 'fail noRestart', electron: 'ok ready', falcon9: 'ok ready' },
   theos2: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
@@ -111,7 +121,7 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
   });
 
   it('offers each satellite the rocket that launched it', () => {
-    for (const [id, vehicle] of [['rtaf-napa2', 'falcon9'], ['gistda-theos2', 'vegac'], ['sentinel2', 'vegac'], ['goes16', 'atlasv551'], ['galileo', 'soyuz21b']] as const) {
+    for (const [id, vehicle] of [['rtaf-napa2', 'falcon9'], ['gistda-theos2', 'vegac'], ['thaicom8', 'falcon9'], ['sentinel2', 'vegac'], ['goes16', 'atlasv551'], ['galileo', 'soyuz21b']] as const) {
       expect(designVerdict(designFromTemplate(id, `s-${id}`, id), { vehicle: vehicleById(vehicle), from: FROM }).level, `${id} on ${vehicle}`).not.toBe('fail');
     }
   }, 60_000);
@@ -167,7 +177,7 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
     const angara: DesignFlight = { vehicle: vehicleById('angaraa5'), from: FROM };
     const states = EVERY.map((tpl) => [tpl.id, designVerdict(designFromTemplate(tpl.id, `s-${tpl.id}`, `My ${tpl.id}`), angara)] as const);
     expect(Object.fromEntries(states.map(([id, v]) => [id, `${v.level} ${v.cause}`]))).toEqual({
-      'rtaf-napa2': 'ok ready', 'gistda-theos2': 'ok ready', sentinel2: 'ok ready', goes16: 'warn inclination', galileo: 'ok ready', gsat10: 'warn inclination', smap: 'ok ready',
+      'rtaf-napa2': 'ok ready', 'gistda-theos2': 'ok ready', thaicom8: 'warn inclination', sentinel2: 'ok ready', goes16: 'warn inclination', galileo: 'ok ready', smap: 'ok ready',
       napa2: 'ok ready', theos2: 'ok ready', earthObs: 'warn margin', comsat: 'fail overCapacity', weather: 'warn inclination', navigation: 'ok ready', science: 'warn margin',
     });
   }, 60_000);

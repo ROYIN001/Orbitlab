@@ -1402,7 +1402,7 @@ In the thread that mended the two, with a table of both rockets before and after
 
 ## Decided 2026-12-31 (Thaicom 8 in the satellite designer, Phase 5 topic 5; chat)
 
-In the thread of topic 5, on a card with a Thai page of the seven satellites before and after ([PR #382](https://github.com/ROYIN001/Orbitlab/pull/382)).
+In the thread of topic 5, on a card with a Thai page of the seven satellites before and after ([PR #382](https://github.com/ROYIN001/Orbitlab/pull/382)). The answer that opened Phase 5, "ครบเจ็ดข้อ" (2026-12-29, 09:26 UTC), is recorded by [#378](https://github.com/ROYIN001/Orbitlab/pull/378).
 
 | Question | Owner's answer | Application |
 |---|---|---|
