@@ -25,6 +25,7 @@ export const classroomEn: Record<string, string> = {
   'classroom.data.space-weather': 'Space weather',
   'classroom.data.satellites': 'Satellite catalogue',
   'classroom.data.earth-orientation': 'Earth orientation',
+  'classroom.data.set-scatter': 'Scatter of element sets',
   'classroom.unknown': 'Unavailable',
   'classroom.storage': 'Browser storage estimate for this site: {used} used; {available} available.',
   'classroom.storageUnavailable': 'This browser could not provide a storage estimate. Resource verification is shown separately.',

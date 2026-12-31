@@ -3,8 +3,9 @@
  * snapshot and, for online mode, where it comes from and how the answers
  * become the dataset: space weather (S04; R05's density model reads it), the
  * satellite catalogue (R02) and the Earth's orientation (P2.5, snapshot only:
- * its source cannot be read from a browser); launches (Launch Library 2) will
- * join them.
+ * its source cannot be read from a browser) and how much each object's element
+ * sets scattered (S20 Phase 5, snapshot only: the build works it out);
+ * launches (Launch Library 2) will join them.
  *
  * Online sources, as checked on 2026-09-26: NOAA SWPC, CelesTrak's GP JSON
  * and Launch Library 2 all answer `access-control-allow-origin: *`, so a
@@ -15,6 +16,7 @@
 import { SWPC_F107_URL, SWPC_FORECAST_URL, SWPC_KP_URL, SWPC_MONTHLY_URL, parseSwpc, validSpaceWeather, type SpaceWeather } from './space-weather';
 import { SATELLITES_MIN_INTERVAL_MS, SATELLITE_URLS, mergeCelestrakGp, parseCelestrakGp, validSatelliteCatalog, type SatelliteCatalog } from './satellites';
 import { validEarthOrientation, type EarthOrientation } from './earth-orientation';
+import { validSetScatter, type SetScatter } from './set-scatter';
 
 export interface DatasetSource {
   /** who publishes it */
@@ -56,6 +58,7 @@ export interface DatasetTypes {
   spaceWeather: SpaceWeather;
   satellites: SatelliteCatalog;
   earthOrientation: EarthOrientation;
+  setScatter: SetScatter;
 }
 export type DatasetId = keyof DatasetTypes;
 
@@ -85,6 +88,14 @@ export const DATASETS: { readonly [K in DatasetId]: DatasetDef<DatasetTypes[K]> 
     // the IERS sends no cross-origin header: the scheduled build refreshes the snapshot instead
     online: null,
     valid: validEarthOrientation,
+  },
+  setScatter: {
+    id: 'setScatter',
+    snapshot: 'data/set-scatter.json',
+    source: { name: 'Orbitlab, from CelesTrak\'s element sets', url: 'https://celestrak.org/NORAD/elements/' },
+    // worked out by the scheduled build from the sets of its earlier builds
+    online: null,
+    valid: validSetScatter,
   },
 };
 

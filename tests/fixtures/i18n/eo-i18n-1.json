@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "cce2aa9bfd5662bf8186dd5a48c10ec43fa0d24a",
+    "base": "b120c4aeeec4383361c08edf2830dd960040ca5e",
     "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that flies Electron as its webcasts show (#377; S20; 2026-12-30). Seven keys differ between the six dumps, in all three languages: three new (evt.batterySep, tl.evt.batterySep, setup.design.note.electron) and four reworded (setup.design.note, build.eng.size.dvNote, build.fig.note, build.ex.figNote); all others in order. See docs/VALIDATION.md §10."
   },
-  "unionKeys": 5243,
+  "unionKeys": 5260,
   "languages": {
     "en": {
-      "keys": 5243,
-      "ownKeys": 5243,
-      "raw": "ed8d367d267b1ac699d25222c9cf8c7f441d794d74e4582bb5cb834058325fd9",
-      "resolved": "7c02eda1accdd87eed76cbaae7651a1d58918d9824467f686074e02f7ce5c3d7"
+      "keys": 5260,
+      "ownKeys": 5260,
+      "raw": "d157d944d46c783e5207469c2cbd2c20cd5e665bb988575be8a62309099e29bb",
+      "resolved": "4c4ea237280468a970e9fbbbc7176a6e0e4ce7e90563dd601d7e416f6d22c321"
     },
     "th": {
-      "keys": 5243,
-      "ownKeys": 5243,
-      "raw": "7d470f34aefd7815d224a167b4dd816192b7ff3da40f4fd5372b3b614f6ca21d",
-      "resolved": "9e690f17117a9a59cf6c178a9b0966b26215a6ce97a77cf85358692c9a6c983d"
+      "keys": 5260,
+      "ownKeys": 5260,
+      "raw": "9dc9b6228015760ec95675d4e2f20ed8e5016ae1d23d555ab16f11dde50566d8",
+      "resolved": "3038273d0b8339f68949a83a14f0570f01c72de5599be0a293536aac0ce8e978"
     },
     "ru": {
-      "keys": 5243,
-      "ownKeys": 5243,
-      "raw": "4bd70c780085ecf3ba35f55f46376dea610fffb7368ac4b0b36837232d7d0e10",
-      "resolved": "52875b498290fdee6682500dfc2f83595cdf823a4b0ecda300b27092e299d016"
+      "keys": 5260,
+      "ownKeys": 5260,
+      "raw": "f254b5e70e96377a8ea2ff02c6afdc6e5cfe96b7ecac69af17daff75558a51c3",
+      "resolved": "05554151fd8d60e0ccd3bbb1e37bd409ba6887df4194cc6f3e2cd395c97dff74"
     }
   },
   "segments": {
@@ -37,14 +37,14 @@
     "cases": "bcd1e9770154057291f80e414feafeb4b2dc7fd4a0b3808b014087169a88be2f",
     "cdm": "a5283dfa328161b1fb9c42d88829f1050f4975966de3a714ececd2dbd4f7cb2e",
     "chart": "554ed777dbdcdd392ba3d85abdaafbb4aa94f7051701041758b95aa32b2aeae8",
-    "classroom": "ebac938d8f957c3a13207ec8fb77e85f04a2088bcc45a5b515d212a16c125a0c",
+    "classroom": "0ce3dc90377918ff9e858a23b749003130807671c92c930a7a84704e2568b5e2",
     "clock": "955b5085bd9ec3047dedaa9b785074a68b797db2d3b7bb1c39bbb40372b69c8c",
     "cmp": "ad37cfc89b5b6b736d50217468385a2c8dde60bec4469722a6892ffe0fecdb67",
-    "conj": "dc5cda507630fa20fe284ea15505fdedca2818af4402161b339cf2261414c55b",
+    "conj": "71c50912220e2559c837689ad0ae9e8269c87140ec1c4b33c84500f625c70c5c",
     "control": "bc41e561d8ad82576d4be8edcc60e2fea9cdfdd61e4cecf2c8a7ce40f68035b0",
     "ctl": "61e394fb73cd222e381ae7353f3c635b9ebe0b785bc69d41206e39a2ad75aeb1",
     "ctx": "915d22587d681fa5178ae1f8d19c56a187733ea3ac5700de08cb5d1f221afd44",
-    "data": "ca1c70b06cec8410f213335c67000aa5a0f181444d8f6573cd81ba7d5a494b4d",
+    "data": "a97519aa778ee2b7d44891118f5d455854b1d42ac23f1ff0d2edef1a2ec02752",
     "debrief": "81f4f3bbe1d92219079d295fdf59aa1f30688b6c3d658d017f823699bb2a09f6",
     "dlg": "7770effa77539c1346935c669af4f7e45cbce8a42bcb56272ad822102f008dfa",
     "dock": "32ab987d75ccdccbbb1bdc43f3aaa64dfc934fa3eb64d09d7e7e97f4e9ec66d7",
@@ -107,7 +107,7 @@
     "tour": "11213e576be6a69f40b14d7511fda54cc869bdb58dc8264c5e647bbaa253d8c9",
     "tune": "23462604a8eaa88e4991d1e4139abaa023909194afc376d161492dcab91155ef",
     "u": "77d24e39647e19259f807cb285899b5d264e822452f164a44e901f2e03c02329",
-    "unc": "3303c520041d568795faeb0b5fbda8d730457b50413c6eb402494fd02fb8e292",
+    "unc": "cb96a4112a478aea1dcee0e44869ad2e668fc795245bcbc064178cdd4fa7b5ad",
     "use": "689339d2582afb2b34b2c5833f207a6f6af9c26feb1efd2fcd1971612d146c81",
     "validation": "fdf3bbd52b3c2d27efcd8a047c52894abd4249b6d768b58ae221d973a8499810",
     "vehicle": "ae757ccf01c027ce5e2673d02588ee366d3c4d74ef0c25a4ab69ade528fb24b6",

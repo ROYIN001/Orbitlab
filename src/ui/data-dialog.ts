@@ -13,6 +13,7 @@ import type { DataProvider, Dataset } from '../provider/data-provider';
 import type { SpaceWeather } from '../provider/space-weather';
 import type { SatelliteCatalog } from '../provider/satellites';
 import type { EarthOrientation } from '../provider/earth-orientation';
+import type { SetScatter } from '../provider/set-scatter';
 
 export interface DataDialogHost {
   mode(): DataMode;
@@ -29,7 +30,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 type Loaded = { state: 'loading' } | { state: 'done'; set: Dataset<unknown> } | { state: 'failed'; reason: string };
 
-const SET_NAME: Record<DatasetId, string> = { spaceWeather: 'data.set.spaceWeather', satellites: 'data.set.satellites', earthOrientation: 'data.set.earthOrientation' };
+const SET_NAME: Record<DatasetId, string> = { spaceWeather: 'data.set.spaceWeather', satellites: 'data.set.satellites', earthOrientation: 'data.set.earthOrientation', setScatter: 'data.set.setScatter' };
 const MODE_TEXT: Record<DataMode, readonly [string, string]> = {
   offline: ['data.offline.title', 'data.offline.text'],
   online: ['data.online.title', 'data.online.text'],
@@ -118,6 +119,7 @@ export class DataDialog extends Modal {
         if (id === 'spaceWeather') li.append(el('span', 'data-set-summary', this.spaceWeather(set.data as SpaceWeather)));
         if (id === 'satellites') li.append(el('span', 'data-set-summary', this.satellites(set.data as SatelliteCatalog)));
         if (id === 'earthOrientation') li.append(el('span', 'data-set-summary', this.earthOrientation(set.data as EarthOrientation)));
+        if (id === 'setScatter') li.append(el('span', 'data-set-summary', this.setScatter(set.data as SetScatter)));
         if (set.fallback) li.append(el('span', 'data-set-status warn', t('data.fallback', { reason: reasonText(set.fallback) })));
         if (set.partial) li.append(el('span', 'data-set-status warn', t('data.partial', { parts: set.partial.parts.map((p) => t(GROUP_KEY[p] ?? p)).join(', '), reason: reasonText(set.partial.reason) })));
       }
@@ -140,6 +142,10 @@ export class DataDialog extends Modal {
     const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(getLang(), { dateStyle: 'medium', timeZone: 'UTC' });
     const last = new Date(Date.parse(`${e.from}T00:00:00Z`) + (e.dut1.length - 1) * 86400000).toISOString().slice(0, 10);
     return t('data.summary.earthOrientation', { dut1: (e.dut1[Math.max(0, k)] * 1000).toFixed(0), date: day(new Date(Date.parse(`${e.from}T00:00:00Z`) + Math.max(0, k) * 86400000).toISOString().slice(0, 10)), until: day(last) });
+  }
+
+  private setScatter(s: SetScatter): string {
+    return t('data.summary.setScatter', { n: Object.keys(s.factors).length.toLocaleString(getLang()), days: s.days });
   }
 
   private spaceWeather(sw: SpaceWeather): string {
