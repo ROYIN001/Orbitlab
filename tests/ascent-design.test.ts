@@ -704,6 +704,18 @@ describe('S20-LV: an ascent designed for its mission', () => {
     starts.forEach((e, k) => expect(ends[k].t - e.t).toBeLessThan(900));
   }, 60_000);
 
+  it('does not wait a revolution low in the air for an apoapsis that has only just gone by', () => {
+    // the second stage ends 9 and 15 m/s short, 18 s past the apoapsis with the perigee at 151 and 130 km: the kick stage waited a revolution, and no ascent was found where 293 and 296 kg had one
+    for (const payload of [294, 295]) {
+      const { config, best } = designAscent(mission('electron', 'mahia', { perigee: 180e3, apogee: 500e3, inclination: 39.3 }, payload, { satelliteId: 'cubesats' }));
+      expect(best).toMatchObject({ onTarget: true, reason: 'ok', published: true });
+      const sim = new Simulation(config!, { headless: true, equations: false });
+      while (!sim.done && sim.state.t < 5 * 3600) sim.step(sim.suggestedDt());
+      expect(sim.events.find((e) => e.key === 'evt.burnScheduled')!.params).toMatchObject({ kind: 'circularize', tgo: 1 });
+      expect(sim.events.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
+    }
+  }, 120_000);
+
   it('does not take a flight that ran dry in its last burn for one that ends on its target, wherever in the band it stopped', () => {
     // 230 kg is a kilogram past what goes to 500 km: the last trim, of 7 m/s, takes the last 0.4 kg and leaves 499 x 508 km
     const { best, config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 230, { satelliteId: 'cubesats' }));

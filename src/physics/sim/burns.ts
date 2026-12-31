@@ -25,6 +25,8 @@ const TURN_MARGIN = 1.5, TURN_SETTLE_S = 120;
 const ALONG_PATH = 2 * DEG, ALONG_PATH_LEAD_S = 20;
 /** A stage off its path comes back to it in the time to its burn over this. One a few minutes from its burn and far ahead turns back for it, at the cost of some gas, to be there. */
 const CATCH_UP = 3;
+/** With its perigee below this a stage does not wait a revolution for the apoapsis it has just passed, m. */
+const NO_WAIT_PERIGEE = 200e3;
 /** The most eccentric orbit whose burns still go to the node a plane change needs. */
 const NODE_START_MAX_E = 0.02;
 /** The cosine of the widest angle between the apoapsis of a nearly round orbit and the node its plane change is moved to. */
@@ -486,6 +488,9 @@ export class BurnSequencer {
         tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
       }
       else tGo = el.e <= 1e-3 ? 0 : physicalApex ? physicalApex.timeS : timeToApoapsis(el);
+      // An apoapsis that has only just gone by, and a perigee in the air before it comes round again: burn now. Electron's second stage, 15 m/s short of 180 km,
+      // left the kick stage at 130 × 180 km, 18 s past the apoapsis, and the burn waited a revolution.
+      if (!atNode && el.periapsisAlt < NO_WAIT_PERIGEE && isFinite(el.period) && tGo > el.period - 150) tGo = 0;
     }
     if (burn.kind === 'raiseApoapsis' && tGo > 0 && !atNode && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
       const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true, forecast: true });
