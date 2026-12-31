@@ -5040,7 +5040,8 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
   both figures with the decimals the page shows (dB and percent to 0.1). Before, a design opened from
   the requirements page, whose transmitter is sized to a margin of 3 dB, could come back 1.4e-14 dB
   under it and be warned of. The array, the Δv and the wheel are compared unrounded, as before: SMAP's
-  array stays 3.3 % short.
+  array stays 3.3 % short. What is left of the fault: an array sized for one height is a hair short at
+  the next, and its line can then print the same watts for what it gives and what the loads need.
 - **NAPA-2's mass:** the template has the 7.6 kg of its builder's paper; GCAT's catalogue has 10 kg,
   which the case study and the earlier template keep. With the Sun as measured, 7.6 kg comes down
   16 % before the date it did and 10 kg 18 % after (±25 % allowed, both met).

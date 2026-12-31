@@ -19,9 +19,12 @@
  *   One wing stands on one side, two on both.
  * - THE PANELS of a wing are as printed: four for Thaicom 8, five for GOES-16.
  * - SMAP HAS THREE PANELS IN ALL (ruling R3): one on a face of the body and one
- *   unfolded to each side of it, as JPL's drawing shows them. Its picture has
- *   the three, or a note says that its sources count three and that the
- *   drawing shows the area alone. It never says that nobody tells how many.
+ *   unfolded to each side of it, as JPL's drawing shows them. The ruling left it
+ *   open to say so in a note where the picture could not take them; the picture
+ *   takes them, so it has the three, alike, and a note counts them. It never
+ *   says that nobody tells how many. Folded, the two at the sides lie over the
+ *   middle one, behind each other as this page is turned: one panel is seen,
+ *   and the note says where the two are.
  * - Nothing is drawn outside the picture, in either pose.
  *
  * Vitest runs in `node`, so the few calls the drawing makes on the DOM are
@@ -226,13 +229,12 @@ describe('SMAP\'s panels', () => {
     return r.drawing.assumptions.map((a) => DICTS[lang][`build.sat.preview.assume.${a}`] ?? `no sentence for ${a}`);
   };
 
-  it('are three in all, one on the body and one to each side; or a note says so, and that the drawing shows their area alone', () => {
+  it('are three in all, one on the body and one to each side, and a note says so, and that the design gives their area alone', () => {
     const { left, on, right } = placed(picture(design('smap')));
-    const drawn = [left.length, on.length, right.length].join() === '1,1,1';
-    const said = Object.keys(DICTS).every((lang) => notes(lang).some((n) => THREE[lang].test(n) && AREA[lang].test(n)));
-    expect(drawn || said, `drawn: ${left.length} to the left, ${on.length} on the body, ${right.length} to the right; said: ${notes('en').join(' ')}`).toBe(true);
+    expect([left.length, on.length, right.length]).toEqual([1, 1, 1]);
     // the three are of one size: JPL's file gives one area for them together
-    if (drawn) for (const p of [...left, ...right]) expect(Math.abs((p.width * p.height) / (on[0].width * on[0].height) - 1)).toBeLessThanOrEqual(0.02);
+    for (const p of [...left, ...right]) expect(Math.abs((p.width * p.height) / (on[0].width * on[0].height) - 1)).toBeLessThanOrEqual(0.02);
+    for (const lang of Object.keys(DICTS)) expect(notes(lang).filter((n) => THREE[lang].test(n) && AREA[lang].test(n)), lang).toHaveLength(1);
   });
 
   it('are never said to be unknown: its sources count them', () => {
@@ -242,9 +244,13 @@ describe('SMAP\'s panels', () => {
     expect(notes('en').join(' ')).not.toContain('no sentence for');
   });
 
-  it('are folded as many as they are out', () => {
-    const out = placed(picture(design('smap'))), folded = placed(picture(design('smap'), 'stowed'));
-    expect(folded.left.length + folded.on.length + folded.right.length).toBe(out.left.length + out.on.length + out.right.length);
+  it('fold one over the other on the body: one is seen, of the size it has when they are out, and the note says where the two are', () => {
+    const out = placed(picture(design('smap'))), root = picture(design('smap'), 'stowed'), folded = placed(root);
+    expect([folded.left.length, folded.on.length, folded.right.length]).toEqual([0, 1, 0]);
+    const [seen] = folded.on, b = bus(root), was = out.on[0], wide = bus(picture(design('smap')));
+    expect(Math.abs((seen.width / b.width) / (was.width / wide.width) - 1)).toBeLessThanOrEqual(0.02);
+    const FOLDED: Record<string, RegExp> = { en: /folded over/, ru: /поверх/, th: /พับทับ/ };
+    for (const lang of Object.keys(DICTS)) expect(notes(lang).filter((n) => FOLDED[lang].test(n)), lang).toHaveLength(1);
   });
 });
 

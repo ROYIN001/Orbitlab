@@ -3076,7 +3076,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.preview.assume.axesAlong': 'The body axes: +Z points at the Earth, +Y along the wings, and +X along the velocity, into the page.',
   'build.sat.preview.assume.axesTracking': 'The body axes: +Z points at the Earth and +Y along the wings. The body also turns about the line to the Earth, so that the wings face the Sun; it is drawn at a moment when +X points along the velocity, into the page.',
   'build.sat.preview.panelRow': 'Array {a} · three panels in a row',
-  'build.sat.preview.assume.panelRow': 'Its sources count three panels: one on a face of the bus, here behind it, and one unfolded to each side. They are drawn equal and as tall as the bus; the design gives their area only. Stowed, the two at the sides lie folded over the middle one.',
+  'build.sat.preview.assume.panelRow': 'Its sources count three panels: one on a face of the bus, here behind it, and one unfolded to each side. They are drawn equal and as tall as the bus; the design gives their area only. Stowed, the two at the sides are drawn folded over the middle one.',
   'build.sat.origin.required': 'from the requirements page',
   'build.sat.origin.required.why': 'Set there for the orbit you picked. Change it and it is yours.',
   'build.sat.origin.follows': 'worked out from the height',

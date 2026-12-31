@@ -66,7 +66,7 @@ const TH8_OPERATOR = 'Thaicom, Thaicom 8 data sheet (https://sky-brokers.com/wp-
 const TH8_PRESS = 'Spaceflight Now, 27 May 2016 (https://spaceflightnow.com/2016/05/27/spacex-logs-successful-late-afternoon-launch-for-thaicom/)';
 const TH8_CARRIER = 'LyngSat, Thaicom 8 (https://www.lyngsat.com/Thaicom-8.html, updated 29 December 2026)';
 const TH8_DVB = 'ETSI EN 302 307-1, Table 13 (https://www.etsi.org/deliver/etsi_en/302300_302399/30230701/01.04.01_60/en_30230701v010401p.pdf)';
-/** The design that Thaicom 8 took the place of, which was never on the site: three figures that nobody publishes stayed as they stood in it (the brief's §5.1). */
+/** The design that Thaicom 8 took the place of, which was never on the site: two figures that nobody publishes stayed as they stood in it (the brief's §5.1). */
 const TH8_BEFORE = 'the design of another communications satellite that this page was to have before this one';
 const G2_BUS = 'Orbital on the bus (https://www.manualsdir.com/manuals/569835/orbital-geostar-2-bus.html';
 const G2_HALL = 'D. Hall, AMOS 2011 (https://amostech.com/TechnicalPapers/2011/NROC/HALL.pdf), p. 1, on Galaxy 15, which has the same bus';
