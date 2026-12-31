@@ -24,6 +24,7 @@ export const classroomRu: Record<string, string> = {
   'classroom.data.space-weather': 'Космическая погода',
   'classroom.data.satellites': 'Каталог спутников',
   'classroom.data.earth-orientation': 'Ориентация Земли',
+  'classroom.data.set-scatter': 'Расхождение наборов элементов',
   'classroom.unknown': 'Недоступно',
   'classroom.storage': 'Оценка хранилища браузера для этого сайта: занято {used}; доступно {available}.',
   'classroom.storageUnavailable': 'Браузер не смог оценить доступное место. Результат проверки ресурсов показан отдельно.',
