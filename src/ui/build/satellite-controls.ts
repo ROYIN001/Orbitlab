@@ -2,8 +2,8 @@
  * The satellite builder's controls (roadmap D06; Phase 4 map §2.7, track
  * B): a number box for each field of `SATELLITE_FIELDS`
  * (src/design/satellite-model.ts) in the units it is shown in, the menus and
- * switches a design has, and the mark each figure carries — sourced (with
- * where from), an estimate, or yours (Principle 4). Shared by the Explore
+ * switches a design has, each with the mark of where its value comes from
+ * (src/ui/build/satellite-origins.ts). Shared by the Explore
  * level's satellite designer and the Engineer level's bench, over the one
  * `SatelliteWorkspace`.
  *
@@ -24,25 +24,45 @@ import { STATIONS } from '../../orbit/applications-setup';
 import { STATION_KEY } from '../orbit/applications-panel';
 import { button, el } from '../orbit/dom';
 import { field, numberBox, select } from './explore-level';
-import { fieldUnitText } from './satellite-text';
+import { markField, refreshOrigins } from './satellite-origins';
+import { fieldUnitText, typeset } from './satellite-text';
 import type { SatelliteWorkspace } from './satellite-workspace';
-
-const ORIGIN_KEY = { sourced: 'build.sat.origin.sourced', estimate: 'build.stat.estimate', yours: 'build.sat.origin.yours' } as const;
-
-/** The mark beside a field's name: where its number comes from, the source in its title and, on a phone, in the group's source list. */
-export function originTag(design: SatelliteDesign, path: string): HTMLElement {
-  const o = fieldOrigin(design, path);
-  const tag = el('em', `bsat-origin bsat-origin-${o.kind}`, t(ORIGIN_KEY[o.kind]));
-  tag.dataset.origin = path;
-  if (o.kind !== 'yours' && o.source) tag.title = o.source;
-  return tag;
-}
 
 /** The two losses the rule works out: an estimate of ten digits reads as if it were known that well. */
 const WORKED_OUT = new Set(['power.Id', 'power.degPerYear']);
-/** What a box shows of a value: four digits of a loss the rule worked out (the design keeps them all), and all of a number the student typed. */
-const shownValue = (d: SatelliteDesign, path: string, shown: number): number =>
-  (WORKED_OUT.has(path) && fieldOrigin(d, path).kind !== 'yours' ? Number(shown.toPrecision(4)) : shown);
+/**
+ * What a box shows of a value: four digits of one the page worked out (a loss
+ * by the array's rule, a number the requirements page set; the design keeps
+ * them all), and all of a number the student typed.
+ */
+function shownValue(d: SatelliteDesign, path: string, shown: number): number {
+  const { kind } = fieldOrigin(d, path);
+  return kind === 'required' || (WORKED_OUT.has(path) && kind !== 'yours') ? Number(shown.toPrecision(4)) : shown;
+}
+
+/**
+ * A control under its name, with the mark of where its value comes from
+ * beside the name and outside the label, so that a finger on the mark does
+ * not land in the box.
+ */
+function marked(ws: SatelliteWorkspace, path: string, name: string, control: HTMLElement, input: HTMLElement, prefix: string): HTMLElement {
+  const holder = el('div', 'bx-field bsat-field');
+  Object.assign(holder.dataset, { origin: path, prefix, name });
+  input.id = `${prefix}${path}`;
+  const label = el('label', 'bx-field-name');
+  label.htmlFor = input.id;
+  label.append(typeset(name));
+  const head = el('div', 'bsat-field-head');
+  head.append(label);
+  // T01: the mark on a part a design lesson fixes (`SatelliteWorkspace.locked`), after its name
+  if (ws.locked(path)) {
+    holder.classList.add('bsat-locked');
+    head.append(el('em', 'bsat-lock', `🔒 ${t('lesson.design.lockedTag')}`));
+  }
+  holder.append(head, control);
+  markField(holder, ws.design);
+  return holder;
+}
 
 /** A number field: its name and mark, the box in the units shown, and the unit. */
 export function numberField(ws: SatelliteWorkspace, f: SatelliteField, keyPrefix: string): HTMLElement {
@@ -64,17 +84,7 @@ export function numberField(ws: SatelliteWorkspace, f: SatelliteField, keyPrefix
   const row = el('span', 'bx-with-unit');
   row.append(box);
   if (unit) row.append(el('span', 'bx-unit', unit));
-  const label = field(t(f.key), row, 'bx-field bsat-field');
-  label.querySelector('.bx-field-name')!.append(' ', originTag(d, f.path));
-  lockTag(ws, f.path, label);
-  return label;
-}
-
-/** T01: the mark on a part a design lesson fixes (`SatelliteWorkspace.locked`), after its name. */
-function lockTag(ws: SatelliteWorkspace, path: string, label: HTMLElement): void {
-  if (!ws.locked(path)) return;
-  label.classList.add('bsat-locked');
-  label.querySelector('.bx-field-name, span')?.append(' ', el('em', 'bsat-lock', `🔒 ${t('lesson.design.lockedTag')}`));
+  return marked(ws, f.path, t(f.key), row, box, keyPrefix);
 }
 
 /** A switch (sun-synchronous, has an engine, has a camera); `locked` greys it out (a design lesson fixes it, T01). */
@@ -110,7 +120,7 @@ const SHADOW_KEY = { on: 'build.sat.payloadInEclipse.on', off: 'build.sat.payloa
 const REGULATION_KEY = { DET: 'build.sat.regulation.DET', PPT: 'build.sat.regulation.PPT' } as const;
 const MODE_KEY = { gravityGradient: 'build.sat.mode.gravityGradient', spin: 'build.sat.mode.spin', threeAxis: 'build.sat.mode.threeAxis' } as const;
 
-/** The menus' names and the fields they set, for the list of where a tab's numbers come from. */
+/** The menus' names and the fields they set. */
 export const MENU_FIELD = {
   mount: { key: 'build.sat.mount', path: 'power.mount' }, regulation: { key: 'build.sat.regulation', path: 'power.regulation' },
   payloadInEclipse: { key: 'build.sat.payloadInEclipse', path: 'power.payloadInEclipse' },
@@ -128,24 +138,22 @@ export function menu(ws: SatelliteWorkspace, which: keyof typeof MENU_FIELD, pre
           : [STATIONS.map((s) => [s.id, STATION_KEY[s.id]] as const), d.comms.station] as const;
   const s = select(`${prefix}${which}`, options.map(([v, k]) => ({ value: v, label: t(k) })), value, (v) => ws.change(withChoice(ws.design, which, v)));
   s.disabled = ws.locked(path);
-  const label = field(t(labelKey), s, 'bx-field bsat-field');
-  label.querySelector('.bx-field-name')!.append(' ', originTag(d, path));
-  lockTag(ws, path, label);
-  return label;
+  return marked(ws, path, t(labelKey), s, s, prefix);
 }
 
 /**
  * The controls already drawn, brought up to the design without a rebuild:
- * each mark, and a box whose number the model moved (a sun-synchronous
+ * each mark, the line at the head of each group (put there the first time),
+ * and a box whose number the model moved (a sun-synchronous
  * orbit's inclination follows its height, the rule's yearly loss the life).
  * A box being typed in is left as it is.
  */
 export function refreshControls(root: HTMLElement, design: SatelliteDesign, locked: (path: string) => boolean = () => false): void {
-  for (const tag of root.querySelectorAll<HTMLElement>('[data-origin]')) tag.replaceWith(originTag(design, tag.dataset.origin!));
+  refreshOrigins(root, design);
   const inc = root.querySelectorAll<HTMLInputElement>('input[data-path="orbit.inclination"]');
   for (const box of inc) {
     box.disabled = inclinationFollows(design) || locked('orbit.inclination');
-    if (document.activeElement !== box && Number.isFinite(design.orbit.inclination)) box.value = typedText(design.orbit.inclination, getLang());
+    if (document.activeElement !== box && Number.isFinite(design.orbit.inclination)) box.value = typedText(shownValue(design, 'orbit.inclination', design.orbit.inclination), getLang());
   }
   if (!lossIsRules(design)) return;
   for (const box of root.querySelectorAll<HTMLInputElement>('input[data-path="power.degPerYear"]')) {

@@ -1,8 +1,8 @@
 /**
  * R3.3: the satellite schematic, drawn as SVG from `satelliteDrawing`
- * (src/design/satellite-drawing.ts). A front view to scale: the bus, a
- * tracking array's two wings, body or spinner cells, the dish and the
- * camera's barrel under it (the Earth-facing face) and the engine above.
+ * (src/design/satellite-drawing.ts). To scale, from its side or along its
+ * flight: the bus, the array's wings, body or spinner cells, the dish and
+ * the camera's barrel under it (the Earth-facing face) and the engine above.
  * The placement of each part is one of the drawing's stated assumptions,
  * which the bench lists under the picture.
  *
@@ -12,7 +12,7 @@
  * part buttons, not the shapes.
  */
 import { getLang, t } from '../../i18n';
-import type { SatelliteDrawing, SatellitePart } from '../../design/satellite-drawing';
+import { WING_GAP, nozzleHeight, type SatelliteDrawing, type SatellitePart } from '../../design/satellite-drawing';
 import { scaleBarLength } from '../../design/stack-drawing';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -47,10 +47,10 @@ export function renderSatelliteSvg(root: SVGSVGElement, g: SatelliteDrawing, box
   const stowed = opts.pose === 'stowed' ? g.stowed : null;
   const extent = stowed ? stowed.extent : g.extent;
   const s = Math.min((W - 2 * PAD) / extent.width, (H - 2 * PAD - FOOT) / extent.height);
-  const cx = W / 2;
-  const above = g.engine ? Math.min(g.bus.height, g.bus.width) * 0.35 : 0;
+  const cx = W / 2 + (extent.left - extent.width / 2) * s;
+  const above = g.engine ? nozzleHeight(g.bus.height, g.across) : 0;
   const busTop = PAD + above * s + ((H - 2 * PAD - FOOT) - extent.height * s) / 2;
-  const bw = g.bus.width * s, bh = g.bus.height * s;
+  const bw = g.across * s, bh = g.bus.height * s;
   const busLeft = cx - bw / 2, busBottom = busTop + bh;
   const cls = (part: SatellitePart, base: string): string => `${base} sd-part${opts.highlight === part ? ' hi' : opts.highlight ? ' dim' : ''}`;
   const tag = (node: SVGElement, part: SatellitePart): SVGElement => {
@@ -62,11 +62,13 @@ export function renderSatelliteSvg(root: SVGSVGElement, g: SatelliteDrawing, box
     return node;
   };
 
+  // one wing stands on the right, +X or +Y
+  const sides = g.wings?.count === 1 ? [1] : [-1, 1];
   // the array first, behind the bus: stowed, each wing's panels folded flat against its side
   if (g.wings && stowed) {
     const group = svg('g', {}, cls('arrays', 'sd-arrays'));
     const tk = Math.max(1.5, stowed.panelThickness * s), wh = g.wings.height * s;
-    for (const side of [-1, 1]) {
+    for (const side of sides) {
       for (let k = 0; k < stowed.panelsPerWing; k++) {
         const x0 = side < 0 ? busLeft - (k + 1) * tk : busLeft + bw + k * tk;
         group.append(svg('rect', { x: f1(x0), y: f1(busTop + (bh - wh) / 2), width: f1(tk), height: f1(wh) }, 'sd-wing sd-folded'));
@@ -74,16 +76,20 @@ export function renderSatelliteSvg(root: SVGSVGElement, g: SatelliteDrawing, box
     }
     root.append(tag(group, 'arrays'));
   } else if (g.wings) {
-    const gap = 0.08 * g.bus.width * s, span = g.wings.span * s, wh = g.wings.height * s;
+    const gap = WING_GAP * bw, span = g.wings.span * s, wh = g.wings.height * s;
     const group = svg('g', {}, cls('arrays', 'sd-arrays'));
-    for (const side of [-1, 1]) {
+    for (const side of sides) {
       const x0 = side < 0 ? busLeft - gap - span : busLeft + bw + gap;
       group.append(svg('line', { x1: f1(side < 0 ? busLeft : busLeft + bw), y1: f1(busTop + bh / 2), x2: f1(side < 0 ? x0 + span : x0), y2: f1(busTop + bh / 2) }, 'sd-yoke'));
       group.append(svg('rect', { x: f1(x0), y: f1(busTop + (bh - wh) / 2), width: f1(span), height: f1(wh) }, 'sd-wing'));
-      // cell rows, for reading it as a wing at a glance
-      for (let k = 1; k < 4; k++) {
-        const x = x0 + (span * k) / 4;
+      // where one panel ends and the next begins, and rows of cells, for reading it as a wing at a glance
+      for (let k = 1; k < g.wings.panels; k++) {
+        const x = x0 + (span * k) / g.wings.panels;
         group.append(svg('line', { x1: f1(x), y1: f1(busTop + (bh - wh) / 2), x2: f1(x), y2: f1(busTop + (bh + wh) / 2) }, 'sd-cellline'));
+      }
+      for (let k = 1; k < 4; k++) {
+        const y = busTop + (bh - wh) / 2 + (wh * k) / 4;
+        group.append(svg('line', { x1: f1(x0), y1: f1(y), x2: f1(x0 + span), y2: f1(y) }, 'sd-cellrow'));
       }
     }
     root.append(tag(group, 'arrays'));
@@ -129,14 +135,19 @@ export function renderSatelliteSvg(root: SVGSVGElement, g: SatelliteDrawing, box
     root.append(tag(group, 'camera'));
   }
 
-  // R3.3: the body axes, in the corner: +X along the velocity, +Z at the Earth, +Y out of the page
+  // R3.3: the body axes, in the corner: +Z at the Earth; +X (the velocity) to the right and +Y out of the page, a dot,
+  // or, seen along the flight, +Y to the right and +X into the page, a cross
   const ax = svg('g', { 'aria-hidden': 'true' }, 'sd-axes');
   const ox = W - PAD - 34, oy = PAD + 8, L = 22;
   ax.append(svg('path', { d: `M${f1(ox)},${f1(oy)}H${f1(ox + L)}M${f1(ox + L - 4)},${f1(oy - 3)}L${f1(ox + L)},${f1(oy)}L${f1(ox + L - 4)},${f1(oy + 3)}` }));
   ax.append(svg('path', { d: `M${f1(ox)},${f1(oy)}V${f1(oy + L)}M${f1(ox - 3)},${f1(oy + L - 4)}L${f1(ox)},${f1(oy + L)}L${f1(ox + 3)},${f1(oy + L - 4)}` }));
-  ax.append(svg('circle', { cx: f1(ox), cy: f1(oy), r: 3 }));
+  ax.append(svg('circle', { cx: f1(ox), cy: f1(oy), r: 3.5 }));
+  const c = 2.4;
+  ax.append(g.view === 'along' ? svg('path', { d: `M${f1(ox - c)},${f1(oy - c)}L${f1(ox + c)},${f1(oy + c)}M${f1(ox - c)},${f1(oy + c)}L${f1(ox + c)},${f1(oy - c)}` })
+    : svg('circle', { cx: f1(ox), cy: f1(oy), r: 1 }, 'sd-axisdot'));
   const axLabel = (text: string, x: number, y: number): SVGTextElement => { const n = svg('text', { x: f1(x), y: f1(y) }); n.textContent = text; return n; };
-  ax.append(axLabel('+X', ox + L + 2, oy + 3), axLabel('+Z', ox + 4, oy + L + 8), axLabel('+Y', ox - 18, oy - 3));
+  const [right, through] = g.view === 'along' ? ['+Y', '+X'] : ['+X', '+Y'];
+  ax.append(axLabel(right, ox + L + 2, oy + 3), axLabel('+Z', ox + 4, oy + L + 8), axLabel(through, ox - 20, oy - 4));
   root.append(ax);
 
   // the Earth's direction and a scale bar

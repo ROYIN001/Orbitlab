@@ -51,7 +51,7 @@ import type { MissionRequirements } from './requirements';
 import {
   REQUIREMENTS, designFromRow, lifetimeRequest, repeatCycles, type RepeatCycle, type Requirement, type TradeOptions, type TradeRow,
 } from './requirement-trades';
-import { designFigures, designFromTemplate, fieldByPath, type Fig, type SatelliteFigures } from './satellite-model';
+import { designFigures, designFromTemplate, fieldByPath, readAt, type Fig, type SatelliteFigures } from './satellite-model';
 import { wetMass } from './satellite-area';
 import type { SatelliteDesign } from './satellite-spec';
 
@@ -500,6 +500,12 @@ export type BenchDesign =
   | { ok: true; design: SatelliteDesign; figures: SatelliteFigures; txRaised: boolean }
   | { ok: false; key: string; field?: string };
 
+/** What a row and the requirements behind it set in the design they open (`designFromRow`), by path; the transmitter and its rate too, where data is asked. */
+const ROW_SETS = [
+  'orbit.perigee', 'orbit.apogee', 'orbit.inclination', 'orbit.ltan', 'orbit.raan', 'lifeYears', 'power.arrayArea', 'power.batteryWh', 'power.payloadInEclipse',
+  'comms.station', 'comms.minElDeg', 'payload.focalLength', 'payload.aperture',
+] as const;
+
 /**
  * The design a row opens on the D06 bench (map §3, "Output"): `designFromRow`
  * — the row's orbit, the life asked, the camera for the GSD, the transmitter
@@ -534,6 +540,9 @@ export function benchDesign(template: SatelliteDesign, row: TradeRow, req: Missi
   d.power.batteryWh = designFigures(d, jd, { level }).power.batteryNeeded.value / 3600;
   const second = refused();
   if (second) return second;
+  // the bench marks these as this page's until the student changes them (`fieldOrigin`)
+  const set = [...ROW_SETS, ...(row.requiredRate > 0 ? ['comms.txPowerW', 'comms.dataRate'] : [])];
+  d.required = Object.fromEntries(set.map((path) => [path, readAt(d, path) as number | string | boolean | undefined]).filter(([, v]) => v !== undefined));
   return { ok: true, design: d, figures: designFigures(d, jd, { level }), txRaised };
 }
 

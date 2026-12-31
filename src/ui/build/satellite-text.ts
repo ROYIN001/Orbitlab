@@ -115,6 +115,16 @@ export function fieldUnitText(u: FieldUnit): string {
 /** Numbers kept with their units (task W); shared with the lesson strip, so in src/ui/keep-units.ts. */
 export { keepUnits };
 
+/** A letter and its index as they are written, C with a small D under it for "C_D": the dictionaries write the underscore. */
+export function typeset(text: string): DocumentFragment {
+  const out = document.createDocumentFragment();
+  keepUnits(text).split(/(?<![A-Za-zА-я])([A-Za-zА-я])_([A-Za-zА-я\d])(?![A-Za-zА-я\d])/).forEach((part, k) => {
+    if (k % 3 === 2) out.append(el('sub', undefined, part));
+    else if (part) out.append(part);
+  });
+  return out;
+}
+
 const sayValue = (v: SatValue): string => (typeof v === 'string' ? v : 'key' in v ? t(v.key) : sayFig(v));
 
 /** The sentence alone, its numbers filled in. */
@@ -152,14 +162,24 @@ export function satTextList(items: readonly SatText[]): HTMLUListElement {
   return ul;
 }
 
+/** The mark of an estimate, as beside the boxes (src/ui/build/satellite-origins.ts): seen as the sign, read as the word. */
+function estimateSign(): HTMLElement {
+  const s = el('span', 'bsat-glyph', '≈');
+  s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', t('build.stat.estimate'));
+  s.title = t('build.stat.estimate');
+  return s;
+}
+
 /** A table of figures: each row a label and its value (with its unit), as a definition list that keeps each pair together. */
 export function figureTable(rows: readonly (readonly [string, string, string?])[]): HTMLDListElement {
   const dl = el('dl', 'bsat-dl');
   for (const [label, value, note] of rows) {
     const row = el('div', 'bsat-row');
     // a label's own figure ("Diffraction limit (550 nm)") stays with its unit too (W)
-    const dt = el('dt', undefined, keepUnits(label));
-    if (note) dt.append(' ', el('em', 'bs-est', note));
+    const dt = el('dt');
+    dt.append(typeset(label));
+    if (note) dt.append(' ', note === t('build.stat.estimate') ? estimateSign() : el('em', 'bs-est', note));
     // each figure keeps its number and unit on one line; a pair ("520 km × 540 km", "35 min (37 %)") may part between its figures
     const dd = el('dd');
     for (const part of value.split(/( × | \/ | \()/)) {

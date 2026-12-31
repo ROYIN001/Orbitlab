@@ -32,7 +32,7 @@ import { t, tCount } from '../../i18n';
 import { runLifetimeJob } from '../../physics/lifetime-job';
 import type { PropagationResult } from '../../astro/propagate';
 import {
-  SATELLITE_FIELDS, estimateTexts, fieldByPath, fieldOrigin, problemTexts, satelliteChecks,
+  SATELLITE_FIELDS, estimateTexts, fieldByPath, problemTexts, satelliteChecks,
   type FieldGroup, type SatText, type SatelliteFigures,
 } from '../../design/satellite-model';
 import { lifetimeSpacecraft } from '../../design/satellite-area';
@@ -44,14 +44,15 @@ import { formatDuration } from '../lifetime';
 import { field, select } from './explore-level';
 import { MENU_FIELD, camera, designDateField, engine, menu, numberField, refreshControls } from './satellite-controls';
 import { attitudeRows, cameraRows, dvRows, eclipseRows, linkRows, massRows, orbitRows, powerRows, type Row } from './satellite-figures';
-import { figureTable, keepUnits, satTextList, sayFig } from './satellite-text';
+import { figureTable, keepUnits, satTextList, sayFig, typeset } from './satellite-text';
 import type { SatelliteWorkspace } from './satellite-workspace';
 import { SatelliteFly, type SatelliteFlyHost } from './satellite-fly';
 import { PART_TAB, satelliteDrawing, type DrawingAssumption, type SatellitePart } from '../../design/satellite-drawing';
 
 /** R3.3: each assumption the drawing makes, worded. */
 const ASSUMPTION_KEY: Record<DrawingAssumption, string> = {
-  wings: 'build.sat.preview.assume.wings', bodyCells: 'build.sat.preview.assume.bodyCells', topCells: 'build.sat.preview.assume.topCells',
+  wings: 'build.sat.preview.assume.wings', wingsKnown: 'build.sat.preview.assume.wingsKnown', wingOne: 'build.sat.preview.assume.wingOne',
+  panels: 'build.sat.preview.assume.panels', panelsFace: 'build.sat.preview.assume.panelsFace', bodyCells: 'build.sat.preview.assume.bodyCells', topCells: 'build.sat.preview.assume.topCells',
   bodyCellsExceed: 'build.sat.preview.assume.bodyCellsExceed', spinner: 'build.sat.preview.assume.spinner',
   antennaFace: 'build.sat.preview.assume.antennaFace', cameraFace: 'build.sat.preview.assume.cameraFace',
   engineFace: 'build.sat.preview.assume.engineFace',
@@ -204,7 +205,7 @@ export class SatelliteBench {
   private refresh(): void {
     if (!this.visible) return;
     this.keepFocus(() => {
-      refreshControls(this.panel, this.ws.design, (p) => this.ws.locked(p));
+      this.refreshPanel();
       // not under the student's hands: a date half typed in the head's box stays as it is
       if (!this.head.contains(document.activeElement)) this.renderHead();
       this.renderPreview();
@@ -266,7 +267,7 @@ export class SatelliteBench {
     parts.setAttribute('aria-label', t('build.sat.preview.parts'));
     const active = this.tabPart();
     for (const part of g.parts) {
-      const b = button('be-mode bsb-part', this.partText(part, g), () => this.setTab(PART_TAB[part], false));
+      const b = button('be-mode bsb-part', keepUnits(this.partText(part, g)), () => this.setTab(PART_TAB[part], false));
       b.dataset.k = `${P}part-${part}`;
       b.setAttribute('aria-pressed', String(part === active));
       parts.append(b);
@@ -286,9 +287,9 @@ export class SatelliteBench {
       this.poseBox = poses;
     } else this.poseBox = null;
     const notes = el('ul', 'bsb-assumptions');
-    for (const a of g.assumptions) notes.append(el('li', a === 'bodyCellsExceed' ? 'warn' : undefined, t(ASSUMPTION_KEY[a])));
+    for (const a of g.assumptions) notes.append(el('li', a === 'bodyCellsExceed' ? 'warn' : undefined, keepUnits(t(ASSUMPTION_KEY[a], { n: g.wings?.panels ?? 0 }))));
     // the axes in the corner are a convention of the drawing, not a figure of the design: said all the same
-    notes.append(el('li', 'axes', t('build.sat.preview.assume.axes')));
+    notes.append(el('li', 'axes', t(g.view === 'along' ? 'build.sat.preview.assume.axesAlong' : 'build.sat.preview.assume.axes')));
     const body = el('div', 'bsb-preview-body');
     const side = el('div', 'bsb-preview-side');
     side.append(...(this.poseBox ? [this.poseBox] : []), parts, el('p', 'bx-note small', t('build.sat.preview.note')), notes);
@@ -301,11 +302,11 @@ export class SatelliteBench {
     const m = (v: number): string => `${num(v, v < 1 ? 2 : 1)} ${t('u.m')}`;
     switch (part) {
       case 'bus': return t('build.sat.preview.bus', { w: m(g.bus.width), h: m(g.bus.height), d: m(g.bus.depth) });
-      case 'arrays': return t(g.wings ? 'build.sat.preview.wings' : g.cells?.mount === 'spinner' ? 'build.sat.preview.spinCells' : 'build.sat.preview.bodyCells',
-        { a: num(g.wings ? g.wings.area * 2 : g.cells?.area ?? 0, 2) });
+      case 'arrays': return t(g.wings ? (g.wings.count === 1 ? 'build.sat.preview.wingOne' : 'build.sat.preview.wings') : g.cells?.mount === 'spinner' ? 'build.sat.preview.spinCells' : 'build.sat.preview.bodyCells',
+        { a: `${num(g.wings ? g.wings.area * g.wings.count : g.cells?.area ?? 0, 2)} ${t('build.eng.u.m2')}` });
       case 'antenna': return t('build.sat.preview.dish', { d: m(g.antenna!.diameter) });
       case 'camera': return t('build.sat.preview.aperture', { d: m(g.camera!.aperture) });
-      case 'engine': return t('build.sat.preview.engine', { f: num(g.engine!.thrust, g.engine!.thrust < 10 ? 2 : 0) });
+      case 'engine': return t('build.sat.preview.engine', { f: `${num(g.engine!.thrust, g.engine!.thrust < 10 ? 2 : 0)} ${t('u.N')}` });
     }
   }
 
@@ -321,7 +322,7 @@ export class SatelliteBench {
     if (!result.ok || w < 10 || h < 10) return;
     renderSatelliteSvg(this.drawSvg, result.drawing, { width: w, height: h }, {
       highlight: this.tabPart(),
-      title: t('build.sat.preview.drawingTitle', { name: this.ws.design.name.trim() || '—' }),
+      title: t(result.drawing.view === 'along' ? 'build.sat.preview.drawingAlong' : 'build.sat.preview.drawingTitle', { name: this.ws.design.name.trim() || '—' }),
       pick: (part) => this.setTab(PART_TAB[part], false),
       pose: this.pose,
     });
@@ -375,10 +376,10 @@ export class SatelliteBench {
     if (grid.childElementCount) inputs.append(grid);
     if (this.tab === 'propulsion' && !d.propulsion) inputs.append(el('p', 'bx-note', t('build.sat.bench.noEngine')));
     if (this.tab === 'camera' && !d.payload) inputs.append(el('p', 'bx-note', t('build.sat.bench.noCamera')));
-    inputs.append(this.sources());
     const results = el('section', 'bsb-results');
     results.setAttribute('aria-live', 'polite');
     this.panel.replaceChildren(inputs, results);
+    this.refreshPanel();
     this.renderResults();
   }
 
@@ -395,34 +396,9 @@ export class SatelliteBench {
       && !(f.group === 'propulsion' && !d.propulsion) && !(f.group === 'payload' && !d.payload));
   }
 
-  /** Where the tab's numbers come from: each sourced one with its source, each estimate with what it rests on, and the names of those that say no more. */
-  private sources(): HTMLElement {
-    const d = this.ws.design;
-    const more = el('details', 'bsb-sources');
-    more.append(el('summary', undefined, t('build.sat.bench.sources')));
-    const list = el('ul', 'bsb-source-list');
-    const estimates: string[] = [];
-    for (const f of [...(TAB_MENUS[this.tab] ?? []).map((m) => MENU_FIELD[m]), ...this.tabFields()]) {
-      const o = fieldOrigin(d, f.path);
-      if (o.kind === 'sourced') {
-        const li = el('li');
-        li.append(el('strong', undefined, `${t(f.key)}: `), el('span', undefined, o.source));
-        list.append(li);
-      } else if (o.kind === 'estimate' && o.source) {
-        // what an estimate rests on: its mark's title says it, and a finger cannot open a title
-        const li = el('li');
-        li.append(el('strong', undefined, `${t(f.key)} (${t('build.stat.estimate')}): `), el('span', undefined, o.source));
-        list.append(li);
-      } else if (o.kind === 'estimate') estimates.push(t(f.key));
-    }
-    if (estimates.length) {
-      const li = el('li');
-      li.append(el('strong', undefined, `${t('build.stat.estimate')}: `), el('span', undefined, estimates.join(', ')));
-      list.append(li);
-    }
-    if (!list.childElementCount) list.append(el('li', undefined, t('build.sat.bench.allYours')));
-    more.append(list);
-    return more;
+  /** The panel's boxes and their marks, brought up to the design. */
+  private refreshPanel(): void {
+    refreshControls(this.panel, this.ws.design, (p) => this.ws.locked(p));
   }
 
   private renderResults(): void {
@@ -486,7 +462,7 @@ export class SatelliteBench {
     const box = el('div', 'bsb-life');
     const d = this.ws.design;
     box.append(el('p', 'bx-note', t('build.sat.life.lead')));
-    if (fig) box.append(el('p', 'bx-note', t('build.sat.life.area', { area: sayFig(fig.drag.area) })));
+    if (fig) box.append(el('p', 'bx-note', keepUnits(t('build.sat.life.area', { area: sayFig(fig.drag.area) }))));
     const job = this.running;
     if (job) {
       const line = el('div', 'bx-progress');
@@ -528,10 +504,12 @@ export class SatelliteBench {
           if (r.held) out.append(el('p', 'bx-note small', t('build.sat.life.held', { life: num(r.years, r.years % 1 ? 1 : 0) })));
           out.append(el('p', `bx-note${within ? '' : ' warn'}`, t(within ? 'build.sat.life.rule25' : 'build.sat.life.rule25no', { life: num(r.years, r.years % 1 ? 1 : 0) })));
         }
-        out.append(el('p', 'bx-note small', t('build.sat.life.inputs', {
+        const flown = el('p', 'bx-note small');
+        flown.append(typeset(t('build.sat.life.inputs', {
           mass: sayFig({ value: r.mass, unit: 'kg' }), area: sayFig({ value: r.area, unit: 'm2' }), cd: num(r.cd, 2), cr: num(r.cr, 2),
           level: t(LEVEL_KEY[r.level]), date: r.from,
         })));
+        out.append(flown);
       } else out.append(el('p', 'bx-note', t('build.sat.life.stopped')));
       box.append(out);
     }

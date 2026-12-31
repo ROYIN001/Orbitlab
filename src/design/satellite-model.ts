@@ -77,7 +77,7 @@ import { ballisticCoefficient, ballisticProblem, dragArea, lifetimeSpacecraft, s
 import { designOrbit, handoffFromDesign } from './satellite-handoff';
 import { followLoss, hasWings, loadsOf, lossIsRules, restPayload } from './satellite-array';
 import { DIFFRACTION_WAVELENGTH, cameraWavelength, designDownlink } from './satellite-link';
-import type { SatelliteDesign, SatelliteTemplate } from './satellite-spec';
+import type { EstimateKind, SatelliteDesign, SatelliteTemplate } from './satellite-spec';
 
 // ─── the assumptions, by name ───────────────────────────────────────────────
 
@@ -466,24 +466,39 @@ export function withChoice(design: SatelliteDesign, which: 'mount' | 'regulation
 /**
  * Where a design's number comes from (Principle 4): the template's source,
  * unchanged (`sourced`, with the source's text); the template's figure with
- * no source, or one its sources give only for a class (`estimate`, with the
- * source where there is one); or the student's own (`yours`).
+ * no source, or one its sources give only for a class (`estimate`, with why
+ * it has that value and the source where there is one); what the requirements
+ * page set in the design it opened (`required`); or the student's own
+ * (`yours`).
  */
-export type FieldOrigin = { kind: 'sourced'; source: string } | { kind: 'estimate'; source?: string } | { kind: 'yours' };
+export type FieldOrigin =
+  | { kind: 'sourced'; source: string } | { kind: 'estimate'; why: EstimateKind; source?: string } | { kind: 'required' } | { kind: 'yours' };
+
+/** The value at `path` as the design is read: a payload no one rests in the shadow (an absent field) works there. */
+export const readAt = (design: SatelliteDesign, path: string): unknown =>
+  (path === 'power.payloadInEclipse' ? design.power.payloadInEclipse !== false : valueAt(design, path));
+
+/** Two values of a design the same: numbers to 1e-9, or to `within`. */
+const sameValue = (a: unknown, b: unknown, within = 0): boolean =>
+  (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= Math.max(within, 1e-9 * Math.max(1, Math.abs(b))) : a === b);
 
 export function fieldOrigin(design: SatelliteDesign, path: string): FieldOrigin {
+  const now = readAt(design, path);
+  // a sun-synchronous inclination is rounded to 0.001° when the design is next changed (`syncOrbit`)
+  if (design.required && Object.hasOwn(design.required, path) && sameValue(now, design.required[path], path === 'orbit.inclination' && design.orbit.sso ? 1e-3 : 0)) return { kind: 'required' };
   const tpl = satelliteTemplateById(design.template);
   if (!tpl) return { kind: 'yours' };
   const start = designFromTemplate(tpl.id, design.id, design.name);
-  const now = valueAt(design, path), was = valueAt(start, path);
   // a sun-synchronous design's inclination follows its size: it is the template's as long as the flag is
-  const same = typeof now === 'number' && typeof was === 'number' ? Math.abs(now - was) <= 1e-9 * Math.max(1, Math.abs(was)) : now === was;
+  const same = sameValue(now, readAt(start, path));
   // the yearly loss follows the life and the orbit: while it is the rule's it is the rule's estimate, not a number the student gave
   const follows = path === 'power.degPerYear' && lossIsRules(design) && lossIsRules(start);
   if (!same && !follows) return { kind: 'yours' };
   const source = tpl.sources[path];
-  if (source === undefined) return { kind: 'estimate' };
-  return tpl.estimates?.includes(path) ? { kind: 'estimate', source } : { kind: 'sourced', source };
+  if (source !== undefined && !tpl.estimates?.includes(path)) return { kind: 'sourced', source };
+  // an empty box the design may leave so is read at a value this page chose
+  const why = tpl.why?.[path] ?? (now === undefined ? 'chosen' : 'typical');
+  return { kind: 'estimate', why, ...(source === undefined ? {} : { source }) };
 }
 
 // ─── the figures ────────────────────────────────────────────────────────────

@@ -153,6 +153,8 @@ export interface SatelliteDesign {
   } | null;
   /** where its figures come from, as the designer or the template gave them */
   sources?: string[];
+  /** What the requirements page set in the design it opened (D07), by path: such a number is its, not the student's, for as long as it is the one kept here. */
+  required?: Record<string, number | string | boolean>;
 }
 
 /** What an estimate rests on. */
@@ -192,6 +194,9 @@ export interface SatelliteTemplate {
   orbit?: SatelliteDesign['orbit'];
   /** everything else a design starts with */
   design: Omit<SatelliteDesign, 'id' | 'name' | 'template' | 'kind' | 'orbit'>;
+  /** Its array's wings, and the panels of each, where its sources say. Only the drawing reads them (src/design/satellite-drawing.ts). */
+  wings?: 1 | 2;
+  panels?: number;
   /**
    * Where each figure comes from, by its path in `design` (`'power.cellEff'`):
    * a URL or a citation with its page. A figure with no entry is an estimate,

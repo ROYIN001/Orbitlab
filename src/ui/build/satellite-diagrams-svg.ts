@@ -9,6 +9,7 @@
 import { getLang, t } from '../../i18n';
 import type { EclipseDiagram, FootprintDiagram, LinkDiagram } from '../../design/satellite-diagrams';
 import { RAD } from '../../physics/constants';
+import { keepUnits } from '../keep-units';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -32,7 +33,7 @@ function frame(kind: string, root: SVGSVGElement, caption: string): HTMLElement 
   fig.className = `sdg sdg-fig-${kind}`;
   root.setAttribute('aria-hidden', 'true');
   const cap = document.createElement('figcaption');
-  cap.textContent = caption;
+  cap.textContent = keepUnits(caption);
   fig.append(root, cap);
   return fig;
 }
@@ -88,7 +89,8 @@ export function linkFigure(l: LinkDiagram): HTMLElement {
   } else root.append(svg('circle', { cx: sx, cy: sy, r: 26 }, `sdg-beam${l.closes ? '' : ' short'}`));
   root.append(svg('line', { x1: sx, y1: sy, x2: gx, y2: gy }, 'sdg-range'));
   root.append(svg('rect', { x: sx - 7, y: sy - 5, width: 14, height: 10, rx: 1 }, 'sdg-sat'));
-  const range = svg('text', { x: f1((sx + gx) / 2 + 8), y: f1((sy + gy) / 2 - 6) }, 'sdg-label');
+  // under the beam, clear of it
+  const range = svg('text', { x: f1((sx + gx) / 2 + 14), y: f1((sy + gy) / 2 + 12) }, 'sdg-label');
   range.textContent = `${km(l.range)} ${t('u.km')}`;
   root.append(range);
   const beam = l.beamwidth !== null ? t('build.sat.diagram.beam', { w: deg(l.beamwidth) }) : t('build.sat.diagram.wideBeam');

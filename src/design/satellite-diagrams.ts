@@ -35,7 +35,8 @@ const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 export function eclipseDiagram(f: SatelliteFigures): EclipseDiagram {
   const shadow = clamp01(f.eclipse.nowFraction.value);
   const worstShadow = clamp01(f.eclipse.worstFraction.value);
-  const period = f.orbit.period.value;
+  // a revolution as the table beside the picture gives it, node to node
+  const period = f.orbit.nodalPeriod.value;
   return {
     shadow, worstShadow, period,
     shadowTime: f.eclipse.now.value,

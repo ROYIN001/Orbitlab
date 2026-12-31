@@ -242,6 +242,7 @@ const sentinel2: SatelliteTemplate = {
     comms: { txPowerW: 67.8, frequency: 8.26e9, txAntennaD: dishFor(4, 8.26e9), lineLoss: 1, dataRate: 520e6, requiredEbN0: 7, station: 'bangkok', minElDeg: 10, ...NEN_STATION },
     payload: { focalLength: 0.6, pixelPitch: 7.5e-6, pixels: 29_000, aperture: 0.15, bits: 12, wavelength: DIFFRACTION_WAVELENGTH },
   },
+  wings: 1, panels: 3, // ESA, https://www.esa.int/Applications/Observing_the_Earth/Copernicus/A_wing_for_Sentinel-2A
   sources: {
     ...SHARED_SOURCES, ...STATION_SOURCES, ...boxSources('its published 1144 kg and folded edges'), ...torqueSources('larger, for a satellite of 1144 kg'), ...CAMERA_SOURCES,
     lifeYears: `${S2_ESA}, p. 15: 7.25 years`,
@@ -293,6 +294,7 @@ const goes16: SatelliteTemplate = {
     },
     payload: null,
   },
+  wings: 1, panels: 5, // the data book, p. 19-4
   sources: {
     ...SHARED_SOURCES, ...RING_SOURCES, ...torqueSources('larger, for a satellite of five tonnes'), 'orbit.raan': NO_NODE,
     lifeYears: `${GOES}, p. 2-1: 15 years on orbit`,
@@ -341,6 +343,7 @@ const galileo: SatelliteTemplate = {
     },
     payload: null,
   },
+  wings: 2, panels: 2, // the maker's sheet (GAL_OHB)
   sources: {
     ...SHARED_SOURCES, ...boxSources('its published 730 kg and folded edges'), ...torqueSources('larger, for a satellite of 730 kg'),
     lifeYears: `${GAL_OHB}: more than 12 years`,
@@ -396,6 +399,7 @@ const thaicom8: SatelliteTemplate = {
     },
     payload: null,
   },
+  wings: 2, panels: 4, // the maker's sheet, p. 2
   sources: {
     ...SHARED_SOURCES, ...RING_SOURCES, ...boxSources('its published 3025 kg and the edges of the bus'), ...torqueSources('larger, for a satellite of three tonnes'), 'orbit.raan': NO_NODE,
     lifeYears: `${TH8_OPERATOR}: 15 years. SpaceX says the same, and the maker at least 15`,
