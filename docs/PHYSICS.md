@@ -1825,7 +1825,7 @@ On PSLV-XL PEG is steering as the third stage burns out, and the nose swings the
 
 On Electron the nose goes back to the airflow before the first cut-off, and the second stage then lifts it as far as its own climb asks. With 150 kg to a Sun-synchronous orbit that was 10.6° on the flights' throttle while every payload
 passed 60 km at T+140 s and the second stage's burn ended at 200 km. The heavy flights read pass 62 km and end at 190, and on that path it is 6.2° there (5.0° in six-DOF).
-With the paths and burn ends of 31 December it is 6.9° at the most on the 50 flights read (F31, in six-DOF), and up to 13.1° with the last 2 to 6 kg that still reach a low orbit, where only a wider pitch-over arrives. At the kick stage's own separation it passes 7° too with some payloads near 200 kg to 800 to 1000 km, where that stage ends the climb in under a minute (VALIDATION.md §3).
+With the paths and burn ends of 31 December it is 6.9° at the most on the 50 flights read (F31, in six-DOF), and up to 13.1° with the last 2 to 6 kg that still reach a low orbit, where only a wider pitch-over arrives. At the kick stage's own separation it passes 7° too with some payloads of 188 to 208 kg to 800 to 1100 km, where that stage ends the climb in under a minute (9.4° at the most in six-DOF, 16.3° in the point mass; VALIDATION.md §3).
 
 **How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
 off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound

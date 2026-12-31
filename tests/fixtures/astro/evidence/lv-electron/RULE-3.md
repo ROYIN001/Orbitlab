@@ -42,3 +42,23 @@ Royin, 31 Dec 2026 00:02Z, asked whether the version of the second exam should b
 12. **A scorer that stops** prints no figure. Then only the function that reads files may be changed, and both versions are published.
 13. If a bound fails, the result goes to Royin as it is. No bound is moved.
 14. Beside the result, the means without the six repeated missions (F45, F49, F50, F64, F65 and F99) are reported.
+
+## The freeze, 31 Dec 2026, 10:10Z (before any of the ten was read)
+15. **The frozen commit is 02621817** (`026218172b212b839437fd5af0650271efca4265`), all checks of its CI run 52938342241 green. What it holds beyond the version this rule was written beside: flights straight to 550 km pass 71 km at T+140 s, as F36 and F37 did (none of the ten goes that way); a line of the ascent's plan that dives through the air is passed over; the burn that ends an insertion fallen short below 200 km is made at once; and the search asks the ascent it returns. The last three were asked for by readers of the branch, on dispersed flights and near the payload limit, and move no figure of the 50 flights already read up to the second cut-off. The ten missions themselves fly the same to the last digit, up to the second cut-off in the point mass, as with that earlier version. If `src` changes after this for another reason, the ten missions are flown again and the report says whether a figure up to the second cut-off moves.
+16. **Flown before the opening**, in both models: all ten on their targets, the second stage alone as far as the insertion. So E5 was known to hold when this was written; it is kept as a bound because the readings do not touch it.
+17. **On the 43 flights already read that show it** the height at the second cut-off is off by 4.0 % in the mean, and by 9.8 % with 190 km for all. E8 asks 8 %.
+18. **sha256.** `score3.py` was tried on readings made up from the model's own flights: it reads every file below, and prints every bound.
+
+| file | sha256 |
+| --- | --- |
+| flyexam.ts (that of the second exam) | bb855d0aed36a669c28e377b82f54697ca9efbdd56266a897fc9f79c01eec91d |
+| new-pm.json, 02621817, point mass | 756688104f4e7b89f21b56d8ba3f13863f173e97e899be6ecfb9fdb0c6bab43f |
+| new-6d.json, 02621817, six-DOF | 9278a777676960785dfe95038a781da4f6977ea9d9dad2eb8046ad0dd714f301 |
+| base-pm.json, main 1fdf8023, point mass | e57ff9fe76445a0bf7e19f3b49643bb976b945b748c5387a9b59af31193d14c6 |
+| base-6d.json, main 1fdf8023, six-DOF, for the report | 57c8e6c947cfb4655f802bd3a74c2936ba4c023387f69b7104041323f17d42d9 |
+| old-pm.json, c881b6cc, F64 and F99, point mass | bad96e0bf53b7956e69e73f41ed2dbbd65b842452839042248fdb98b2162fc86 |
+| missions-3.json | ca8e4c7aafee8f849bed6dc6117b9a9f33519167a7b8c9e345c1b6e5f76cd0d6 |
+| score2.py | d749011e93c05fe2b0835b9cb0e979df05efd0b8c0e7d697d9c441822e0f2e06 |
+| score3.py | fe018857025823b1fc67c6891e4722820806c09f636854af6e5703cf05a0ac97 |
+
+19. **Still to come before the opening**: the readings, the second reading of seven stills a flight, and the sha256 of the joined file, written here.
