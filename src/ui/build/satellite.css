@@ -188,7 +188,8 @@ button.bsat-origin, .bsat-glyph { font-size: 15px; line-height: 1; }
   .bsat-ask, .bsat-store { order: 0; }
   .bsat-summary .bx-sum { flex-basis: 40%; }
   .bsat-fields { grid-template-columns: minmax(0, 1fr); }
-  .bsat-note summary { padding-block: 11px; }
+  /* a line for a finger; one that wraps is no taller than its two lines */
+  .bsat-note summary { min-height: 40px; padding-block: 4px; align-content: center; }
   .bsat-sections { grid-template-columns: minmax(0, 1fr); }
   .bsb-grid { padding: 10px 16px 16px; }
   .bsb-head { display: block; }

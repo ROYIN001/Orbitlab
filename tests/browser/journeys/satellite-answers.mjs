@@ -34,7 +34,7 @@ async function order(t, app, dict) {
     const first = (sel) => top([...g.querySelectorAll(sel)].filter((n) => n.getClientRects().length).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]);
     return [
       ['the name', first('[data-k="sx:name"]')], ['the glance', first('.bsat-summary')], ['the failures and warnings', first('.bd-say-fail, .bd-say-warn')],
-      ['the first number box', first('input[data-path]')], ['the figures', first('.bsat-figures')],
+      ['the first number box', first('input[data-path]:not([data-path="name"])')], ['the figures', first('.bsat-figures')],
       ['the notes', top([...g.querySelectorAll('h2, h3, h4, summary')].find((n) => n.textContent.trim() === heading))],
       ['Send to Orbit', first('[data-k="sx:toOrbit"]')], ['Fly it', first('[data-k="sx:fly"]')], ['the saved designs', first('[data-k="store:save"]')],
     ];

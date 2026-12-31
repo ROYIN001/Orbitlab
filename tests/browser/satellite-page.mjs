@@ -45,8 +45,8 @@ export function install({ estimate, sourced }) {
   const MENUS = { mount: 'power.mount', regulation: 'power.regulation', payloadInEclipse: 'power.payloadInEclipse', mode: 'adcs.mode', station: 'comms.station' };
   const root = () => [...document.querySelectorAll('.bsat-grid:not([hidden]), .bsb-grid:not([hidden])')].find(shown);
   const pathOf = (box) => box.dataset.path ?? MENUS[box.dataset.k?.replace(/^s[xb]:/, '')] ?? null;
-  /** the figures on screen that have a mark: the number boxes and the menus */
-  const boxes = (at = root()) => [...at.querySelectorAll('input[data-path], select[data-k]')].filter((n) => pathOf(n) && shown(n));
+  /** the figures on screen that have a mark: the number boxes and the menus (the design's name has a path too, and is no figure) */
+  const boxes = (at = root()) => [...at.querySelectorAll('input[data-path]:not([data-path="name"]), select[data-k]')].filter((n) => pathOf(n) && shown(n));
   /** a figure's mark: the button called an estimate or sourced (or the student's, or the requirements') that stands with this box and no other */
   const markOf = (box) => {
     for (let at = box.parentElement; at && at !== document.body; at = at.parentElement) {

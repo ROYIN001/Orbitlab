@@ -30,8 +30,6 @@
 .brq-form .bsat-fields > .bsat-field { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 4px; padding-bottom: 10px; }
 .brq-form .bsat-fields > .bsat-field > .bx-field-name { align-self: end; }
 .brq-form .bsat-fields > .brq-wide { grid-column: 1 / -1; }
-.brq-form .bsat-fields > .bsat-field > .bx-with-unit, .brq-form .bsat-fields > .bsat-field > select { margin-top: 0; }
-.brq-form .bsat-field input[aria-invalid='true'] { border-color: var(--fail); }
 .brq-stations { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .brq-stations legend { width: 100%; margin-bottom: 6px; padding: 0; }
 .brq-stations .brq-hint { flex-basis: 100%; }
@@ -67,7 +65,7 @@
 .brq-table tbody tr.brq-refused-row td { white-space: normal; padding-top: 0; }
 .brq-refused { display: block; font-size: 12px; line-height: 1.4; text-align: left; }
 /* a word on where a figure stands is no warning */
-.brq-notes .bs-est { color: inherit; }
+.brq-grid .bs-est { color: inherit; }
 .brq-notes { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.45; color: var(--muted); }
 
 /* the row beside the bench */
