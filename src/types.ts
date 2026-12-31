@@ -607,6 +607,8 @@ export interface AscentDesign {
   parking?: boolean;
   /** the last stage's throttle on the way up, a share of its full thrust: a light payload's one long burn to the target */
   throttle?: number;
+  /** the mission time that burn is throttled from, s, at full thrust before it; absent, throttled throughout */
+  throttleFrom?: number;
   /** once the dynamic pressure has fallen below `belowQ`, Pa, the first stage flies its nose this far above the airflow, deg, and brings it back over its last 6 s, before the cut-off */
   noseUp?: { deg: number; belowQ: number };
   /**

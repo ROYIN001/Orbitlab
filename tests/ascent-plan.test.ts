@@ -83,9 +83,16 @@ describe('the burn ahead', () => {
     expect(second[1].a0 / before).toBeCloseTo(4 / 5, 6);
     expect(second[1].tb).toBeCloseTo(332.32 - 294.9, 6);
     expect(second[2].ve).toBeCloseTo(427 * G0, 6);
-    const whole = burnAhead(new VehicleModel(vehicleById('falcon9'), 8000), 0, 0), half = burnAhead(new VehicleModel(vehicleById('falcon9'), 8000), 0, 0, 0.5);
+    const whole = burnAhead(new VehicleModel(vehicleById('falcon9'), 8000), 0, 0), half = burnAhead(new VehicleModel(vehicleById('falcon9'), 8000), 0, 0, { share: 0.5 });
     expect(half.at(-1)!.tb).toBeCloseTo(2 * whole.at(-1)!.tb, 6);
     expect(half[0]).toEqual(whole[0]);
+    // held from a time on, 100 s after the last stage lights: both walks have the full stretch, then the held one, with the same load
+    const vehicle = new VehicleModel(vehicleById('falcon9'), 8000), lights = whole.slice(0, -1).reduce((t, g) => t + g.tb, 0);
+    const late = burnAhead(vehicle, 0, 0, { share: 0.5, from: lights + 100 }), peg = burnProfile(vehicle, 0, { excludeWeakFinal: false, maxAccel: 0, last: { share: 0.5, from: lights + 100 } })!;
+    for (const burn of [late, peg]) {
+      expect(burn.at(-2)!.tb).toBeCloseTo(100, 6);
+      expect(burn.at(-1)!.tb).toBeCloseTo(2 * (whole.at(-1)!.tb - 100), 6);
+    }
   });
 });
 

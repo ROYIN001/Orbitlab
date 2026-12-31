@@ -7,6 +7,9 @@
 - Launch: Falcon 9's own guidance pitches over by 3.2° and not 3°, so that its nose does not swing after staging with a light payload.
 - Lessons: the placement test reads its Falcon 9 flight as it now flies (max-Q 22.8 kPa at T+55 s). Tests already taken keep their scores.
 
+- Launch: a light satellite that Falcon 9 takes to a polar orbit in one long burn climbs less steeply: the second stage burns at full thrust to T+350 s and at 64 % after it, as webcasts show, and no longer at one share all the way. In the middle of the burn CSG-3 was up to 600 m/s off, and is now within about 200. With the booster back on land, more than about 3.5 t to 600 km still goes up in two burns.
+- Launch: a flight of Falcon 9 to the Moon's distance flies the searched ascent, where it fell back to the vehicle's own guidance.
+
 ## PROGRESS
 
-| S20-LV: Falcon 9's second stage and light payloads (sixth to ninth exams) | Merged, waiting for publish | The FAA's propellant, the throttles of both stages read on it; speed 0.5 points nearer on 73 unseen flights, height as it was at 1.9 %; the eighth exam holds 7 of its 8 terms; GPS, crew and rideshare flights within 2.5 % in height on five closed ones, the ninth holds 5 of its 6 | [S20-LV](plan/S20-LV.md) §20 to §23 |
+| S20-LV: Falcon 9's second stage and light payloads (sixth to ninth exams) | Merged, waiting for publish | The FAA's propellant, the throttles of both stages read on it; speed 0.5 points nearer on 73 unseen flights, height as it was at 1.9 %; the eighth exam holds 7 of its 8 terms; GPS, crew and rideshare flights within 2.5 % in height on five closed ones, the ninth holds 5 of its 6; light satellites in one burn and flights to the Moon nearer on open flights only | [S20-LV](plan/S20-LV.md) §20 to §24 |

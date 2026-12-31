@@ -16,7 +16,7 @@
 import { flightMath as Math } from '../astro/base/flight-math';
 import { MU_EARTH, R_EARTH } from './constants';
 import type { EngineSpec } from '../types';
-import { boosterCutoffAt, coreLevelBeside, engineMassFlow, finalStretches, VehicleModel } from './vehicle';
+import { boosterCutoffAt, coreLevelBeside, engineMassFlow, finalStretches, type HeldBurn, heldFrom, VehicleModel } from './vehicle';
 
 /** A stretch of the burn ahead: constant thrust, or thrust held at the acceleration limit, or a coast (a0 0). */
 export interface PlanSegment { /** acceleration at its start, m/s² */ a0: number; /** exhaust velocity, m/s */ ve: number; /** s */ tb: number; /** held at `a0` */ held: boolean }
@@ -30,8 +30,8 @@ export interface PlanTarget { r: number; off?: number; at: (r: number) => { vz: 
 /** The least share of its thrust an engine is throttled to: 1 where it cannot be. */
 const leastOf = (e: EngineSpec): number => e.solid ? 1 : e.minThrottle ?? 1;
 
-/** What is left to burn, stage by stage, from `t` on, the acceleration limit `cap` (0: none) held by the engines that throttle, the last stage at `lastThrottle` of its thrust. */
-export function burnAhead(vehicle: VehicleModel, t: number, cap: number, lastThrottle = 1): PlanSegment[] {
+/** What is left to burn, stage by stage, from `t` on, the acceleration limit `cap` (0: none) held by the engines that throttle, the last stage at the share of its thrust `held` gives. */
+export function burnAhead(vehicle: VehicleModel, t: number, cap: number, held?: HeldBurn): PlanSegment[] {
   const out: PlanSegment[] = [], act = vehicle.active;
   if (!act) return out;
   let mass = vehicle.totalMass();
@@ -51,7 +51,7 @@ export function burnAhead(vehicle: VehicleModel, t: number, cap: number, lastThr
   let tailing = 0;
   for (const st of vehicle.stages) {
     if (!st.attached || st.index < act.index || st.spec.isSpacecraft) continue;
-    const below = vehicle.stages[st.index - 1], level = st.index > 0 && st.index === vehicle.lastLauncherIndex ? lastThrottle : 1;
+    const below = vehicle.stages[st.index - 1], level = st.index > 0 && st.index === vehicle.lastLauncherIndex && held && held.from === undefined ? held.share : 1;
     let e: EngineSpec = st.spec.engine, engines = e.count * st.engineFraction * level;
     // the staging gap still ahead; a hot-staged stage has none
     if (st !== act) coast(st.spec.hotStage ? 0 : (st.spec.sepDelay ?? 2) + (st.spec.ignitionDelay ?? 2) - (st.index - 1 === act.index && (below.cutoff || below.burnedOut) ? Math.min(t - below.cutoffTime + tailing, st.spec.sepDelay ?? 2) : 0));
@@ -110,7 +110,8 @@ export function burnAhead(vehicle: VehicleModel, t: number, cap: number, lastThr
     // the last of it as the stage's programme has it: the core up again after its strap-ons, a tank dropped, the final thrust stage
     const thrust = engines * e.thrustVac, flow = engines * engineMassFlow(e), up = last > -Infinity && rise ? { at: lit + last + rise.delay, from: coreLevelBeside(st.spec) } : vehicle.throttleUp(st);
     let dropped = 0;
-    for (const s of VehicleModel.burnStretches(st, lit + t0, toBurn + (prop - loaded), flow, up)) {
+    const stretches = VehicleModel.burnStretches(st, lit + t0, toBurn + (prop - loaded), flow, up);
+    for (const s of held?.from !== undefined && st.index > 0 && st.index === vehicle.lastLauncherIndex ? heldFrom(stretches, flow, held.from - lit - t0, held.share) : stretches) {
       const now = Math.min(s.propellant, toBurn);
       burn(thrust * s.level, flow * s.level, now, Math.min(1, leastOf(e) / s.level));
       toBurn -= now;

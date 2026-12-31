@@ -12,16 +12,21 @@ export const TWO_BURN_INSERTION: Readonly<Record<string, true>> = { falcon9: tru
 
 /**
  * The launch vehicles whose last stage, with thrust and propellant to spare for a light payload, takes it to a low
- * circular orbit in one long burn, throttled, on a steep climb: no second start to depend on, and a shorter mission. Only while a
+ * circular orbit in one long burn: no second start to depend on, and a shorter mission. The burn is at full thrust to the mission time `from`, s, and
+ * at `share` of it after that, so that the stage still climbs while its speed comes. Falcon 9's webcasts: NAOS (465 km) and CSG-3 (620 km) come down from
+ * full thrust at about T+375 s and T+350 s, to 58 or 59 % of it on the masses worked out here; the share is the lowest SpaceX prints (S20-LV §24). Only while a
  * reserve is left (`ONE_BURN_RESERVE`); a heavier payload takes the two burns above. Webcast and press-kit times, burn by
  * burn: one of 461 to 470 s for SAOCOM 1A and 1B (3.1 t, 620 km) and PACE (1.7 t, 677 km), of 378 s for PAZ (514 km), of 398 s
  * for Formosat-5 (0.5 t, 720 km); two for the RADARSAT Constellation (4.3 t, 600 km) and Iridium NEXT (9.6 t, 625 km), but also for
  * COSMO-SkyMed CSG-2 (2.2 t, 620 km), which no rule of payload and height explains. Not in it: Falcon Heavy, no flight of which
  * went to such an orbit.
  */
-export const ONE_BURN_FIRST: Readonly<Record<string, true>> = { falcon9: true };
-/** What a single burn must leave in the last stage, a share of its load: its own way back down and a flight performance reserve. */
-export const ONE_BURN_RESERVE = 0.01;
+export const ONE_BURN_FIRST: Readonly<Record<string, { share: number; from: number }>> = { falcon9: { share: 0.64, from: 350 } };
+/**
+ * What a single burn must leave in the last stage, a share of its load: its own way back down and a flight performance reserve. SAOCOM 1A, PACE and CSG-3, flown
+ * so, leave 3.1 to 3.8 % in the model; the RADARSAT Constellation and OneWeb 21, which took two burns, would have left 2.2 and 2.1 %.
+ */
+export const ONE_BURN_RESERVE = 0.027;
 /**
  * The heaviest payload taken so, kg: Iridium NEXT 6 with GRACE-FO (about 6.46 t) went to 490 km in one burn, by its webcast telemetry; the 9.6 t of ten
  * Iridium NEXT took two to 625 km with the first stage flown back and with it expended alike (NEXT 7 and NEXT 5).
@@ -192,7 +197,7 @@ export const INSERTION_SOURCES = {
     electron: 'Rocket Lab, Electron Payload User Guide 7.0, p. 15: a low elliptical orbit, then the kick stage circularizes',
   },
   ONE_BURN_FIRST: {
-    falcon9: 'SpaceX press kits of SAOCOM 1B, PAZ and RADARSAT Constellation; NASA, PACE key milestones (Feb. 2024); Spaceflight101, Formosat-5 (Aug. 2017): direct delivery whenever possible',
+    falcon9: 'SpaceX press kits of SAOCOM 1B, PAZ and RADARSAT Constellation; NASA, PACE key milestones (Feb. 2024); Spaceflight101, Formosat-5 (Aug. 2017): direct delivery whenever possible. Share: SpaceX, Falcon User’s Guide (May 2025), Table 2-1, Merlin Vacuum 220 500 to 140 679 lbf. Time: flightreplay.org, webcast telemetry of CSG-3 and NAOS',
   },
   TRANSFER_PARKING: {
     falcon9: 'webcast telemetry of Es’hail 2: level near 165 km at the local circular speed after the first cut-off (S20-LV §3), 160 km above the equatorial radius the app counts from (§18)',

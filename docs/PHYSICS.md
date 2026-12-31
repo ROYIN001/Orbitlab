@@ -1760,11 +1760,13 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   circle on the conic of the instant is 238 × 250 km in the field where H-IIA ends its burn. PSLV-XL's fourth
   stage tries coasts of 3, 60 and 110 s.
 - **One long burn** on Falcon 9 to a low polar circle, as it flies a light payload (`ONE_BURN_FIRST`): the
-  last stage held at 0.7 to 1 of its thrust, whichever leaves the most mass. Where that leaves under 1 % of the stage's propellant, or misses, two burns are
-  tried as well and win when they reach the target.
+  last stage at full thrust to T+350 s and at 64 % after it, as two webcasts show (`throttleFrom`; [S20-LV](development/plan/S20-LV.md) §24). The
+  plan and PEG count both stretches. Where that leaves under 2.7 % of the stage's propellant, or misses, two burns are tried as well and win when they reach the target.
 - **A transfer orbit** on Falcon 9, Falcon Heavy, H-IIA 202 and H3 passes through a near-circular
   parking orbit first (`TRANSFER_PARKING`), cut off at the height their operators show
   (`parkingCutoff`: 160 km on the Falcons, 30 km above the target's perigee on H-IIA, 79 on H3).
+  On the way to the Moon's distance no burn at the apogee mends the perigee that this leaves. Where the mission
+  then misses, its parking orbit is a circle at the target's perigee.
   PSLV-XL enters a high ellipse in one burn that ends 5 to 25° past its perigee.
 - **Launch time**: a flight that leaves on a published azimuth turns into its plane late and comes
   out up to 4° east of it. The design carries that angle (`nodeShiftDeg`), and its launch windows

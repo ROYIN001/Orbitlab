@@ -39,9 +39,6 @@ const ELLIPSE_ANOMALIES = [5, 10, 15, 20, 25] as const;
 /** How near the published height the pitch-over found takes the vehicle, m, and the flights at most to find it. */
 const BOOST_PATH_TOLERANCE = 100;
 const BOOST_PATH_TRIES = 12;
-/** The last stage's throttle while the pitch-over of a single long burn is searched for, and those tried with the one found. */
-const LONG_BURN_THROTTLE = 0.85;
-const LONG_BURN_THROTTLES = [1, 0.92, 0.78, 0.7] as const;
 /** The fastest the nose turns, deg/s: a wider pitch-over takes longer, and the gravity turn after it is not held back. */
 const DESIGN_TURN_RATE = 1;
 /** The same where published flights show it: PSLV-C39 and C57 have 626 m/s (inertial) at T+25 s and 2.7 km, which 1 deg/s does not reach. */
@@ -80,6 +77,8 @@ export interface DesignCandidate {
   lowAltitude?: number;
   /** the last stage's throttle, a share of its full thrust */
   throttle?: number;
+  /** the mission time that throttle is held from, s, at full thrust before it */
+  throttleFrom?: number;
   /** its pitch-over is the one that takes it along the vehicle's published path (`BOOST_PATH`) */
   published?: boolean;
   /** PEG's cycle, s, when not the search's own */
@@ -99,10 +98,10 @@ export interface DesignCandidate {
   /** set with `onTarget` where a published azimuth moves it: how far the mission's node ends from the one its launch time was to give, deg */
   nodeShiftDeg?: number;
 }
-type DesignChoice = Pick<DesignCandidate, 'kickAngle' | 'direct' | 'coastS' | 'cutoffAnomalyDeg' | 'lowAltitude' | 'throttle' | 'published' | 'cycleS'>;
-const choiceOf = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle, published, cycleS }: DesignChoice): DesignChoice => ({ kickAngle, direct,
+type DesignChoice = Pick<DesignCandidate, 'kickAngle' | 'direct' | 'coastS' | 'cutoffAnomalyDeg' | 'lowAltitude' | 'throttle' | 'throttleFrom' | 'published' | 'cycleS'>;
+const choiceOf = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle, throttleFrom, published, cycleS }: DesignChoice): DesignChoice => ({ kickAngle, direct,
   ...(coastS !== undefined ? { coastS } : {}), ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(lowAltitude !== undefined ? { lowAltitude } : {}),
-  ...(throttle !== undefined ? { throttle } : {}), ...(published ? { published } : {}), ...(cycleS !== undefined ? { cycleS } : {}) });
+  ...(throttle !== undefined ? { throttle } : {}), ...(throttleFrom !== undefined ? { throttleFrom } : {}), ...(published ? { published } : {}), ...(cycleS !== undefined ? { cycleS } : {}) });
 /** Why a mission has no design: it comes back down, it flies a profile its documents give, nothing was found, or what was found misses a target the vehicle's own guidance reaches. */
 export type NotDesigned = 'suborbital' | 'published' | 'noCandidate' | 'ownReaches';
 export interface DesignOutcome {
@@ -251,12 +250,12 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   const id = vehicleDataId(vehicle), practice = payloadPractice(id, satellite.kind, returns), coreLeft = CORE_LEFT[id]?.share, rise = NOSE_UP[id];
   const boostThrottle = practice?.throttle ?? boostThrottleFor(id, probe.payloadMass, returns), boostMaxAccel = practice?.maxAccel ?? BOOST_MAX_ACCEL[id]?.accel, upperThrottle = practice?.upper ?? upperThrottleFor(id, probe.payloadMass);
   const recoveryLeft = core === 'droneShip' ? practice?.shipLeft ?? RECOVERY_LEFT[id]?.ship : returns ? practice?.returnLeft : undefined;
-  const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle }: DesignChoice): GuidanceParams => {
-    const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
+  const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle, throttleFrom }: DesignChoice): GuidanceParams => {
+    const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}), ...(throttleFrom !== undefined ? { throttleFrom } : {}),
       ...(coastS !== undefined ? { coastS } : {}), ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(coreLeft !== undefined ? { coreLeft } : {}),
       ...(boostThrottle ? { boostThrottle } : {}), ...(upperThrottle ? { upperThrottle } : {}), ...(boostMaxAccel !== undefined ? { boostMaxAccel } : {}), ...(recoveryLeft !== undefined ? { recoveryLeft } : {}), ...(rise ? { noseUp: { deg: rise.deg, belowQ: rise.belowQ } } : {}),
       ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
-    const insertion = !direct ? lowAltitude : parking ? parkingCutoff(id, target.perigee) : target.perigee;
+    const insertion = !direct ? lowAltitude : parking ? lowAltitude ?? parkingCutoff(id, target.perigee) : target.perigee;
     // the vehicle's own duration is its own kick's
     return { ...own, ...designedPitchOver(DEFAULT_GUIDANCE, kickAngle, id),
       ...(insertion !== undefined ? { parkingAltitude: insertion } : {}), design };
@@ -303,7 +302,7 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     }
     return Math.round(kick * 100) / 100;
   };
-  type More = Pick<DesignChoice, 'coastS' | 'cutoffAnomalyDeg' | 'lowAltitude' | 'throttle'>;
+  type More = Pick<DesignChoice, 'coastS' | 'cutoffAnomalyDeg' | 'lowAltitude' | 'throttle' | 'throttleFrom'>;
   /** One ascent along that path; true when it can be kept. */
   const flyBoostPath = (direct: boolean, more: More = {}): boolean => {
     const kickAngle = alongBoostPath({ direct, ...more });
@@ -336,9 +335,6 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
       at(around * low);
       at(around * high);
     }
-    // a longer or a shorter burn, on the pitch-over found: the two hardly depend on each other
-    const found = best();
-    if (found?.throttle !== undefined) for (const throttle of LONG_BURN_THROTTLES) fly({ kickAngle: found.kickAngle, direct, throttle });
   };
   // The best of one kind of insertion: the first of its finalists whose mission ends on the target, else the first of them.
   // A transfer's end is hours and several burns away and says nothing of the ascent: its best is the most mass on it.
@@ -389,7 +385,7 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
       const found = choose(direct);
       if (found && (!reachable || found.onTarget)) return found;
     }
-    if (direct && once) search(direct, { throttle: LONG_BURN_THROTTLE });
+    if (direct && once) search(direct, { throttle: ONE_BURN_FIRST[id].share, throttleFrom: ONE_BURN_FIRST[id].from });
     else {
       const lowAltitude = !direct && reachable ? lowInsertions.find((h) => h <= target.perigee) : undefined;
       for (const coastS of direct ? coasts : [undefined]) search(direct, { ...(coastS !== undefined ? { coastS } : {}), ...(lowAltitude !== undefined ? { lowAltitude } : {}) });
@@ -405,7 +401,12 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   // A design that does not end on its target gives way to the vehicle's own guidance where that does. A transfer's end, hours and several burns away, is looked at here only.
   if (best) {
     const ends = (guidance: GuidanceParams, mission = nominal): boolean => flyToTarget(mission, guidance, LONGEST_MISSION).onOrbit;
-    if (!reachable) { const mission = steered(nominal, nominal.dynamics!, best); best.onTarget = ends(mission.guidance, mission); }
+    const arrives = (c: DesignCandidate): boolean => { const mission = steered(nominal, nominal.dynamics!, c); return c.onTarget = ends(mission.guidance, mission); };
+    // On the way to the Moon's distance no burn at the apogee raises the perigee that a low parking orbit leaves: where that misses, the parking orbit is at the perigee itself.
+    if (!reachable && !arrives(best) && parking) {
+      const { c } = fly({ ...choiceOf(best), lowAltitude: target.perigee });
+      if (c.reason === 'ok' && arrives(c)) best = c;
+    }
     if (!best.onTarget && ends(own)) return { config: null, best: null, reason: 'ownReaches', candidates };
   }
   // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that

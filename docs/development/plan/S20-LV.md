@@ -876,3 +876,35 @@ L5's wording was open to two readings. The second reader first took "first cut-o
 - SpainSat NG I, with its booster expended, flew up to 19 km lower than the model from T+210 to 330 s.
 
 **Falcon Heavy, found by the heavy run (31 December 2026).** With the FAA's propellant (§20) its six-DOF flight with 24.0 t to a transfer orbit ran dry some 25 m/s short, the one case of 493 that failed. Its core now throttles to 50 % beside the side boosters, 55 before, and its nose may rise to 16°. Figures, what was tried first and what it costs: [VALIDATION.md](../../VALIDATION.md) §10.
+
+## 24. One long burn, the Moon, and what §23 had left as it was (31 December 2026)
+
+**What was asked.** Asked for a second full run, the owner answered on 31 December "แก้ต่อ": mend further. The 46 flights whose webcasts are open were flown again, second by second. All of them were open before this section, so **nothing here is proven on a flight not seen**: two flights gave the one-burn figures, and the same two are what they are measured on.
+
+**One long burn.** The thrust of the second stage, worked out from height and speed, is full to about T+350 s on CSG-3 (2.2 t to 620 km) and T+375 s on NAOS (1.4 t), and 58 to 59 % after that. The design held one share, 0.7 to 1, all the way. With so little thrust early the only way up was a steep one.
+
+- The burn is now at full thrust to T+350 s and at 64 % after it (`ONE_BURN_FIRST`). 64 % is the lowest SpaceX prints for the Merlin Vacuum; the 58 % rest on a mass worked out here, and the two fit about as well.
+- It also leaves more: 10.4 t in the orbit with CSG-3, 9.0 before. So one burn would now carry 4.7 t to 600 km, which Falcon 9 takes up in two. The reserve a single burn must leave goes from 1 to 2.7 %: SAOCOM 1A, PACE and CSG-3, flown in one burn, leave 3.1, 3.5 and 3.8 % in the model, and the RADARSAT Constellation and OneWeb 21, flown in two, would leave 2.2 and 2.1 %.
+- The burn lasts 445 s with SAOCOM 1A, where the press kit has 461, and 444 s with PACE, where NASA has 470. CSG-3's ends some 45 s before the real one.
+
+**NAOS was aimed at the wrong orbit in §23.** It was flown to 590 km. Its operator gives 450 km, and its webcast still climbs through 458 km at 6.5 km/s: it is flown to 465 km here. **TRACERS** is flown as a rideshare here, which it was. Both are readings of the flights, not changes of the app; "before" below has them too.
+
+**To the Moon and beyond.** The search did find an ascent for Blue Ghost, and then dropped it: from a parking orbit cut off at 160 km the perigee ends 20 km under the target's, no burn at such an apogee mends it, and the vehicle's own guidance flew instead. Where that happens the parking orbit is now a circle at the target's perigee.
+
+| Mean error, height and speed | before | now |
+|---|---|---|
+| CSG-3 | 2.1 %, 10.2 % | 2.5 %, **2.2 %** |
+| NAOS, to 465 km | 2.9 %, 8.2 % | 2.7 %, **3.1 %** |
+| Blue Ghost | 16.6 %, 6.6 % | **12.6 %**, **2.3 %** |
+| IMAP | 3.6 %, 3.2 % | 5.5 %, 6.7 % |
+| the other 42 | the same to the last digit | |
+| all 46 | 3.22 %, 3.30 % | 3.18 %, 3.00 % |
+
+IMAP is farther than before. Its first stage's cut-off is nearer, T+148.6 s for 150 (143.1 before), but it was slower than the flights whose path the design flies, by 150 m/s at T+120 s. Why is not known.
+
+**What was looked at and left as it is.**
+
+- A heavy ship under a fairing with the booster back on land (Cygnus NG-23 to NG-25) cuts off at T+133.8 s in the model and at 133 to 134 s in the webcasts. Crew Dragon, at 144 to 149 s, is the exception.
+- A cargo Dragon climbs up to 260 m/s faster than the model on two flights and slower on a third. The app has none.
+- 17.5 t to 300 km at 53° on the vehicle's own guidance, in six-DOF, with the booster on a ship, end 16 m/s short. A pitch-over of 3.4° in place of 3.2 mends it, and would move every six-DOF flight of Falcon 9 on its own guidance; the searched ascent arrives.
+- SpainSat NG I is still the only open flight with its booster expended, and Fram2 the only crew to a polar orbit. One flight each is not enough to fit a path to.

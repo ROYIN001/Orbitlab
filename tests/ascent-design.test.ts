@@ -209,6 +209,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     for (const turnPitch of [[], 45, [[100, 85], [100, 80]], [[180, 80], [100, 85]], [[-1, 85]], [[7000, 20]], [[100, 91]], [[100, -11]], [[100]], [[100, NaN]], Array.from({ length: 61 }, (_, i) => [i, 45])]) {
       expect(ok({ turnPitch }), JSON.stringify(turnPitch)).toBe(false);
     }
+    expect(ok({ throttle: 0.64, throttleFrom: 350 })).toBe(true);
+    for (const more of [{ throttleFrom: 350 }, { throttle: 0.64, throttleFrom: -1 }, { throttle: 0.64, throttleFrom: 2001 }, { throttle: 0.64, throttleFrom: '350' }]) expect(ok(more), JSON.stringify(more)).toBe(false);
     expect(ok({ boostMaxAccel: 37.3, recoveryLeft: 0.076 })).toBe(true);
     for (const boostMaxAccel of [14, 101, '37', NaN]) expect(ok({ boostMaxAccel }), String(boostMaxAccel)).toBe(false);
     for (const recoveryLeft of [-0.1, 0.6, '0.1', NaN]) expect(ok({ recoveryLeft }), String(recoveryLeft)).toBe(false);
@@ -358,9 +360,9 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(light.best).toMatchObject({ direct: true, onTarget: true });
     expect(light.best!.reserve).toBeGreaterThan(ONE_BURN_RESERVE);
     expect(light.config!.guidance.design!.throttle).toBe(light.best!.throttle);
-    // every throttle was tried, and the one kept left the most
-    expect(new Set(light.candidates.map((c) => c.throttle))).toEqual(new Set([1, 0.92, 0.85, 0.78, 0.7]));
-    const kept = light.candidates.find((c) => c.reason === 'ok' && c.kickAngle === light.best!.kickAngle && c.throttle === light.best!.throttle)!;
+    // at full thrust to the time its operator's webcasts show, and at the share they show after it
+    expect(light.config!.guidance.design).toMatchObject({ throttle: ONE_BURN_FIRST.falcon9.share, throttleFrom: ONE_BURN_FIRST.falcon9.from });
+    const kept = light.candidates.find((c) => c.reason === 'ok' && c.kickAngle === light.best!.kickAngle)!;
     expect(kept.mass).toBe(Math.max(...light.candidates.filter((c) => c.reason === 'ok').map((c) => c.mass)));
     // off the poles its flights take two burns however light: CHORUS and Globalstar-2R
     expect(designAscent(mission('falcon9', 'cape', circle, 3000)).best).toMatchObject({ direct: false, onTarget: true });
@@ -380,12 +382,22 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(at(200e3).best).toMatchObject({ direct: true, onTarget: true });
   }, 120_000);
 
-  it('gives way to the vehicle\'s own guidance on a transfer only that one ends on', () => {
+  it('parks at the target\'s perigee on the way to the Moon\'s distance, where the low parking orbit leaves a perigee that nothing mends', () => {
     // TESS: 362 kg to 199 x 269,529 km
     const out = designAscent(mission('falcon9', 'cape', { perigee: 199e3, apogee: 269529e3, inclination: 28.5 }, 362));
-    expect(out).toMatchObject({ config: null, best: null, reason: 'ownReaches' });
-    expect(out.candidates.length).toBeGreaterThan(0);
+    expect(out.candidates.map((c) => [c.lowAltitude, c.onTarget])).toEqual([[undefined, false], [199e3, true]]);
+    expect(out.config!.guidance.parkingAltitude).toBe(199e3);
+    expect(flyToTarget(out.config!, out.config!.guidance).onOrbit).toBe(true);
   }, 120_000);
+
+  it('takes two burns with a payload that one would carry on less than the flights flown so leave (S20-LV §24)', () => {
+    const plan: RecoveryPlan = { core: { kind: 'landingZone', zoneId: 'lz1' } }, to = (altitude: number) => ({ perigee: altitude, apogee: altitude, inclination: 97.9 });
+    const saocom = designAscent(mission('falcon9', 'vandenberg', to(620e3), 3100, { boosterRecovery: true, recoveryPlan: plan })).best!;
+    expect(saocom).toMatchObject({ direct: true, onTarget: true });
+    expect(saocom.reserve).toBeGreaterThan(ONE_BURN_RESERVE);
+    // the RADARSAT Constellation
+    expect(designAscent(mission('falcon9', 'vandenberg', to(600e3), 4300, { boosterRecovery: true, recoveryPlan: plan })).best).toMatchObject({ direct: false, onTarget: true });
+  }, 180_000);
 
   it('parks Falcon 9 at 160 km between its two burns, and at 135 km on the way to a circle below 300 km', () => {
     const { best, config } = designAscent(mission('falcon9', 'vandenberg', { perigee: 625e3, apogee: 625e3, inclination: 86.7 }, 9600));
@@ -592,16 +604,20 @@ describe('S20-LV: an ascent designed for its mission', () => {
   it('holds the last stage at the design\'s throttle all the way up, and no stage before it', () => {
     const base = mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 51.6 }, 4000);
     const own = guidanceForVehicle(vehicleById('falcon9'));
-    const thrusts = (throttle: number): { first: number; last: number } => {
-      const sim = new Simulation({ ...base, guidance: { ...own, ...designedPitchOver(own, 2), parkingAltitude: 500e3, design: { handoverQ: 500, direct: true, throttle } },
+    const thrusts = (throttle: number, throttleFrom?: number): { first: number; last: number; later: number } => {
+      const sim = new Simulation({ ...base, guidance: { ...own, ...designedPitchOver(own, 2), parkingAltitude: 500e3, design: { handoverQ: 500, direct: true, throttle, ...(throttleFrom !== undefined ? { throttleFrom } : {}) } },
         dynamics: { model: 'pointMass', wind: 'calm', seed: 0, explicitGuidance: { law: 'peg', cycleS: 4 } } }, { headless: true, equations: false });
       const at = (t: number): number => { while (sim.state.t < t) sim.step(sim.suggestedDt()); return sim.state.thrust; };
-      return { first: at(100), last: at(250) };
+      return { first: at(100), last: at(250), later: at(320) };
     };
     const full = thrusts(1), held = thrusts(0.8);
     // the plan looks ahead at the last stage, so the paths differ by the last digits
     expect(held.first / full.first).toBeCloseTo(1, 6);
     expect(held.last / full.last).toBeCloseTo(0.8, 3);
+    // from a time on: whole before it, held after it
+    const late = thrusts(0.8, 300);
+    expect(late.last / full.last).toBeCloseTo(1, 3);
+    expect(late.later / full.later).toBeCloseTo(0.8, 3);
   }, 60_000);
 
   // H-IIA passes its placard on every way here. A low flight that ends at 137 × 644 km is gentler still, and sets nothing.

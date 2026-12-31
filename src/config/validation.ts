@@ -50,11 +50,12 @@ function ascentDesignValid(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const d = value as Record<string, unknown>;
   const within = (v: unknown, min: number, max: number) => typeof v === 'number' && v >= min && v <= max;
-  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'upperThrottle' || k === 'turnPitch' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp')
+  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'throttleFrom' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'upperThrottle' || k === 'turnPitch' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp')
     && within(d.handoverQ, 1, 4000)
     && (d.direct === undefined || typeof d.direct === 'boolean')
     && (d.parking === undefined || typeof d.parking === 'boolean')
     && (d.throttle === undefined || within(d.throttle, 0.1, 1))
+    && (d.throttleFrom === undefined || (d.throttle !== undefined && within(d.throttleFrom, 0, 2000)))
     && (d.coastS === undefined || within(d.coastS, 0, 600))
     && (d.cutoffAnomalyDeg === undefined || within(d.cutoffAnomalyDeg, 0, 90))
     && (d.coreLeft === undefined || within(d.coreLeft, 0, 0.5))
