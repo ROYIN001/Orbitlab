@@ -43,6 +43,11 @@
  *   does too. The four rockets pinned below have nothing to prepare (only
  *   Soyuz-2.1b has a fairing time by site and a load for a low orbit), and no pin
  *   moved.
+ * - "Fly it" begins with the rocket that really launched the satellite where the
+ *   fleet has it (`realRocket`, 2026-12-31): each of the seven names its rocket,
+ *   and the ones the fleet has can fly the design as it starts. Which ones it has
+ *   is history again: Falcon 9 for NAPA-2 and Thaicom 8, Soyuz-2.1b for Galileo;
+ *   not Vega, Atlas V 541 or Delta II, for which a near relative is not that rocket.
  */
 import { describe, expect, it } from 'vitest';
 import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
@@ -56,7 +61,7 @@ import { marginalMission, missionVerdict, type Feasibility } from '../src/config
 import { parseMissionDocument } from '../src/config/mission-file';
 import { defaultMissionState, missionConfigFromState } from '../src/lessons/config';
 import { designFromTemplate } from '../src/design/satellite-model';
-import { designMissionDocument, designMissionIssues, designSite, type DesignFlight } from '../src/design/satellite-launch';
+import { designMissionDocument, designMissionIssues, designSite, realRocket, type DesignFlight } from '../src/design/satellite-launch';
 import { designRockets, designVerdict } from '../src/design/satellite-verdict';
 import { t } from '../src/i18n';
 
@@ -180,6 +185,19 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
       'rtaf-napa2': 'ok ready', 'gistda-theos2': 'ok ready', thaicom8: 'warn inclination', sentinel2: 'ok ready', goes16: 'warn inclination', galileo: 'ok ready', smap: 'ok ready',
       napa2: 'ok ready', theos2: 'ok ready', earthObs: 'warn margin', comsat: 'fail overCapacity', weather: 'warn inclination', navigation: 'ok ready', science: 'warn margin',
     });
+  }, 60_000);
+
+  it('begins with the rocket that launched the real satellite, where the fleet has it and it can', () => {
+    const real = Object.fromEntries(SATELLITE_TEMPLATES.map((tpl) => [tpl.id, realRocket({ template: tpl.id })]));
+    expect(Object.fromEntries(Object.entries(real).map(([id, r]) => [id, `${r?.name}: ${r?.vehicle?.id ?? 'not here'}`]))).toEqual({
+      'rtaf-napa2': 'Falcon 9 Block 5: falcon9', 'gistda-theos2': 'Vega: not here', thaicom8: 'Falcon 9 Full Thrust: falcon9', sentinel2: 'Vega: not here',
+      goes16: 'Atlas V 541: not here', galileo: 'Soyuz-2.1b: soyuz21b', smap: 'Delta II: not here',
+    });
+    for (const tpl of SATELLITE_TEMPLATES) {
+      const vehicle = real[tpl.id]?.vehicle;
+      if (vehicle) expect(designVerdict(designFromTemplate(tpl.id, `s-${tpl.id}`, tpl.id), { vehicle, from: FROM }).level, tpl.id).not.toBe('fail');
+    }
+    for (const tpl of EARLIER_TEMPLATES) expect(realRocket({ template: tpl.id }), tpl.id).toBeNull();
   }, 60_000);
 
   it('offers Electron and Falcon 9 for NAPA-2 among the three reference rockets', () => {

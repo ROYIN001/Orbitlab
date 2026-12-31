@@ -194,6 +194,12 @@ export interface SatelliteTemplate {
    * labels them estimates, and names the source.
    */
   estimates?: readonly string[];
+  /**
+   * The rocket that launched the real satellite, as its launcher names it,
+   * and the app's own vehicle (src/data/vehicles.ts) where the app has that
+   * rocket and it lifts the satellite: "Fly it" begins with it.
+   */
+  rocket?: { name: string; vehicle?: string };
 }
 
 /**

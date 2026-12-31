@@ -103,6 +103,8 @@ const napaSize = { width: NAPA2.size[0], height: NAPA2.size[1], depth: NAPA2.siz
 const NAPA2_LAUNCH_MASS = 7.6;
 const rtafNapa2: SatelliteTemplate = {
   id: 'rtaf-napa2', group: 'thai', derivedFrom: null, kind: 'science', typicalOrbit: 'sso',
+  // src/data/thai-satellites.ts: SpaceX's Transporter-2, 30 June 2021
+  rocket: { name: 'Falcon 9 Block 5', vehicle: 'falcon9' },
   orbit: { perigee: 520e3, apogee: 540e3, inclination: 97.5, sso: true, ltan: 2.1 },
   design: {
     lifeYears: 3,
@@ -135,6 +137,8 @@ const rtafNapa2: SatelliteTemplate = {
 const theosSize = { width: 1.2, height: 1.8, depth: 1.2 };
 const gistdaTheos2: SatelliteTemplate = {
   id: 'gistda-theos2', group: 'thai', derivedFrom: null, kind: 'earthObs', typicalOrbit: 'sso',
+  // src/data/thai-satellites.ts: flight VV23, 9 October 2023. The app has only the later Vega-C
+  rocket: { name: 'Vega' },
   orbit: { perigee: 621e3, apogee: 621e3, inclination: 97.9, sso: true, ltan: 22.25 },
   design: {
     lifeYears: 10,
@@ -166,6 +170,8 @@ const s2Size = { width: 1.8, height: 3.4, depth: 2.35 };
 const s2Load = `${S2_ESA}, p. 65: 1.4 kW in its working mode. An array of 1700 W cannot give that all round the orbit, and the mean is not published, so the load here is about the most the array carries on any day of the year`;
 const sentinel2: SatelliteTemplate = {
   id: 'sentinel2', group: 'world', derivedFrom: null, kind: 'earthObs', typicalOrbit: 'sso',
+  // ESA (https://www.esa.int/Newsroom/Press_Releases/Second_Copernicus_environmental_satellite_safely_in_orbit), 23 June 2015. The app has only the later Vega-C
+  rocket: { name: 'Vega' },
   orbit: { perigee: 786e3, apogee: 786e3, inclination: 98.62, sso: true, ltan: 22.5 },
   design: {
     lifeYears: 7.25,
@@ -209,6 +215,8 @@ const sentinel2: SatelliteTemplate = {
 const goesLoad = `${GOES}, Figure 11-2, read off its bars: the instruments about 930 W, all the rest about 2800 W. P. 19-4 prints the whole: 3535 W in June, and 4410 W in the eclipse, at the end of life. One load stands here for the day and the shadow, so the battery is drained a little less on this page than in the book`;
 const goes16: SatelliteTemplate = {
   id: 'goes16', group: 'world', derivedFrom: null, kind: 'weather', typicalOrbit: 'geo',
+  // ULA (https://ulalaunch.com/about/news/2016/11/19/united-launch-alliance-successfully-launches-goes-r-satellite-for-nasa-and-noaa). The app has only the Atlas V 551, one solid booster more
+  rocket: { name: 'Atlas V 541' },
   design: {
     lifeYears: 15,
     bus: { dryMass: 2864.24, size: { width: 3.88, height: 6.13, depth: 2.69 }, cd: 2.2, cr: 1.3 },
@@ -250,6 +258,8 @@ const E1 = 1.57542e9;
 const galEirp = `${GAL_OHB}: 35.06 dBW on E1, 32.57 on E5 and 33.20 on E6 at the edge of the Earth; IGS measured 265 W for all three (https://files.igs.org/pub/station/general/igs_satellite_metadata.snx)`;
 const galileo: SatelliteTemplate = {
   id: 'galileo', group: 'world', derivedFrom: null, kind: 'navigation', typicalOrbit: 'glonass',
+  // the first two of this version, 22 August 2014 (Arianespace, launch kit VS09, https://sky-brokers.com/wp-content/uploads/2023/05/Arianespace-Launchkit-VS-09-Galileo-FOC-M1-SAT-5-6.pdf, pp. 3 to 6)
+  rocket: { name: 'Soyuz-2.1b', vehicle: 'soyuz21b' },
   orbit: { perigee: 23_222e3, apogee: 23_222e3, inclination: 56, sso: false },
   design: {
     lifeYears: 12,
@@ -294,6 +304,8 @@ const thaicomBody = `Not published. ${G2_BUS}?page=4), p. 4: 1.75 m high, 1.7 m 
 const THAICOM_LAUNCH_MASS = 3025, THAICOM_DRY_MASS = 1270;
 const thaicom8: SatelliteTemplate = {
   id: 'thaicom8', group: 'thai', derivedFrom: null, kind: 'comsat', typicalOrbit: 'geo',
+  // src/data/thai-satellites.ts: 27 May 2016, an earlier Falcon 9 than the app's Block 5
+  rocket: { name: 'Falcon 9 Full Thrust', vehicle: 'falcon9' },
   design: {
     lifeYears: 15,
     bus: { dryMass: THAICOM_DRY_MASS, size: thaicomSize, cd: 2.2, cr: 1.3 },
@@ -344,6 +356,8 @@ const smapSize = { width: 0.9, height: 1.5, depth: 0.9 };
 const smapLoad = 'JPL (https://hdl.handle.net/2014/42974), p. 7: 1023 W for the whole satellite while it measures, in the design of 2012. It is the lowest of three: eoPortal has 1351 W with a reserve, and the press kit of 2015 has 1450 W (https://www.jpl.nasa.gov/news/press_kits/smaplaunch.pdf). How the instrument and the bus share it is an estimate, in the proportion of eoPortal\'s 448 and 903 W, which hold a reserve (https://www.eoportal.org/satellite-missions/smap)';
 const smap: SatelliteTemplate = {
   id: 'smap', group: 'world', derivedFrom: null, kind: 'science', typicalOrbit: 'sso',
+  // JPL (https://www.jpl.nasa.gov/news/nasas-smap-earth-mission-launches/), 31 January 2015
+  rocket: { name: 'Delta II' },
   orbit: { perigee: 671e3, apogee: 687.8e3, inclination: 98.122, sso: true, ltan: 18 },
   design: {
     lifeYears: 3,
