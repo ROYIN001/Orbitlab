@@ -44,7 +44,7 @@ import { formatDuration } from '../lifetime';
 import { field, select } from './explore-level';
 import { MENU_FIELD, camera, designDateField, engine, menu, numberField, refreshControls } from './satellite-controls';
 import { attitudeRows, cameraRows, dvRows, eclipseRows, linkRows, massRows, orbitRows, powerRows, type Row } from './satellite-figures';
-import { figureTable, keepUnits, satTextList, sayFig } from './satellite-text';
+import { figureTable, keepUnits, satTextList, sayFig, typeset } from './satellite-text';
 import type { SatelliteWorkspace } from './satellite-workspace';
 import { SatelliteFly, type SatelliteFlyHost } from './satellite-fly';
 import { PART_TAB, satelliteDrawing, type DrawingAssumption, type SatellitePart } from '../../design/satellite-drawing';
@@ -267,7 +267,7 @@ export class SatelliteBench {
     parts.setAttribute('aria-label', t('build.sat.preview.parts'));
     const active = this.tabPart();
     for (const part of g.parts) {
-      const b = button('be-mode bsb-part', this.partText(part, g), () => this.setTab(PART_TAB[part], false));
+      const b = button('be-mode bsb-part', keepUnits(this.partText(part, g)), () => this.setTab(PART_TAB[part], false));
       b.dataset.k = `${P}part-${part}`;
       b.setAttribute('aria-pressed', String(part === active));
       parts.append(b);
@@ -287,7 +287,7 @@ export class SatelliteBench {
       this.poseBox = poses;
     } else this.poseBox = null;
     const notes = el('ul', 'bsb-assumptions');
-    for (const a of g.assumptions) notes.append(el('li', a === 'bodyCellsExceed' ? 'warn' : undefined, t(ASSUMPTION_KEY[a], { n: g.wings?.panels ?? 0 })));
+    for (const a of g.assumptions) notes.append(el('li', a === 'bodyCellsExceed' ? 'warn' : undefined, keepUnits(t(ASSUMPTION_KEY[a], { n: g.wings?.panels ?? 0 }))));
     // the axes in the corner are a convention of the drawing, not a figure of the design: said all the same
     notes.append(el('li', 'axes', t(g.view === 'along' ? 'build.sat.preview.assume.axesAlong' : 'build.sat.preview.assume.axes')));
     const body = el('div', 'bsb-preview-body');
@@ -462,7 +462,7 @@ export class SatelliteBench {
     const box = el('div', 'bsb-life');
     const d = this.ws.design;
     box.append(el('p', 'bx-note', t('build.sat.life.lead')));
-    if (fig) box.append(el('p', 'bx-note', t('build.sat.life.area', { area: sayFig(fig.drag.area) })));
+    if (fig) box.append(el('p', 'bx-note', keepUnits(t('build.sat.life.area', { area: sayFig(fig.drag.area) }))));
     const job = this.running;
     if (job) {
       const line = el('div', 'bx-progress');
@@ -504,10 +504,12 @@ export class SatelliteBench {
           if (r.held) out.append(el('p', 'bx-note small', t('build.sat.life.held', { life: num(r.years, r.years % 1 ? 1 : 0) })));
           out.append(el('p', `bx-note${within ? '' : ' warn'}`, t(within ? 'build.sat.life.rule25' : 'build.sat.life.rule25no', { life: num(r.years, r.years % 1 ? 1 : 0) })));
         }
-        out.append(el('p', 'bx-note small', t('build.sat.life.inputs', {
+        const flown = el('p', 'bx-note small');
+        flown.append(typeset(t('build.sat.life.inputs', {
           mass: sayFig({ value: r.mass, unit: 'kg' }), area: sayFig({ value: r.area, unit: 'm2' }), cd: num(r.cd, 2), cr: num(r.cr, 2),
           level: t(LEVEL_KEY[r.level]), date: r.from,
         })));
+        out.append(flown);
       } else out.append(el('p', 'bx-note', t('build.sat.life.stopped')));
       box.append(out);
     }
