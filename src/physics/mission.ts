@@ -611,10 +611,11 @@ export const insertionFloor = (plan: { insertionAltitude: number }): number =>
 /**
  * The longest a flight is followed to its end, s, where nothing else ends it.
  * The slowest are the satellites that finish the job on an engine of their own:
- * Proton-M with the catalogue's communications satellite of 5.5 t is on its
- * geostationary orbit 76 h after launch. An inert payload takes up to 40.
+ * with the catalogue's communications satellite of 5.5 t Angara-A5 from Plesetsk
+ * is on its geostationary orbit 74 h after launch, and Proton-M with one of 6.85 t
+ * after 104 h. An inert payload takes up to 40.
  */
-export const LONGEST_MISSION = 96 * 3600;
+export const LONGEST_MISSION = 110 * 3600;
 
 /**
  * The orbit Soyuz-2.1a puts a Soyuz MS into for the station: perigee and apogee above the equatorial radius, m, as every
@@ -648,8 +649,8 @@ export const SUBORBITAL_CUTOFF_ALTITUDE = 150e3;
  * model: those stacks always carry their kick stage, so their ascent stages
  * hand it a trajectory that is short of orbital, and whether the mission
  * happens depends on whether the kick stage can close that gap before the
- * trajectory does. A Briz-M has 3.6 km/s of ideal Δv aboard and 0.67 m/s² to
- * spend it with.
+ * trajectory does. Under the 7.15 t crew ship a Briz-M has 3.7 km/s of ideal
+ * Δv aboard and 0.67 m/s² to spend it with.
  *
  * While the stack is short of the local circular speed by Δv the centrifugal
  * term no longer balances gravity, so it falls at

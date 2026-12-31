@@ -195,6 +195,8 @@ describe('D05 sizing: what it refuses, and its estimates', () => {
  * written, 1.4648 since main's F11 gave Falcon Heavy's core Falcon 9's 410 900 kg
  * of propellant in the same 42 m (its tanks now fill more of the stage), and
  * 1.4445 since Soyuz-2's two cores became one body and its cores and strap-ons
- * took their published loads (2026-10-01, docs/VALIDATION.md §3).
+ * took their published loads (2026-10-01, docs/VALIDATION.md §3), and 1.4434
+ * since Proton-M's stages and Soyuz-2.1b's third burn less than they hold
+ * (2026-12-29, F21 and F22).
  */
-const LENGTH_ALLOWANCE_DIAMETERS_RECORDED = 1.4445;
+const LENGTH_ALLOWANCE_DIAMETERS_RECORDED = 1.4434;

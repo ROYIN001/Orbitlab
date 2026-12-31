@@ -530,7 +530,11 @@
    "length": 11.4,
    "mass": 1700,
    "sepAltitude": 95000,
-   "sepTime": 208.4
+   "sepTime": 208.4,
+   "sepTimeBySite": {
+    "baikonur": 290,
+    "vostochny": 215
+   }
   },
   "guidanceDefaults": {
    "kickAngle": 1.5,
@@ -649,6 +653,11 @@
   },
   "height": 46.3,
   "id": "soyuz21b",
+  "lowOrbitLoad": {
+   "apogee": 2000000,
+   "propellant": 2500,
+   "stage": "fregat"
+  },
   "manufacturer": "RKTs Progress",
   "maxAccel": 60,
   "maxQ": 40000,
@@ -721,7 +730,7 @@
    {
     "color": "#c9c7bd",
     "diameter": 2.66,
-    "dryMass": 2355,
+    "dryMass": 3490,
     "engine": {
      "count": 1,
      "ispSL": 250,
@@ -746,7 +755,7 @@
     "length": 6.7,
     "name": "Blok I (3rd stage)",
     "profile": "r7Upper",
-    "propellantMass": 25400,
+    "propellantMass": 22760,
     "sepDelay": 1.02
    },
    {
@@ -763,12 +772,12 @@
      "vacuumOnly": true
     },
     "id": "fregat",
-    "ignitionDelay": 3,
+    "ignitionDelay": 60,
     "length": 1.5,
     "name": "Fregat-M",
     "propellantMass": 5250,
     "restartable": true,
-    "sepDelay": 2
+    "sepDelay": 3.3
    }
   ]
  },
@@ -787,7 +796,7 @@
    "sepAltitude": 120000
   },
   "guidanceDefaults": {
-   "kickAngle": 18,
+   "kickAngle": 14,
    "kickDuration": 18,
    "maxTurnRate": 0.6,
    "pitchMax": 25
@@ -809,63 +818,67 @@
     "accentColor": "#7a7a7a",
     "color": "#d9d9d9",
     "diameter": 4.1,
-    "dryMass": 30600,
+    "dryMass": 33040,
     "engine": {
      "count": 6,
      "ispSL": 288,
      "ispVac": 316,
      "minThrottle": 0.6,
      "name": "RD-276",
-     "thrustSL": 1745000,
-     "thrustVac": 1915000
+     "thrustSL": 1671000,
+     "thrustVac": 1832000
     },
     "id": "p1",
     "length": 21.2,
     "name": "First stage (6× RD-276)",
-    "propellantMass": 428300
+    "propellantMass": 425860
    },
    {
     "color": "#d9d9d9",
     "diameter": 4.1,
-    "dryMass": 11000,
+    "dryMass": 11760,
     "engine": {
      "count": 4,
      "ispSL": 280,
-     "ispVac": 327,
+     "ispVac": 326.5,
      "name": "RD-0210/0211",
      "thrustSL": 500000,
-     "thrustVac": 582000
+     "thrustVac": 600000
     },
     "id": "p2",
     "ignitionDelay": 0,
     "length": 17,
     "name": "Second stage",
-    "propellantMass": 157300,
+    "propellantMass": 156540,
     "sepDelay": 0
    },
    {
     "color": "#d9d9d9",
     "diameter": 4.1,
-    "dryMass": 3500,
+    "dryMass": 3817,
     "engine": {
      "count": 1,
      "ispSL": 280,
-     "ispVac": 325,
+     "ispVac": 324.6,
      "name": "RD-0213 + RD-0214",
      "thrustSL": 520000,
-     "thrustVac": 613800
+     "thrustVac": 613000
     },
     "id": "p3",
-    "ignitionDelay": 1,
+    "ignitionDelay": 2.4,
     "length": 6.5,
     "name": "Third stage",
-    "propellantMass": 46600,
-    "sepDelay": 1
+    "propellantMass": 46245,
+    "sepDelay": 0.7
    },
    {
     "color": "#d8d8d8",
     "diameter": 4,
-    "dryMass": 2370,
+    "dropTank": {
+     "mass": 1000,
+     "propellant": 14600
+    },
+    "dryMass": 2500,
     "engine": {
      "count": 1,
      "ispSL": 250,

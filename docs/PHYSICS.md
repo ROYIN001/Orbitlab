@@ -1340,8 +1340,14 @@ engines are run by as well; of the catalogue only Angara-A5 has all of it (VALID
 its level beside the strap-ons over `throttleWithBoostersRamp` s, held there until `delay` s after the last of them has gone and brought up
 again over `ramp` s (`throttleUpAfterBoosters`). Before its cut-off an engine goes to a final thrust stage (`finalThrust`): down to `level` over `ramp` s,
 then `hold` s there. No clock starts it but the tanks: it begins when what is left is just what the two burn, so on the ramp the level goes with the
-square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank). The real one leaves between two
+square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank, on Angara-A5 and Proton-M). The real one leaves between two
 burns; the model lets it go on the step after it is empty, burning or not.
+
+What a stage is let go with counts as its dry mass: on Angara-A5, Proton-M and Soyuz-2.1b the propellant is what is burnt, and what is judged to stay in the tanks at a commanded cut-off is
+in `dryMass` (VALIDATION.md, F17, F21, F22). An upper stage may be loaded for the mission: Soyuz-2.1b's Fregat has 2 500 of its 5 250 kg for an orbit up to 2 000 km that lies
+no more than half a degree under the site's lowest inclination, and is full for any other (`VehicleSpec.lowOrbitLoad`, an estimate). In six-DOF the tanks are taken as made for
+that load, full at the start: for the half-empty real ones the stage's own centre of mass is 0.12 m too high at the first ignition, and the liquid that sloshes 12 % too little. `openTopVehicle` gives a mission its vehicle, with that load and with the fairing's time from
+that site, and the plan, the flight, the pre-flight verdict and the ratings all read that one.
 
 Stages are burned serially; strap-on boosters burn in parallel with the core (the core may
 throttle down while they are attached) and are jettisoned after a short delay. A hot-staged stage
@@ -1380,6 +1386,8 @@ March 3B/E carry the same field for the same reason — their operators publish 
 — Soyuz-2.1a at 183.2 s on a Progress MS and every other payload, at 153.3 s on a crewed
 flight (its own fairing and profile, `VehicleSpec.crewedProfile`; the crewed flights since MS-21),
 Soyuz-2.1b at 208.4 s and Long March 3B/E at 215 s (measured T+183.2, 153.3, 208.4 and 215.2 s).
+A time may be another one from another site (`FairingSpec.sepTimeBySite`), whose drop zones lie elsewhere: Soyuz-2.1b's is 290 s from Baikonur, after the core's
+separation, and 215 s from Vostochny (Starsem's launch kits of ST27 and ST29; VALIDATION.md, F22).
 The 80 km altitude floor still applies to a timeline release (Soyuz-2.1a's is 70 km, below its
 79 km and 91 km heights, so the time decides), so a trajectory that is still deep in the atmosphere
 at its published time does not shed the fairing there. Proton-M, Angara-A5 and Vega-C carry a rule instead of a
@@ -1390,7 +1398,7 @@ and "PLF jettison typically at 348 s", timed "so that fairing hardware will impa
 areas"; on Angara-A5 it goes "at the initial phase of Stage III operation" (ILS, 2014), twelve
 seconds after the URM-2 lights in the plan of flight 2, which is flown. On the placard they had dropped it at T+175 s and
 T+302 s against Telstar 14R's 347 s and Angara flight 2's 340 s; on the rule they drop it at
-T+342.6 s and T+342.2 s (point mass; Angara's delay is flight 2's own, VALIDATION.md, F17). Carrying Proton's fairing that long uncovered a first
+T+341.2 s and T+342.2 s (point mass; Angara's delay is flight 2's own, VALIDATION.md, F17). Carrying Proton's fairing that long uncovered a first
 stage 8.9 t short of its published propellant load, now corrected (VALIDATION.md, F14). Everything else in the fleet — Falcon 9, H3, PSLV-XL, Long March 5, Atlas V, Vulcan — keeps the unmodified physical placard.
 
 That placard is not what the operators who quote it evaluate. ULA jettisons Atlas V's fairing
@@ -1593,7 +1601,7 @@ know. Two consequences worth knowing about:
 | --- | --- | --- | --- | --- |
 | Soyuz-2.1a | stored programme: a crew's and a Progress's to the core's separation, the others' to T+118 s (3.0 if edited) | — (8) | — (0.30) | 35 |
 | Soyuz-2.1b / Fregat-M | stored programme to T+118 s (1.5 if edited) | — (8) | — (0.30) | 35 |
-| Proton-M / Briz-M | 18.0 | 18 | 0.60 | 25 |
+| Proton-M / Briz-M | 14.0 | 18 | 0.60 | 25 |
 | Angara-A5 / Briz-M | 3.5 | 8 | 0.18 to 0.41, by payload | 25 |
 | Angara-A5 | 3.5 | 8 | 0.41 | 25 |
 | Falcon 9 Block 5 | 3.0 | 8 | 0.60 | 35 |
@@ -1618,7 +1626,7 @@ The six-DOF flies the same numbers, but for Angara-A5 with and without its Briz-
 an edited programme flies the table's 1.5° in both models. The two historical R-7s pitch over at 50 m, the others at
 200 m.
 
-A kick wider than 8° takes a second a degree. The kicks were chosen with the ascent plan (§5.1), over kicks of
+A kick wider than 8° takes a second a degree, but for Proton-M's: it was 18°, and is 14° since its first stage has its published thrust (VALIDATION.md, F21). The kicks were chosen with the ascent plan (§5.1), over kicks of
 1.5 to 32° and pitch rates of 0.3 to 1 °/s, and two things were asked of each:
 
 - **The gravity turn arrives in thin air near the pitch the plan has there**, so that the closed loop has little to turn the nose
@@ -1973,7 +1981,11 @@ orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcas
   just failed to converge, again, forever — `vulcan/leo` at 50 % payload sat in `coast`
   indefinitely at 596 × 499 km. When two consecutive replans fail to improve the residual (or a
   generous backstop count is reached) the outstanding burns are dropped and the mission ends
-  reporting what it actually achieved.
+  reporting what it actually achieved. With the plane still to be turned on a nearly round orbit (e up to 0.02) the rest is
+  tried once more, at a node, if the stage has the Δv for it, with what the satellite's own engine adds in ten passes; and a trim of the orbit's top that has no solution in the
+  field, when it is planned or when it is lit, is left out when a burn waits behind it, instead of ending the mission. A last burn whose orbit
+  lies beside the target in the field gets a correction (`finalPhysicalCorrection`), at most two. For a circle it is aimed at the mean of the lowest and highest point; where that is inside the deadband below and the orbit still misses, out of round, the two start over once, the first of them taking the point that misses half way back into the band. A cut-off of the ascent does not, though the conic of that instant can be the target's as well and leave
+  no burn to plan: only Soyuz-2.1b's does, whose Fregat may be loaded so light that the stage below makes the whole insertion (VALIDATION.md, F22).
 - **Burn deadband.** A burn whose velocity-to-be-gained would not move the apsis it aims at by a
   fifth of the acceptance band is skipped: it would ignite and report `evt.burnComplete` inside
   a single integration step without moving anything, and be re-planned next revolution. The
@@ -2354,14 +2366,14 @@ limit — no guidance defects are left, see "Guidance defects" below — `n/a` =
 | Vostok-K (8K72K) | - - - | - - - | — | — |
 
 The largest payload the model delivers to each preset on the vehicles' own guidance, found by bisection, against the
-published figure (point mass, measured on 2026-12-25 on the ascent plan; a `>` is the top of the search, 115 % of the
+published figure (point mass, measured on 2026-12-25 on the ascent plan, Soyuz-2.1b and Proton-M on 2026-12-29; a `>` is the top of the search, 115 % of the
 rating). Bisection assumes the passing region is contiguous in payload mass, which is not always true near the limit.
 
 | vehicle | leo (500 km) | iss (420 km) | sso (600 km) | gto |
 | --- | --- | --- | --- | --- |
 | Soyuz-2.1a | — (no restart) | — | — | — |
-| Soyuz-2.1b / Fregat | 7.4 t / 8.7 t | 7.5 t / 8.7 t | — | > 2.2 t / 1.9 t |
-| Proton-M / Briz-M | 9.3 t / 23 t | 9.3 t / 23 t | — | > 8.0 t / 6.9 t |
+| Soyuz-2.1b / Fregat | 7.0 t / 8.7 t | 7.1 t / 8.7 t | — | > 2.2 t / 1.9 t |
+| Proton-M / Briz-M | 8.0 t / 23 t | 8.0 t / 23 t | — | > 8.0 t / 6.9 t |
 | Angara-A5 / Briz-M | 6.4 t / 24.5 t | — | 3.5 t / 24.5 t | 6.4 t / 5.2 t |
 | Angara-A5 | — (no restart; 23.7 t / 24.5 t to 200 km) | — | — | — |
 | Falcon 9 | 23.2 t / 22.8 t | 22.3 t / 22.8 t | — | 9.2 t / 8.3 t |
@@ -2394,19 +2406,19 @@ configuration, and the column that matters is whether it agrees with the outcome
 
 | mission | outcome | final orbit | insertion | verdict |
 | --- | --- | --- | --- | --- |
-| Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | target orbit T+3 950 s | 419 × 419 km | T+1 083 s | warn ✓ |
-| Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+66 788 s | 250 × 35 714 km | T+980 s | warn ✓ |
+| Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | target orbit T+4 257 s | 420 × 427 km | T+1 365 s | warn ✓ |
+| Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+69 952 s | 250 × 35 715 km | T+1 113 s | warn ✓ |
 | Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | insertion given up T+1 400 s | — | T+747 s | fail ✓ |
 | Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+20 809 s | 251 × 35 769 km | T+747 s | warn ✓ |
-| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 527 s | 574 × 600 km | T+674 s | ok ✓ |
-| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 404 s | 574 × 600 km | T+680 s | ok ✓ |
-| Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+4 120 s | 418 × 422 km | T+1 288 s | warn ✓ |
+| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 389 s | 574 × 600 km | T+549 s | ok ✓ |
+| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 267 s | 574 × 600 km | T+550 s | ok ✓ |
+| Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+3 786 s | 412 × 424 km | T+979 s | warn ✓ |
 | Long March 3B/E · comsat 5.5 t → GTO, Xichang | target orbit T+789 s | 256 × 35 849 km | T+639 s | warn ✓ |
 | Ariane 64 · comsat 5.5 t → GTO, Kourou | target orbit T+19 867 s | 249 × 35 719 km | T+826 s | ok ✓ |
 | Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 124 s | 500 × 519 km | T+353 s | ok ✓ |
 | PSLV-XL · earth-obs 1.75 t → 500 km, Sriharikota | target orbit T+3 304 s | 500 × 517 km | T+536 s | ok ✓ |
 
-(Flown again on 2026-12-24, on the ascent plan, and Soyuz-2.1b and Vega-C on 2026-12-25; the orbits are the osculating ones of the mission's last instant.)
+(Flown again on 2026-12-24, on the ascent plan, Vega-C on 2026-12-25, Soyuz-2.1b and Proton-M on 2026-12-29; the orbits are the osculating ones of the mission's last instant.)
 
 Two rows that belong to the sweep are not in the table because the launch would not be
 licensed rather than not flown: Soyuz-2.1b to a sun-synchronous orbit **from Baikonur** and
@@ -2420,15 +2432,15 @@ flown in the fleet matrix (its `sso` rows) rather than here.
 Two of the rows were failures until the ascent plan (§5.1), and capability limits as the document then had it:
 
 - **Proton-M/Briz-M with the 7.15 t crew ship** is the case this section was written for. Its
-  three stages carry a 22.17 t Briz-M as well as the payload and leave it several hundred m/s short of
-  the 7 784 m/s a 200 km circular orbit needs, and a 19.6 kN Briz-M under 29.3 t (0.64 m/s²) takes the
+  three stages carry a 22.3 t Briz-M as well as the payload and leave it several hundred m/s short of
+  the 7 784 m/s a 200 km circular orbit needs, and a 19.6 kN Briz-M under 29.45 t (0.67 m/s²) takes the
   better part of twenty minutes to close that. The law before the plan handed the Briz-M over level, and the stack fell
   through the insertion floor: broken up at 46 kPa in the first version, abandoned at T+1 458 s in the
   last. The plan flies the Briz-M's burn as well and hands it a climbing arc, and 7.15 t reaches the
-  station's orbit with 3.2 km/s left at its insertion. The limit is measured from both sides: 9 t still gets there and 10 t does not.
-- **Soyuz-2.1b/Fregat with the same crew ship** is the same shape one step down. The Blok I under a Fregat
-  and 7.15 t is 363 m/s short on the plan's budget, and the ascent used to sag and break up at T+962 s. It
-  now ends on the Fregat's own burn at T+1 288 s; at 7.8 t (`soyuz21b/leo/90`, `soyuz21b/iss/90`) the Fregat runs dry with its perigee at 26 to 28 km.
+  station's orbit. The limit is measured from both sides: 8 t still gets there and 8.25 t does not (9 and 10 t before Proton-M's first stage had its published thrust, VALIDATION.md, F21).
+- **Soyuz-2.1b/Fregat with the same crew ship** is the same shape one step down. The Blok I leaves the Fregat and 7.15 t
+  short of an orbit, and the ascent used to sag and break up at T+962 s. It
+  now ends on the Fregat's own burn at T+979 s, with nothing to spare in its 2 500 kg; at 7.8 t (`soyuz21b/leo/90`, `soyuz21b/iss/90`) the Fregat runs dry before it reaches one.
 
 ### Why a combination is excluded
 
@@ -2508,8 +2520,8 @@ Electron, H-IIA, H3 and Vega-C fly `sso` acceptance cases.
    which ends on 199 × 503 km with 61 m/s.
 2. **Proton-M, Angara-A5 / Briz-M and Soyuz-2.1b always carry their kick stage in this model.** The
    published 23 t / 24.5 t / 8.2 t LEO figures are for the configuration without it; a Briz-M
-   is 22 t of stage sitting on top, and the measured shortfalls are 502–1160 m/s (Proton-M),
-   328–1403 m/s (Angara-A5) and 437–482 m/s (Soyuz-2.1b). Those flights do not end gracefully out
+   is 22 t of stage sitting on top, and the measured shortfalls are 599–1246 m/s (Proton-M),
+   328–1403 m/s (Angara-A5) and 234–279 m/s (Soyuz-2.1b). Those flights do not end gracefully out
    of propellant: the ascent flattens and sinks back, and is given up at the insertion floor or
    breaks up on the max-Q placard, which is what an underpowered stack flying a closed-loop ascent does (Soyuz-2.1b, since its
    core flies the plan, runs out of propellant just short of orbit).
@@ -2644,7 +2656,7 @@ which the new enforcement test found in the same condition.
 ### Insertion accuracy
 
 Circular targets are met to a few kilometres. On a transfer (GTO) target the apogee lands within
-75 km of 35 786 km (Proton-M's with a quarter of its payload 149 km low) and the plane within 0.1°, and the perigee — which the
+75 km of 35 786 km (Proton-M's with a quarter of its payload 50 km low) and the plane within 0.1°, and the perigee — which the
 ascent does not control, because cut-off happens when the osculating apoapsis reaches its target
 wherever the vehicle happens to be — lands within −1 … +13 km of the 250 km reference across
 every GTO row of the matrix that is an acceptance case (2026-12-24).
@@ -3684,7 +3696,7 @@ whose kinds of cell are published and whose mean is 2 % low.
     - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue
       thrust curves miss the planned speed ([VALIDATION §10](VALIDATION.md#10-re-running)).
     - H3's first stage flies far flatter than JAXA's plan.
-    - Soyuz-2.1b's Fregat burns twice as long as planned, after a third stage that leaves it 6 to 7 % slow.
+    - Soyuz-2.1b leaves a first orbit of 200 × 440 km where its launch kits plan 140 × 425 km, and Proton-M climbs lower than its guide's typical ascent, by 20 km at T+200 s and 32 km at T+400 s.
     - The heating placard drops Atlas V's and Falcon Heavy's fairings 17–27 % early.
   - Falcon 9's modelled max-Q peak is ~20 s early and ~25 % low, because its throttle bucket
     starts at 22 kPa (§6a).

@@ -523,8 +523,11 @@ export const ANGARA_F2: TimelineReference = {
  * kit's "approx. 450 km". So 7 km less above the equatorial radius. ST28 was planned to
  * ST27's times, and ST30 to ST33 to ST29's within 2 s.
  *
- * The strap-ons', core's and fairing's times are the model's own inputs, from Arianespace's
- * manual for launches from Kourou, and it has one fairing time for every site.
+ * Most of these rows are the model's own inputs since 2026-12-29, so they check the sequence and
+ * nothing more: the strap-ons, the core, the third stage and the Fregat's lighting come from
+ * Arianespace's manual for launches from Kourou, the fairing's times from these two kits. What the
+ * model works out is the Fregat's first cut-off and the orbit after it, and its load for a low
+ * orbit was chosen with these two flights among three (docs/VALIDATION.md §4, F22).
  */
 const fregatOneWeb = (id: string, name: string, date: string, siteId: string, payloadMass: number, axis: number, eccentricity: number,
   t: { fairing: number; blokISep: number; fregatIgn: number; fregatCutoff: number }, transfer: { perigee: number; apogee: number }): TimelineReference => ({

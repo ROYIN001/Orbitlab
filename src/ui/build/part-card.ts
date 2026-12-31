@@ -15,8 +15,9 @@ import { t } from '../../i18n';
 import type { VehicleSpec } from '../../types';
 import type { PropellantFamily } from '../../physics/rigid/vehicle-data';
 import type { EngineMassBasis } from '../../data/parts';
+import { siteById } from '../../data/sites';
 import { linkText, type BodyCard, type EngineCard, type PartCard, type Sources } from '../../design/part-card';
-import { stageName } from '../names';
+import { siteName, stageName } from '../names';
 import { el, num } from '../orbit/dom';
 import { mass } from './figures';
 
@@ -159,6 +160,8 @@ export function partCardView(spec: VehicleSpec, card: PartCard): HTMLElement {
       card.adapter !== null ? [t('build.card.adapter'), metres(card.adapter)] : null,
       [t('build.card.sepAltitude'), `${num(card.sepAltitude / 1000)} ${t('u.km')}`],
       card.sepTime !== null ? [t('build.card.sepTime'), t('build.card.sepTimeValue', { t: num(card.sepTime) })] : null,
+      ...Object.entries(card.sepTimeBySite).map(([id, time]): [string, string] =>
+        [`${t('build.card.sepTime')} · ${siteName(siteById(id))}`, t('build.card.sepTimeValue', { t: num(time) })]),
     ]));
     box.append(sec);
     const src = sources(t('build.card.sources'), card.sources);

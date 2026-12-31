@@ -26,7 +26,7 @@ const simulation = (vehicleId: string, satelliteId: string, orbitId: string) => 
 }, { headless: true });
 
 describe('separated hardware starts at its release point', () => {
-  it.each([['soyuz21a', 'crew', 'iss', 153.3], ['soyuz21a', 'progress', 'iss', 183.2], ['soyuz21b', 'weather', 'sso', 208.4]] as const)(
+  it.each([['soyuz21a', 'crew', 'iss', 153.3], ['soyuz21a', 'progress', 'iss', 183.2], ['soyuz21b', 'weather', 'sso', 290]] as const)(
     '%s %s: the fairing halves beside the stack, the strap-ons and Blok A as before', (vehicleId, satelliteId, orbitId, sepTime) => {
       const sim = simulation(vehicleId, satelliteId, orbitId);
       const f = sim.vehicleSpec.fairing!;
