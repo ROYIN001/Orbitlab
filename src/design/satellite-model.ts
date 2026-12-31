@@ -212,10 +212,10 @@ export interface SatelliteFigures {
 export const TEMPLATE_TEXT: Readonly<Record<string, { name: string; about: string }>> = {
   'rtaf-napa2': { name: 'build.sat.tpl.rtafNapa2', about: 'build.sat.tpl.rtafNapa2.about' },
   'gistda-theos2': { name: 'build.sat.tpl.gistdaTheos2', about: 'build.sat.tpl.gistdaTheos2.about' },
+  thaicom8: { name: 'build.sat.tpl.thaicom8', about: 'build.sat.tpl.thaicom8.about' },
   sentinel2: { name: 'build.sat.tpl.sentinel2', about: 'build.sat.tpl.sentinel2.about' },
   goes16: { name: 'build.sat.tpl.goes16', about: 'build.sat.tpl.goes16.about' },
   galileo: { name: 'build.sat.tpl.galileo', about: 'build.sat.tpl.galileo.about' },
-  gsat10: { name: 'build.sat.tpl.gsat10', about: 'build.sat.tpl.gsat10.about' },
   smap: { name: 'build.sat.tpl.smap', about: 'build.sat.tpl.smap.about' },
   // the teaching designs from before S20 Phase 5
   napa2: { name: 'build.sat.tpl.napa2', about: 'build.sat.tpl.napa2.about' },

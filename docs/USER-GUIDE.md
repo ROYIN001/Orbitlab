@@ -874,9 +874,9 @@ part of this section says what those estimates mean.
 ### Explore: design a satellite
 
 - **Where it starts.** Pick a satellite that flew. Under "Thai satellites": **NAPA-2**, the Royal
-  Thai Air Force's 6U CubeSat, or **THEOS-2**, GISTDA's imager. Under "Other satellites that flew":
-  **Sentinel-2** (Earth observation), **GOES-16** (weather), **Galileo** (navigation), **GSAT-10**
-  (communications) and **SMAP** (science). Each has the figures its makers publish, and estimates
+  Thai Air Force's 6U CubeSat, **THEOS-2**, GISTDA's imager, or **Thaicom 8** (communications).
+  Under "Other satellites that flew": **Sentinel-2** (Earth observation), **GOES-16** (weather),
+  **Galileo** (navigation) and **SMAP** (science). Each has the figures its makers publish, and estimates
   marked as such where they publish none, and says in a line what is expected to fall short.
   **Start again from the template** puts it back as it was. A lesson, or a design saved before
   2027, may start from one of the earlier teaching designs; the page then says so.
@@ -1042,11 +1042,14 @@ returns.
   source, and estimates marked as such where there are none. Where the published load and the
   published array do not go together, the load is the estimate. **NAPA-2** weighs 7.6 kg in its
   builder's paper and 10 kg in another catalogue. **THEOS-2**'s array, battery and loads are not
-  published. A satellite that shapes its beam over the Earth has, here, the round dish with the same
-  gain.
+  published. **Thaicom 8** has the most estimates: its lift-off mass, its life, the number of its
+  panels, its transfer orbit and the signal it sends are published, and most of the rest comes from
+  satellites on the same bus. Its maker gives the payload about 5 kW, and the design has the 3.2 kW
+  that its array carries here at the end of its life. A satellite that shapes its beam over the Earth
+  has, here, the round dish with the same gain.
 - **The ground station** that receives the downlink is the satellite's own where it is published: 16.4 m
-  for GOES-16 and 11.3 m for SMAP. For GSAT-10 (a 1.2 m dish) and Galileo (a 10 cm receiver) it is an
-  estimate of what listens to them. For NAPA-2, THEOS-2 and Sentinel-2 it is NASA's 11.28 m dish, far
+  for GOES-16 and 11.3 m for SMAP. For Thaicom 8 (a 60 cm dish at home, in heavy rain) and Galileo (a
+  10 cm receiver) it is an estimate of what listens to them. For NAPA-2, THEOS-2 and Sentinel-2 it is NASA's 11.28 m dish, far
   larger than a school's, so their data rates come out generous.
 - **The drag area** is the satellite tumbling: a quarter of the body's surface, plus half the
   wings'. The same area is what sunlight pushes on.

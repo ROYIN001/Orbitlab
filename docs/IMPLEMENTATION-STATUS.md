@@ -302,7 +302,7 @@ moves only with the physics' wind; the calm default leaves it where it was made.
   neutral name for the cadet pack, and NAPA-1 and NAPA-2 kept as the satellites' names.
 - **A satellite's figures are sizing estimates** (D06, D07), each marked on screen. The seven
   satellites a design starts from carry the figures that are published of them, but their loads are
-  mostly estimates, and so are THEOS-2's array and battery, GSAT-10's array and NAPA-2's loads,
+  mostly estimates, and so are THEOS-2's array and battery, most of Thaicom 8's figures and NAPA-2's loads,
   battery and radio. **The solar array's power is outside class C**: it was examined on 19 real
   satellites kept closed until the rule was written. The ten read as having triple-junction cells,
   the only cells the designer knows, came out 48.4 % too high on average, 4 of them within 20 %; all

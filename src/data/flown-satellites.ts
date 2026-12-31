@@ -54,8 +54,14 @@ const GAL_EOP = 'eoPortal, Galileo FOC (https://www.eoportal.org/satellite-missi
 const GAL_META = 'EUSPA, Galileo satellite metadata (https://www.gsc-europa.eu/support-to-developers/galileo-satellite-metadata)';
 const SMAP_JPL = 'JPL DESCANSO, SMAP telecommunications (2017, https://descanso.jpl.nasa.gov/NEDSummary/SMAP_201703--RefUpdates-A--03.pdf)';
 const SMAP_KIT = 'NASA, SMAP launch press kit (2015, https://www.jpl.nasa.gov/news/press_kits/smaplaunch.pdf)';
-const GSAT_ISRO = 'ISRO, GSAT-10 (https://www.isro.gov.in/ISRO_EN/GSAT_10.html)';
-const GSAT_KIT = 'Arianespace, launch kit for ASTRA 2F and GSAT-10 (2012, https://sky-brokers.com/wp-content/uploads/2021/01/Arianespace-Launchkit-ISRO-GSAT-10.pdf), p. 8';
+const TH8_MAKER = 'Orbital ATK, Thaicom 8 fact sheet (2014, https://sky-brokers.com/wp-content/uploads/2020/11/Datasheet-Thaicom-8-Satellite-built-by-OSC.pdf)';
+const TH8_OPERATOR = 'Thaicom, Thaicom 8 data sheet (https://sky-brokers.com/wp-content/uploads/2020/11/Datasheet-Thaicom-8.pdf)';
+const TH8_PRESS = 'Spaceflight Now, 27 May 2016 (https://spaceflightnow.com/2016/05/27/spacex-logs-successful-late-afternoon-launch-for-thaicom/)';
+const TH8_CARRIER = 'LyngSat, Thaicom 8 (https://www.lyngsat.com/Thaicom-8.html, updated 29 December 2026)';
+const TH8_DVB = 'ETSI EN 302 307-1, Table 13 (https://www.etsi.org/deliver/etsi_en/302300_302399/30230701/01.04.01_60/en_30230701v010401p.pdf)';
+const G2_HALL = 'D. Hall, AMOS 2011 (https://amostech.com/TechnicalPapers/2011/NROC/HALL.pdf), p. 1, on Galaxy 15, which has the same bus';
+const G2_SES8 = 'SES-8, with the same bus, 24 channels and about 5 kW too (Orbital, https://sky-brokers.com/wp-content/uploads/2020/12/Datasheet-SES-8-Satellite-built-by-OSC.pdf, p. 2)';
+const BT4 = 'IHI on its BT-4 engine (https://www.ihi.co.jp/ia/en/products/space/satprop/index.html)';
 const T2_PBS = 'Thai PBS, THEOS-2 (2023, https://www.thaipbs.or.th/now/content/385)';
 const T2_PBS_2 = 'Thai PBS, THEOS-2 (2024, https://www.thaipbs.or.th/now/content/1191)';
 const T2_UN = 'United Nations register, A/AC.105/INF/462 (https://planet4589.org/space/un/docs/a.ac105.inf/inf462E.pdf), p. 2';
@@ -278,38 +284,54 @@ const galileo: SatelliteTemplate = {
   estimates: [...SHARED_ESTIMATES, 'bus.dryMass', 'power.payloadW', 'power.busW', 'power.dod', 'propulsion.isp', 'comms.txPowerW', 'comms.txAntennaD', 'comms.requiredEbN0'],
 };
 
-const gsatSize = { width: 2, height: 3.1, depth: 1.77 };
-const gsat10: SatelliteTemplate = {
-  id: 'gsat10', group: 'world', derivedFrom: null, kind: 'comsat', typicalOrbit: 'geo',
+const thaicomSize = { width: 1.75, height: 1.8, depth: 1.7 };
+/** kg at lift-off, and dry by the mean ratio of three sister satellites (the brief's §5.1). */
+const THAICOM_LAUNCH_MASS = 3025, THAICOM_DRY_MASS = 1270;
+const thaicom8: SatelliteTemplate = {
+  id: 'thaicom8', group: 'thai', derivedFrom: null, kind: 'comsat', typicalOrbit: 'geo',
   design: {
     lifeYears: 15,
-    bus: { dryMass: 1493.5, size: gsatSize, cd: 2.2, cr: 1.3 },
-    power: { payloadW: 3700, busW: 800, arrayArea: 32.16, cellEff: 0.28, mount: 'oneAxis', regulation: 'DET', batteryWh: 9216, dod: 0.8, ...array('geo', 15) },
-    propulsion: { thrust: 440, isp: 315, propellant: 1907, insertionDv: 1490 },
-    adcs: { mode: 'threeAxis', inertia: boxInertia(3400.5, gsatSize), pointingDeg: 0.1, wheelH: 50, residualDipole: 10, cpOffset: 0.3 },
+    bus: { dryMass: THAICOM_DRY_MASS, size: thaicomSize, cd: 2.2, cr: 1.3 },
+    power: { payloadW: 3200, busW: 1000, arrayArea: 29.1, cellEff: 0.283, mount: 'oneAxis', regulation: 'DET', batteryWh: 9680, dod: 0.8, ...array('geo', 15) },
+    propulsion: { thrust: 450, isp: 326, propellant: THAICOM_LAUNCH_MASS - THAICOM_DRY_MASS, insertionDv: 1487 },
+    adcs: { mode: 'threeAxis', inertia: boxInertia(THAICOM_LAUNCH_MASS, thaicomSize), pointingDeg: 0.1, wheelH: 50, residualDipole: 10, cpOffset: 0.3 },
     comms: {
-      txPowerW: 140, frequency: 11.5e9, txAntennaD: dishFor(31, 11.5e9), lineLoss: 1, dataRate: 30e6, requiredEbN0: 5.52, station: 'bangkok', minElDeg: 10,
-      rxAntennaD: 1.2, rxNoiseK: 150, losses: 3,
+      txPowerW: 120, frequency: 11.52e9, txAntennaD: dishFor(35.7, 11.52e9), lineLoss: 1.5, dataRate: 59.4e6, requiredEbN0: 3.65, station: 'bangkok', minElDeg: 10,
+      rxAntennaD: 0.6, rxNoiseK: 250, losses: 4,
     },
     payload: null,
   },
   sources: {
     ...SHARED_SOURCES,
-    lifeYears: `${GSAT_ISRO}: 15 years`,
-    'bus.dryMass': `${GSAT_KIT}: 1493.5 kg. ISRO has 1498 kg`, 'propulsion.propellant': `${GSAT_KIT}: 3400.5 kg at lift-off, less the dry mass`,
-    'bus.size.width': `${GSAT_ISRO}: 2.0 × 1.77 × 3.1 m`, 'bus.size.height': `${GSAT_ISRO}: 2.0 × 1.77 × 3.1 m`, 'bus.size.depth': `${GSAT_ISRO}: 2.0 × 1.77 × 3.1 m`,
-    'power.arrayArea': `BHEL (2012, https://bhel.com/sites/default/files/BHEL%20achieves%20major%20landmark%20with%20deployment%20of%20Space%20Grade%20Solar%20Panels_19-Oct-2012.pdf), which made four of the panels: 5.36 m² each. Six panels are counted in pictures. ${GSAT_KIT}: 6.1 kW for the satellite at the end of life`,
-    'power.mount': `Two wings (${GSAT_ISRO}). That they turn about one axis is usual in this orbit, and not published for this satellite`,
+    lifeYears: `${TH8_OPERATOR}: 15 years. The maker and SpaceX say the same`,
+    'bus.dryMass': 'Not published. Three satellites on the same bus lifted off at 3000 kg: Amazonas 4A, 1241 kg dry (Hispasat, https://www.hispasat.com/en/fleet-and-infrastructure/satellite-fleet/hispasat-74w-1), Intelsat New Dawn, 1283 kg (Arianespace, https://sky-brokers.com/wp-content/uploads/2020/10/Arianespace-Launchkit-YahSat-Y1A.pdf, p. 7), and SKY Mexico-1, 1250 kg (https://satbeams.com/satellites/2660-sky-mexico-1). This is their mean share, 0.419, of 3025 kg',
+    'propulsion.propellant': `${TH8_PRESS}: 3025 kg at lift-off, less the estimated dry mass. It is the fuel of both its propulsion systems, which the page burns in one engine. The operator prints about 3000 kg and the maker less than 3200 kg`,
+    'bus.size.width': `Not published. ${G2_HALL}: 1.75 × 1.7 × 1.8 m, without the antennas`, 'bus.size.height': `Not published. ${G2_HALL}: 1.75 × 1.7 × 1.8 m, without the antennas`, 'bus.size.depth': `Not published. ${G2_HALL}: 1.75 × 1.7 × 1.8 m, without the antennas`,
+    'power.payloadW': `${TH8_MAKER}, p. 1: about 5 kW. The array as this page works it out does not carry that at the end of its life, so this is the most that it does carry, in whole hundreds of watts`,
+    'power.busW': 'Not published. SKY Mexico-1, a satellite of the same kind, has 6.0 kW at the end of its life (Arianespace, https://sky-brokers.com/wp-content/uploads/2025/11/Arianespace-Launchkit-VA223-DIRECTV-15.pdf) and a payload of about 5.0 kW',
+    'power.arrayArea': `${TH8_MAKER}, p. 2: two wings of four panels. The panels' size is not published: 2.17 × 1.68 m each, measured on the drawing of Galaxy XII, with the same bus, in its launch kit (https://sky-brokers.com/wp-content/uploads/2021/01/Arianespace-Launchkit-Panamsat-Galaxy-XII.pdf, p. 8)`,
+    'power.cellEff': `${TH8_MAKER}, p. 2: UTJ cells. 28.3 % is Spectrolab's for its cell of that name (https://www.spectrolab.com/DataSheets/cells/PV%20UTJ%20Cell%205-20-10.pdf); whose cells these are is not said`,
+    'power.mount': `Not published for this satellite. ${G2_HALL}: the panels turn about an axis in line with the Earth's poles`,
     'power.Id': idSource(DEFAULT_PACKING, PANEL_HEAT.high),
-    'power.batteryWh': `${GSAT_ISRO}: two batteries of 128 Ah. 36 V, for ten cells one after another, is an estimate`,
+    'power.batteryWh': `${TH8_MAKER}, p. 2: lithium-ion batteries, with no size. Two of 4840 Wh are printed for ${G2_SES8} and for eleven more satellites on this bus`,
     'power.dod': SOURCE.dodGeo,
-    'propulsion.thrust': `${GSAT_ISRO}: 440 N`, 'propulsion.isp': 'ISRO on its 440 N engine, IAC-16-C4.3 (https://iafastro.directory/iac/archive/browse/IAC-16/C4/3/32550/): 315 s',
-    'propulsion.insertionDv': 'Worked out from the transfer orbit it was left in, 251 × 35 853 km at 6.0° (ISRO, Space India, July 2012 to August 2013, https://www.isro.gov.in)',
-    'comms.txPowerW': `${GSAT_ISRO}: 140 W for each Ku-band channel`,
-    'comms.txAntennaD': `${GSAT_ISRO}: 51.5 dBW at the edge of India, through a reflector of 2.2 m that shapes its beam. This is the round dish with the gain that gives, 31 dBi with 1 dB of line loss`,
-    'comms.requiredEbN0': SOURCE.ebN0,
+    'propulsion.thrust': `${BT4}: 450 N. Its own releases say 500 N. That this satellite has one is from the press (https://www.nasaspaceflight.com/2016/05/falcon-9-thaicom-8-launch/)`,
+    'propulsion.isp': `${BT4}: 326 s. Its brochure has 329 s. The small thrusters that hold the satellite in its place give less`,
+    'propulsion.insertionDv': 'Worked out from the transfer orbit it was tracked in, 347 × 90 190 km at 21.2° (Jonathan\'s Space Report 726, https://planet4589.org/space/jsr/back/news.726.txt): two burns, with the turn of the plane shared so that together they are least',
+    'adcs.pointingDeg': 'Not published for this satellite. Orbital on payloads hosted on the same bus (https://www.manualsdir.com/manuals/569838/orbital-geostar-hosted-payloads.html?page=2), p. 2: 0.1° or better',
+    'comms.txPowerW': `Not published for this satellite. ${G2_SES8}: 120 W for each channel`,
+    'comms.frequency': `${TH8_CARRIER}: 11 520 MHz, one of its television channels for South-East Asia`,
+    'comms.txAntennaD': `Not published. This is the round dish of 35.7 dBi, which gives 55 dBW over Thailand. The 55 dBW, good to about 3 dB, are worked out from the 47 dBW of Amazonas 4A's map (https://www.hispasat.com/en/fleet-and-infrastructure/satellite-fleet/hispasat-74w-1) by the size of the two beams. Its real reflectors, 2.4 to 2.7 m, shape the beam (${TH8_MAKER}, p. 2)`,
+    'comms.dataRate': `Worked out from 30 million symbols a second in 8PSK 2/3 (${TH8_CARRIER}) at 1.980636 bits each (${TH8_DVB})`,
+    'comms.requiredEbN0': `Worked out from the E_s/N₀ of 6.62 dB for 8PSK 2/3 (${TH8_DVB}). A real receiver needs a little more`,
+    'comms.rxAntennaD': 'A 60 cm dish sold in Thailand for this satellite (https://www.storetexshop.com/product/5647/)',
+    'comms.rxNoiseK': 'A home receiver in rain that takes 4 dB: about 100 K in a clear sky and 250 K then. Worked out from what sellers claim for its amplifier (https://www.9sats.com/product/177649-170959/lnb-ku-band-thaisat-uni-s2-universal)',
+    'comms.losses': 'Rain at Bangkok, 12.2 GHz: 4 dB, passed 0.2 % of the time (an operator\'s slides at an ITU seminar, 2012, https://www.itu.int/dms_pub/itu-r/md/12/iturka.band/c/R12-ITURKA.BAND-C-0017!!PDF-E.pdf)',
   },
-  estimates: [...SHARED_ESTIMATES, 'power.arrayArea', 'power.mount', 'power.batteryWh', 'power.dod', 'comms.txAntennaD', 'comms.requiredEbN0'],
+  estimates: [
+    ...SHARED_ESTIMATES, 'bus.dryMass', 'bus.size.width', 'bus.size.height', 'bus.size.depth', 'power.payloadW', 'power.busW', 'power.arrayArea', 'power.cellEff', 'power.mount', 'power.batteryWh', 'power.dod',
+    'propulsion.thrust', 'propulsion.isp', 'propulsion.propellant', 'adcs.pointingDeg', 'comms.txPowerW', 'comms.txAntennaD', 'comms.rxAntennaD', 'comms.rxNoiseK', 'comms.losses',
+  ],
 };
 
 const smapSize = { width: 0.9, height: 1.5, depth: 0.9 };
@@ -357,4 +379,4 @@ const smap: SatelliteTemplate = {
 };
 
 /** The satellites that flew, in the order the picker lists them: Thailand's own first. */
-export const FLOWN_SATELLITES: readonly SatelliteTemplate[] = [rtafNapa2, gistdaTheos2, sentinel2, goes16, galileo, gsat10, smap];
+export const FLOWN_SATELLITES: readonly SatelliteTemplate[] = [rtafNapa2, gistdaTheos2, thaicom8, sentinel2, goes16, galileo, smap];

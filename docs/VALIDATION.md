@@ -4905,16 +4905,18 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
 | --- | --- | --- | --- | --- |
 | NAPA-2 | +9.1 %, 2027-05-25 | 8.6 % | no engine | 22.0 dB |
 | THEOS-2 | +1.7 %, 2027-06-27 | 13.2 % | −35.6 m/s | 22.6 dB |
+| Thaicom 8 | +2.2 %, 2027-06-23 | 55.9 % | +574.2 m/s | 3.1 dB |
 | Sentinel-2 | +1.8 %, 2027-06-27 | 17.2 % | +52.5 m/s | 10.2 dB |
 | GOES-16 | +5.3 %, 2027-06-23 | 39.3 % | +161.4 m/s | 14.7 dB |
 | Galileo | +24.2 %, 2027-09-07 | 36.3 % | +192.0 m/s | 27.2 dB |
-| GSAT-10 | +4.3 %, 2027-06-23 | 62.9 % | +338.3 m/s | 9.9 dB |
 | SMAP | −3.3 %, 2027-06-23 | 16.9 % | −12.6 m/s | 10.1 dB |
 
 - **One of every kind closes (D-47),** whatever month of the year it starts in: Earth observation by
   Sentinel-2, science by NAPA-2, and the others by the one satellite of their kind. NAPA-2 and
   Sentinel-2 close on loads chosen to fit their arrays: NAPA-2 on 4.5 W where its builder's paper has
-  7.8 W, Sentinel-2 on 0.93 kW where ESA's SP-1322/2 prints 1.4 kW at work; the text beside each says so. THEOS-2 and SMAP
+  7.8 W, Sentinel-2 on 0.93 kW where ESA's SP-1322/2 prints 1.4 kW at work, and so does Thaicom 8, on
+  4.2 kW of which the payload has 3.2 kW, where its maker prints about 5 kW for the payload; the text
+  beside each says so. THEOS-2 and SMAP
   are short of the Δv of a controlled re-entry, which their sources do not say is planned, and SMAP
   of 3 % of its array; the text beside each says so.
 - **NAPA-2's mass:** the template has the 7.6 kg of its builder's paper; GCAT's catalogue has 10 kg,
@@ -4929,9 +4931,21 @@ estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
   | satellite | published | by the template's engine | result |
   | --- | --- | --- | --- |
   | GOES-16 | 1 426 kg burnt to the ring; 1 005 m/s from the orbits before and after | 1 407 kg at 324 s | met, −1.3 %. The data book's own plan, 1 169 m/s from another transfer orbit, would take 1 598 kg (+12 %) |
-  | GSAT-10 | 362 kg in the first burn | 983 kg by the burn's thrust and time, 928 kg by the orbits before and after it | **missed as written.** Set aside as a misprint: 362 kg would need an engine of 855 s |
   | SMAP | 112.6 m/s | not compared: it is of a design of 1 160 kg in 2012, not of the 944 kg flown | not tested |
-  | the other four | no total and no burn | | not tested |
+  | the other five | no total and no burn | | not tested |
+
+  GSAT-10 stood in Thaicom 8's place until 2026-12-31, when the owner chose Thaicom 8. It had **missed
+  this bound as written**: 362 kg is printed for its first burn, where the thrust and the time printed
+  beside it give 983 kg and the orbits before and after it 928 kg. That was set aside as a misprint,
+  since 362 kg would need an engine of 855 s.
+- **Thaicom 8 is the least published of the seven.** Of it are published its life, its mass at
+  lift-off, about 5 kW for the payload, two wings of four panels and the kind of their cells, the
+  orbit it was left in, and a signal it sends. The rest is estimated by a rule written before the
+  design was on the bench ([brief §5.1](development/plan/S20-P5-satellite.md)): first from its sister
+  satellites on the same bus, then from the maker's figures for the bus or the part. The sisters'
+  launch kits print 6.0 to 7.0 kW at the end of life; this calculation gives 5.05 kW on the hardest
+  day, 16 to 28 % less, inside the spread that the two examinations measured. Its EIRP of 55 dBW is
+  good to about 3 dB.
 
 ### Attitude (D06)
 
