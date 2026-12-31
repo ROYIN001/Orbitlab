@@ -1772,7 +1772,7 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
   ends more than 60 km off is dropped. The low orbit is the plan's 200 km (§6), or the height the operator's flights show (`LOW_INSERTION`): 190 km on Electron
   (for every target above 200 km, an ellipse too, whose perigee its kick stage raises; a circle to whose plane the kick stage must turn by more than 5° is tried
-  straight first, as F36 and F37 flew), 160 on Falcon 9, 276 or 231 on Vega-C. On the way to some circles Electron's flights end that burn higher, and so does the design where the payload can pay
+  straight first, as F36 and F37 flew, on their first-stage path through 71 km), 160 on Falcon 9, 276 or 231 on Vega-C. On the way to some circles Electron's flights end that burn higher, and so does the design where the payload can pay
   for it with 100 m/s to spare (`higher`): at 285 km, on a first-stage path through 69 km, to 700 km and more, and at 250 km, through 62, to 510 km and more in a plane of 39.5 to 42.5°.
   They show no such height on the way anywhere else, and Rocket Lab does not say why there.
   An ellipse from 200 km or lower Electron's second stage enters straight. Where the field then moves the apogee out of the band, as it does by 13 to 17 km over the poles, the burn is flown

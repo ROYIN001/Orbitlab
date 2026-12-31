@@ -421,7 +421,7 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   // A target no higher than the low insertion itself takes one burn whatever the payload.
   const lowest = target.perigee <= (LOW_INSERTION[id]?.straightBelow ?? probe.plan.insertionAltitude + 1e3);
   const once = twice && !lowest && id in ONE_BURN_FIRST && probe.payloadMass <= ONE_BURN_HEAVIEST && target.inclination / DEG >= ONE_BURN_INCLINATION;
-  const low = LOW_INSERTION[id], turned = circle && Math.abs(target.inclination - probe.plan.ascentInclination) > (low?.straightWhereTurned ?? Infinity) * DEG;
+  const low = LOW_INSERTION[id], turned = circle && Math.abs(target.inclination - probe.plan.ascentInclination) > (low?.straightWhereTurned?.deg ?? Infinity) * DEG;
   const ways = !straight ? [false] : twice && !once && !lowest && !turned ? [false, true] : [true, false];
   const higher = circle ? low?.higher?.find((r) => target.perigee >= r.from && (!r.inclination || (target.inclination >= r.inclination[0] * DEG && target.inclination <= r.inclination[1] * DEG))) : undefined;
   const lowInsertions = low?.lowTarget && target.perigee < low.lowTarget.below ? [low.lowTarget.altitude] : (low?.altitudes ?? []).filter((_, i) => probe.payloadMass <= (low?.heaviest?.[i] ?? Infinity));
@@ -447,7 +447,7 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
       }
       // the highest of the published low insertions that this payload reaches
       if (!direct && reachable) for (const lowAltitude of lowInsertions) flown ||= lowAltitude <= target.perigee && flyBoostPath(direct, { lowAltitude });
-      if (!flown) for (const coastS of direct ? coasts : [undefined]) flyBoostPath(direct, coastS !== undefined ? { coastS } : {});
+      if (!flown) for (const coastS of direct ? coasts : [undefined]) flyBoostPath(direct, coastS !== undefined ? { coastS } : {}, direct && turned ? low?.straightWhereTurned?.path : undefined);
       const found = choose(direct, candidates.slice(from));
       if (found && (!reachable || found.onTarget)) return found;
       // the field moves the apogee of a low ellipse over the poles by more than its band: the burn is aimed as far to the other side

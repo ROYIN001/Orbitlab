@@ -709,9 +709,19 @@ describe('S20-LV: an ascent designed for its mission', () => {
 
   it('takes Electron straight to its height where the kick stage has a plane to turn to', () => {
     // as its flights 36 and 37 went, to 550 km at 32.7 deg from 39 deg south; 1.3 deg are turned from the low insertion, as on flights 94 to 101
-    const to = (inclination: number, payload: number) => designAscent(mission('electron', 'mahia', { perigee: 550e3, apogee: 550e3, inclination }, payload, { satelliteId: 'cubesats' })).best;
-    expect(to(32.7, 11)).toMatchObject({ direct: true, onTarget: true });
-    expect(to(38, 100)).toMatchObject({ direct: false, onTarget: true, lowAltitude: LOW_INSERTION.electron.altitudes[0] });
+    const to = (inclination: number, payload: number) => designAscent(mission('electron', 'mahia', { perigee: 550e3, apogee: 550e3, inclination }, payload, { satelliteId: 'cubesats' }));
+    const { config, best } = to(32.7, 11), { path } = LOW_INSERTION.electron.straightWhereTurned!;
+    expect(best).toMatchObject({ direct: true, onTarget: true });
+    // both passed 71 km at T+140 s; on the light flights' 60 the nose fell and rose again, by 3.9 deg here and 7.1 in six-DOF
+    let at = 0, nose: NoseWatch | undefined;
+    toInsertion(config!, (flown) => {
+      (nose ??= new NoseWatch(flown)).sample();
+      if (flown.state.t < BOOST_PATH.electron.t) at = flown.state.altitude;
+    });
+    expect(Math.abs(at - path)).toBeLessThan(800);
+    expect(nose!.swings()).toHaveLength(1);
+    expect(nose!.swings()[0].deg).toBeLessThan(2);
+    expect(to(38, 100).best).toMatchObject({ direct: false, onTarget: true, lowAltitude: LOW_INSERTION.electron.altitudes[0] });
   }, 120_000);
 
   it('burns more of Electron\'s first stage for a payload that does not reach its orbit with the published remainder', () => {

@@ -694,7 +694,7 @@ Electron flew nine engines at full thrust from the pad and a second stage at ful
 | --- | --- | --- |
 | the first stage's throttle, `BOOST_THROTTLE` | speeds of 30 flights | 58 to 80 % of the nine engines' thrust, a table for 100 kg and one for 150 |
 | the load left at its cut-off, `CORE_LEFT` | the ideal speed gained | 5 %; 4 to 0 % where the payload needs it |
-| the path, `BOOST_PATH` | heights; above 225 kg a choice | at T+140 s 60 km with 100 kg and less, 62 km with 150 to 225 kg, then down to 58.5 with 300 and 57 with 310 |
+| the path, `BOOST_PATH` | heights; above 225 kg a choice | at T+140 s 60 km with 100 kg and less, 62 km with 150 to 225 kg, then down to 58.5 with 300 and 57 with 310; 71 km straight up, as F36 and F37 |
 | the end of the second stage's burn, `LOW_INSERTION` | heights at the cut-off | 190 km; 285 km to circles of 700 km and more, and 250 km to those of 510 km and more at 39.5 to 42.5°, where the payload leaves enough for it; straight to a circle whose plane is more than 5° away, as F36 and F37 |
 | the second stage's thrust (`engineEvents`) | speeds and the panel of propellant left | 17.9 kN, then 15.1 kN once the batteries are gone |
 
@@ -714,7 +714,7 @@ All are mended. All 50 flights were flown again: up to the second cut-off, which
 **The third round (31 December).** All of it is shaped by the 50 flights already read, and nothing in it is a test (the figures are in VALIDATION §3, "A third round"):
 
 - *The end of the second stage's burn goes by the orbit.* 43 of the 50 show the height there. It is 190 km above the equatorial radius to Sun-synchronous and most other orbits, about 60 km more to 550 to 575 km near 42°, and about 95 km more to 750 and 1200 km. `higher` in `LOW_INSERTION` holds the two kinds, with a path for the first stage that keeps the nose steady; both are a fit. On these flights the height is off by 4.5 % where the second exam's method is off by 6.2, and the speed by 4.7 (4.6).
-- *The nose.* Above 225 kg no flight was read, and the path is chosen: low enough that the kick stage keeps something for 300 kg, high enough that the nose stays within the 7° of `tests/nose-swing.ts`. The second stage's three higher insertions for heavy payloads to high circles have paths of their own too, where the nose fell and rose by up to 17° on the way to 400 km.
+- *The nose.* Above 225 kg no flight was read, and the path is chosen: low enough that the kick stage keeps something for 300 kg, high enough that the nose stays within the 7° of `tests/nose-swing.ts`. The second stage's three higher insertions for heavy payloads to high circles have paths of their own too, where the nose fell and rose by up to 17° on the way to 400 km. The two flights that went straight to 550 km passed 71 km at T+140 s, 11 km higher than the others; the design does too now, and the nose stays steady there, where it swung by 7.1° in six-DOF.
 - *A low ellipse over the poles* is aimed short of its apogee by what the field adds to it, and arrives.
 - *The search.* It took a remainder for the one that reaches the target when any of its ascents did, and could then return another that does not. It asks the one it returns now, and keeps an insertion that arrives with little to spare as the last resort. Where nothing arrives it flies the published path, not a wide pitch-over.
 

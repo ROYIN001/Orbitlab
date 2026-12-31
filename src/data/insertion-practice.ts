@@ -138,13 +138,13 @@ export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number }>> 
 export const STORED_TURN: readonly string[] = ['falcon9', 'electron'];
 
 /**
- * Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off; on Electron, any that the plan's 200 km orbit reaches); so is a circle to whose plane the last stage has to turn by more than `straightWhereTurned`, deg, which takes what it has. Others go to the plan's own low orbit.
+ * Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off; on Electron, any that the plan's 200 km orbit reaches); so is a circle to whose plane the last stage has to turn by more than `straightWhereTurned.deg`, which takes what it has, on a steeper first-stage path of its own (`path`, m, at `BOOST_PATH`'s time). Others go to the plan's own low orbit.
  * `higher`: the circles from `from`, m, up (in planes of `inclination`, deg) to which the flights end that burn higher. `altitude`, `path` (the first stage's height, m, at `BOOST_PATH`'s time) and `boostAs` (the payload, kg, whose throttle it flies) are a fit to those flights, a compromise between their heights, their speeds and a steady nose. A payload that cannot pay for it goes the ordinary way.
  */
-export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number; straightWhereTurned?: number; higher?: readonly { from: number; inclination?: readonly [number, number]; altitude: number; path: number; boostAs?: number }[] }>> = {
+export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number; straightWhereTurned?: { deg: number; path: number }; higher?: readonly { from: number; inclination?: readonly [number, number]; altitude: number; path: number; boostAs?: number }[] }>> = {
   vegac: { altitudes: [276e3, 231e3], heaviest: [1800] },
   falcon9: { altitudes: [160e3], ...LOW_TARGET.falcon9 },
-  electron: { altitudes: [190e3], straightBelow: 200e3, straightWhereTurned: 5, higher: [{ from: 700e3, altitude: 285e3, path: 69e3, boostAs: 150 }, { from: 510e3, inclination: [39.5, 42.5], altitude: 250e3, path: 62e3 }] },
+  electron: { altitudes: [190e3], straightBelow: 200e3, straightWhereTurned: { deg: 5, path: 71e3 }, higher: [{ from: 700e3, altitude: 285e3, path: 69e3, boostAs: 150 }, { from: 510e3, inclination: [39.5, 42.5], altitude: 250e3, path: 62e3 }] },
 };
 
 /** Where each table's rows come from. Nothing in the app reads it, so the build leaves it out; `tests/ascent-design.test.ts` checks that every row has one. */
@@ -175,7 +175,7 @@ export const INSERTION_SOURCES = {
     vegac: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t',
     ariane64: 'Arianespace, launch kits of VA267 and VA268: 87 and 86 km at booster separation, T+145 and 143 s',
     pslvxl: 'ISRO, brochures: 68 to 69 km at PS1 separation, T+108 to 111 s, on PSLV-C40, C52, C54 and C61 to low circles; 56 to 58 km on C39, C57 and C59 to high ellipses',
-    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): at T+140 s 50 to 67 km, 58 in the middle, on 39 flights of 2020 to 2026 with 15 to 120 kg, the first of them nearest over the whole climb on 59 to 60; 61 to 64 km on five with 150 kg, nearest on 62; 54, 60 and 61 km with 138, 165 and 224 kg (F83, F40, F34); 71 km on two with 11 kg, F36 and F37. Above 224 kg a choice, not a reading: at 300 kg to 180 × 500 km the model has 57 m/s left and a nose that swings by 6.9° on 57 km, 42 m/s and 5.5° on 58.5, and is not always taken there on 60 to 62',
+    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): at T+140 s 50 to 67 km, 58 in the middle, on 39 flights of 2020 to 2026 with 15 to 120 kg, the first of them nearest over the whole climb on 59 to 60; 61 to 64 km on five with 150 kg, nearest on 62; 54, 60 and 61 km with 138, 165 and 224 kg (F83, F40, F34); 71 km on the two that climb straight to 550 km, with 11 kg, F36 and F37 (`LOW_INSERTION`). Above 224 kg a choice, not a reading: at 300 kg to 180 × 500 km the model has 57 m/s left and a nose that swings by 6.9° on 57 km, 42 m/s and 5.5° on 58.5, and is not always taken there on 60 to 62',
   },
   CORE_LEFT: {
     h3: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)',
