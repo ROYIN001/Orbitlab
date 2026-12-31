@@ -68,7 +68,7 @@ function reason(names: readonly string[], o: FieldOrigin): HTMLElement[] {
   return [say, from];
 }
 
-const whyId = (field: HTMLElement): string => `${field.dataset.prefix}why:${field.dataset.path}`;
+const whyId = (field: HTMLElement): string => `${field.dataset.prefix}why:${field.dataset.origin}`;
 const openedBy = (field: HTMLElement): HTMLElement | null => {
   const next = field.nextElementSibling;
   return next instanceof HTMLElement && next.id === whyId(field) ? next : null;
@@ -92,7 +92,7 @@ function toggleWhy(field: HTMLElement, mark: HTMLElement): void {
  * open reason is written again when it is another.
  */
 export function markField(field: HTMLElement, design: SatelliteDesign): void {
-  const path = field.dataset.path!, label = field.querySelector('label')!;
+  const path = field.dataset.origin!, label = field.querySelector('label')!;
   const name = SAID.get(field)?.name ?? field.dataset.name!;
   const was = SAID.get(field)?.origin, origin = fieldOrigin(design, path);
   if (was && JSON.stringify(was) === JSON.stringify(origin)) return;
@@ -146,7 +146,7 @@ function groupLine(grid: HTMLElement): void {
   if (!box?.classList.contains('bsat-origins')) {
     box = el('div', 'bsat-origins');
     const list = el('ul', 'bsat-origins-list');
-    list.id = `${fields[0].dataset.prefix}origins:${fields[0].dataset.path}`;
+    list.id = `${fields[0].dataset.prefix}origins:${fields[0].dataset.origin}`;
     list.hidden = true;
     const line = button('bsat-origins-line', '', () => {
       list.hidden = !list.hidden;
@@ -183,6 +183,6 @@ function groupLine(grid: HTMLElement): void {
 
 /** Every mark under `root`, and every group's line, brought up to the design. */
 export function refreshOrigins(root: HTMLElement, design: SatelliteDesign): void {
-  for (const field of root.querySelectorAll<HTMLElement>('.bsat-field[data-path]')) markField(field, design);
+  for (const field of root.querySelectorAll<HTMLElement>('.bsat-field[data-origin]')) markField(field, design);
   for (const grid of root.querySelectorAll<HTMLElement>('.bsat-fields')) groupLine(grid);
 }

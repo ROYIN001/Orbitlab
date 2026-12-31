@@ -47,7 +47,7 @@ function shownValue(d: SatelliteDesign, path: string, shown: number): number {
  */
 function marked(ws: SatelliteWorkspace, path: string, name: string, control: HTMLElement, input: HTMLElement, prefix: string): HTMLElement {
   const holder = el('div', 'bx-field bsat-field');
-  Object.assign(holder.dataset, { path, prefix, name });
+  Object.assign(holder.dataset, { origin: path, prefix, name });
   input.id = `${prefix}${path}`;
   const label = el('label', 'bx-field-name');
   label.htmlFor = input.id;
