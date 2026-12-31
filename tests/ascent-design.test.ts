@@ -560,10 +560,10 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(circle.best).toMatchObject({ onTarget: true, reason: 'ok', direct: false, reserve: 1 });
     expect(circle.config!.guidance.design!.turnPitch!.length).toBeGreaterThan(20);
     expect(flyToTarget(circle.config!, circle.config!.guidance).onOrbit).toBe(true);
-    // 170 kg to 1350 km: the insertion at 300 km was flown and its mission never was, for four flights already known to miss were looked at in its place
+    // 170 kg to 1350 km: an insertion higher up was flown and its mission never was, for four flights already known to miss were looked at in its place
     const { best, config } = designAscent(mission('electron', 'mahia', { perigee: 1350e3, apogee: 1350e3, inclination: 45 }, 170, { satelliteId: 'cubesats' }));
-    expect(best).toMatchObject({ onTarget: true, reserve: 1, lowAltitude: 300e3 });
-    expect(config!.guidance.design!.coreLeft).toBeGreaterThan(0.02);
+    expect(best).toMatchObject({ onTarget: true, reserve: 1, lowAltitude: LOW_INSERTION.electron.higher![0].altitude });
+    expect(config!.guidance.design!.coreLeft).toBeGreaterThanOrEqual(0.02);
     expect(flyToTarget(config!, config!.guidance).onOrbit).toBe(true);
     const ellipse = designAscent(mission('electron', 'mahia', { perigee: 250e3, apogee: 12000e3, inclination: 45 }, 40));
     expect(ellipse.config).toBeDefined();
@@ -583,6 +583,15 @@ describe('S20-LV: an ascent designed for its mission', () => {
       toInsertion(config!, (flown) => (nose.watch ??= new NoseWatch(flown)).sample());
       for (const swing of nose.watch!.swings()) expect(swing.deg).toBeLessThan(7);
     }
+  }, 300_000);
+
+  it('climbs as its flights do where the kick stage cannot pay for the orbit whatever the pitch-over', () => {
+    // 170 kg to 1600 km: every ascent misses, and the search's last pitch-over swung the nose by 12 deg on the way
+    const { config, best } = designAscent(mission('electron', 'mahia', { perigee: 1600e3, apogee: 1600e3, inclination: 50 }, 170, { satelliteId: 'cubesats' }));
+    expect(best).toMatchObject({ onTarget: false, published: true, reserve: 1, lowAltitude: LOW_INSERTION.electron.altitudes[0] });
+    const nose: { watch?: NoseWatch } = {};
+    toInsertion(config!, (flown) => (nose.watch ??= new NoseWatch(flown)).sample());
+    for (const swing of nose.watch!.swings()) expect(swing.deg).toBeLessThan(7);
   }, 300_000);
 
   it('stores the turn of the vehicles in the table, and of no other', () => {

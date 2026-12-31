@@ -479,9 +479,9 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
       const lowAltitude = !direct && reachable ? lowInsertions.find((h) => h <= target.perigee) : undefined;
       for (const coastS of direct ? coasts : [undefined]) search(direct, { ...(coastS !== undefined ? { coastS } : {}), ...(lowAltitude !== undefined ? { lowAltitude } : {}) });
     }
-    // Where no ascent reaches the target the vehicle still climbs as its flights do: another pitch-over ends nearly as far from it, and swings the nose at the staging.
+    // Where the published path leaves enough and the kick stage still cannot pay for its burns, another pitch-over ends as far from the target, and swings the nose at the staging.
     const searched = choose(direct);
-    return asPublished && !searched?.onTarget ? asPublished : searched;
+    return asPublished && affords(asPublished, kickStage) && !searched?.onTarget ? asPublished : searched;
   };
   let best: DesignCandidate | null = null;
   const left = [...ways];
