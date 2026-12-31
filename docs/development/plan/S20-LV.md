@@ -824,3 +824,32 @@ What to keep in mind:
 - The delay follows the coast above the air plus the speed's 3 s. Up there the overlay counts in whole kilometres, so the steps between dates are sure and each delay by itself is good to a few tenths of a second. Read on the climb at T+18 to 30 s the delay comes out about 1 s smaller, with the same steps.
 - No light payload is in any of the three sets.
 - Falcon 9's own kick went from 3.0 to 3.2° after the exam, for flights with a light payload in six-DOF (docs/VALIDATION.md §10). The design chooses its own kick: three of the exam's flights were flown again and are the same to the bit.
+
+## 23. Light payloads, a crew and rideshares, and the terms of a ninth exam (31 December 2026)
+
+**What was asked.** Shown the table of §20 to §22, the owner answered on 31 December "ยังไม่ใช้ แก้ต่อก่อน": not to be used yet, mend further first. Three things were open: flights with a light payload, the second cut-off half a second early, and the height, still 1.9 % off.
+
+**What was found, on 30 open flights that are not Starlink and the 73 Starlink flights of the spent sets.**
+
+| Flights | What their webcasts show | What the design did | Now |
+|---|---|---|---|
+| GPS III SV09, SV10 | throttled down for the speed of sound to T+62 s, not 58; 35.8 km at T+117 s, not 37.7; more left for the way back | 84 to 170 m/s too fast | within 45 m/s and 3 km |
+| Crew-10, Crew-12, Fram2 | throttled down to T+68 s; 3.2 g and not 3.8; second stage at about 97 %; about 12 % of the load left for the way back to land (read by the Phase 5 thread from Crew-12's burns), not 15 | no design at all: the vehicle's own guidance, second cut-off at T+510 to 514 s | cut-off at T+532 s, as Crew-12's |
+| Transporter 12, 14, 16, 17, 18 | a first cut-off near 160 km, then a second burn | one long burn, up to 310 km too high | within 10 km |
+| 25 Starlink flights, a reading a second | the second stage throttles down again, from 91 to 87 % between T+501 and 513 s | held 92 % to the cut-off | median cut-off 519.8 to 520.6 s on the three spent sets, where SpaceX prints 519 to 530 |
+
+- The design reads the kind of payload (`PAYLOAD_PRACTICE`, src/data/insertion-practice.ts). A Crew Dragon on Falcon 9 is now designed for, except on its way to a docking; to a circle above 260 km it is left at 200 km first. A GPS satellite with the booster back on land flies as any other payload: no such flight was seen.
+- With each flight on the clock of its date (§22) the model flew 2 to 3 % low from T+150 to 270 s on all three spent sets. The nose is now held 5° above the airflow in thin air, not 4. Height on the sixth, seventh and eighth sets goes from 1.86, 2.04 and 1.88 % to 1.75, 2.01 and 1.67 %. What is left differs from flight to flight. These sets are spent, so this is told, not proven.
+- Not mended: a cargo Dragon back to land climbs harder than the other flights that return (CRS-34 is 7 % faster than the model); a flight to the Moon or beyond, for which no design is found and the vehicle's own guidance flies (Blue Ghost, 14 % in height); a rideshare's mass, which no source gives, so its speed late in the burn is a guess.
+
+**The terms, written before the opening.** The set is what §21 and §22 kept closed: the six flights of the sixth set that are not Starlink (TRACERS, O3b mPOWER 9-10, GPS III SV08, CRS-32, Amazon KF-01 and KF-02) and the closed half of the reference seat's eighth draw (Amazon LF-04, CRS-33, Transporter 13 and 15, Axiom 4, Crew-11, NAOS, SXM-10, IMAP, SpainSat NG I). IM-2 stays out: its mass is not known. The method is the commit of this section. "Before" is main `cce2aa9b`, where a crew flies the vehicle's own guidance. All 32 flights were flown before the opening. Orbits and masses the set does not give are from launchreport.neocities.org; Axiom 4 and Crew-11 are flown at 12,200 kg as Crew-10 and Crew-12 were, Transporter 13 at 3 t and 15 at 5 t as the open ones back to land and to a ship were, and LF-04 as KF-01.
+
+The clock is §22's: speed 3 s late, height 2.7, 4.4 or 5.4 s late by date. Rows are read as in §6.
+
+- L1: over GPS III SV08, Axiom 4 and Crew-11 the mean error is at most 3.5 % in height and 3.5 % in speed.
+- L2: on each of those three the speed is nearer than before, and the height is on their mean.
+- L3: over Transporter 13 and 15 the mean height error is at most 5 %. Their speed is told only.
+- L4: over the other eleven, neither height nor speed is more than 0.3 points farther on the mean than before.
+- L5: over the five flights of L1 and L3 the first cut-off is within 3 s on the mean.
+- L6: no orbit that "before" reaches is lost.
+- It is opened once and scored by two readers. No number is changed after it for the flights in it.
