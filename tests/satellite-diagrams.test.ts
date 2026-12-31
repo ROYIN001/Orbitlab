@@ -18,7 +18,7 @@ describe('R3.3 subsystem diagrams: the figures, only placed', () => {
       expect(e.shadow).toBe(f.eclipse.nowFraction.value);
       expect(e.worstShadow).toBe(f.eclipse.worstFraction.value);
       expect(e.shadowTime).toBe(f.eclipse.now.value);
-      expect(e.shadowTime + e.sunTime).toBeCloseTo(f.orbit.period.value, 6);
+      expect(e.shadowTime + e.sunTime).toBeCloseTo(f.orbit.nodalPeriod.value, 6);
       expect(e.worstShadow).toBeGreaterThanOrEqual(e.shadow - 1e-9);
       const l = linkDiagram(f, LINK_MARGIN_THRESHOLD);
       expect(l.range).toBe(f.link.range.value);

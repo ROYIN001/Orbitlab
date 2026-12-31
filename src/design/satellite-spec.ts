@@ -153,6 +153,8 @@ export interface SatelliteDesign {
   } | null;
   /** where its figures come from, as the designer or the template gave them */
   sources?: string[];
+  /** What the requirements page set in the design it opened (D07), by path: such a number is its, not the student's, for as long as it is the one kept here. */
+  required?: Record<string, number | string | boolean>;
 }
 
 /** What an estimate rests on. */

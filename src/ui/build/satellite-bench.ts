@@ -32,7 +32,7 @@ import { t, tCount } from '../../i18n';
 import { runLifetimeJob } from '../../physics/lifetime-job';
 import type { PropagationResult } from '../../astro/propagate';
 import {
-  SATELLITE_FIELDS, estimateTexts, fieldByPath, fieldOrigin, problemTexts, satelliteChecks,
+  SATELLITE_FIELDS, estimateTexts, fieldByPath, problemTexts, satelliteChecks,
   type FieldGroup, type SatText, type SatelliteFigures,
 } from '../../design/satellite-model';
 import { lifetimeSpacecraft } from '../../design/satellite-area';
@@ -376,10 +376,10 @@ export class SatelliteBench {
     if (grid.childElementCount) inputs.append(grid);
     if (this.tab === 'propulsion' && !d.propulsion) inputs.append(el('p', 'bx-note', t('build.sat.bench.noEngine')));
     if (this.tab === 'camera' && !d.payload) inputs.append(el('p', 'bx-note', t('build.sat.bench.noCamera')));
-    inputs.append(this.sources());
     const results = el('section', 'bsb-results');
     results.setAttribute('aria-live', 'polite');
     this.panel.replaceChildren(inputs, results);
+    refreshControls(this.panel, d, (p) => this.ws.locked(p));
     this.renderResults();
   }
 
@@ -394,36 +394,6 @@ export class SatelliteBench {
     }
     return fields.filter((f) => !(f.path === 'orbit.ltan' && !d.orbit.sso) && !(f.path === 'orbit.raan' && d.orbit.sso)
       && !(f.group === 'propulsion' && !d.propulsion) && !(f.group === 'payload' && !d.payload));
-  }
-
-  /** Where the tab's numbers come from: each sourced one with its source, each estimate with what it rests on, and the names of those that say no more. */
-  private sources(): HTMLElement {
-    const d = this.ws.design;
-    const more = el('details', 'bsb-sources');
-    more.append(el('summary', undefined, t('build.sat.bench.sources')));
-    const list = el('ul', 'bsb-source-list');
-    const estimates: string[] = [];
-    for (const f of [...(TAB_MENUS[this.tab] ?? []).map((m) => MENU_FIELD[m]), ...this.tabFields()]) {
-      const o = fieldOrigin(d, f.path);
-      if (o.kind === 'sourced') {
-        const li = el('li');
-        li.append(el('strong', undefined, `${t(f.key)}: `), el('span', undefined, o.source));
-        list.append(li);
-      } else if (o.kind === 'estimate' && o.source) {
-        // what an estimate rests on: its mark's title says it, and a finger cannot open a title
-        const li = el('li');
-        li.append(el('strong', undefined, `${t(f.key)} (${t('build.stat.estimate')}): `), el('span', undefined, o.source));
-        list.append(li);
-      } else if (o.kind === 'estimate') estimates.push(t(f.key));
-    }
-    if (estimates.length) {
-      const li = el('li');
-      li.append(el('strong', undefined, `${t('build.stat.estimate')}: `), el('span', undefined, estimates.join(', ')));
-      list.append(li);
-    }
-    if (!list.childElementCount) list.append(el('li', undefined, t('build.sat.bench.allYours')));
-    more.append(list);
-    return more;
   }
 
   private renderResults(): void {

@@ -252,6 +252,7 @@ export class SatelliteLevel {
     }
     parts.push(el('p', 'bx-note small', t('build.sat.moreAtEngineer')));
     this.controls.replaceChildren(...parts);
+    refreshControls(this.controls, d, (p) => this.ws.locked(p));
   }
 
   private renderGlance(): void {

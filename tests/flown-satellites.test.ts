@@ -186,7 +186,8 @@ describe('the satellites the designer starts from', () => {
         if (valueAt(d, path) === undefined) continue; // no engine, no camera
         const o = fieldOrigin(d, path);
         expect(o.kind, `${t.id} ${path}`).not.toBe('yours');
-        if (o.kind !== 'yours' && o.source !== undefined) expect(o.source, `${t.id} ${path}`).toMatch(/https:\/\/|src\/(data|ui|orbit)\//);
+        // the ring over the equator is a definition; every other published figure says where to read it
+        if (o.kind === 'sourced' && !/geostationary ring/.test(o.source)) expect(o.source, `${t.id} ${path}`).toMatch(/https?:\/\//);
       }
       for (const path of Object.keys(t.sources)) expect(valueAt(d, path), `${t.id} ${path}`).not.toBeUndefined();
       for (const path of t.estimates ?? []) expect(t.sources[path], `${t.id} ${path}`).toBeDefined();

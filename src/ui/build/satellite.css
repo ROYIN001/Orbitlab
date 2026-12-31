@@ -41,11 +41,11 @@
 .bsat-glance .bx-note { margin-top: 10px; }
 
 .bsat-card > .bx-h3 { margin-bottom: 4px; }
-.bsat-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 12px; }
-.bsat-field .bx-field-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.bsat-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 12px; grid-auto-flow: row dense; }
+/* three lines a field, shared by its row: its name, which may wrap (Thai, Russian), its box, and what a refused box takes; so the boxes stand on one line */
+.bsat-fields > .bsat-field { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 4px; padding-bottom: 8px; }
+.bsat-field-head { display: flex; align-items: center; gap: 2px 4px; align-self: end; min-height: 24px; }
 .bsat-field input:disabled { opacity: 0.6; }
-/* a field whose name wraps (Thai, Russian) keeps its box on the row's line with the others */
-.bsat-fields > .bsat-field > .bx-with-unit, .bsat-fields > .bsat-field > select { margin-top: auto; }
 /* a menu's choices are phrases, not numbers ("Отслеживание точки максимальной мощности", "Панели, следящие за Солнцем"):
    the menu takes a row of its own, as wide as its longest choice and never wider than the row (task W: at 1440 px a
    number's column cut them in Russian; a phone's single column already gives them the whole width) */
@@ -56,14 +56,40 @@
 .bsat-toggle { margin: 2px 0 8px; }
 .bsat-toggle small, .bsat-toggle-note { display: block; font-size: 12px; color: var(--muted); }
 
-/* where a number comes from: a mark, never colour alone */
-.bsat-origin {
-  font-style: normal; font-size: 10.5px; line-height: 1.5; padding: 0 5px; border-radius: 6px;
-  border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; cursor: default;
+/* where a number comes from: a sign or a word, never colour alone, and quiet; a button to press where there is more to read */
+.bsat-origin { flex: none; font-style: normal; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+button.bsat-origin {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 26px; min-height: 24px; padding: 0 4px;
+  border: 1px solid transparent; border-radius: 7px; background: none; font-family: inherit; cursor: pointer;
 }
-.bsat-origin-sourced { border-color: var(--accent-line); color: var(--accent); cursor: help; }
-.bsat-origin-estimate { border-style: dashed; }
-.bsat-origin-yours { border-color: var(--line2); color: #dce6ee; }
+button.bsat-origin:hover { border-color: var(--line2); color: var(--text); }
+button.bsat-origin[aria-expanded='true'] { border-color: var(--line2); background: var(--panel2); color: var(--text); }
+button.bsat-origin, .bsat-glyph { font-size: 15px; line-height: 1; }
+.bsat-origin-sourced, .bsat-glyph-sourced { font-size: 13px; }
+.bsat-origin-yours { color: #dce6ee; }
+.bsat-glyph { font-style: normal; font-weight: 400; color: var(--muted); }
+/* the reason, under the row of the box it is about */
+.bsat-why { grid-column: 1 / -1; margin: -2px 0 12px; padding: 8px 12px; border-left: 2px solid var(--line2); background: var(--panel2); border-radius: 0 8px 8px 0; }
+.bsat-why p, .bsat-origins-list p { margin: 0; font-size: 13px; line-height: 1.5; }
+.bsat-why-source, .bsat-origins-list .bsat-why-source { margin-top: 4px; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+/* the head of a group of boxes: how many are estimates, and all their reasons */
+.bsat-origins { margin: 0 0 8px; }
+.bsat-origins-line {
+  min-height: 24px; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 12.5px; line-height: 1.5; text-align: left;
+  color: var(--muted); cursor: pointer;
+}
+.bsat-origins-line:hover { color: var(--text); }
+.bsat-origins-line[hidden], .bsat-origins-none[hidden], .bsat-origins-list[hidden] { display: none; }
+.bsat-count { white-space: nowrap; }
+.bsat-origins-from { white-space: nowrap; color: var(--accent); }
+.bsat-origins-from::after { content: ' ▾'; }
+.bsat-origins-line[aria-expanded='true'] .bsat-origins-from::after { content: ' ▴'; }
+.bsat-origins-none { margin: 0; font-size: 12.5px; color: var(--muted); }
+.bsat-origins-list { margin: 6px 0 4px; padding: 0 0 0 12px; border-left: 2px solid var(--line2); list-style: none; display: flex; flex-direction: column; gap: 10px; }
+@media (pointer: coarse) {
+  button.bsat-origin { min-width: 36px; min-height: 32px; }
+  .bsat-origins-line { min-height: 32px; }
+}
 /* T01: a part a design lesson fixes — a mark and a lock, never colour alone */
 .bsat-lock { font-style: normal; font-size: 10.5px; line-height: 1.5; color: var(--lesson, #f5c451); white-space: nowrap; }
 .bsat-locked input:disabled, .bsat-locked select:disabled { opacity: 0.7; }
@@ -99,22 +125,20 @@
 .bsat-row dd { flex: 0 1 auto; margin: 0; text-align: right; font: 600 13px/1.35 var(--display); font-variant-numeric: tabular-nums; }
 /* a number and its unit on one line (Thai breaks inside a word where it can); a pair of figures parts between them */
 .bsat-nw { white-space: nowrap; }
-.bsat-row .bs-est { margin-left: 2px; }
+.bsat-row dt .bsat-glyph { margin-left: 2px; }
+/* what a figure's row says beside its name ("at most"): a remark, not a warning */
+.bsat-row-note { font-style: normal; color: var(--muted); }
 
 /* ── the bench ────────────────────────────────────────────────────────────── */
 
 .bsb-grid { display: flex; flex-direction: column; gap: 10px; min-height: 100%; padding: 10px; }
 .bsb-grid .bs-panel { min-width: 0; }
-.bsb-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 28px; }
+.bsb-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 28px; }
 .bsb-design { flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .bsb-name { margin: 0; font: 600 14px/1.4 var(--sans); overflow-wrap: anywhere; }
 .bsb-design .watch-btn { align-self: flex-start; }
 .bsb-panel { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(320px, 1.1fr); gap: 16px 22px; align-items: start; }
 .bsb-inputs, .bsb-results { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.bsb-sources { font-size: 12.5px; color: var(--muted); }
-.bsb-sources summary { cursor: pointer; }
-.bsb-source-list { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
-.bsb-source-list span { overflow-wrap: anywhere; }
 .bsb-life { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .bsb-life .watch-btn { align-self: flex-start; }
 .bsb-verdict { margin: 0; font: 600 15px/1.4 var(--sans); }

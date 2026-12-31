@@ -190,7 +190,7 @@ class Checker {
 
 const L = SATELLITE_LIMITS;
 const MOUNTS: readonly ArrayMount[] = ['tracking', 'oneAxis', 'sunSide', 'body', 'zenith', 'spinner'];
-const DESIGN_FIELDS = ['id', 'name', 'template', 'kind', 'orbit', 'lifeYears', 'bus', 'power', 'propulsion', 'adcs', 'comms', 'payload', 'sources'];
+const DESIGN_FIELDS = ['id', 'name', 'template', 'kind', 'orbit', 'lifeYears', 'bus', 'power', 'propulsion', 'adcs', 'comms', 'payload', 'sources', 'required'];
 const ORBIT_FIELDS = ['perigee', 'apogee', 'inclination', 'sso', 'ltan', 'raan'];
 const BUS_FIELDS = ['dryMass', 'size', 'cd', 'cr'];
 const POWER_FIELDS = ['payloadW', 'busW', 'payloadInEclipse', 'arrayArea', 'cellEff', 'Id', 'degPerYear', 'mount', 'regulation', 'batteryWh', 'dod', 'batteryEff'];
@@ -323,6 +323,11 @@ export function satelliteDesignProblems(raw: unknown): SatelliteDesignIssue[] {
   if (raw.sources !== undefined) {
     if (!Array.isArray(raw.sources) || raw.sources.length > 100) c.add('sources', 'must be a list of at most 100 texts');
     else raw.sources.forEach((s, i) => { if (typeof s !== 'string' || s.length > 500) c.add(`sources[${i}]`, 'must be a text of at most 500 characters'); });
+  }
+  if (raw.required !== undefined) {
+    const values = isObj(raw.required) ? Object.entries(raw.required) : null;
+    const plain = (v: unknown): boolean => typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 40);
+    if (!values || values.length > 60 || values.some(([k, v]) => k.length > 40 || !plain(v))) c.add('required', 'must hold at most 60 numbers, words or switches, each by its path');
   }
   return c.issues;
 }

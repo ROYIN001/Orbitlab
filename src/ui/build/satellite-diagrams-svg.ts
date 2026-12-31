@@ -9,6 +9,7 @@
 import { getLang, t } from '../../i18n';
 import type { EclipseDiagram, FootprintDiagram, LinkDiagram } from '../../design/satellite-diagrams';
 import { RAD } from '../../physics/constants';
+import { keepUnits } from '../keep-units';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -32,7 +33,7 @@ function frame(kind: string, root: SVGSVGElement, caption: string): HTMLElement 
   fig.className = `sdg sdg-fig-${kind}`;
   root.setAttribute('aria-hidden', 'true');
   const cap = document.createElement('figcaption');
-  cap.textContent = caption;
+  cap.textContent = keepUnits(caption);
   fig.append(root, cap);
   return fig;
 }
