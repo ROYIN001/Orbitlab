@@ -1,7 +1,7 @@
 {
  "generator": "tests/fixtures/astro/wl/make_nozzle.py",
  "libraries": "mpmath 1.4.1 at 30 digits; Python 3.13.18",
- "engines": "engines.json (record_engines.test.ts.txt at 715a482c4c58b5ff5935d2755e594ce1c9e40c4d)",
+ "engines": "engines.json (record_engines.test.ts.txt at 54f8f7817bdb2c2fb56b25185a5b676ff60f8027)",
  "p0": 101325,
  "raptor2": {
   "faaExitRadiusInches": 25.718,
@@ -168,8 +168,8 @@
    "family": "hypergolic",
    "vacuumOnly": false,
    "inputs": {
-    "thrustVac": 1915000,
-    "thrustSL": 1745000
+    "thrustVac": 1832000,
+    "thrustSL": 1671000
    },
    "minThrottle": 0.6,
    "record": {
@@ -179,19 +179,19 @@
    },
    "geometry": {
     "basis": "pair",
-    "exitArea": 1.677769553417222,
+    "exitArea": 1.5889464594127807,
     "expansionRatio": 26.2,
-    "chamberPressure": 16506007.126009848,
+    "chamberPressure": 16673307.686374348,
     "gamma": 1.24,
     "exitMach": 4.1407910073986,
-    "exitPressure": 51272.841527902034,
+    "exitPressure": 51792.529605921896,
     "wallFactor": 1.0
    },
-   "seaLevel": 1745000.0,
+   "seaLevel": 1671000.0,
    "seaLevelSeparated": false,
-   "seaLevelMinThrottle": 979000.0,
+   "seaLevelMinThrottle": 938200.0,
    "seaLevelMinThrottleSeparated": false,
-   "vacuum": 1915000.0
+   "vacuum": 1832000.0
   },
   {
    "name": "RD-0210/0211",
@@ -199,7 +199,7 @@
    "family": "hypergolic",
    "vacuumOnly": false,
    "inputs": {
-    "thrustVac": 582000,
+    "thrustVac": 600000,
     "thrustSL": 500000
    },
    "minThrottle": 1.0,
@@ -209,19 +209,19 @@
    },
    "geometry": {
     "basis": "pair",
-    "exitArea": 0.8092770787071305,
-    "expansionRatio": 37.60110216507724,
+    "exitArea": 0.9869232667160128,
+    "expansionRatio": 44.77848296288248,
     "chamberPressure": 14700000.0,
     "gamma": 1.24,
-    "exitMach": 4.426442883236503,
-    "exitPressure": 28430.01727105973,
-    "wallFactor": 1.0
+    "exitMach": 4.566485190965719,
+    "exitPressure": 22636.172343937942,
+    "wallFactor": 1.2238898509177083
    },
    "seaLevel": 500000.0,
    "seaLevelSeparated": false,
    "seaLevelMinThrottle": 500000.0,
    "seaLevelMinThrottleSeparated": false,
-   "vacuum": 582000.0
+   "vacuum": 600000.0
   },
   {
    "name": "RD-0213 + RD-0214",
@@ -229,7 +229,7 @@
    "family": "hypergolic",
    "vacuumOnly": false,
    "inputs": {
-    "thrustVac": 613800,
+    "thrustVac": 613000,
     "thrustSL": 520000
    },
    "minThrottle": 1.0,
@@ -239,19 +239,19 @@
    },
    "geometry": {
     "basis": "pair",
-    "exitArea": 0.92573402417962,
-    "expansionRatio": 40.91816405435003,
+    "exitArea": 0.9178386380458919,
+    "expansionRatio": 40.61033476030773,
     "chamberPressure": 14700000.0,
     "gamma": 1.24,
-    "exitMach": 4.494044351039478,
-    "exitPressure": 25458.92096610584,
-    "wallFactor": 1.1008832214654558
+    "exitMach": 4.487993202647077,
+    "exitPressure": 25710.990316318275,
+    "wallFactor": 1.0911570451993924
    },
    "seaLevel": 520000.0,
-   "seaLevelSeparated": true,
+   "seaLevelSeparated": false,
    "seaLevelMinThrottle": 520000.0,
-   "seaLevelMinThrottleSeparated": true,
-   "vacuum": 613800.0
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 613000.0
   },
   {
    "name": "S5.98M",

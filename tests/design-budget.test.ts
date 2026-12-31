@@ -120,7 +120,7 @@ describe('each phase against the rocket equation worked by hand from the spec', 
         let m0 = pay;
         for (let j = i; j < v.stages.length; j++) m0 += v.stages[j].dryMass + v.stages[j].propellantMass;
         if (i === 0 && v.fairing) m0 += v.fairing.mass; // on the stack for the first stage only
-        // a tank it drops (Angara-A5's Briz-M) has gone, burnt and dropped, before the rest (tests/engine-programme.test.ts has its own phase)
+        // a tank it drops (the Briz-M's, on Angara-A5 and Proton-M) has gone, burnt and dropped, before the rest (tests/engine-programme.test.ts has its own phase)
         const tank = st.dropTank ?? { propellant: 0, mass: 0 }, load = st.propellantMass - tank.propellant;
         m0 -= tank.propellant + tank.mass;
         let mf = m0 - load, dv = G0 * st.engine.ispVac * Math.log(m0 / mf), time = load / (st.engine.count * st.engine.thrustVac / (G0 * st.engine.ispVac));

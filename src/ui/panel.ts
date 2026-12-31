@@ -34,7 +34,7 @@
  *   the mission's own orbit.
  */
 import type { MissionConfig, OrbitSpec, GuidanceParams, FailureConfig, FailureMode, SatelliteSpec, VehicleSpec, RecoveryMode, RecoveryPlan } from '../types';
-import { ALL_VEHICLES, HISTORICAL_VEHICLES, RATING_ORBITS, VEHICLES, payloadVehicle, missionVehicle, openTopVehicle, vehicleById, vehicleDataId } from '../data/vehicles';
+import { ALL_VEHICLES, HISTORICAL_VEHICLES, RATING_ORBITS, VEHICLES, payloadVehicle, missionLoads, missionVehicle, openTopVehicle, vehicleById, vehicleDataId } from '../data/vehicles';
 import { SATELLITES, missionSatellite, satelliteById } from '../data/satellites';
 import { fairingFitText } from './fairing-fit';
 import { SITES, lowestInclinationDeg, siteById, type SiteExtra } from '../data/sites';
@@ -1239,7 +1239,8 @@ export class SetupPanel {
         this.changed();
       });
     }
-    if (v.cause === 'corridor' || v.cause === 'inclination') {
+    // a plane that has to be turned on the way is what a burn budget runs out on: from another site it may not have to be
+    if (v.cause === 'corridor' || v.cause === 'inclination' || (v.cause === 'burnBudget' && this.planCache?.inclinationReachable === false)) {
       const site = this.siteForOrbit();
       const here = siteById(s.siteId);
       if (site) {
@@ -1312,7 +1313,7 @@ export class SetupPanel {
   /** The verdict this mission would get with another payload mass (see `refreshInsertionProbe` for the probe's gate). */
   private verdictAt(cfg: MissionConfig, mass: number): Feasibility {
     const s = this.state;
-    const spec = missionVehicle(s);
+    const spec = missionLoads(missionVehicle(s), s);
     const site = siteById(s.siteId);
     const satellite = missionSatellite(s);
     const own = guidanceForVehicle(payloadVehicle(spec, missionSatellite(s)), undefined, s.dynamics?.model, mass);
@@ -2277,7 +2278,7 @@ export class SetupPanel {
     }
     // One plan per refresh: both the info card and the feasibility verdict read
     // it, and planning twice per keystroke buys nothing.
-    try { this.planCache = planMission(this.getConfig(), siteById(this.state.siteId), openTopVehicle(missionVehicle(this.state), missionSatellite(this.state))); } catch { this.planCache = null; }
+    try { this.planCache = planMission(this.getConfig(), siteById(this.state.siteId), openTopVehicle(missionVehicle(this.state), missionSatellite(this.state), this.state)); } catch { this.planCache = null; }
     this.refreshInsertionProbe();
     this.updateStats();
     this.updateWindows();
@@ -2297,7 +2298,7 @@ export class SetupPanel {
     if (!box) return;
     const s = this.state;
     const sat = missionSatellite(s);
-    const spec = openTopVehicle(missionVehicle(s), sat);
+    const spec = openTopVehicle(missionVehicle(s), sat, s);
     const m0 = liftoffMass(spec, s.payloadMass);
     const T0 = liftoffThrust(spec);
     box.replaceChildren();
@@ -2362,7 +2363,7 @@ export class SetupPanel {
     const box = this.infoEl;
     if (!box) return;
     const s = this.state;
-    const spec = openTopVehicle(missionVehicle(s), missionSatellite(s));
+    const spec = openTopVehicle(missionVehicle(s), missionSatellite(s), s);
     const site = siteById(s.siteId);
     const sat = missionSatellite(s);
     const dv = idealDeltaV(spec, s.payloadMass);
@@ -2403,7 +2404,8 @@ export class SetupPanel {
    * and costs nothing, so the probe is only run when that budget already says
    * the mission is marginal — the ascent stages short of the orbit they are
    * aimed at, or the payload at 90 % of the rating or above — and for a rocket
-   * whose core is held back beside its strap-ons (`marginalMission`). The second is the
+   * whose core is held back beside its strap-ons or whose slow last stage has the
+   * end of the ascent to fly (`marginalMission`). The second is the
    * cache: a payload slider fires on every value, and the probe is 7-95 ms, so
    * it is flown once per distinct configuration rather than once per event.
    *
@@ -2420,7 +2422,7 @@ export class SetupPanel {
       this.probedFor = '';
       return;
     }
-    const spec = openTopVehicle(missionVehicle(s), missionSatellite(s));
+    const spec = openTopVehicle(missionVehicle(s), missionSatellite(s), s);
     if (!marginalMission(spec, missionSatellite(s), s.payloadMass, plan, s.orbit)) {
       this.probeCache = null;
       this.probedFor = '';
@@ -2441,7 +2443,7 @@ export class SetupPanel {
     const s = this.state;
     const site = siteById(s.siteId);
     return missionVerdict({
-      spec: openTopVehicle(missionVehicle(s), missionSatellite(s)),
+      spec: openTopVehicle(missionVehicle(s), missionSatellite(s), s),
       site,
       orbit: s.orbit,
       satellite: missionSatellite(s),

@@ -227,6 +227,23 @@ describe('custom vehicles (S02): validation', () => {
       .toEqual(['fairing.sepAfterIgnition a fairing has a jettison time or a jettison rule, not both']);
   });
 
+  it('checks a fairing time for one site, and the load for a low orbit', () => {
+    const times = (sepTimeBySite: unknown) => problems((s) => { s.fairing.sepTime = 200; s.fairing.sepTimeBySite = sepTimeBySite; });
+    expect(times({ baikonur: 290, vostochny: 215 })).toEqual([]);
+    expect(problems((s) => { s.fairing.sepTimeBySite = { baikonur: 290 }; })).toEqual(['fairing.sepTimeBySite needs a jettison time for the other sites (sepTime)']);
+    expect(times({ atlantis: 290 })).toEqual(['fairing.sepTimeBySite.atlantis must be a launch site\'s id']);
+    expect(times({ baikonur: -1 })).toEqual(['fairing.sepTimeBySite.baikonur must be at least 0 (got -1)']);
+    expect(times([290])).toEqual(['fairing.sepTimeBySite must be the jettison times by site (got an array)']);
+    const load = (lowOrbitLoad: unknown) => problems((s) => { s.lowOrbitLoad = lowOrbitLoad; });
+    expect(load({ stage: 's2', propellant: 2500, apogee: 2e6 })).toEqual([]);
+    expect(load({ stage: 's3', propellant: 2500, apogee: 2e6 })).toEqual(['lowOrbitLoad.stage must name one of the vehicle\'s stages (got "s3")']);
+    expect(load({ stage: 's2', propellant: 0, apogee: 2e6 })).toEqual(['lowOrbitLoad.propellant must be more than 0 (got 0)']);
+    expect(load(2500)).toEqual(['lowOrbitLoad must be { stage, propellant, apogee } (got 2500)']);
+    // a stage that drops a tank: the load does not say how much of it is in there
+    const briz = copyOf('protonm');
+    expect(vehicleSpecProblems({ ...briz, lowOrbitLoad: { stage: 'brizm', propellant: 5000, apogee: 2e6 } }).map((p) => `${p.path} ${p.message}`)).toEqual(['lowOrbitLoad.stage must name a stage without a dropTank']);
+  });
+
   it('rejects ids, sites and fields it does not know', () => {
     expect(problems((s) => { s.id = 'falcon9'; })).toEqual(['id "falcon9" is a catalogue vehicle\'s id: a custom vehicle needs an id of its own']);
     expect(problems((s) => { s.id = 'My Rocket'; })).toEqual([expect.stringMatching(/^id must be Latin letters, digits/)]);

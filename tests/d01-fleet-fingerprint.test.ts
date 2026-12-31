@@ -127,11 +127,16 @@
  * 8df5d8dd8d117488. Angara-A5 without its upper stage joined them (`angaraa5leo/leo/50`).
  * The other 24 rows are unchanged.
  *
+ * Proton-M and Soyuz-2.1b below their upper stages (2026-12-29, docs/VALIDATION.md F21 and
+ * F22): thrusts, what is left aboard, Proton-M's kick, the Briz-M's tank, the Fregat's load and times. Their four
+ * rows moved, the other 25 did not. Before: `protonm/leo/50` acdfa3d56957c0f7, `protonm/gto/50`
+ * 52f4d0490e3b5b5c, `soyuz21b/leo/50` 3faaec54c592fff3, `soyuz21b/gto/50` 5b316ca6ae2a6cba.
+ *
  * Electron on what its webcasts show (2026-12-30, S20-LV; docs/VALIDATION.md F7 and
  * §10): the first stage on its flown throttle, the second at 17.9 kN and then 15.1 kN
  * once its spent batteries are gone, new masses of the three stages, and 311 s as
  * Rutherford's vacuum value. Its one row moved.
- * Before: `electron/leo/50` 767cf76cda9981bb. The other 29 are unchanged.
+ * Before: `electron/leo/50` 767cf76cda9981bb. The others are unchanged.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -140,8 +145,8 @@ import { FingerprintSampler } from './flex-golden-harness';
 
 export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'soyuz21a/leo/50': '9dbc4a4c80dfa4f2',
-  'soyuz21b/leo/50': '3faaec54c592fff3',
-  'protonm/leo/50': 'acdfa3d56957c0f7',
+  'soyuz21b/leo/50': 'b392b40bab0191a5',
+  'protonm/leo/50': '21663fe64c7cb3ae',
   'angaraa5/leo/50': 'ee9dedea6f70b41b',
   'falcon9/leo/50': '57e6127e64ad1832',
   'falconheavy/leo/50': 'c6d9b3c5d8000a35',
@@ -160,8 +165,8 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
   'vostok8k72k/leo/50': '68395d757f3220d4',
   'saturnv/leo/50': '51a40033283f118a',
-  'protonm/gto/50': '52f4d0490e3b5b5c',
-  'soyuz21b/gto/50': '5b316ca6ae2a6cba',
+  'protonm/gto/50': '9a3959a08e70fea4',
+  'soyuz21b/gto/50': 'e3d59851cf5f10c6',
   'ariane64/gto/50': 'ff58f98356e81821',
   'vegac/sso/50': '53c77b6bfbb83c98',
   'pslvxl/sso/50': '5eec25261116f7ac',

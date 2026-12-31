@@ -324,6 +324,8 @@ export function remix(origin: VehicleSpec, ops: readonly RemixOp[], id: string, 
         part.length = length;
         // a tank it drops on the way is part of both
         if ('dropTank' in part && part.dropTank) part.dropTank = { propellant: k * part.dropTank.propellant, mass: k * part.dropTank.mass };
+        // so is what it is loaded with for a low orbit
+        if (spec.lowOrbitLoad?.stage === part.id) spec.lowOrbitLoad.propellant *= k;
         within(part, op.target.group !== undefined);
         break;
       }
@@ -351,9 +353,11 @@ export function remix(origin: VehicleSpec, ops: readonly RemixOp[], id: string, 
           const kept = part.engineEvents.filter((e) => e.shutdown).map(({ mixture: _, ...e }) => e);
           if (kept.length) part.engineEvents = kept; else delete part.engineEvents;
         }
-        const taken = partIds(spec);
+        const taken = partIds(spec), was = part.id;
         taken.delete(part.id);
         part.id = newPartId(taken, part.id);
+        if (spec.lowOrbitLoad?.stage === was) spec.lowOrbitLoad.stage = part.id;
+        if (spec.fairing?.sepAfterIgnition?.stage === was) spec.fairing.sepAfterIgnition.stage = part.id;
         part.name = engineName(next, n);
         within(part, op.target.group !== undefined);
         break;
@@ -392,6 +396,7 @@ export function remix(origin: VehicleSpec, ops: readonly RemixOp[], id: string, 
         spec.fairing = fairingSpec(part, {
           sepAltitude: was ? was.sepAltitude : FLEET_FAIRING_SEP_ALTITUDE,
           ...(was?.sepTime !== undefined ? { sepTime: was.sepTime } : {}),
+          ...(was?.sepTimeBySite !== undefined ? { sepTimeBySite: { ...was.sepTimeBySite } } : {}),
           ...(was?.sepAfterIgnition !== undefined ? { sepAfterIgnition: { ...was.sepAfterIgnition } } : {}),
           ...(was?.color !== undefined ? { color: was.color } : {}),
         });

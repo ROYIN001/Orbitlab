@@ -490,7 +490,8 @@ first-stage load on all three cores and the side boosters' published empty mass 
 F11) the lift-off stack is 1 420.3 t, the published 1 420 t, and the same run lowers f₁ by 3.5 %
 (from 1.80 to 1.74 Hz) and the rate-gain cap to 1.82/s. Proton-M's row predates its published
 stage propellant loads (VALIDATION.md, F14): the lift-off stack is 10.1 t heavier and the same run
-moves f₁ by 0.4 % (2.638 to 2.627 Hz), inside the table's rounding.
+moves f₁ by 0.4 % (2.638 to 2.627 Hz), inside the table's rounding. With the masses of 2026-12-29 (VALIDATION.md, F21 and F22) the same run gives
+2.714 Hz on Proton-M, 3 % higher, and on Soyuz-2.1b, whose row is older too, 2.799 Hz with the Fregat's load for a low orbit where it gave 2.662 on the stages before.
 Vega-C's was measured with its motors' empty masses for its stages': with the stages of its manual (VALIDATION.md §10) the same run raises
 f₁ by 7 % (4.77 to 5.13 Hz), and the rate-gain cap stays at 3.00/s.
 Electron's was measured before its masses of 2026-12-30 (VALIDATION.md §3): on them the same run raises f₁ by 9 % (6.92 to 7.51 Hz).

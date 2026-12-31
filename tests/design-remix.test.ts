@@ -81,6 +81,10 @@ describe('D02 remix: the mass rules', () => {
     const r3 = remix(soyuz21b, [{ op: 'swapEngine', target: { stage: 2 }, part: 'curie', count: 1 }], 's-curie', 'S');
     expect(r3.spec.stages[2].dryMass).toBe(soyuz21b.stages[2].dryMass);
     expect(r3.estimates).toEqual([{ code: 'engineMassUnknown', stage: 2 }, { code: 'originRatings' }]);
+    // Proton-M's fairing goes by the third stage's ignition, and names it by its new id
+    const proton = remix(vehicleById('protonm'), [{ op: 'swapEngine', target: { stage: 2 }, part: 's598m', count: 1 }], 'p-s598m', 'P').spec;
+    expect(proton.stages[2].id).toBe('p3-r1');
+    expect(proton.fairing!.sepAfterIgnition).toEqual({ stage: 'p3-r1', delay: 10 });
     // a strap-on group swaps the same way: Angara's URM-1 RD-191 (2 290 kg) for two YF-100 (1 920 kg each)
     const r4 = remix(vehicleById('angaraa5'), [{ op: 'swapEngine', target: { stage: 0, group: 0 }, part: 'yf100', count: 2 }], 'a5-yf', 'A5');
     expect(r4.spec.stages[0].boosters![0].dryMass).toBe(11184 + 2 * 1920 - 2290);
@@ -127,6 +131,22 @@ describe('D02 remix: the mass rules', () => {
       expect(spec.stages[2].dropTank).toEqual({ propellant: k * own.propellant, mass: k * own.mass });
       expect(vehicleSpecProblems(spec)).toEqual([]);
     }
+  });
+
+  it('keeps what a rocket is loaded with for a low orbit, and its fairing times by site, through every change', () => {
+    const s = vehicleById('soyuz21b'), low = s.lowOrbitLoad!;
+    const longer = remix(s, [{ op: 'stretch', target: { stage: 2 }, factor: 1.2 }], 's-long', 'S').spec;
+    expect(longer.lowOrbitLoad).toEqual({ ...low, propellant: low.propellant * 1.2 });
+    // another stage's stretch leaves it alone
+    expect(remix(s, [{ op: 'stretch', target: { stage: 1 }, factor: 1.2 }], 's-third', 'S').spec.lowOrbitLoad).toEqual(low);
+    // a new engine gives the stage a new id, and the load follows it
+    const swapped = remix(s, [{ op: 'swapEngine', target: { stage: 2 }, part: 's598m', count: 1 }], 's-briz', 'S').spec;
+    expect(swapped.lowOrbitLoad).toEqual({ ...low, stage: swapped.stages[2].id });
+    const wider = remix(s, [{ op: 'fairing', part: 'ariane64' }], 's-wide', 'S').spec;
+    expect(wider.fairing!.sepTimeBySite).toEqual(s.fairing!.sepTimeBySite);
+    for (const spec of [longer, swapped, wider]) expect(vehicleSpecProblems(spec)).toEqual([]);
+    // the change is made on a copy
+    expect(vehicleById('soyuz21b').lowOrbitLoad).toEqual({ stage: 'fregat', propellant: 2500, apogee: 2000e3 });
   });
 
   it('scales a length in proportion where the load would not fit the stage, and a solid’s whole case', () => {

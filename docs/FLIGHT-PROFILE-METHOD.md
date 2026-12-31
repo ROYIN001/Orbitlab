@@ -230,7 +230,9 @@ The tiers depend on what each vehicle has published.
   fit: Atlas V, H-IIA, Vega-C, Proton-M, Falcon Heavy, Angara-A5 and Soyuz-2.1b.
   - Soyuz-2.1b is a transfer case: it shares Soyuz-2.1a's first two stages and flies their
     programme to the strap-ons' separation, the ascent plan after it. Arianespace's 2.1b profile (CSG Fig. 2.3.1c) and the planned times
-    of two flights (Starsem's launch kits of ST27 and ST29, VALIDATION.md F22) are checks, not targets.
+    of two flights (Starsem's launch kits of ST27 and ST29, VALIDATION.md F22) were checks, not targets. Since 2026-12-29 the manual's cut-off of the
+    third stage and its Fregat times, and the kits' fairing times, are inputs, and the third stage's mass at the cut-off is set on four other flights; what is left
+    to check against is the Fregat's first cut-off and the orbit after it.
 - **Tier C (nothing flight-specific).** These keep the generic guidance, labelled as such:
   Long March 2D, 3B and 5, Vulcan and Starship.
 

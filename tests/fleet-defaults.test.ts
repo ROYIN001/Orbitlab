@@ -435,12 +435,12 @@ function flySoyuzDefaultMission(): Simulation {
  * SECO at T+570 s and a coast to apoapsis, and then broke up at T+1238 s on the
  * max-Q placard at 46 kPa, 668 s later, with 3.6 km/s still in the Briz-M.
  *
- * The three Proton stages carry a 22.17 t Briz-M as well as the payload and
+ * The three Proton stages carry a 22.3 t Briz-M as well as the payload and
  * leave it hundreds of m/s short of orbit, and 19.6 kN takes minutes to close
  * that while the stack falls (`kickStageSink`). On the law before the ascent plan
  * (docs/PHYSICS.md §5.1) the third stage handed it over level, and 7.15 t was
  * beyond the stack. The plan flies the Briz-M's own burn, so the third stage hands
- * it a climbing arc: 7.15 t reaches the station's orbit, and so does 9 t. The
+ * it a climbing arc: 7.15 t reaches the station's orbit, and so does 8 t. The
  * limit is measured from both sides, and past it the flight must still end
  * honestly instead of being destroyed.
  */

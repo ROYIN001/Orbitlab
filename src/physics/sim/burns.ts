@@ -31,6 +31,12 @@ const NODE_START_MAX_E = 0.02;
 const NODE_BY_APOAPSIS = Math.cos(30 * DEG);
 /** Most corrections a six-DOF mission flies to bring its physical apsides into the band at the end. */
 const MAX_FINAL_CORRECTIONS = 2;
+/**
+ * How many passes of a satellite's own engine count towards a plane change left over. Each one costs perigee, and a long turn is given up
+ * half way. Flown on 77 missions to low orbits under their sites' lowest inclination: of the 27 that needed up to ten passes 6 arrive and
+ * 7 end lower than without the try, of the 50 that needed more 2 arrive and 36 end lower.
+ */
+const OWN_ENGINE_PASSES = 10;
 
 /** A burn sized by shooting in the flight's field and flown as a fixed impulse along the velocity (six-DOF, and the point mass from plan S20-WL's group (c)). */
 const physicalTarget = (b: BurnPlan): boolean => b.physicalApoapsis !== undefined || b.physicalObjective !== undefined;
@@ -64,9 +70,15 @@ export class BurnSequencer {
   rigidScheduledContext: string | null = null;
   rigidCoastIntervened = false;
   rigidApexCorrections = 0;
+  /** a trim of the physical apex had no solution on an orbit this round: the plan goes on without one */
+  apexAdrift = false;
+  /** a plane change flown at the top of an orbit this round got nowhere twice, away from the nodes: the rest of it goes to one */
+  planeToNode = false;
   finalCorrections = 0;
   /** the burn in flight raises the perigee of an ellipse whose plane was right when it began: it pushes along the path (`perigeeRaise`) */
   private alongPath = false;
+  /** a circle came out of round about the right mean height, for which a correction of the mean does nothing: the corrections started over, aimed at the point that misses first */
+  private outOfRound = false;
   /** How many times `apexOf` has asked the field for a raise burn's apex in this flight. */
   apexAsks = 0;
   /** `apexOf` asks the field at every call, as before K2's Q (`Simulation`'s option `apexEveryStep`). */
@@ -228,10 +240,12 @@ export class BurnSequencer {
     const perigeeMiss = res.misses.some((m) => m.param === 'perigee');
     // A circular target is aimed at its middle: an orbit in the field rises and
     // falls by kilometres whatever the speed, and only the mean of its lowest and
-    // highest point can always be put on the target.
-    const circular = Math.abs(target.apogee - target.perigee) < 1e3;
-    const physicalObjective = circular ? { measure: 'mean' as const, altitudeM: (target.apogee + target.perigee) / 2 }
-      : perigeeMiss ? { measure: 'lowest' as const, altitudeM: target.perigee } : { measure: 'highest' as const, altitudeM: target.apogee };
+    // highest point can always be put on the target. With the mean there already and the
+    // orbit out of round (`outOfRound`), the point that misses is taken half way back into
+    // the band first, and the mean after it.
+    const circular = Math.abs(target.apogee - target.perigee) < 1e3, inside = circular ? 0.5 * apsisTolerance(target.apogee) : 0;
+    const physicalObjective = circular && !(this.outOfRound && this.finalCorrections === 1) ? { measure: 'mean' as const, altitudeM: (target.apogee + target.perigee) / 2 }
+      : perigeeMiss ? { measure: 'lowest' as const, altitudeM: target.perigee - inside } : { measure: 'highest' as const, altitudeM: target.apogee + inside };
     const rA = R_EARTH + judged.apoapsisAlt, rP = R_EARTH + judged.periapsisAlt;
     const correction: BurnPlan = perigeeMiss
       ? { id: `physical-perigee-${this.finalCorrections}`, kind: 'shapeAtApoapsis', atU: 0, targetPeriapsis: target.perigee,
@@ -260,6 +274,16 @@ export class BurnSequencer {
       && this.sim.vehicle.burnTimeFor(burn.dvEstimate, true, stage) < 0.8 * this.maxBurnDurationFor(burn, el);
   }
 
+  /** Whether `burn` trims the physical apex ahead of a burn still to be flown: with no solution for it the plan can go on without. */
+  private trimBeforeAnother(burn: BurnPlan): boolean {
+    return burn.physicalApoapsis !== undefined && this.sim.plan.burns.some((b) => !b.done && b !== burn);
+  }
+
+  private leaveOutTrim(burn: BurnPlan): void {
+    burn.done = true;
+    this.apexAdrift = true;
+  }
+
   prepareRigidTransfer(burn: BurnPlan): boolean {
     const s = this.sim.state, aim = this.rigidAim;
     if (burn.physicalObjective && aim?.burn === burn) {
@@ -268,6 +292,15 @@ export class BurnSequencer {
       return true;
     }
     const shot = burn.physicalObjective ? this.physicalObjectiveShot(burn, s, s.t) : this.physicalApexShot(burn, s, s.t);
+    if (!shot && this.trimBeforeAnother(burn)) {
+      // the same trim, whose solution was lost on the way to its ignition
+      this.leaveOutTrim(burn);
+      if (this.sim.vehicle.active) this.sim.vehicle.cutoffStage(this.sim.vehicle.active, s.t);
+      s.currentBurn = null; s.burnPlaneNormal = null;
+      s.status = 'coast'; s.note = 'coast';
+      this.scheduleNextBurn(elementsFromState(s.r, s.v));
+      return false;
+    }
     if (!shot) { this.failRigidOrbitPrediction(); return false; }
     const dv = shot.speedMS - norm(s.v);
     burn.lowering = dv < 0;
@@ -336,7 +369,7 @@ export class BurnSequencer {
     // kilometres. Never circularize below a perigee that has not been reached.
     // First raise the actual ballistic apex with a bounded physical impulse.
     let physicalApex: ReturnType<typeof nextApsis> = null;
-    if (burn.kind !== 'raiseApoapsis' && el.e < 1 && el.periapsisAlt > 120e3) {
+    if (burn.kind !== 'raiseApoapsis' && !this.apexAdrift && el.e < 1 && el.periapsisAlt > 120e3) {
       physicalApex = nextApsis(this.sim.earth, s, s.t, 'apoapsis', { includeInitial: true, forecast: true });
       if (!physicalApex) { this.failRigidOrbitPrediction(); return; }
       const perigee = burn.targetPeriapsis ?? this.sim.plan.target.perigee, apogee = this.sim.plan.target.apogee;
@@ -448,6 +481,10 @@ export class BurnSequencer {
       // the change made there left 1.5 to 5.3 of its 23 degrees to a third burn.
       else if (turns && el.e > 1e-3 && el.e <= NODE_START_MAX_E && Math.abs(burn.targetInclination! - el.i) > el.e
         && Math.abs(Math.cos(el.argp)) > NODE_BY_APOAPSIS) tGo = timeToArgumentOfLatitude(el, Math.cos(el.argp) < 0 ? 0 : Math.PI);
+      else if (turns && this.planeToNode && el.e <= NODE_START_MAX_E && Math.abs(burn.targetInclination! - el.i) > INCLINATION_TOLERANCE) {
+        atNode = true;
+        tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
+      }
       else tGo = el.e <= 1e-3 ? 0 : physicalApex ? physicalApex.timeS : timeToApoapsis(el);
     }
     if (burn.kind === 'raiseApoapsis' && tGo > 0 && !atNode && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
@@ -483,6 +520,15 @@ export class BurnSequencer {
     let dv = norm(sub(vDes, at.v));
     if (physicalTarget(burn)) {
       const shot = burn.physicalObjective ? this.physicalObjectiveShot(burn, at, s.t + tGo) : this.physicalApexShot(burn, at, s.t + tGo);
+      // On an orbit all but round the field moves the apex by more than this trim would, and no speed here puts the next one on the
+      // target. That is no reason to give up the plane change behind it, which used to end 8 to 11 degrees short with the tank half
+      // full (Soyuz-2.1b from Plesetsk to the 53 degree shell and to the station): the trim is left out and the plan goes on. Only
+      // when the prediction has failed, so every flight it did not fail is flown as before.
+      if (!shot && this.trimBeforeAnother(burn)) {
+        this.leaveOutTrim(burn);
+        this.scheduleNextBurn(el);
+        return;
+      }
       if (!shot) { this.failRigidOrbitPrediction(); return; }
       const correction = shot.speedMS - norm(at.v);
       burn.lowering = correction < 0; dv = Math.abs(correction);
@@ -552,6 +598,11 @@ export class BurnSequencer {
     if (dv < deadband) {
       burn.done = true;
       s.currentBurn = null;
+      // The correction of a mean that is right already: nothing flown will change it, and the mission used to end here, off its target.
+      if (this.finalCorrections > 0 && !this.outOfRound && burn.physicalObjective?.measure === 'mean') {
+        this.outOfRound = true;
+        this.finalCorrections = 0;
+      }
       // On to the next burn, or round again with nothing planned:
       // `scheduleNextBurn` flies a physical correction if the orbit still
       // misses the band (six-DOF, and the point mass since plan S20-WL's
@@ -672,7 +723,7 @@ export class BurnSequencer {
       // a failed automatic burn. Do not consume stall or correction allowances
       // merely by switching modes while the engines remain off.
       this.replans = 0; this.stalledReplans = 0; this.lastResidual = Infinity;
-      this.rigidApexCorrections = 0;
+      this.finalCorrections = 0; this.outOfRound = false; this.rigidApexCorrections = 0; this.apexAdrift = this.planeToNode = false;
       this.replanRemainingBurns(el);
       this.scheduleNextBurn(el);
     }
@@ -869,6 +920,20 @@ export class BurnSequencer {
     if (residual > this.lastResidual - 1e3) this.stalledReplans += noOpBurn && !planeLeft ? 2 : 1;
     else this.stalledReplans = 0;
     this.lastResidual = Math.min(this.lastResidual, residual);
+    // Given up with the plane still to be turned, on an orbit all but round: its top lies wherever the last trim left it, and a
+    // plane change flown there, far from a node, hardly turns it (Soyuz-2.1b from Plesetsk with 1.21 t to the 53 degree shell:
+    // two tries, and the end at 62.8 degrees with 3.7 km/s aboard). It is tried at a node, once, by a stage that has what the
+    // rest costs, with what the satellite's own engine adds in ten passes: one that runs dry on the way there can lose the
+    // orbit it has. Only where the mission used to end, so every other flight is flown as before.
+    if (this.stalledReplans >= 2 && planeLeft && !this.planeToNode && el.e <= NODE_START_MAX_E) {
+      const rest = replanBurns(this.sim.plan.target, el), own = this.sim.vehicle.stages.find((st) => st.spec.isSpacecraft && st.attached);
+      const push = own ? own.spec.engine.count * own.spec.engine.thrustVac / (own.spec.dryMass + own.propellant) : 0;
+      const help = rest.length > 0 ? Math.min(this.sim.vehicle.spacecraftDeltaV(), OWN_ENGINE_PASSES * this.maxBurnDurationFor(rest[0], el) * push) : 0;
+      if (this.sim.vehicle.deltaVRemaining() + help >= rest.reduce((sum, b) => sum + b.dvEstimate, 0)) {
+        this.planeToNode = true;
+        this.stalledReplans = 0;
+      }
+    }
     if (this.replans >= MAX_REPLANS || this.stalledReplans >= 2) {
       for (const b of this.sim.plan.burns) b.done = true;
       return;

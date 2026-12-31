@@ -214,6 +214,11 @@ export interface FairingSpec {
    */
   sepTime?: number;
   /**
+   * The time from a launch site whose drop zones set another one than `sepTime`, s after liftoff by site id: Soyuz-2.1b keeps its
+   * fairing past its core's separation from Baikonur and drops it before from Vostochny and Kourou. Taken by `openTopVehicle`.
+   */
+  sepTimeBySite?: Record<string, number>;
+  /**
    * Jettison a fixed time after a named stage first ignites, for an operator
    * whose published rule ties the fairing to the sequence rather than to the
    * clock or to a heating placard. Khrunichev's vehicles drop it early in
@@ -351,6 +356,12 @@ export interface VehicleSpec {
    * Manual, §A5), which the model takes off their loads at ignition. Absent: 0.
    */
   padBurnS?: number;
+  /**
+   * What its upper stage is loaded with, kg, for an orbit whose apogee is no higher than `apogee`, m, and that the site launches
+   * into with no more than half a degree of its plane left to turn: more would only be weight on the way up, and is not loaded. Its full load for every other orbit. Taken by
+   * `openTopVehicle`.
+   */
+  lowOrbitLoad?: { stage: string; propellant: number; apogee: number };
   notes?: string;
   /**
    * S02: a custom vehicle's origin, the id of the catalogue vehicle it was

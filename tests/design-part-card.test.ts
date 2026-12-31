@@ -70,7 +70,7 @@ describe('the cards of the 22 vehicles', () => {
             expect(s!.items.length > 0 || s!.uncited !== 'none', ref).toBe(true);
           }
         } else if (card!.kind === 'fairing') {
-          expect(card).toMatchObject({ mass: v.fairing!.mass, diameter: v.fairing!.diameter, length: v.fairing!.length, sepAltitude: v.fairing!.sepAltitude, sepTime: v.fairing!.sepTime ?? null });
+          expect(card).toMatchObject({ mass: v.fairing!.mass, diameter: v.fairing!.diameter, length: v.fairing!.length, sepAltitude: v.fairing!.sepAltitude, sepTime: v.fairing!.sepTime ?? null, sepTimeBySite: v.fairing!.sepTimeBySite ?? {} });
           expect(card!.partId).not.toBeNull();
         } else {
           expect(card!.height).toBeGreaterThan(0);

@@ -26,13 +26,12 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   h3F3: ['fairing/time', 'meco/altitude', 'stageSep/altitude', 'seli1/altitude', 'seco1/time', 'seco1/altitude'],
   h2aF50: ['srbSep/time', 'seco/time'],
   vegaVV25: ['fairing/time'],
-  protonT14R: ['maxQ/time'],
+  protonT14R: [],
   fhArabsat: ['maxQ/time', 'beco/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'ses1/time', 'fairing/time'],
   angaraF2: [],
-  // Known misses of the model, not of the plans: one fairing time for every site, and a Fregat that is always full, under a third stage that burns
-  // until it is dry, so that its first burn is twice as long (docs/VALIDATION.md §4, F22). The app also parks on a circle of 200 km first.
-  soyuzSt27: ['fairing/time', 'fregatCutoff/time', 'insertion/perigee', 'insertion/apogee'],
-  soyuzSt29: ['fregatCutoff/time', 'insertion/perigee', 'insertion/apogee'],
+  // The app keeps the first orbit's perigee at 200 km, where the Fregat's first burn was planned to leave one of about 140 km (docs/VALIDATION.md §4, F6 and F22).
+  soyuzSt27: ['insertion/perigee'],
+  soyuzSt29: ['insertion/perigee'],
 };
 
 /** The same flights on the ascent the app searches for (S20-LV): 51 of 58 rows agree, 39 on the vehicles' own guidance. Re-recorded 2026-12-24 for

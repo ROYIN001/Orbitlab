@@ -24,12 +24,12 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   h3F3: ['fairing/time', 'meco/altitude', 'stageSep/altitude', 'seli1/altitude', 'seco1/time', 'seco1/altitude'],
   h2aF50: ['srbSep/time', 'seco/time'],
   vegaVV25: ['fairing/time'],
-  protonT14R: ['maxQ/time'],
+  protonT14R: [],
   fhArabsat: ['maxQ/time', 'beco/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'ses1/time', 'fairing/time'],
   angaraF2: [],
-  // known misses, the same as in the point mass (docs/VALIDATION.md §4, F22)
-  soyuzSt27: ['fairing/time', 'fregatCutoff/time', 'insertion/perigee', 'insertion/apogee'],
-  soyuzSt29: ['fregatCutoff/time', 'insertion/perigee', 'insertion/apogee'],
+  // the same as in the point mass (docs/VALIDATION.md §4, F22)
+  soyuzSt27: ['insertion/perigee'],
+  soyuzSt29: ['insertion/perigee'],
 };
 
 describe('published launch timelines (six-DOF)', () => {

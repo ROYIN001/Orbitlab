@@ -91,8 +91,8 @@ export type PartCard =
     kind: 'fairing'; ref: string; partId: string | null; mass: number; diameter: number; length: number;
     /** its own lower cone, m, or null */
     adapter: number | null;
-    /** jettison altitude floor, m, and the operator's published time, s after liftoff, if there is one */
-    sepAltitude: number; sepTime: number | null; sources: Sources | null;
+    /** jettison altitude floor, m, the operator's published time, s after liftoff, if there is one, and the sites with a time of their own */
+    sepAltitude: number; sepTime: number | null; sepTimeBySite: Readonly<Record<string, number>>; sources: Sources | null;
   }
   | { kind: 'interstage'; ref: string; stageIndex: number; lowerDiameter: number; upperDiameter: number; height: number; carries: string };
 
@@ -206,7 +206,7 @@ export function partCard(spec: VehicleSpec, ref: string): PartCard | null {
     if (!f) return null;
     return {
       kind, ref, partId: cat.fairing?.id ?? null, mass: f.mass, diameter: f.diameter, length: f.length, adapter: f.adapter ?? null,
-      sepAltitude: f.sepAltitude, sepTime: f.sepTime ?? null, sources: cat.fairing ? sourceItems(cat.fairing.source) : null,
+      sepAltitude: f.sepAltitude, sepTime: f.sepTime ?? null, sepTimeBySite: f.sepTimeBySite ?? {}, sources: cat.fairing ? sourceItems(cat.fairing.source) : null,
     };
   }
   if (kind === 'interstage') {
