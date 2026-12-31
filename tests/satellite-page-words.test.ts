@@ -73,10 +73,10 @@ describe('a number and its unit', () => {
 });
 
 describe('the texts of the seven satellites', () => {
-  it('are in their own language, without the long dash in what was written anew', () => {
+  it('are in their own language, without the long dash', () => {
     for (const { id } of SATELLITE_TEMPLATES) for (const lang of LANGS) {
       const text = DICTS[lang][TEMPLATE_TEXT[id].about];
-      if (lang !== 'ru' || ['thaicom8', 'gistda-theos2', 'smap'].includes(id)) expect(text, `${lang} ${id}`).not.toMatch(/—/);
+      expect(text, `${lang} ${id}`).not.toMatch(/—/);
       expect(text, `${lang} ${id}`).toMatch({ en: /[a-z]/i, ru: /[а-яё]/i, th: /[฀-๿]/ }[lang]);
     }
   });

@@ -904,8 +904,9 @@ part of this section says what those estimates mean.
   the battery for the longest eclipse, and the margin you have, the Δv budget against what the tanks hold, the torques the satellite meets and the wheel
   they call for, the downlink's margin and highest data rate, and the camera's detail on the ground,
   its swath and the finest detail its aperture allows. **What works and what does not** says, in
-  words and numbers, what **Will not work**, each **Warning** and each **Note**, including what is
-  estimated.
+  words and numbers, what **Will not work** and each **Warning**, and the figure it is about carries
+  the same sign in **At a glance**. **What is an estimate** counts and names the figures you start
+  from that are estimates; under it each part of the method has a line that opens to its whole note.
 - **The design date.** The figures are worked out for one day, shown at the top of both levels:
   the Sun's angle to the orbit, and with it the eclipse and the power, change through the year. It
   is today on your own calendar unless you set it, and **Today** brings it back. It is kept with
@@ -926,7 +927,10 @@ checks accept the design.
 
 ### Fly it in the Launch section
 
-- **Launch vehicle:** the Launch section's current rocket first, then the fleet. The box
+- **Launch vehicle:** the Launch section's current rocket, then the fleet. Until you pick one, the
+  rocket that launched the real satellite is chosen where this app has it: Falcon 9 for NAPA-2 and
+  Thaicom 8, Soyuz-2.1b for Galileo. For the others the box names the real rocket and says that it is
+  not here. The box
   says what will fly: the rocket and its launch site, the target orbit (a preset's name, or "a
   custom orbit of 520 × 540 km, sun-synchronous with the ascending node at 22:30"), the mass with
   full tanks, what the satellite's own engine will do, and whether it fits the fairing. That last is
@@ -937,8 +941,9 @@ checks accept the design.
   it will open, with the same light and words as the Launch panel: **Ready to fly**, **Flyable,
   with a caution** or **Not flyable as set**, and the same sentence. When it says "Not flyable as
   set", it lists the rockets in the menu that the same verdict lets fly your satellite; click one to
-  pick it. NAPA-2 on the Launch section's default Soyuz-2.1a, for one, is not flyable as set:
-  Soyuz-2.1a has no upper stage that can light again to finish its orbit. While you type a number
+  pick it. NAPA-2 on Soyuz-2.1a, for one, is not flyable as set:
+  Soyuz-2.1a has no upper stage that can light again to finish its orbit. Before you have picked a
+  rocket the box says **Choose a rocket** instead, above the same list. While you type a number
   the verdict fades until it is worked out again. **Fly it** stays available on a failing verdict,
   as Launch itself lets you try.
 - **Fly it** opens the Launch section with your satellite as the mission's payload, flown point
@@ -1028,9 +1033,10 @@ returns.
   satellite with an engine the Δv to hold the orbit (one with none "comes down within the life");
   the Δv to dispose of it, as a range; and **what binds**, the requirement nearest to failing, as a
   percentage of what is allowed or carried. Over 100 % is not met, and every unmet requirement is
-  listed. Above the table the page says how many orbits meet every requirement; **Only the orbits
-  that meet every requirement** filters the rest out, and when none does, the page says so (untick
-  it to see what binds each). The table shows 40 rows at a time; **Show 40 more of …** adds the
+  listed. Above the table the page says how many orbits meet every requirement. When any does, the
+  table begins with those alone, and a line says how many it leaves out: untick **Only the orbits
+  that meet every requirement** to see them and what binds each. When none does, the table shows them
+  all and says so. The table shows 40 rows at a time; **Show 40 more of …** adds the
   next. A row inside the lifetime search's bracket says "not proven to last". The GSD is met
   looking straight down; the row gives the coarser one at the largest tilt.
 - **The charts:** the lifetime against altitude, with the life asked and the life plus 25 years;
