@@ -179,7 +179,7 @@ export function figureTable(rows: readonly (readonly [string, string, string?])[
     // a label's own figure ("Diffraction limit (550 nm)") stays with its unit too (W)
     const dt = el('dt');
     dt.append(typeset(label));
-    if (note) dt.append(' ', note === t('build.stat.estimate') ? estimateSign() : el('em', 'bsat-row-note', note));
+    if (note) dt.append(' ', note === t('build.stat.estimate') ? estimateSign() : el('em', 'bs-est', note));
     // each figure keeps its number and unit on one line; a pair ("520 km × 540 km", "35 min (37 %)") may part between its figures
     const dd = el('dd');
     for (const part of value.split(/( × | \/ | \()/)) {

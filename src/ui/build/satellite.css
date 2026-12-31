@@ -68,6 +68,7 @@ button.bsat-origin, .bsat-glyph { font-size: 15px; line-height: 1; }
 .bsat-origin-sourced, .bsat-glyph-sourced { font-size: 13px; }
 .bsat-origin-yours { color: #dce6ee; }
 .bsat-glyph { font-style: normal; font-weight: 400; color: var(--muted); }
+.bsat-row .bsat-glyph { margin-left: 2px; }
 /* the reason, under the row of the box it is about */
 .bsat-why { grid-column: 1 / -1; margin: -2px 0 12px; padding: 8px 12px; border-left: 2px solid var(--line2); background: var(--panel2); border-radius: 0 8px 8px 0; }
 .bsat-why p, .bsat-origins-list p { margin: 0; font-size: 13px; line-height: 1.5; }
@@ -125,9 +126,8 @@ button.bsat-origin, .bsat-glyph { font-size: 15px; line-height: 1; }
 .bsat-row dd { flex: 0 1 auto; margin: 0; text-align: right; font: 600 13px/1.35 var(--display); font-variant-numeric: tabular-nums; }
 /* a number and its unit on one line (Thai breaks inside a word where it can); a pair of figures parts between them */
 .bsat-nw { white-space: nowrap; }
-.bsat-row dt .bsat-glyph { margin-left: 2px; }
-/* what a figure's row says beside its name ("at most"): a remark, not a warning */
-.bsat-row-note { font-style: normal; color: var(--muted); }
+/* a word on where a figure stands ("estimate", "at most") is no warning */
+.bsat-row .bs-est { margin-left: 2px; color: var(--muted); }
 
 /* ── the bench ────────────────────────────────────────────────────────────── */
 
