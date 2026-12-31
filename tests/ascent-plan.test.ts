@@ -430,6 +430,29 @@ describe('the turn of a stack that has lost an engine', () => {
     expect(sim.events.some((e) => e.key === 'evt.parkingOrbit'), sim.events.map((e) => e.key).join(' ')).toBe(true);
     expect(sim.vehicle.deltaVRemaining()).toBeGreaterThan(1000);
   }, 60_000);
+
+  // Sinking at 73 km with an engine out, H3 has no way on that does not go lower: with every such line refused its nose stayed at 35° and both were lost.
+  it.each([[1800, 95], [2700, 97]] as const)('brings H3 with %i kg to orbit with an engine out at T+%i s, by way of 73 km', (payload, time) => {
+    const sim = new Simulation({ vehicleId: 'h3', satelliteId: 'cubesats', siteId: 'tanegashima', orbit: orbitById('leo'), launchTime: LAUNCH_TIME, guidance: guidanceForVehicle(vehicleById('h3')), guidanceResolved: true,
+      failure: { ...DEFAULT_FAILURE, mode: 'engineOut', time, stage: 0 }, boosterRecovery: false, payloadMassOverride: payload, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true });
+    let guard = 0;
+    while (!sim.done && (sim.state.t < 60 || sim.state.status === 'ascent') && guard++ < 1e6) sim.step(sim.suggestedDt());
+    expect(sim.events.some((e) => e.key === 'evt.parkingOrbit'), sim.events.map((e) => e.key).join(' ')).toBe(true);
+  }, 60_000);
+
+  it('does not take a kick stage with more in it down through the air, though the plan is first made at 20 km', () => {
+    // An Electron with 35 kg in the kick stage and 304 kg: the first line sank to 22 km, those after it to 59 and 67, and it was lost where 303 kg reached orbit
+    const spec = structuredClone(vehicleById('electron'));
+    spec.id = 'custom-kick'; spec.stages[2].propellantMass = 35;
+    const sim = new Simulation({ vehicleId: spec.id, vehicleSpec: spec, satelliteId: 'cubesats', siteId: 'mahia', orbit: { ...orbitById('custom'), raanMode: 'free', perigee: 180e3, apogee: 500e3, inclination: 52 }, launchTime: LAUNCH_TIME,
+      guidance: guidanceForVehicle(vehicleById('electron'), undefined, 'pointMass', 304), guidanceResolved: true, failure: DEFAULT_FAILURE, boosterRecovery: false, payloadMassOverride: 304, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true });
+    let guard = 0;
+    while (!sim.done && sim.state.t < 1800 && guard++ < 1e6) {
+      sim.step(sim.suggestedDt());
+      if (sim.state.t > 200) expect(sim.state.altitude).toBeGreaterThan(100e3);
+    }
+    expect(sim.state.elements.periapsisAlt).toBeGreaterThan(150e3);
+  }, 60_000);
 });
 
 describe('the nose at a separation', () => {

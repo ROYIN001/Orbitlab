@@ -714,6 +714,11 @@ describe('S20-LV: an ascent designed for its mission', () => {
       expect(sim.events.find((e) => e.key === 'evt.burnScheduled')!.params).toMatchObject({ kind: 'circularize', tgo: 1 });
       expect(sim.events.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
     }
+    // only the burn that ends an insertion: plane changes made one after another past the apoapsis ran a Fregat dry on its way to 150 x 190 km
+    const turned = new Simulation(mission('soyuz21b', 'plesetsk', { perigee: 150e3, apogee: 190e3, inclination: 49 }, 1600, { satelliteId: 'cubesats' }), { headless: true, equations: false });
+    while (!turned.done && turned.state.t < 12 * 3600) turned.step(turned.suggestedDt());
+    expect(turned.events.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
+    expect(turned.vehicle.deltaVRemaining()).toBeGreaterThan(900);
   }, 120_000);
 
   it('does not take a flight that ran dry in its last burn for one that ends on its target, wherever in the band it stopped', () => {
