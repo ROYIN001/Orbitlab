@@ -73,8 +73,12 @@ const PATH_TOLERANCE = 0.02;
 const REMAINDER_RESERVE = 100;
 /** Whether a flight with a published remainder has enough left for it, m/s, and, on a vehicle with a kick stage, came to its orbit without that stage's engine (`CORE_LEFT`). */
 const affords = (c: Pick<DesignCandidate, 'spare' | 'reserve'>, kickStage?: boolean): boolean => (c.spare ?? 0) >= REMAINDER_RESERVE && (!kickStage || c.reserve === 1);
-/** The low insertions, m, tried where a vehicle's kick stage (`CORE_LEFT`) cannot pay for the burns from the plan's own, the highest first. */
-const KICK_STAGE_LOW = [400e3, 300e3] as const;
+/**
+ * The low insertions tried where a vehicle's kick stage (`CORE_LEFT`) cannot pay for the burns from the plan's own, the lowest first: `altitude`, m, and the height, m, its
+ * first stage then passes at `BOOST_PATH`'s time. On the path to the plan's own the second stage has to lift the nose to come so high, and drops it at the staging before
+ * (by 7 to 17 deg on Electron with 150 to 214 kg to 1200 to 1600 km, 4 at the most on these; 80 km for the higher one leaves some payloads short of it).
+ */
+const KICK_STAGE_LOW = [{ altitude: 300e3, path: 66e3 }, { altitude: 400e3, path: 75e3 }] as const;
 /** An upper stage that cannot hold its height at this acceleration, m/s², gains from coasting up first. */
 const WEAK_STAGE = 4.8;
 
@@ -450,9 +454,9 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
       // too much is owed for a small kick stage's own burns: the stage before it goes higher up first
       if (kickStage && !direct && reachable) {
         let arrives: DesignCandidate | undefined;
-        for (const lowAltitude of KICK_STAGE_LOW) {
+        for (const { altitude: lowAltitude, path } of KICK_STAGE_LOW) {
           const before = candidates.length;
-          if (lowAltitude > target.perigee || !flyBoostPath(direct, { lowAltitude })) continue;
+          if (lowAltitude > target.perigee || !flyBoostPath(direct, { lowAltitude }, Math.max(path, leaves ?? 0))) continue;
           // the flights before this one have missed already, and are the heavier for what they still owe
           const higher = choose(direct, candidates.slice(before));
           if (!higher?.onTarget) continue;
