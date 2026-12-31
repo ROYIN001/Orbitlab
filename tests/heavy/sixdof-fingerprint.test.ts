@@ -99,6 +99,11 @@
  * moved; without the figure both hash the same as before. Angara-A5 without
  * its upper stage (angaraa5leo) joined them; the other 19 are unchanged.
  *
+ * Proton-M on its published thrusts, with what its stages never burn, a Briz-M
+ * that drops its empty tank and a pitch-over of 14° (2026-12-29,
+ * docs/VALIDATION.md F21), and Soyuz-2.1b's third stage and Fregat as they fly
+ * (F22): protonm '9de5babcbf5ca27b' and soyuz21b 'c6f416bc17d7a211' before.
+ * Neither touches another vehicle.
  * The propellant the FAA prints for Falcon 9 and Falcon Heavy (2026-12-30, S20-LV §20;
  * docs/VALIDATION.md §10), and Falcon 9's kick of 3.2°, move falcon9 ('b5ce9a4276171ae3' before) and
  * falconheavy ('67de88a8fa673962'); the others are unchanged.
@@ -129,8 +134,8 @@ function sixDofMission(c: FleetCase): MissionConfig {
 
 const FINGERPRINTS: Readonly<Record<string, string>> = {
   soyuz21a: '5079bcfbfee86961',
-  soyuz21b: 'c6f416bc17d7a211',
-  protonm: '9de5babcbf5ca27b',
+  soyuz21b: '80b0102c74709cf4',
+  protonm: '72ae0d060941c9f0',
   angaraa5: '47319fdf6cd224db',
   angaraa5leo: 'b47863b87b4cbacd',
   falcon9: '535353960e19ca50',

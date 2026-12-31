@@ -254,7 +254,7 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     const c = circle((hp + ha) / 2);
     expect(gradeLesson(l, sim, c).verdict, why(l, sim, c)).toBe('pass');
     expect(MEASURES['orbit.inclination'].read(sim)!).toBeLessThan(0.5);
-    // The flight ends at 1 430.65 min, 5.42 under the sidereal day and 9.35 under the solar one. The lesson's tolerance is there
+    // The flight ends at 1 429.98 min, 6.09 under the sidereal day and 10.02 under the solar one. The lesson's tolerance is there
     // to pass the first and not the second: 5 min did until the transfer waited for the node (1 431.45 min before that,
     // docs/VALIDATION.md, F18), 7 does now (at W-L's orbit, 1 428.86 min, the sidereal day missed by 7.21).
     const textbook = { period: 1436.07, speed: 3.0747 };

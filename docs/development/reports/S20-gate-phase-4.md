@@ -224,8 +224,8 @@ The four closed sets on main were not flown again in six-DOF. No held-out set of
 **What goes on, and what would settle each:**
 
 1. **Electron.** The speed under its bound on flights not used so far, since the eight closed ones are spent; Build's payload to a low orbit within 25 % of the published 300 kg; and a second stage that ends the climb by itself near its limit. It starts from `72164562`, where the flights that were lost in dispersed air are mended.
-2. **Proton-M.** What makes the model too strong to transfer orbits, before the tank is dropped. Three published figures would take some of it, each flown by itself on the branch: the stage's 2,500 kg empty in the guide and 2,600 in GCAT, where the app has 2,370, and the 18.8 t of propellant in Angara's environmental statement, where it has 19.8.
-3. **Soyuz-2.1b.** Its third stage, which lets go 0.4 to 0.5 km/s too slow, the load of its Fregat, and a fairing time for each site. Load and cut-off alone don't do it (§3, item 3).
+2. **Proton-M.** What makes the model too strong to transfer orbits, before the tank is dropped. Three published figures would take some of it, each flown by itself on the branch: the stage's 2,500 kg empty in the guide and 2,600 in GCAT, where the app has 2,370, and the 18.8 t of propellant in Angara's environmental statement, where it has 19.8. *Mended on 31 December in [#380](https://github.com/ROYIN001/Orbitlab/pull/380):* it was the stages below the Briz-M, too much thrust and no propellant left aboard (VALIDATION, F21).
+3. **Soyuz-2.1b.** Its third stage, which lets go 0.4 to 0.5 km/s too slow, the load of its Fregat, and a fairing time for each site. Load and cut-off alone don't do it (§3, item 3). *Mended on 31 December in the same pull request:* 14 of the 16 planned times and heights agree, 9 before (VALIDATION, F22).
 
 Named work besides: the five vehicles that the brief added to LV-1, and the twelve main cases that #375 lists, where a document disagrees with the app or leaves it in doubt.
 

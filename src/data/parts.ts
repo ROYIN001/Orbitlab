@@ -1,7 +1,7 @@
 /**
  * Roadmap D01: the parts catalogue. The engines, stage bodies, strap-on
  * bodies and fairings that the 22 catalogue vehicles in src/data/vehicles.ts
- * are built from: 55 engine parts, 49 stage bodies, 14 strap-on bodies and
+ * are built from: 55 engine parts, 50 stage bodies, 14 strap-on bodies and
  * 18 fairings.
  *
  * UPSTREAM OF THE SPEC, NOT A REPLACEMENT. A vehicle is still a `VehicleSpec`
@@ -227,6 +227,8 @@ const W = 'https://en.wikipedia.org/wiki/';
 /** The statement itself; its tables 1.1 (sizes), 1.2 (masses) and 1.9 (the Briz-M). */
 const EIS_URL = 'https://mirniy.ru/engine/download.php?id=15257';
 const ANGARA_EIS = `masses (dry with reserves), thrust: Angara-A5 environmental statement (2023), tables 1.1–1.7: ${EIS_URL}`;
+/** What Proton-K's first and second stage fall with, 4 876 and 1 520 kg (Tomsk Polytechnic University, 2015, p. 61, Table 1). */
+const PROTON_RESIDUALS = 'https://earchive.tpu.ru/jspui/bitstream/11683/16475/1/conference_tpu-2015-C105-024.pdf';
 /** International Launch Services, Proton Mission Planner's Guide, Revision 7 (2009). */
 const ILS_GUIDE = 'https://www.ilslaunch.com/wp-content/uploads/pdf/Proton-Mission-Planners-Guide-Revision-7-LKEB-9812-1990.pdf';
 /** Avio's manual, the one VEHICLES takes Vega-C's coasts from, and Arianespace's first issue of it. */
@@ -334,18 +336,19 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://web.archive.org/web/20160320132115/http://kbhmisaeva.ru/main.php?id=53', 'http://www.lpre.de/kbhm/index.htm', 'https://en.wikipedia.org/wiki/S5.92'],
       note: 'KB KhimMash (2016 archive), lpre.de and en.wikipedia agree.' } },
   // --- Proton-M / Briz-M
-  { id: 'rd276', kind: 'engine', family: 'hypergolic', name: 'RD-276', thrustSL: 1745 * kN, thrustVac: 1915 * kN, ispSL: 288, ispVac: 316, minThrottle: 0.6,
-    source: UNCITED,
+  { id: 'rd276', kind: 'engine', family: 'hypergolic', name: 'RD-276', thrustSL: 1671 * kN, thrustVac: 1832 * kN, ispSL: 288, ispVac: 316, minThrottle: 0.6,
+    source: `thrust: https://www.lpre.de/energomash/RD-253/index.htm (170.4 and 186.8 tf; ILS’s guide has 10.0 and 11.0 MN for the six, ${ILS_GUIDE}); specific impulse: ${W}RD-253 ; lowest throttle an estimate`,
     mass: { kg: 1120, basis: 'published', what: 'dry, one engine (six on the stage); 1 360 kg filled',
       sources: ['https://web.archive.org/web/20191209163452/http://engine.space/dejatelnost/engines/rd-276/', 'http://engine.space/dejatelnost/engines/rd-276/', 'http://www.lpre.de/energomash/RD-253/index.htm', 'https://en.wikipedia.org/wiki/RD-253'],
       note: 'Energomash (2019 archive). lpre.de and the en.wikipedia RD-253 infobox give 1 070 kg for the same engine (RD-275M, 14D14M); the maker’s newer figure is used.' } },
-  { id: 'rd0210', kind: 'cluster', family: 'hypergolic', name: 'RD-0210/0211', thrustSL: 500 * kN, thrustVac: 582 * kN, ispSL: 280, ispVac: 327,
-    source: UNCITED, note: 'three RD-0210 and one RD-0211, flown as four engines with one set of figures',
+  { id: 'rd0210', kind: 'cluster', family: 'hypergolic', name: 'RD-0210/0211', thrustSL: 500 * kN, thrustVac: 600 * kN, ispSL: 280, ispVac: 326.5,
+    source: `thrust: ${ILS_GUIDE} ; specific impulse: ${KBKHA}dvigatelnyj-blok-tri-rd0210-odin-rd0211/ ; sea level an estimate`,
+    note: 'three RD-0210 and one RD-0211, flown as four engines with one set of figures; the maker prints 582.1 kN each, which would have the stage away 6 s later (docs/VALIDATION.md, F21)',
     mass: { kg: 566, basis: 'published', what: 'engine mass, one RD-0210 or RD-0211 (one figure for both); four on the stage, 2 264 kg',
       sources: ['https://web.archive.org/web/20150815142815/http://www.kbkha.ru/?p=8&cat=8&prod=33', 'https://en.wikipedia.org/wiki/RD-0210'],
       note: 'KBKhA (2015 archive) and en.wikipedia agree.' } },
-  { id: 'rd0213', kind: 'lumped', family: 'hypergolic', name: 'RD-0213 + RD-0214', thrustSL: 520 * kN, thrustVac: 613.8 * kN, ispSL: 280, ispVac: 325,
-    source: UNCITED, note: 'the RD-0213 main engine and the RD-0214 vernier block as one entry, count 1',
+  { id: 'rd0213', kind: 'lumped', family: 'hypergolic', name: 'RD-0213 + RD-0214', thrustSL: 520 * kN, thrustVac: 613 * kN, ispSL: 280, ispVac: 324.6,
+    source: `${KBKHA}dvigatelnyj-blok-rd0212-osnovnoj-dvigatel-rd0213-rulevoj-dvigatel-rd0214/ (582.1 + 30.9 kN, 326.5 and 293 s) ; sea level an estimate`, note: 'the RD-0213 main engine and the RD-0214 vernier block as one entry, count 1',
     mass: { kg: 640, basis: 'published', what: 'the RD-0212 block as this lumped entry carries it: one RD-0213 main engine (550 kg) and one four-chamber RD-0214 vernier (90 kg)',
       sources: ['https://web.archive.org/web/20150815142815/http://www.kbkha.ru/?p=8&cat=8&prod=33', 'https://kbkha.ru/deyatel-nost/raketnye-dvigateli-dlya-kosmicheskoy-otrasli/raketnye-dvigateli-ao-kbha/dvigatelnyj-blok-rd0212-osnovnoj-dvigatel-rd0213-rulevoj-dvigatel-rd0214/', 'https://en.wikipedia.org/wiki/RD-0210', 'https://en.wikipedia.org/wiki/RD-0214'],
       note: 'The sum of KBKhA’s two figures (2015 archive); en.wikipedia gives the same 550 and 90 kg. The current kbkha.ru page gives no number.' } },
@@ -650,8 +653,9 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'rd108a', count: 1 }, source: `${CSG_SOYUZ}; hydrogen peroxide: ${RSW}soyuz_lv_stage2.html ; length an estimate (the manual has 27.10 m)`, note: 'Soyuz-2.1a and 2.1b; dry mass 6 545 kg + about 520 kg of nitrogen; propellant 90 100 kg LOX and kerosene + about 2 600 kg of hydrogen peroxide' },
   { id: 'blokI-rd0110', stageId: 'blokI', name: 'Blok I (3rd stage, RD-0110)', dryMass: 2410, propellantMass: 22900, diameter: 2.66, length: 6.7,
     engine: { part: 'rd0110', count: 1 }, source: `size: ${STARSEM} ; dry mass: ${GCAT_STAGES} ; propellant an estimate (the manual leaves 22.8 t)` },
-  { id: 'blokI-rd0124', stageId: 'blokI', name: 'Blok I (3rd stage)', dryMass: 2355, propellantMass: 25400, diameter: 2.66, length: 6.7,
-    engine: { part: 'rd0124', count: 1 }, variantOf: 'blokI-rd0110', source: 'Arianespace, Soyuz CSG User’s Manual (2012 and 2018), Fig. 1.5.1a: 2 355 kg dry, 17 800 LOX + 7 600 kerosene' },
+  { id: 'blokI-rd0124', stageId: 'blokI', name: 'Blok I (3rd stage)', dryMass: 3490, propellantMass: 22760, diameter: 2.66, length: 6.7,
+    engine: { part: 'rd0124', count: 1 }, variantOf: 'blokI-rd0110', source: `${CSG_SOYUZ}(2 355 kg dry, 17 800 of oxygen and 7 600 of kerosene, a 400 kg interstage); both masses an estimate of what flies: the engine’s flow over the printed burn (Fig. 2.3.1a), and the printed masses with about 735 kg left aboard, set on four published hand-overs`,
+    note: 'Soyuz-2.1b; the interstage under the Fregat and what is never burnt count as dry mass' },
   { id: 'fregat', stageId: 'fregat', name: 'Fregat-M', dryMass: 920, propellantMass: 5250, diameter: 3.35, length: 1.5,
     engine: { part: 's592', count: 1 }, source: `NPO Lavochkin through ${RSW}fregat.html ; Fregat-M as flown from Baikonur, the CSG manual’s larger-tank version is 902 / 6 638 kg ; size: ${STARSEM} ; diameter and length are the first Fregat’s, from Starsem’s manual (russianspaceweb has 1.55 m for the length of Fregat-M)` },
   // Proton's first stage is 4.1 m, not 7.4 m: audit item B23. 7.4 m is the SPAN
@@ -671,14 +675,19 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   // flown before had no source; the ~10 t they were short was hidden while the
   // heating placard dropped the 2 t fairing at T+175 s, and showed once it
   // stayed on to the published 348 s (docs/VALIDATION.md, F14).
-  { id: 'p1', stageId: 'p1', name: 'First stage (6× RD-276)', dryMass: 30600, propellantMass: 428300, diameter: 4.1, length: 21.2,
-    engine: { part: 'rd276', count: 6 }, source: `${W}Proton-M (propellant, empty mass); diameter: audit item B23` },
-  { id: 'p2', stageId: 'p2', name: 'Second stage', dryMass: 11000, propellantMass: 157300, diameter: 4.1, length: 17,
-    engine: { part: 'rd0210', count: 4 }, source: `${W}Proton-M (propellant, empty mass)` },
-  { id: 'p3', stageId: 'p3', name: 'Third stage', dryMass: 3500, propellantMass: 46600, diameter: 4.1, length: 6.5,
-    engine: { part: 'rd0213', count: 1 }, source: UNCITED },
+  //
+  // What a stage is dropped with counts as dry mass, as on Angara-A5: of the published 428 300, 157 300 and 46 562 kg some
+  // 2 440, 760 and 317 are never burnt (docs/VALIDATION.md, F21).
+  { id: 'p1', stageId: 'p1', name: 'First stage (6× RD-276)', dryMass: 33040, propellantMass: 425860, diameter: 4.1, length: 21.2,
+    engine: { part: 'rd276', count: 6 }, source: `${ILS_GUIDE} (428 300 kg of propellant, 30 600 dry); left aboard: ${PROTON_RESIDUALS}, halved as the guide has it; diameter: audit item B23` },
+  { id: 'p2', stageId: 'p2', name: 'Second stage', dryMass: 11760, propellantMass: 156540, diameter: 4.1, length: 17,
+    engine: { part: 'rd0210', count: 4 }, source: `${ILS_GUIDE} (157 300 kg of propellant, 11 000 dry); left aboard: ${PROTON_RESIDUALS}, halved as the guide has it` },
+  { id: 'p3', stageId: 'p3', name: 'Third stage', dryMass: 3817, propellantMass: 46245, diameter: 4.1, length: 6.5,
+    engine: { part: 'rd0213', count: 1 }, source: `${ILS_GUIDE} (46 562 kg of propellant, 3 500 dry); burnt: its engines’ flow, at the guide’s 583 and 31 kN, over the guide’s burn times, 238.8 and 256.2 s` },
   { id: 'brizm', stageId: 'brizm', name: 'Briz-M', dryMass: 2370, propellantMass: 19800, diameter: 4.0, length: 2.6,
-    engine: { part: 's598m', count: 1 }, source: 'International Launch Services, https://www.ilslaunch.com/breeze-m/', note: 'Proton-M and Angara-A5' },
+    engine: { part: 's598m', count: 1 }, source: 'International Launch Services, https://www.ilslaunch.com/breeze-m/', note: 'Angara-A5' },
+  { id: 'brizm-protonm', stageId: 'brizm', name: 'Briz-M', dryMass: 2500, propellantMass: 19800, diameter: 4.0, length: 2.6,
+    engine: { part: 's598m', count: 1 }, variantOf: 'brizm', source: ILS_GUIDE, note: 'Proton-M, whose guide has 2 500 kg dry where the operator’s page has 2 370; it includes a lower spacer that the real one leaves on the third stage' },
   { id: 'urm1core', stageId: 'urm1core', name: 'URM-1 core', dryMass: 12143, propellantMass: 128564, diameter: 2.9, length: 25.7,
     engine: { part: 'rd191', count: 1 }, source: ANGARA_EIS },
   { id: 'urm2', stageId: 'urm2', name: 'URM-2', dryMass: 5202, propellantMass: 34819, diameter: 3.6, length: 6.9,
@@ -1051,13 +1060,13 @@ export type StageInstall = Partial<Pick<StageSpec, 'restartable' | 'sepDelay' | 
 /** What a vehicle adds to a strap-on body, besides how many. */
 export type BoosterInstall = Partial<Pick<BoosterGroupSpec, 'igniteAt' | 'sepDelay' | 'color' | 'conicalTop' | 'baseOffset' | 'thrustSteps' | 'finalThrust'>>;
 /** What a vehicle adds to a fairing: when it is jettisoned, and its livery. */
-export type FairingInstall = Pick<FairingSpec, 'sepAltitude'> & Partial<Pick<FairingSpec, 'sepTime' | 'sepAfterIgnition' | 'color'>>;
+export type FairingInstall = Pick<FairingSpec, 'sepAltitude'> & Partial<Pick<FairingSpec, 'sepTime' | 'sepTimeBySite' | 'sepAfterIgnition' | 'color'>>;
 
 const STAGE_INSTALL_FIELDS: ReadonlySet<string> = new Set(['restartable', 'sepDelay', 'ignitionDelay', 'throttleWithBoosters', 'throttleWithBoostersAfter', 'boosters',
   'throttleWithBoostersRamp', 'throttleUpAfterBoosters', 'finalThrust', 'dropTank',
   'color', 'accentColor', 'profile', 'fins', 'gridFins', 'legs', 'flaps', 'nozzleLength', 'jettisons', 'engineEvents', 'cutoffAt', 'hotStage']);
 const BOOSTER_INSTALL_FIELDS: ReadonlySet<string> = new Set(['igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'thrustSteps', 'finalThrust']);
-const FAIRING_INSTALL_FIELDS: ReadonlySet<string> = new Set(['sepAltitude', 'sepTime', 'sepAfterIgnition', 'color']);
+const FAIRING_INSTALL_FIELDS: ReadonlySet<string> = new Set(['sepAltitude', 'sepTime', 'sepTimeBySite', 'sepAfterIgnition', 'color']);
 const ENGINE_OPTIONAL_FIELDS = ['minThrottle', 'solid', 'peakFactor', 'vacuumOnly', 'startupS', 'tailoffS'] as const;
 
 /**

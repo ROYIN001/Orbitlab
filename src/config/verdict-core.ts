@@ -240,6 +240,13 @@ const FLOWN_LOSS = 100;
 const LONG_BURN = 0.2;
 
 /**
+ * How short, m/s, what the standard ascent leaves for a plane change may be for the verdict to wait for an ascent of the
+ * mission's own (`VerdictInput.designable`). Searched for on 14 missions of five rockets: the three that were 3 to 21 m/s short arrive on
+ * the ascent found, and the eleven short by 187 and more miss on it too.
+ */
+const DESIGN_MAKES_UP = 100;
+
+/**
  * Pre-flight feasibility verdict (audit B12), from data and the mission plan.
  *
  * Ordering is by how badly the mission is broken: a Sun-synchronous orbit
@@ -344,14 +351,25 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // see an ascent-loss shortfall, which is why the note it replaces was wrong —
   // "the upper stage has to make up the difference" is true of Proton-M/Briz-M
   // right up to the payload at which the upper stage cannot, and a 19.6 kN
-  // Briz-M stops being able to somewhere between 9 t and 10 t (to the ISS plane).
+  // Briz-M stops being able to between 8 t and 8.1 t (to the ISS plane).
   if (i.insertion && !i.insertion.reachesOrbit) {
     if (i.designable) return say('warn', 'noInsertion', message('setup.verdict.standardShort', { vehicle: i.spec.name }));
     return say('fail', 'noInsertion', message('setup.verdict.noInsertion', { vehicle: i.spec.name }));
   }
   const reachable = i.plan ? i.plan.inclinationReachable : corridor === 'ok';
   if (!reachable) {
-    return say('warn', 'inclination', message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) }));
+    // The plane is turned on the way, which `orbitGap` leaves out; the plan's burns have it. What the check flight has left for
+    // them is less than the stage's whole Δv when it finished the ascent (Proton-M with 3.4 t to geostationary orbit). Where
+    // Launch looks for the mission's own ascent a little too little is the standard one's (H-IIA with 9.35 t to 28 degrees).
+    const turn = message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) });
+    const short = capability?.relights && i.plan && i.insertion ? i.plan.dvEstimateBurns - i.insertion.dvLeft - capability.spacecraftDv : 0;
+    if (short > 0 && capability && i.plan && i.insertion) {
+      if (i.designable && short <= DESIGN_MAKES_UP) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true };
+      return say('fail', 'burnBudget', message('setup.verdict.burnBudget', {
+        dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(i.insertion.dvLeft + capability.spacecraftDv)),
+      }), turn);
+    }
+    return say('warn', 'inclination', turn);
   }
   if (i.siteReassigned) {
     return say('warn', 'siteChanged', message('setup.verdict.siteChanged', { site: siteName(i.site) }));
@@ -422,9 +440,15 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
  * Falcon Heavy runs dry with 26 t to the station at +830 m/s and is lost with
  * 28 t at +641, where 28 t to 500 km arrive at +805. The probe takes one to
  * three times what it takes for the app's default mission.
+ *
+ * So is a vehicle whose upper stage is loaded for the mission (`VehicleSpec.lowOrbitLoad`). Soyuz-2.1b's Fregat makes up the end of
+ * the ascent at 0.15 to 0.5 g, for up to seven minutes, and runs dry with 7.1 t to 500 km at +800 m/s, with 6.2 t to 800 km over the
+ * poles at +960 and, full, with 5.4 t to 2 001 km. And so is a kick stage that has the end of the ascent to fly before its own burns
+ * (`MissionPlan.ascentMakeUp`): Proton-M falls back with 8.5 t to 3 000 km, 37 % of its rating, which the sum called ready.
  */
 export function marginalMission(spec: VehicleSpec, satellite: SatelliteSpec, payloadMass: number, plan: MissionPlan, orbit: OrbitSpec): boolean {
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  return capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined;
+  const slowEnd = spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
+  return capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined || slowEnd;
 }

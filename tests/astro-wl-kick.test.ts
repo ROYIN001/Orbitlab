@@ -95,7 +95,9 @@ const PROGRAMME = ['soyuz21a/leo/50', 'soyuz21b/leo/50'];
  */
 const PROGRAMME_RECORDED: Record<string, { pointMass: number; sixDof: number }> = {
   'soyuz21a/leo/50': { pointMass: 0.42320192842089455, sixDof: 0.35475020677404245 },
-  'soyuz21b/leo/50': { pointMass: 0.419847830381741, sixDof: 0.5303900293080233 },
+  // recorded again on 2026-12-29: 2.7 t less in the Fregat and 1.5 t less in the third stage lift off (docs/VALIDATION.md, F22);
+  // it was 0.419847830381741 and 0.5303900293080233
+  'soyuz21b/leo/50': { pointMass: 0.41869147124361916, sixDof: 0.6216689428267728 },
 };
 
 type Model = 'pointMass' | 'sixDof';

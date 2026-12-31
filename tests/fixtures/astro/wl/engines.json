@@ -1,6 +1,6 @@
 {
  "recorder": "tests/fixtures/astro/wl/record_engines.test.ts.txt",
- "commit": "715a482c4c58b5ff5935d2755e594ce1c9e40c4d",
+ "commit": "54f8f7817bdb2c2fb56b25185a5b676ff60f8027",
  "node": "v22.24.0",
  "vitest": "5.0.1",
  "note": "ENGINE_PARTS of src/data/parts.ts, each as engineSpec(part, 1): thrusts in N per engine",
@@ -59,8 +59,8 @@
    "id": "rd276",
    "name": "RD-276",
    "family": "hypergolic",
-   "thrustSL": 1745000,
-   "thrustVac": 1915000,
+   "thrustSL": 1671000,
+   "thrustVac": 1832000,
    "minThrottle": 0.6,
    "solid": false,
    "vacuumOnly": false
@@ -70,7 +70,7 @@
    "name": "RD-0210/0211",
    "family": "hypergolic",
    "thrustSL": 500000,
-   "thrustVac": 582000,
+   "thrustVac": 600000,
    "minThrottle": null,
    "solid": false,
    "vacuumOnly": false
@@ -80,7 +80,7 @@
    "name": "RD-0213 + RD-0214",
    "family": "hypergolic",
    "thrustSL": 520000,
-   "thrustVac": 613800,
+   "thrustVac": 613000,
    "minThrottle": null,
    "solid": false,
    "vacuumOnly": false
