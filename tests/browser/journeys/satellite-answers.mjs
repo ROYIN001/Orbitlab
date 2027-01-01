@@ -25,6 +25,10 @@
  * - A TURN OF THE PLANE is flown ahead (plan §7.4): the rockets on which GOES-16
  *   misses stand after those on which it arrives, Atlas V 551's sentence says by
  *   how much, and the Launch section has the same words at once.
+ * - A ROCKET TOO SMALL FOR THE SATELLITE by the page's own estimate stands last
+ *   (plan §7.5), under a line that says so, from the first drawing to the last:
+ *   for GOES-16 Proton-M, with which its list once began, Angara-A5 and Long
+ *   March 3B/E. Picked, each says "does not fit", and the first of the list does not.
  */
 import { EXPLORE, FLOWN, dictionary, pick, satTools, toLevel } from '../satellite-page.mjs';
 
@@ -275,15 +279,32 @@ export default async function satelliteAnswers(t) {
 
 /**
  * A turn of the plane, flown ahead (S20-P5 plan §7.4): the rockets on which GOES-16 misses stand after those on which it
- * arrives, and one of them says by how much, in the Launch section in the same words and at once.
+ * arrives, and one of them says by how much, in the Launch section in the same words and at once. Those whose fairing is
+ * smaller than the satellite stand last, whatever it does on them (§7.5), and the note under the menu says so of each.
  */
 async function turn(t, en) {
   const app = await t.open({ hash: '#/build/explore', viewport: { width: 1440, height: 900 } }), { page } = app;
   if (!await toLevel(t, app, 'explore') || !await pick(t, app, 'goes16')) return;
-  const listed = () => page.$$eval(`${EXPLORE} [data-k^="sx:flyOn:"]`, (all) => all.map((b) => ({ id: b.dataset.k.split(':').pop(), ahead: b.dataset.ahead })));
+  const line = en['build.sat.fly.alts.tooSmall'];
+  // each button with the line over its row
+  const listed = () => page.$$eval(`${EXPLORE} [data-k^="sx:flyOn:"]`, (all) => all.map((b) => ({ id: b.dataset.k.split(':').pop(), ahead: b.dataset.ahead, line: b.parentElement.previousElementSibling?.textContent.replace(/\u2060/g, '').replace(/\s+/g, ' ').trim() })));
+  const TOO_SMALL = ['protonm', 'angaraa5', 'longmarch3be'], ids = (l) => l.map((r) => r.id).join(', ');
+  const small = (l, when) => t.check(ids(l.slice(-3)) === TOO_SMALL.join(', ') && l.every((r, i) => (r.line === line) === (i >= l.length - 3)), `GOES-16, ${when}: the rockets too small for it do not stand last under their own line: ${l.map((r) => `${r.id} "${r.line?.slice(0, 40)}"`).join(', ')}`);
+  const atFirst = await t.until(async () => { const l = await listed(); return l.length ? l : null; }, { timeoutMs: 60_000 }) || [];
+  small(atFirst, 'as the list is first drawn');
   const all = await t.until(async () => { const l = await listed(); return l.length && l.every((r) => r.ahead !== 'open') ? l : null; }, { timeoutMs: 180_000 }) || await listed();
-  const order = all.map((r) => r.ahead), last = order.lastIndexOf('arrives'), first = order.indexOf('misses');
-  t.check(last >= 0 && first > last && order.every((a) => a === 'arrives' || a === 'misses'), `GOES-16: the rockets that arrive do not stand before those that miss: ${all.map((r) => `${r.id} ${r.ahead}`).join(', ')}`);
+  small(all, 'once all its missions are flown');
+  const large = all.slice(0, -3), order = large.map((r) => r.ahead), last = order.lastIndexOf('arrives'), first = order.indexOf('misses');
+  t.check(last >= 0 && first > last && order.every((a) => a === 'arrives' || a === 'misses'), `GOES-16: of the rockets large enough those that arrive do not stand before those that miss: ${all.map((r) => `${r.id} ${r.ahead}`).join(', ')}`);
+  // what the page says of the fairing of the first, and of one that stands last
+  for (const [id, fits] of [[all[0].id, false], [TOO_SMALL[0], true]]) {
+    await page.click(`${EXPLORE} [data-k="sx:flyOn:${id}"]`);
+    const fit = await t.until(async () => ((await page.inputValue(at('sx:flyVehicle'))) === id ? page.getAttribute(`${EXPLORE} .bsat-fly [data-fairing-fit]`, 'data-fairing-fit') : null), { timeoutMs: 15_000 });
+    t.check(fit && (fit === 'tooBig') === fits, `GOES-16 on ${id}: the note on the fairing says "${fit}"`);
+    // no list stands under a rocket that can fly it: back to the one that the page began with
+    await page.selectOption(at('sx:flyVehicle'), 'soyuz21a');
+    await t.until(async () => (await listed()).length > 0, { timeoutMs: 60_000 });
+  }
   if (!t.check(all.some((r) => r.id === 'atlasv551' && r.ahead === 'misses'), 'GOES-16 is not said to miss on Atlas V 551')) return;
   await page.click(`${EXPLORE} [data-k="sx:flyOn:atlasv551"]`);
   const words = (s) => (s ?? '').replace(/\u2060/g, '').replace(/\s+/g, ' ').trim();

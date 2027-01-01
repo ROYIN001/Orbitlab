@@ -15,9 +15,11 @@
  * - WHAT (rules 1 and 4): a point mass, on the mission's own ascent where it has
  *   one, and the sentence names the ascent and the model it speaks for.
  * - THE PAGE (rules 2, 3 and 6, T5) asks for one flight at a time, in the order
- *   of its list, each once; those on which the satellite misses end up last,
- *   under a line of their own; a rocket picked there says by how much, keeps the
- *   list, and the Launch panel has the same words with no further flight.
+ *   of its list, each once; those on which the satellite misses end up after
+ *   those on which it arrives, under a line of their own; a rocket picked there
+ *   says by how much, keeps the list, and the Launch panel has the same words with
+ *   no further flight. Since §7.5 those whose fairing is smaller than the satellite
+ *   stand last, whatever it does on them: three of GOES-16's ten.
  * - A list in the making survives the page's limit on verdicts kept.
  * - THE PANEL, added when this file was read (2027-01-01): the keyboard stays on
  *   the button above Launch as a result comes in, and no check flight is flown
@@ -268,11 +270,13 @@ function page(d: SatelliteDesign, flyVehicle: string | null = null, inLaunch?: s
 describe('the page has flown ahead', () => {
   // GOES-16's outcomes, from the flights of §7.4's record
   const MISSES = ['falcon9', 'atlasv551', 'longmarch3be', 'starship'];
+  // and the rockets of its list of whose fairing the page says that it does not fit: its box is 4.72 m across, their shells 4.35, 4.35 and 4.2 m
+  const TOO_SMALL = ['protonm', 'angaraa5', 'longmarch3be'];
   const end = (r: AheadRequest): MissionEnd => (MISSES.includes(r.ahead.vehicleId)
     ? { arrives: false, over: true, orbit: { perigee: 33_810e3, apogee: 35_695e3, inclination: 4.1 / DEG }, misses: ['perigee', 'inclination'], nodeOff: 0 }
     : { arrives: true, over: true, orbit: { perigee: 35_715e3, apogee: 35_717e3, inclination: 0 }, misses: [], nodeOff: 0 });
 
-  it('GOES-16\'s list, one flight at a time and each once; those that miss stand last, and one of them says by how much', () => {
+  it('GOES-16\'s list, one flight at a time and each once; those that miss stand after those that arrive, those too small for it last, and one that misses says by how much', () => {
     const d = design('goes16', { 'bus.dryMass': 2865 }), p = page(d);
     p.fly.render(false);
     vi.runAllTimers();
@@ -284,12 +288,14 @@ describe('the page has flown ahead', () => {
       answer(end);
     }
     expect(asked.map((r) => r.ahead.vehicleId)).toEqual(listed);
-    const [arrive, miss] = p.rows();
-    expect(p.rows()).toHaveLength(2);
-    const inMenu = VEHICLES.map((v) => v.id).filter((id) => listed.includes(id));
-    expect(arrive).toEqual(inMenu.filter((id) => !MISSES.includes(id)));
-    expect(miss).toEqual(MISSES);
+    const [arrive, miss, tooSmall] = p.rows();
+    expect(p.rows()).toHaveLength(3);
+    const inMenu = VEHICLES.map((v) => v.id).filter((id) => listed.includes(id)), roomy = inMenu.filter((id) => !TOO_SMALL.includes(id));
+    expect(arrive).toEqual(roomy.filter((id) => !MISSES.includes(id)));
+    expect(miss).toEqual(roomy.filter((id) => MISSES.includes(id)));
+    expect(tooSmall).toEqual(TOO_SMALL);
     expect(p.text()).toContain('On these the app’s test flight misses the orbit.');
+    expect(p.text()).toContain('By this page’s estimate the satellite is larger than these rockets’ fairings:');
     expect(p.text()).not.toMatch(/now test-flying|is test-flying/);
 
     p.press('atlasv551');
