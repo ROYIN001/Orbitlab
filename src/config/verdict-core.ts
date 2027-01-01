@@ -564,3 +564,15 @@ export function marginalMission(spec: VehicleSpec, satellite: SatelliteSpec, pay
   return capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * FLOWN_FROM_SHARE) || spec.stages[0].throttleWithBoosters !== undefined || slowEnd
     || ownEngineFinishes || lastStageShort;
 }
+
+/**
+ * Whether the verdict on this mission waits for its check flight (`VerdictInput.insertion`): the budget calls it marginal, and it is
+ * not refused before that flight is read, when flying it would change no word. Such refusals are no rating for the orbit or a payload
+ * over it, a plane outside the site's corridor, and burns that nothing in the stack can make. "Beyond its capability" is asked of the
+ * flight as well, which may show that the stack does without part of its reserve.
+ */
+export function wantsCheckFlight(input: VerdictInput): boolean {
+  if (!input.plan || !marginalMission(input.spec, input.satellite, input.payloadMass, input.plan, input.orbit)) return false;
+  const v = assessMission({ ...input, insertion: null });
+  return v.level !== 'fail' || v.cause === 'beyondCapability';
+}

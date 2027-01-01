@@ -14,9 +14,8 @@
  *   (`missionConfigFromState`, which restates it for code with no panel);
  * - the vehicle is `openTopVehicle` of the mission's vehicle and satellite;
  * - one `planMission`, and the insertion probe (`probeInsertion`, point
- *   mass) only when `marginalMission` says so — the panel's gate (`refreshInsertionProbe`), not
- *   the readiness review's, which always flies it for a vehicle of one's own. It is left out where the mission is refused without
- *   it, which the panel does not ask, so its flight would change no word;
+ *   mass) only when `wantsCheckFlight` says so — the panel's gate (`refreshInsertionProbe`), not
+ *   the readiness review's, which always flies it for a vehicle of one's own;
  * - `missionVerdict` with no armed failure (the hand-off arms none) and no
  *   site reassignment (the mission names its own site).
  * tests/d06-satellite-verdict.test.ts checks it against the verdict of the
@@ -37,7 +36,7 @@
  * warm): a verdict is under 2 ms unless the probe flies, then 99 to 636 ms
  * (half of them under 230); the whole fleet 0.7 to 2.4 s for one design. The
  * probe flies for 69 of the 308 pairs. Another 94 are marginal too but are
- * refused before its flight is read (`refusedUnflown`); with theirs the fleet
+ * refused before its flight is read (`wantsCheckFlight`); with theirs the fleet
  * took 1.3 to 5.2 s on the same machine and day. So the page works the
  * picked vehicle's verdict out once the typing pauses, and the fleet's a
  * vehicle at a time between frames, keeping each (src/ui/build/satellite-fly.ts).
@@ -56,7 +55,7 @@ import { siteById } from '../data/sites';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, openTopVehicle } from '../data/vehicles';
 import { designable } from '../config/designed-ascent';
-import { marginalMission, missionVerdict, type Feasibility, type VerdictInput } from '../config/verdict';
+import { missionVerdict, wantsCheckFlight, type Feasibility, type VerdictInput } from '../config/verdict';
 import { missionConfigFromState } from '../lessons/config';
 import { designMission, type DesignFlight } from './satellite-launch';
 import type { SatelliteDesign } from './satellite-spec';
@@ -78,22 +77,8 @@ export function designCheck(design: SatelliteDesign, f: DesignFlight): DesignChe
     inclinationDeg: resolveTarget(s.orbit, site, s.launchTime).inclination * RAD,
     plan, insertion: null, designable: designable(s), rigid: s.dynamics?.model === 'sixDof', failureMode: s.failure.mode, siteReassigned: false,
   };
-  if (plan && marginalMission(spec, satellite, s.payloadMass, plan, s.orbit) && !refusedUnflown(input)) {
-    try {
-      input.insertion = probeForVerdict(cfg);
-    } catch { /* judged without it */ }
-  }
+  if (wantsCheckFlight(input)) try { input.insertion = probeForVerdict(cfg); } catch { /* judged without it */ }
   return { cfg, input };
-}
-
-/**
- * Whether the mission is refused before its check flight is read, so that flying it would change nothing: no rating for the
- * orbit or a payload over it, a plane outside the site's corridor, burns that nothing in the stack can make. Only "beyond its
- * capability" is asked of that flight as well, which may show that the stack does without part of its reserve.
- */
-function refusedUnflown(input: VerdictInput): boolean {
-  const v = missionVerdict(input);
-  return v.level === 'fail' && v.cause !== 'beyondCapability';
 }
 
 /** The setup panel's verdict on the mission "Fly it" would hand over (see the module's note); `ahead` as the panel has it once the mission is flown ahead. */

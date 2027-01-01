@@ -83,7 +83,7 @@ import { propulsionElements } from '../physics/dispersion'; // P08
 import type { DispersedFlightConfig } from '../types'; // P08
 import { MissionShare } from './mission-share';
 import {
-  missionVerdict, missionCapability, ratedPayload, orbitClassOf, marginalMission,
+  missionVerdict, missionCapability, ratedPayload, orbitClassOf, marginalMission, wantsCheckFlight,
   type Capability, type Feasibility, type OrbitClass, type VerdictCause, type VerdictInput,
 } from '../config/verdict';
 
@@ -1323,15 +1323,13 @@ export class SetupPanel {
     const flown: MissionConfig = { ...cfg, payloadMassOverride: mass, guidance: withOverrides(own, s.guidanceOverrides) };
     let plan: MissionPlan | null = null;
     try { plan = planMission(flown, site, spec); } catch { plan = null; }
-    let insertion: InsertionProbe | null = null;
-    if (plan && marginalMission(spec, satellite, mass, plan, s.orbit)) {
-      try { insertion = probeForVerdict(flown); } catch { insertion = null; }
-    }
-    return missionVerdict({
+    const input: VerdictInput = {
       spec, site, orbit: s.orbit, satellite, payloadMass: mass,
       inclinationDeg: resolveTarget(s.orbit, site, s.launchTime).inclination * RAD,
-      plan, insertion, failureMode: s.failure.mode, siteReassigned: false,
-    });
+      plan, insertion: null, failureMode: s.failure.mode, siteReassigned: false,
+    };
+    if (wantsCheckFlight(input)) try { input.insertion = probeForVerdict(flown); } catch { /* judged without it */ }
+    return missionVerdict(input);
   }
 
   /**
@@ -2409,7 +2407,8 @@ export class SetupPanel {
    * aimed at, or the payload at 80 % of the rating or above — for a rocket
    * whose core is held back beside its strap-ons or whose slow last stage has the
    * end of the ascent to fly, and where the payload's own engine has to finish the
-   * way, or may have to (`marginalMission`). The second is the
+   * way, or may have to (`marginalMission`); and not where the mission is refused
+   * whatever the flight shows (`wantsCheckFlight`). The second is the
    * cache: a payload slider fires on every value, and the probe takes
    * `probeInsertion`'s time, so it is flown once per distinct configuration
    * rather than once per event.
@@ -2420,15 +2419,8 @@ export class SetupPanel {
    * re-fly the mission on every tick of the clock control.
    */
   private refreshInsertionProbe(): void {
-    const plan = this.planCache;
     const s = this.state;
-    if (!plan) {
-      this.probeCache = null;
-      this.probedFor = '';
-      return;
-    }
-    const spec = openTopVehicle(missionVehicle(s), missionSatellite(s), s);
-    if (!marginalMission(spec, missionSatellite(s), s.payloadMass, plan, s.orbit)) {
+    if (!wantsCheckFlight(this.verdictInput())) {
       this.probeCache = null;
       this.probedFor = '';
       return;
@@ -2462,10 +2454,14 @@ export class SetupPanel {
 
   /** The current mission's verdict; see `missionVerdict`. */
   feasibility(): Feasibility {
+    const ahead = this.missionAhead();
+    return missionVerdict({ ...this.verdictInput(), ahead: ahead && missionsAhead.end(ahead) });
+  }
+
+  private verdictInput(): VerdictInput {
     const s = this.state;
     const site = siteById(s.siteId);
-    const ahead = this.missionAhead();
-    return missionVerdict({
+    return {
       spec: openTopVehicle(missionVehicle(s), missionSatellite(s), s),
       site,
       orbit: s.orbit,
@@ -2480,11 +2476,10 @@ export class SetupPanel {
       // the mission was worth flying (see `refreshInsertionProbe`).
       insertion: this.probeCache,
       designable: this.canDesign(),
-      ahead: ahead && missionsAhead.end(ahead),
       rigid: s.dynamics?.model === 'sixDof',
       failureMode: s.failure.mode,
       siteReassigned: this.siteReassigned,
-    });
+    };
   }
 
   /** `ahead`: only what the mission flown ahead came to is new, which leaves the fixes as they are, and the keyboard on them. */
@@ -2498,7 +2493,10 @@ export class SetupPanel {
     const title = note.querySelector('.status-title');
     if (title) title.textContent = t(VERDICT_LIGHT[v.level]);
     if (!ahead) this.updateFixes(v);
+    // the box above Launch is drawn anew, and its buttons with it: the keyboard stays on the one it was on
+    const box = this.designEl, held = box?.contains(document.activeElement) ? document.activeElement!.textContent : null;
     this.updateDesign(v);
+    if (held) [...box!.querySelectorAll('button')].find((b) => b.textContent === held)?.focus({ preventScroll: true });
   }
 
   // ─── the ascent designed for the mission (S20-LV) ─────────────────────────

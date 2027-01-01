@@ -19,6 +19,9 @@
  *   under a line of their own; a rocket picked there says by how much, keeps the
  *   list, and the Launch panel has the same words with no further flight.
  * - A list in the making survives the page's limit on verdicts kept.
+ * - THE PANEL, added when this file was read (2027-01-01): the keyboard stays on
+ *   the button above Launch as a result comes in, and no check flight is flown
+ *   for a mission that is refused without one, as on the page.
  *
  * The browser's part is played by the few lines of elements below and by a
  * worker that answers when it is told to.
@@ -33,6 +36,7 @@ import { designFromTemplate, withSso, withValue } from '../src/design/satellite-
 import { designMissionDocument } from '../src/design/satellite-launch';
 import type { SatelliteDesign } from '../src/design/satellite-spec';
 import { defaultMissionState } from '../src/lessons/config';
+import { probeForVerdict } from '../src/physics/autotune';
 import { LONGEST_MISSION, planMission } from '../src/physics/mission';
 import { Simulation } from '../src/physics/simulation';
 import type { AheadReply, AheadRequest } from '../src/ui/build/readiness-job';
@@ -73,10 +77,10 @@ class Node {
   replaceChildren(...nodes: (Node | string)[]): void { for (const k of this.kids.splice(0)) if (k instanceof Node) k.parent = null; this.append(...nodes); }
   replaceWith(n: Node): void { const p = this.parent!, at = p.kids.indexOf(this); this.remove(); p.put(at, [n]); }
   all(): Node[] { return this.kids.flatMap((k) => (k instanceof Node ? [k, ...k.all()] : [])); }
-  /** `.class` and `[data-k="…"]` */
+  /** `.class`, `[data-k="…"]` and a tag */
   querySelectorAll(sel: string): Node[] {
     const cls = /^\.([\w-]+)$/.exec(sel)?.[1], key = /^\[data-k="(.+)"\]$/.exec(sel)?.[1];
-    return this.all().filter((n) => (cls ? n.classList.contains(cls) : n.dataset.k === key));
+    return this.all().filter((n) => (cls ? n.classList.contains(cls) : key ? n.dataset.k === key : n.tag === sel));
   }
   querySelector(sel: string): Node | null { return this.querySelectorAll(sel)[0] ?? null; }
 }
@@ -115,7 +119,7 @@ function launch(d: SatelliteDesign, vehicle: string, set: (s: State) => void = (
   const note = new Node('p'), text = new Node('span'), title = new Node('strong');
   text.className = 'status-text'; title.className = 'status-title'; note.append(title, text); body.append(note);
   const panel = Object.assign(Object.create(SetupPanel.prototype), { state, inputIssues: new Map(), siteReassigned: false, noteEl: note, running: false }) as unknown as
-    Pick<SetupPanel, 'getConfig' | 'feasibility'> & { planCache: unknown; running: boolean; refreshInsertionProbe(): void; updateVerdict(): void };
+    Pick<SetupPanel, 'getConfig' | 'feasibility'> & { planCache: unknown; probeCache: unknown; running: boolean; refreshInsertionProbe(): void; updateVerdict(): void; designEl: unknown; flownAsIs: string; missionSignature(): string };
   panel.planCache = planMission(panel.getConfig(), siteById(state.siteId), openTopVehicle(missionVehicle(state), missionSatellite(state), state));
   panel.refreshInsertionProbe();
   return { panel, says: () => plain(text.textContent), settle: () => { panel.updateVerdict(); vi.runAllTimers(); } };
@@ -202,6 +206,49 @@ describe('the Launch panel has flown ahead', () => {
     answer(arrives);
     expect(rigid.says()).toContain('as a point mass: it arrives.');
   }, 30_000);
+});
+
+describe('the Launch panel', () => {
+  it('keeps the keyboard on the button above Launch when the result comes in', () => {
+    const l = launch(design('thaicom8', { 'bus.dryMass': 1272 }), 'falcon9'), box = new Node('div'), page = document as unknown as { activeElement: Node | null };
+    body.append(box);
+    l.panel.designEl = box;
+    // the standard ascent was asked for, so the search is offered by a button
+    l.panel.flownAsIs = l.panel.missionSignature();
+    l.settle();
+    const focus = vi.spyOn(Node.prototype, 'focus').mockImplementation(function (this: Node) { page.activeElement = this; });
+    try {
+      const before = box.querySelector('.design-find')!;
+      before.focus();
+      answer(() => ({ arrives: false, over: true, orbit: { perigee: 31_070e3, apogee: 35_684e3, inclination: 15.6 / DEG }, misses: ['perigee', 'inclination'], nodeOff: 0 }));
+      expect(l.says()).toContain('it misses');
+      const now = box.querySelector('.design-find')!;
+      expect(now, 'the box is drawn anew').not.toBe(before);
+      expect(page.activeElement).toBe(now);
+      // and takes it from nowhere else
+      const elsewhere = new Node('button');
+      elsewhere.focus();
+      l.settle();
+      expect(page.activeElement).toBe(elsewhere);
+    } finally { focus.mockRestore(); page.activeElement = null; }
+  }, 30_000);
+
+  it('flies no check flight for a mission that is refused without one, and says what it says with it', () => {
+    for (const [id, vehicle, cause] of [
+      ['rtaf-napa2', 'angaraa5leo', 'noRestart'], ['rtaf-napa2', 'protonm', 'corridor'], ['thaicom8', 'soyuz21a', 'noRating'],
+      ['sentinel2', 'electron', 'overCapacity'], ['galileo', 'soyuz21a', 'burnBudget'],
+    ] as const) {
+      const { panel } = launch(design(id), vehicle), where = `${id} on ${vehicle}`, without = panel.feasibility();
+      expect(panel.probeCache, where).toBeNull();
+      expect(without, where).toMatchObject({ level: 'fail', cause });
+      panel.probeCache = probeForVerdict(panel.getConfig());
+      expect(panel.feasibility(), where).toEqual(without);
+    }
+    // one that is flown, for it is refused only for what the flight shows
+    const { panel } = launch(design('gistda-theos2'), 'soyuz21a');
+    expect(panel.probeCache).not.toBeNull();
+    expect(panel.feasibility()).toMatchObject({ level: 'fail', cause: 'weakEngine' });
+  }, 60_000);
 });
 
 /** "Fly it" on the page, with the Launch section as it opens, or with the rocket `inLaunch` chosen there. */
