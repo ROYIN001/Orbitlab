@@ -930,9 +930,10 @@ checks accept the design.
 
 - **Launch vehicle:** the Launch section's current rocket, then the fleet. Until you pick one, the
   rocket that launched the real satellite is chosen where this app has it: Falcon 9 for NAPA-2 and
-  Thaicom 8, Soyuz-2.1b for Galileo. For the others the box names the real rocket, says that it is
-  not here and names the one that stands in its place, the Launch section's own; you may choose another, and
-  where that one cannot fly the satellite (GOES-16 on Soyuz-2.1a) the box says so and that you must. The box
+  Thaicom 8, Soyuz-2.1b for Galileo. THEOS-2 and Sentinel-2 flew on Vega, which is not here, so
+  they begin with its successor, Vega-C, and the box says so. For GOES-16 and SMAP it names the real rocket, says that it is
+  not here and names the one that stands in its place, the Launch section's own, and that you must choose another:
+  Soyuz-2.1a cannot fly GOES-16 and may not bring SMAP all the way. The box
   says what will fly: the rocket and its launch site, the target orbit (a preset's name, or "a
   custom orbit of 520 × 540 km, sun-synchronous with the ascending node at 22:30"), the mass with
   full tanks, what the satellite's own engine will do, and whether it fits the fairing. That last is
@@ -942,10 +943,14 @@ checks accept the design.
 - **The verdict before you click.** The box shows the Launch section's own verdict on the mission
   it will open, with the same light and words as the Launch panel: **Ready to fly**, **Flyable,
   with a caution** or **Not flyable as set**, and the same sentence. When it says "Not flyable as
-  set", it lists the rockets in the menu that the same verdict lets fly your satellite; click one to
-  pick it. NAPA-2 on Soyuz-2.1a, for one, is not flyable as set:
-  Soyuz-2.1a has no upper stage that can light again to finish its orbit. Before you have picked a
-  rocket the box says **Choose a rocket** instead, above the same list. While you type a number
+  set", it lists the rockets in the menu that the same verdict lets fly your satellite, those that are
+  ready first and those that come with a caution under them; click one to
+  pick it and read its caution. NAPA-2 on Soyuz-2.1a, for one, is not flyable as set:
+  Soyuz-2.1a has no upper stage that can light again to finish its orbit. THEOS-2 has an engine of
+  its own and is not flyable on it either: Soyuz-2.1a leaves it at about 200 × 644 km, its orbit is 621 km
+  high, and its 4 N would have to push for 3.6 hours in all, which the burns of a flight do not give it. Before you have picked a
+  rocket the box says **Choose a rocket** instead, above the same list, where the one that stands in cannot
+  fly the satellite or may miss. While you type a number
   the verdict fades until it is worked out again. **Fly it** stays available on a failing verdict,
   as Launch itself lets you try.
 - **Fly it** opens the Launch section with your satellite as the mission's payload, flown point
@@ -1298,10 +1303,10 @@ falls.
 reads *fail* (red) when the payload is over the vehicle's rated capability, the target orbit
 is not published for it, the inclination lies outside the launch site's range-safety
 corridor, or the stack cannot deliver the orbit at all — no restartable upper stage above a
-direct insertion that closes lower down, or less Δv than the ascent and the planned burns
-need. It reads *warn* (amber) when the inclination needs a plane change, the site was just
+direct insertion that closes lower down, less Δv than the ascent and the planned burns
+need, or a payload whose own engine has to finish the way and is too weak for it. It reads *warn* (amber) when the inclination needs a plane change, the site was just
 reassigned, the ascent stages are short on paper and an upper stage has to make the
-difference up, the margin is tight, or a failure is armed; an armed failure is always
+difference up, the payload's own engine has to finish the way and may miss, the margin is tight, or a failure is armed; an armed failure is always
 reported, alongside whatever else the verdict says. It reads *ok* (green) otherwise. It is
 computed from data and the mission plan, not by flying the mission first — so it can tell you
 a mission will not fly before you spend the time watching it try.
@@ -1311,13 +1316,17 @@ The rocket is prepared for the mission it flies. Soyuz-2.1b's Fregat is loaded w
 
 There is one exception, and it exists because of the one thing a static budget cannot see:
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
-marginal — the ascent stages short of the orbit they are aimed at, or the payload at 90 % of
-the rating or above — and always for Falcon Heavy and Angara-A5, whose centre core is held back
+marginal — the ascent stages short of the orbit they are aimed at, or the payload at 80 % of
+the rating or above — where the payload's own engine has to finish the way, or the last stage is not
+clearly left with enough for it, and always for Falcon Heavy and Angara-A5, whose centre core is held back
 beside its strap-ons, and where a slow last stage has the end of the ascent to fly (Soyuz-2.1b, Proton-M
 with all but light payloads, Vega-C and Electron with heavy ones), the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
 whatever the budget says; an orbit that is not the one asked for, with too little left to
-correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. Where the plane has to be
+correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. It is red
+where that engine is too weak: a flight lights it at most 17 times, each time but the last for about an eighth of a revolution
+or an hour at the most, and gives up on a trim of the highest point that one burn cannot finish. The sentence then
+names the orbit the rocket leaves the payload in and how long the engine would have to burn. Where the plane has to be
 turned on the way, a payload that leaves the stage less than those burns cost is refused as well (3.4 t to geostationary orbit on Proton-M), but amber where little is missing and Launch looks for an ascent of the mission's own first. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M

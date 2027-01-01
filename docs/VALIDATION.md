@@ -1953,7 +1953,7 @@ called 32 to 36 t to 500 km ready with its boosters coming home, where the fligh
 Checked on 601 missions of the three vehicles flown to their end (circles of 200 to 800 km, 200 × 1,000 km, the app's presets, an inert payload, the crew ship and four satellites with engines, both pads, Falcon Heavy with and without its boosters
 coming home): all 255 called ready arrive, and of the 146 refused none does but three over the published rating. On a grid of 0.8 % of the rating, 15,488 missions of Angara-A5 / Briz-M and Falcon Heavy, the 80 called ready with less than 220 m/s over the least way were flown, and all arrive; of 1,148 of `angaraa5leo` called ready,
 inert and with the catalogue's spacecraft, 1,145 do, and three with a satellite's own engine end a few kilometres off. Beside these, two were found that are called ready and do not arrive: `angaraa5leo` from Plesetsk to 500 km with 4 t under the weather satellite's engine, 2 km under the band, and Falcon Heavy with its boosters
-coming home and 21.7 t to 200 km, on 190 × 211 km with 1,235 m/s left. And Soyuz-2.1a is not check-flown under 90 % of its rating, so the panel calls the Earth-observation satellite to the sun-synchronous orbit ready on it, and it misses, as before.
+coming home and 21.7 t to 200 km, on 190 × 211 km with 1,235 m/s left. And Soyuz-2.1a is not check-flown under 90 % of its rating, so the panel calls the Earth-observation satellite to the sun-synchronous orbit ready on it, and it misses, as before (mended on 2027-01-01: §9, *The verdict on a satellite's own engine*).
 
 *Seen on the way.* Angara's kerosene engines had the plume of Proton's hypergolic ones, because the drawing told them apart by a specific impulse under 340 s and the RD-191 has 337. The line is at 330 s now, between Proton's 327 and Angara's 337.
 In six-DOF the URM-2 has jets for roll only, as before, so after its cut-off nothing holds its nose. Left as it was, on eight of the fifteen vehicles with strap-ons: for the last 0.7 to 3 s before they
@@ -5403,21 +5403,77 @@ before **Fly it**. A mission file is version 3 only when it carries such a satel
   off-window flag, text), the Launch panel's recipe applied to the mission document read back
   through its own parser. The states below were read from a probe (launch 2026-10-01 12:00 UTC)
   before the test was written; they are a record, not a tolerance (the earlier templates'; the test
-  now pins the seven satellites that flew as well):
+  now pins the seven satellites that flew as well). The Soyuz-2.1a column of THEOS-2, Earth observation
+  and science read "ready" until 2027-01-01, and the flights miss (the next section):
 
   | template | Soyuz-2.1a | Electron | Falcon 9 |
   | --- | --- | --- | --- |
   | NAPA-2 | fails: no restart (from Plesetsk) | ready | ready |
-  | THEOS-2 class, Earth observation, science | ready | fails: over capacity | ready |
+  | THEOS-2 class, Earth observation, science | fails: its own engine too weak | fails: over capacity | ready |
   | communications, weather | fails: no rating | fails: no rating | caution: inclination |
   | navigation | fails: burn budget | fails: over capacity | ready |
 
   In Chromium the verdict shown before the click and the Launch panel's after it were equal, level
   and sentence, for five cases (NAPA-2 on Soyuz-2.1a, Earth observation on Vega-C with its probe
   flown, communications on Falcon 9, THEOS-2 on Electron, navigation on Soyuz-2.1a); the satellite
-  journey checks it on Electron. A verdict takes under 2 ms a rocket unless the insertion probe
-  flies (30–565 ms); the whole fleet 0.1–1.1 s a design in Node. 17 designs on 21 rockets in review:
+  journey checks it on Electron. A verdict took under 2 ms a rocket unless the insertion probe
+  flew (30–565 ms); the whole fleet 0.1–1.1 s a design in Node (what it takes now is below). 17 designs on 21 rockets in review:
   nothing threw, and no rocket offered was one the mission checks refuse.
+
+### The verdict on a satellite's own engine (S20 Phase 5, 2027-01-01)
+
+Called "Ready to fly" on the page's first rocket, Soyuz-2.1a, THEOS-2 ended on 196 × 610 km and Sentinel-2 on 197 × 787 km; an
+independent reader found it and these are that reader's figures. Causes, rule and bounds were written before the code ([brief §7](development/plan/S20-P5-satellite.md)).
+521 pairs were flown whole, as a point mass and to the app's own limit of 110 hours: the seven satellites that flew and the seven
+teaching designs by the page's "Fly it", and the seven satellites of the catalogue with an engine of their own, on the 22 rockets on
+offer and the 4 historical ones.
+
+| verdict | before: arrive | before: miss | now: arrive | now: miss |
+| --- | --- | --- | --- | --- |
+| Ready to fly | 133 | 18 | 130 | 0 |
+| With a caution | 63 | 25 | 66 | 24 |
+| Not flyable as set | 103 | 179 | 103 | 198 |
+
+The 103 that are refused and would arrive are refused for the site's corridor, for a rating that is not published or for a payload
+over it, as before. Of the 43 that were not refused and miss, in 18 nothing in the rocket lights again and the satellite's first burn,
+a trim of the highest point, needs longer than the burn sequencer gives one burn (THEOS-2's 4 N: 717 s for 6 m/s, and 556 s allowed);
+in 2 the sequencer's 17 burns run out; 9 are turns of the plane toward the equator, on which it gives up; in 12 the satellite runs out
+of propellant because the last stage had less left than the plan asks; 1 is not over after 110 hours; and 1 (SMAP on Soyuz-2.1a) ends
+17 km high. The budget on paper shows a shortage in none of them, and only such a shortage had the check flight flown.
+
+The check flight is now also flown where the payload's own engine has to finish the way or may have to, and the verdict holds what that
+engine has to do against what the sequencer lets it do, with the sequencer's own limits (`src/config/own-engine.ts`). No flight changed:
+`src/physics/sim` is untouched.
+
+| bound, written before the code | result on the 521 pairs |
+| --- | --- |
+| V1: nothing called ready misses | met: 0 of 130 |
+| V2: nothing refused by the new rule arrives | met: 0 of 19 |
+| V3: nothing that arrives is newly refused, and at most 5 % of the arrivals called ready turn to a caution | met: 0, and 3 of 133 (2.3 %): SMAP on Long March 2D, the science satellite on PSLV-XL (the teaching design and the catalogue's) |
+| V4: the first rocket offered for each of the seven arrives, or the page says to choose | met: Falcon 9 (NAPA-2, Thaicom 8), Vega-C (THEOS-2 on 613 × 624 km for 621, Sentinel-2 on 782 × 789 km for 786) and Soyuz-2.1b (Galileo) arrive; for GOES-16 and SMAP the page says to choose |
+| V5: the Launch section's default missions keep their level unless they miss | **missed by one of 344**: the science satellite on PSLV-XL, 796 × 805 km, arrives and has a caution now. Of the other seven whose level changed all miss, and of the eight whose text alone grew six do |
+
+The passing of V1 to V4 is no blind test, because the set was flown to find the causes. Three sets that the rule had not seen were flown after it was frozen:
+
+| set | ready | miss | refused by the new rule | arrive |
+| --- | --- | --- | --- | --- |
+| the same pairs, launched from 2027-03-20 | 130 | 0 | 19 | 0 |
+| 148 made-up satellites of 2 to 600 mm/s² on the five rockets that cannot light again | 45 | **1** | 37 | 0 |
+| made-up satellites of 20 and 200 mm/s², 615 missions each, on every rocket and orbit on offer | 542 | 0 | 21 | 0 |
+
+The one is 76 kg for 678 × 953 km on Long March 2D: 349 m/s aboard for a way of 131, and a second burn that ran the tank dry ends it at
+694 × 901 km. The rule was not changed for it. In the third set 151 more missions miss under the sentence that they leave outside the
+launch window of their plane, which is another matter.
+
+*Payloads with no engine* gain too. On 615 missions at 25, 50 and 75 % of the rating, to every orbit of the menu, 39 of the 297 called ready missed, among them
+half of Falcon 9's rating to GPS, which ends at 160 × 16,329 km. Each of the 39 has a caution now, and so do two of the 258 that arrive.
+
+*What the verdict still does not say.* A caution that names only the turn of the plane can still be a miss: GOES-16 on Atlas V 551 ends
+at 33,810 × 35,695 km. And of the cautions "can miss it", 21 of 35 on the 521 pairs do, and 14 arrive.
+
+*Cost*, in Node on the shared 4-core machine, warm, median of three rounds, 14 templates on 22 rockets: a verdict takes under 2 ms, and 38 to
+725 ms where the check flight is flown, which is now for 163 of the 308 pairs (103 before, 38 to 741 ms). Looking the whole fleet through for one design takes
+1.3 to 5.6 s (1.4 to 4.3 before); the page does that a rocket at a time between frames.
 
 ### Requirements to an orbit and a satellite (D07)
 
