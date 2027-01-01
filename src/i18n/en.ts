@@ -827,7 +827,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'setup.verdict.aheadArrives': '{flight}: it arrives.',
   'setup.verdict.aheadMisses': '{flight}: it misses. It ends at {pe} × {ap} km, inclined {inc}°; the mission’s orbit is {low} × {high} km, inclined {want}°.',
   'setup.verdict.aheadLong': '{flight}: after {max} hours it has not arrived. It is then at {pe} × {ap} km, inclined {inc}°; the mission’s orbit is {low} × {high} km, inclined {want}°.',
-  'setup.verdict.aheadNode': '{flight}: it misses. Its height and inclination are right, but the plane of its orbit is {error}° to one side (RAAN).',
+  'setup.verdict.aheadNode': '{flight}: it misses. Its height and inclination are right, but its ascending node is {error}° to one side (RAAN).',
   'setup.verdict.aheadLost': '{flight}: it does not reach this orbit.',
   'setup.verdict.aheadFlight': 'The app has test-flown this mission',
   'setup.verdict.aheadStandard': 'The app has test-flown this mission on the rocket’s standard ascent',

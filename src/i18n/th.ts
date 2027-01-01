@@ -813,7 +813,7 @@ export const th: Record<string, string> = /* @__PURE__ */ (() => ({
   'setup.verdict.aheadArrives': '{flight} ไปถึงวงโคจรเป้าหมาย',
   'setup.verdict.aheadMisses': '{flight} ไปไม่ถึงวงโคจรเป้าหมาย: จบที่ {pe} × {ap} กม. เอียง {inc}° แต่เป้าหมายคือ {low} × {high} กม. เอียง {want}°',
   'setup.verdict.aheadLong': '{flight} ผ่านไป {max} ชั่วโมงยังไม่ถึงวงโคจรเป้าหมาย: ตอนนั้นอยู่ที่ {pe} × {ap} กม. เอียง {inc}° แต่เป้าหมายคือ {low} × {high} กม. เอียง {want}°',
-  'setup.verdict.aheadNode': '{flight} ไปไม่ถึงวงโคจรเป้าหมาย: ความสูงและความเอียงถูกต้อง แต่ระนาบวงโคจรเบี่ยงไปด้านข้าง {error}° (RAAN)',
+  'setup.verdict.aheadNode': '{flight} ไปไม่ถึงวงโคจรเป้าหมาย: ความสูงและความเอียงถูกต้อง แต่โหนดขึ้นของวงโคจรเบี่ยงไปด้านข้าง {error}° (RAAN)',
   'setup.verdict.aheadLost': '{flight} ไปไม่ถึงวงโคจรเป้าหมาย',
   'setup.verdict.aheadFlight': 'แอปลองบินภารกิจนี้แล้ว',
   'setup.verdict.aheadStandard': 'แอปลองบินภารกิจนี้ด้วยเส้นทางมาตรฐานของจรวดแล้ว',

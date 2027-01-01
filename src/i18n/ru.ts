@@ -811,7 +811,7 @@ export const ru: Record<string, string> = /* @__PURE__ */ (() => ({
   'setup.verdict.aheadArrives': '{flight}: он попадает на нужную орбиту.',
   'setup.verdict.aheadMisses': '{flight}: на нужную орбиту он не попадает. Он заканчивается на орбите {pe} × {ap} км с наклонением {inc}°, а нужна {low} × {high} км с наклонением {want}°.',
   'setup.verdict.aheadLong': '{flight}: за {max} ч он не попал на нужную орбиту. К этому времени он на орбите {pe} × {ap} км с наклонением {inc}°, а нужна {low} × {high} км с наклонением {want}°.',
-  'setup.verdict.aheadNode': '{flight}: на нужную орбиту он не попадает. Высота и наклонение верны, но плоскость орбиты повёрнута в сторону на {error}° (долгота восходящего узла).',
+  'setup.verdict.aheadNode': '{flight}: на нужную орбиту он не попадает. Высота и наклонение верны, но восходящий узел орбиты смещён в сторону на {error}° (RAAN).',
   'setup.verdict.aheadLost': '{flight}: до нужной орбиты он не доходит.',
   'setup.verdict.aheadFlight': 'Приложение провело пробный полёт этой миссии',
   'setup.verdict.aheadStandard': 'Приложение провело пробный полёт этой миссии по стандартному выведению ракеты',
