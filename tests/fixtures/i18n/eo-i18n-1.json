@@ -2,27 +2,27 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "1c947c81c6ee27fd3882b456067d484e0564dfa1",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on 1c947c81, the head of Phase 5's fix set (pull request 378, main a9fd3989 in it), the base, which is expected on main first, and on the pull request of the satellite designer on real satellites with it merged in (S20 Phase 5, topic 5; 2026-12-31, after the owner's \"go on mending\", and 2027-01-01 with the verdict on a satellite's own engine, the turn of the plane flown ahead, and the two verdicts joined). Between the six dumps: in all three languages alike 123 keys more, 2 fewer (build.sat.tpl.group.class, build.sat.bench.sources) and 35 reworded; 1 more reworded in English and Thai (build.sat.tpl.navigation.about) and 2 in Russian (build.sat.origin.sourced, build.sat.u.years). Every one is under build.sat., build.req. or sat.why., but for the verdict's fourteen new ones: setup.verdict.weakEngine, .weakEngineRest, .ownEngineLong, .turnCanMiss, .flying, .aheadArrives, .aheadMisses, .aheadLong, .aheadNode, .aheadLost, .aheadFlight, .aheadStandard, .aheadPointMass and .aheadStandardPointMass; all others in order."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on 1c947c81, the head of Phase 5's fix set (pull request 378, main a9fd3989 in it), the base, which is expected on main first, and on the pull request of the satellite designer on real satellites with it merged in (S20 Phase 5, topic 5; 2026-12-31, after the owner's \"go on mending\", and 2027-01-01 with the verdict on a satellite's own engine, the turn of the plane flown ahead, the two verdicts joined, and the rockets too small for the satellite listed last). Between the six dumps: in all three languages alike 126 keys more, 2 fewer (build.sat.tpl.group.class, build.sat.bench.sources) and 35 reworded; 1 more reworded in English and Thai (build.sat.tpl.navigation.about) and 2 in Russian (build.sat.origin.sourced, build.sat.u.years). Every one is under build.sat., build.req. or sat.why., but for the verdict's fourteen new ones: setup.verdict.weakEngine, .weakEngineRest, .ownEngineLong, .turnCanMiss, .flying, .aheadArrives, .aheadMisses, .aheadLong, .aheadNode, .aheadLost, .aheadFlight, .aheadStandard, .aheadPointMass and .aheadStandardPointMass; all others in order."
   },
-  "unionKeys": 5392,
+  "unionKeys": 5395,
   "languages": {
     "en": {
-      "keys": 5392,
-      "ownKeys": 5392,
-      "raw": "82bee5bdf56b58a4ef1adf3ed644ae883b3bf41b72c2be5c5c72d60e5f44e718",
-      "resolved": "c6b328d0feb50c82d55be4029160b95daee04582042ac29915ee7dfff58b4d17"
+      "keys": 5395,
+      "ownKeys": 5395,
+      "raw": "3ea20382b8f61c3f41ab7a38561453e06b661c96f8541ae7fd5a55d46b14052b",
+      "resolved": "5f3f44d01de63992cb3d54e8b89f689a3b2ac854edd012d78f208a5f2abee131"
     },
     "th": {
-      "keys": 5392,
-      "ownKeys": 5392,
-      "raw": "7605d070b82cddedbe18ea20be819baa3225dec5e5c09eb5e90cca0aad684de3",
-      "resolved": "24bcae6f2d69232dd444bdd4aa1d54538f12c79030de566e7fea5b87cfecdd58"
+      "keys": 5395,
+      "ownKeys": 5395,
+      "raw": "2f4066cccdd98b45c6ad97541db4d691509fbd5d393bd779a96b3541dc4f0d48",
+      "resolved": "ad9e17c1dbe06953231dc8a0514c0a465222dca81c71679f6f0310f1f51140c7"
     },
     "ru": {
-      "keys": 5392,
-      "ownKeys": 5392,
-      "raw": "a3ff384542b4cb320ee290241ad09da36b0bf6b2c9b915a68c5f380125465038",
-      "resolved": "f44dee093019c666e2df13971eb2be76deb3d3933245b26c201dcc2ae1c85c2e"
+      "keys": 5395,
+      "ownKeys": 5395,
+      "raw": "7a078406192370259ef0a69b2ef854b9c82e1fa84b5b7af44383c2d318826186",
+      "resolved": "3d7e6259bd12dada7ffe1cc5b6ca5d0d5696b481002f6cf113f2af673c704d9c"
     }
   },
   "segments": {
@@ -32,7 +32,7 @@
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
     "assess": "99c612012756632ce38ef1f2f2b0d6aa815850c22320dcb8ba061f921c7ecb33",
-    "build": "55b573246c2553363fa39e418241a76ebcc958499e2364e5e677272584f1127c",
+    "build": "42ef913a8ac713b86ebdd850524a3bc44da217df94dd6bd05a92077e3bbf606d",
     "cam": "6b71b587459f77dc41d2e76a012141f4fc8200e0199c258be334ef4a3d9d0f05",
     "cases": "bcd1e9770154057291f80e414feafeb4b2dc7fd4a0b3808b014087169a88be2f",
     "cdm": "a5283dfa328161b1fb9c42d88829f1050f4975966de3a714ececd2dbd4f7cb2e",

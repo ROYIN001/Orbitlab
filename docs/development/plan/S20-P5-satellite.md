@@ -417,6 +417,38 @@ T1 and T2 are asked of the 521 pairs, of the 57 missions of the reader, and of a
 
 If T4 cannot be met, nothing is flown ahead and the sentence alone is changed to say that such a flight can miss. If T1 or T2 is broken by one mission, the cause is found and written down, and the sentence is not used where it holds.
 
+### 7.5 Rockets whose fairing is smaller than the satellite stand last
+
+Written on commit `06276443`, before any code of this subsection.
+
+**What is wrong.** The list of GOES-16 begins with Proton-M. The page's own estimate of the fairing (C2, `fairingFit` in `src/config/satellite-spec.ts`) says of it "Does not fit the fairing: 4.7 × 6.1 m is larger than the fairing itself, 4.4 × 15.0 m". A student who presses the first button reads that beside a caution that says that the mission arrives. §7.4 puts Proton-M there because it arrives, and no rule of the list asks about the fairing. The report (its section 4) left it open whether such a rocket should stand last.
+
+**What the page does today.** The fourteen designs (the seven satellites that flew and the seven teaching designs), each on the 22 rockets on offer, with the Launch section as it opens: of the rockets that the verdict does not refuse, five are in the state "does not fit". For GOES-16 they are Proton-M and Angara-A5, first and second in its list, and Long March 3B/E, among those that miss. For the science design they are Vega-C and PSLV-XL, the last two of those with a caution. The other twelve designs have none. The softer state "may not fit" (inside the shell, outside the 85 % and 80 % of it that are taken as usable) belongs to nine more pairs, among them GOES-16 on Atlas V 551, whose sister Atlas V 541 launched it, and Sentinel-2 on Vega-C, whose predecessor launched it: that state says too little to move a rocket.
+
+In Chromium the buttons of GOES-16's list change their place 24 times in all at 1440 px, in English and in Thai, and 30 times at 390 px, in all three languages, from the first drawing to the last result (one button that stands elsewhere in its list after a result counts once).
+
+**The rule.**
+
+1. *Which.* A rocket is too small if the fairing estimate that the page shows for it says that the satellite is larger than the fairing itself (`tooBig`). "May not fit", a rocket with no fairing and a satellite with no size are not too small. It is asked of the page's one function, for the rocket and the satellite that the note under the menu is about.
+2. *Where.* Those too small stand last, in a row of their own, whatever their verdict: ready, with a caution, or one that the mission flown ahead misses. The line over them says that by this page's estimate the satellite is larger than these rockets' fairings.
+3. *The order otherwise* is the one of §7.4, among those large enough and among those too small. The missions are flown ahead in the order of the list, so those of the small ones come last.
+4. *What the lines say.* A rocket too small is not counted among those ready. The sentence "no rocket here is ready to fly it" does not stand over a list in which a small one is marked ready: there it speaks of those that are not too small.
+5. *If every rocket in the list is too small,* the line says so. The box then does not ask to choose another rocket, for none of them has room: it gives the verdict on the rocket in the menu, as it does where none can fly the satellite.
+6. *What stays.* The dot, the verdict and the words of each button; a click picks the rocket, and its note says that the satellite does not fit. The fit stays an estimate and refuses nothing. No verdict, no flight and nothing in the Launch section changes.
+
+This narrows T5 of §7.4, which is asked from here on of those large enough among themselves, and of those too small among themselves: Proton-M, on which GOES-16 arrives, now stands after Atlas V 551, on which it misses.
+
+**The bounds.** The fourteen designs on every rocket on offer, with the Launch section as it opens.
+
+- **O1.** No rocket too small stands before one that is large enough: at the first drawing, after the result of each mission flown ahead, and at the end.
+- **O2.** No rocket leaves a list and none comes in. Two rockets that are both large enough, or both too small, stand in the order in which they stand today.
+- **O3.** No verdict changes, in level, cause or words, and the same missions are flown ahead, no more and no fewer.
+- **O4.** No line is untrue of its row: none too small under "ready to fly it", and no "no rocket here is ready" over a list with one marked ready.
+- **O5.** No more movement than today: over GOES-16's whole list in Chromium at most 24 changes of place at 1440 px and 30 at 390 px, and no two buttons ever change their order that do not today.
+- **O6.** The cost: at most 0.5 ms for a list, warm in Node, with no plan, check flight or mission more.
+
+If O5 is missed the rule stays and the drawing is changed until it holds. Any other bound that cannot be met is said to be missed. None is moved.
+
 ### 7.6 The verdict joined with the fix set's
 
 Written on commit `06276443`, before the merge, before any code of this subsection and before anything was flown or asked on the joined tree. What it rests on was read from the code and the records of both sides.

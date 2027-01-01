@@ -5562,7 +5562,7 @@ with 20 N at 31,036 × 35,682 km and 14.7°, and with 400 N it arrives.
 | T2: no caution that says "misses" belongs to a mission that arrives | met: 0 of 90 |
 | T3: the result moves no level, and lets nothing through that was refused | met: on the 521 pairs every level and cause is the one before, and all 226 stay cautions |
 | T4: at most 2.5 s a mission in Node and 4 s in Chromium over the 44 pairs of the satellites that flew and the catalogue's; the picked rocket's result within 5 s, GOES-16's list within 30 s, no task over 50 ms from it | met: 0.24 to 1.83 s in Node (median 0.56), 0.17 to 1.72 s in the built worker in Chromium (median 0.43); 0.6 to 1.9 s after the verdict; 10.3 to 11.6 s after the list stands; no long task once the list stands |
-| T5: in the list those that miss stand last, and page and panel say the same | met: GOES-16 in Chromium has Proton-M, Angara-A5, Falcon Heavy, Vulcan, Ariane 64 and Long March 5, which arrive, before Falcon 9, Atlas V 551, Long March 3B/E and Starship, which miss; the journey `satellite-answers` reads it, and the same words in the Launch section |
+| T5: in the list those that miss stand last, and page and panel say the same | met: GOES-16 in Chromium has Proton-M, Angara-A5, Falcon Heavy, Vulcan, Ariane 64 and Long March 5, which arrive, before Falcon 9, Atlas V 551, Long March 3B/E and Starship, which miss; the journey `satellite-answers` reads it, and the same words in the Launch section. So it stood on that day; the three whose fairing is smaller than the satellite stand last since (*Which rockets stand last*, below) |
 
 T1 and T2 are as good as the flight is the app's own: what the worker flies is the mission as Launch flies it, and the orbits of the two are equal to the last bit on all 226. They would break if a mission
 were changed on its way to the worker or kept under another one's name. Chromium's arithmetic is not Node's to the last digit: over the 44 pairs the ends agree in every outcome, and the orbits
@@ -5582,6 +5582,13 @@ Vulcan and on Proton-M arrive. Six are no proof for the rest, and the sentence s
 
 *What is still only an estimate.* "Can miss it" from the margin stays where no plane is turned, on 11 of the 521 pairs. The flight readiness review (D04) gives the verdict without this flight, so for a turn of the plane it says that such a flight
 can miss. Without a worker in the browser nothing is flown ahead, and the page and the panel say the same. The word "arrives" is the flight's own, by the acceptance bands that end it.
+
+*Which rockets stand last* (2027-01-01, [brief §7.5](development/plan/S20-P5-satellite.md), its bounds written before the code). The verdict does not ask whether the satellite goes into the
+fairing. A rocket whose fairing is smaller than the satellite by the page's own estimate (`fairingFit`'s "too big", not its "tight") now stands last in "Fly it"'s list, whatever its verdict, under a line that says so.
+The page was asked in Node with the Launch section as it opens and with each of the 22 rockets picked, for each of the fourteen designs: 322 boxes and 366 drawings, 177 of the boxes with a list, each held against the page of `06276443`
+on the same results. No rocket too small stands before one that is large enough, at the first drawing, after any result or at the end; no rocket left or joined a list, and no verdict, word or mission flown ahead differs.
+The order differs for one design: GOES-16, whose Proton-M, Angara-A5 and Long March 3B/E (shells of 4.35, 4.35 and 4.2 m, for a box 4.72 m across) now stand after Starship. The science design has Vega-C and PSLV-XL last, where they stood, under the new line; the other twelve have none
+in their lists. In Chromium the buttons of GOES-16's list change place 10 times instead of 24 at 1440 px until all its missions are flown, and 15 times instead of 30 at 390 px. The estimate costs 0.01 to 0.02 ms for a list. It is a round share of the shell and no published envelope, so it orders the list and refuses nothing. `tests/fairing-in-the-list.test.ts`, written from the brief by another author (an AI review), holds the order on the fourteen designs with every rocket picked.
 
 ### The two verdicts joined (S20 Phase 5, 2027-01-01)
 

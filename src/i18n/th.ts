@@ -3368,6 +3368,9 @@ export const th: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.fly.alts.misses': 'ลำเหล่านี้แอปลองบินแล้วไปไม่ถึงวงโคจรเป้าหมาย เลือกเพื่ออ่านว่าพลาดไปเท่าใด:',
   'build.sat.fly.alts.missed': 'ลองบินแล้วไปไม่ถึงวงโคจรเป้าหมาย',
   'build.sat.fly.alts.flying': 'แอปกำลังลองบินลำที่มีข้อควรระวังทีละลำ เพื่อดูว่าลำใดไปถึง: เสร็จแล้ว {n} จาก {total} ลำ',
+  'build.sat.fly.alts.cautionRoom': 'ตามการประเมินของส่วนปล่อยจรวด ลำที่พร้อมนำดาวเทียมดวงนี้ขึ้นไปมีแต่ลำที่เล็กเกินไป ซึ่งอยู่ท้ายรายการ ส่วนลำต่อไปนี้มีข้อควรระวัง เลือกเพื่ออ่านว่าคืออะไร:',
+  'build.sat.fly.alts.tooSmall': 'ตามค่าประมาณของหน้านี้ ดาวเทียมดวงนี้ใหญ่กว่าแฟริ่งของลำเหล่านี้:',
+  'build.sat.fly.alts.tooSmallAll': 'ไม่มีจรวดลำอื่นในรายการนี้ที่ทั้งใหญ่พอสำหรับดาวเทียมแบบนี้และนำขึ้นไปได้ ตามค่าประมาณของหน้านี้ ดาวเทียมดวงนี้ใหญ่กว่าแฟริ่งของลำเหล่านี้:',
   // Explore mended: what a box takes, which figures are estimates, the rocket that really flew it, the orbits that pass
   'build.sat.range': 'ระหว่าง {min} ถึง {max} {unit}',
   'build.sat.range.above': 'มากกว่า {min} แต่ไม่เกิน {max} {unit}',

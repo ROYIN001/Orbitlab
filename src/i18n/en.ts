@@ -3391,6 +3391,9 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.fly.alts.misses': 'On these the app’s test flight misses the orbit. Choose one to read by how much:',
   'build.sat.fly.alts.missed': 'its test flight misses the orbit',
   'build.sat.fly.alts.flying': 'The app is test-flying the ones with a caution to see which arrive: {n} of {total} done.',
+  'build.sat.fly.alts.cautionRoom': 'By the Launch section’s own check, the only rockets here that are ready to fly it are too small for it, and they stand last. The next ones come with a caution. Choose one to read what it is:',
+  'build.sat.fly.alts.tooSmall': 'By this page’s estimate the satellite is larger than these rockets’ fairings:',
+  'build.sat.fly.alts.tooSmallAll': 'None of the other rockets here can both hold it and fly it as it is designed. By this page’s estimate the satellite is larger than the fairings of these:',
   // Explore mended: what a box takes, which figures are estimates, the rocket that really flew it, the orbits that pass
   'build.sat.range': 'between {min} and {max} {unit}',
   'build.sat.range.above': 'above {min} and at most {max} {unit}',

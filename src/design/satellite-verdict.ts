@@ -29,7 +29,12 @@
  *
  * `designRockets` asks the same question of each vehicle the satellite
  * designer offers, and keeps those the verdict does not fail: the rockets
- * that can fly it, from the same verdict and no new physics.
+ * that can fly it, from the same verdict and no new physics. The verdict does
+ * not ask whether the satellite goes into the fairing, and GOES-16's list began
+ * with Proton-M, of which the page says that it does not fit. So each rocket
+ * carries what the page's own estimate says (`fairingFit`), and those whose
+ * fairing is smaller than the satellite stand last (`rocketGroups`; the plan's
+ * §7.5).
  *
  * Cost, in node on the shared 4-core machine on 2027-01-01 for the fourteen
  * templates on the 22 vehicles on offer (the median of three warm rounds): a
@@ -55,8 +60,9 @@ import { missionSatellite } from '../data/satellites';
 import { missionVehicle, openTopVehicle } from '../data/vehicles';
 import { designable } from '../config/designed-ascent';
 import { missionVerdict, wantsCheckFlight, type Feasibility, type VerdictInput } from '../config/verdict';
+import { fairingFit } from '../config/satellite-spec';
 import { missionConfigFromState } from '../lessons/config';
-import { designMission, type DesignFlight } from './satellite-launch';
+import { designMission, satelliteSpecFromDesign, type DesignFlight } from './satellite-launch';
 import type { SatelliteDesign } from './satellite-spec';
 
 /** What the verdict on a flight is made from, and the mission it is about. */
@@ -88,6 +94,14 @@ export const designVerdict = (design: SatelliteDesign, f: DesignFlight, ahead?: 
 export interface DesignRocket {
   flight: DesignFlight;
   verdict: Feasibility;
+  /** its fairing is smaller than the satellite (`tooSmallFor`) */
+  tooSmall?: boolean;
+}
+
+/** Whether a rocket is too small for the design: by the page's estimate the satellite is larger than the fairing itself, and the page says that it does not fit. Not one of which it says that it may not. */
+export function tooSmallFor(design: SatelliteDesign): (f: DesignFlight) => boolean {
+  const satellite = satelliteSpecFromDesign(design);
+  return (f) => fairingFit(f.vehicle, satellite).verdict === 'tooBig';
 }
 
 /**
@@ -100,18 +114,29 @@ export interface DesignRocket {
 export function designRockets(
   design: SatelliteDesign, flights: readonly DesignFlight[], verdictOf: (design: SatelliteDesign, f: DesignFlight) => Feasibility = (d, f) => designVerdict(d, f),
 ): DesignRocket[] {
-  return flights.map((flight) => ({ flight, verdict: verdictOf(design, flight) })).filter((r) => r.verdict.level !== 'fail');
+  const small = tooSmallFor(design);
+  return flights.map((flight) => ({ flight, verdict: verdictOf(design, flight), tooSmall: small(flight) })).filter((r) => r.verdict.level !== 'fail');
 }
 
 /** Where a caution stands among the cautions: one that is no matter of arriving, or that the mission flown ahead has cleared; one not flown yet; one that may miss. */
-export const cautionRank = (v: Feasibility): number => (v.mayMiss ? 2 : v.ahead === 'open' ? 1 : 0);
+const cautionRank = (v: Feasibility): number => (v.mayMiss ? 2 : v.ahead === 'open' ? 1 : 0);
 
-/** The rockets that can fly it in the order they are listed: ready, with a caution, and last those on which the mission flown ahead misses. */
-export function rocketGroups(can: readonly DesignRocket[]): { ready: DesignRocket[]; caution: DesignRocket[]; misses: DesignRocket[] } {
-  const warned = can.filter((r) => r.verdict.level === 'warn');
-  return {
-    ready: can.filter((r) => r.verdict.level === 'ok'),
-    caution: warned.filter((r) => r.verdict.ahead !== 'misses').sort((a, b) => cautionRank(a.verdict) - cautionRank(b.verdict)),
-    misses: warned.filter((r) => r.verdict.ahead === 'misses'),
+/** The rockets that can fly it, by the lines they are listed under. */
+export interface RocketGroups { ready: DesignRocket[]; caution: DesignRocket[]; misses: DesignRocket[]; tooSmall: DesignRocket[] }
+
+/**
+ * The rockets that can fly it in the order they are listed: ready, with a caution, those on which the mission flown ahead
+ * misses, and last, whatever their verdict, those whose fairing is smaller than the satellite, in that same order among themselves.
+ */
+export function rocketGroups(can: readonly DesignRocket[]): RocketGroups {
+  const byVerdict = (rockets: readonly DesignRocket[]): Omit<RocketGroups, 'tooSmall'> => {
+    const warned = rockets.filter((r) => r.verdict.level === 'warn');
+    return {
+      ready: rockets.filter((r) => r.verdict.level === 'ok'),
+      caution: warned.filter((r) => r.verdict.ahead !== 'misses').sort((a, b) => cautionRank(a.verdict) - cautionRank(b.verdict)),
+      misses: warned.filter((r) => r.verdict.ahead === 'misses'),
+    };
   };
+  const small = byVerdict(can.filter((r) => r.tooSmall));
+  return { ...byVerdict(can.filter((r) => !r.tooSmall)), tooSmall: [...small.ready, ...small.caution, ...small.misses] };
 }

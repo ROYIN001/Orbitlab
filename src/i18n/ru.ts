@@ -3367,6 +3367,9 @@ export const ru: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.sat.fly.alts.misses': 'С этими ракетами пробный полёт приложения не попадает на орбиту. Выберите ракету, чтобы прочитать, насколько:',
   'build.sat.fly.alts.missed': 'пробный полёт не попадает на орбиту',
   'build.sat.fly.alts.flying': 'Приложение проводит пробные полёты на ракетах с оговоркой, чтобы узнать, какие попадают на орбиту: готово {n} из {total}.',
+  'build.sat.fly.alts.cautionRoom': 'По оценке раздела «Запуск» этот спутник готовы вывести только ракеты, которые для него малы: они стоят последними. У следующих есть оговорка. Выберите ракету, чтобы её прочитать:',
+  'build.sat.fly.alts.tooSmall': 'По оценке этой страницы спутник больше обтекателей этих ракет:',
+  'build.sat.fly.alts.tooSmallAll': 'Ни одна из других ракет здесь не может и вместить, и вывести этот спутник в таком виде. По оценке этой страницы спутник больше обтекателей этих ракет:',
   // Explore mended: what a box takes, which figures are estimates, the rocket that really flew it, the orbits that pass
   'build.sat.range': 'от {min} до {max} {unit}',
   'build.sat.range.above': 'больше {min}, но не больше {max} {unit}',
