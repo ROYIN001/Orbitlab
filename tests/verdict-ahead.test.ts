@@ -94,7 +94,7 @@ describe('a turn of the plane, flown ahead', () => {
 
   it('says it of a mission that is not over after 110 hours, of one in the wrong plane and of one in no orbit', () => {
     const check = designCheck(design('goes16'), on('atlasv551')).input, say = (end: Partial<MissionEnd>): string => missionVerdict({ ...check, ahead: { ...MISSES, ...end } }).text;
-    expect(say({ over: false })).toContain('after 110 hours it has not arrived. It is then at 33,810 × 35,695 km, inclined 4.1°, and this orbit is 35,786 × 35,786 km, inclined 0.0°.');
+    expect(say({ over: false })).toContain('after 110 hours it has not arrived. It is then at 33,810 × 35,695 km, inclined 4.1°; the mission’s orbit is 35,786 × 35,786 km, inclined 0.0°.');
     expect(say({ misses: ['raan'], nodeOff: -0.05 })).toContain('Its height and inclination are right, but the plane of its orbit is 2.9° to one side (RAAN).');
     expect(say({ orbit: null })).toContain('it does not reach this orbit.');
   });
