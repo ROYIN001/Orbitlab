@@ -478,15 +478,17 @@ const SLOW_LAST_STAGE = 0.32;
  * Whether the ascent's stages have so little to spare for the burns that follow that a flight with more losses than the sum's would
  * run dry. `ascentMargin` is measured against the mission's own orbit, whose speed is less the higher it is, and not against the low
  * ellipse the ascent is cut off in; so 10.4 t to the GPS orbit on Atlas V were "ready" with 1.9 km/s for burns of 3.0. What the
- * payload's own engine could add is not counted, because the verdict has to say when it is needed. A kick stage has a sum of its own,
- * which needs no flight where it refuses the mission (`burnShortfall`); where a full one cannot make the burns without the payload's
- * engine the flight says so (Vega-C with the 1.8 t weather satellite to 2,402 × 11,171 km was ready, and ends at 2,401 × 10,989).
+ * payload's own engine could add is not counted, because the verdict has to say when it is needed. A kick stage has a sum of its own
+ * for the burns, which needs no flight where it refuses the mission (`burnShortfall`); where a full one cannot make them without the
+ * payload's engine the flight says so (Vega-C with the 1.8 t weather satellite to 2,402 × 11,171 km was ready, and ends at 2,401 ×
+ * 10,989). The stages under it have the ascent alone to fly, and the same losses to fear (Electron with a crew ship of 209 kg to
+ * 337 km at 48.5° was ready with 162 m/s to spare, and falls back).
  */
 function thinAfterAscent(spec: VehicleSpec, payloadMass: number, plan: MissionPlan, capability: Capability): boolean {
   if (plan.target.suborbital || !plan.inclinationReachable || capability.stranded || capability.burnShortfall > 0) return false;
-  if (plan.weakFinalStage) return capability.afterAscent - capability.spacecraftDv < plan.dvEstimateBurns + FLOWN_LOSS;
   const speed = (pe: number, ap: number): number => visViva(R_EARTH + pe, R_EARTH + (pe + ap) / 2);
   const kept = plan.ascentMargin + speed(plan.target.perigee, plan.target.apogee) - speed(plan.insertionAltitude, plan.insertionApoapsis);
+  if (plan.weakFinalStage) return kept < ASCENT_LOSS_SPREAD || capability.afterAscent - capability.spacecraftDv < plan.dvEstimateBurns + FLOWN_LOSS;
   const last = spec.stages[spec.stages.length - 1];
   const slow = last.engine.count * last.engine.thrustVac < SLOW_LAST_STAGE * G0 * (last.dryMass + last.propellantMass + payloadMass);
   return kept < (capability.relights ? plan.dvEstimateBurns : 0) + (slow ? SLOW_STAGE_LOSS_SPREAD : ASCENT_LOSS_SPREAD);

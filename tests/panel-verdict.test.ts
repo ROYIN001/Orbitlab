@@ -186,8 +186,8 @@ function missionOf(vehicleId: string, siteId: string, orbitId: string | OrbitSpe
 
 /**
  * The gate of `SetupPanel.refreshInsertionProbe` (`marginalMission`), written out rather than imported: the insertion is flown when the
- * ascent stages are short of the orbit they are aimed at, or keep little for the burns after it, when the payload is at 85 % of the
- * rating or above, when the core is held back beside its strap-ons, when a slow last stage has the end of the ascent to fly, or when
+ * ascent stages are short of the orbit they are aimed at, or keep little for the burns after it, when a kick stage cannot make those
+ * burns without the payload's engine, when the payload is at 85 % of the rating or above, when the core is held back beside its strap-ons, when a slow last stage has the end of the ascent to fly, or when
  * nothing burns after the insertion. Held against the product's in one test of its own.
  */
 function gateByHand({ spec, satellite, payloadMass, plan, orbit }: ReturnType<typeof missionOf>): boolean {
@@ -196,12 +196,14 @@ function gateByHand({ spec, satellite, payloadMass, plan, orbit }: ReturnType<ty
   const turn = Math.abs(plan.target.inclination - plan.ascentInclination) * RAD;
   const there = Math.abs(plan.insertionApoapsis - plan.target.apogee) <= apsisTolerance(plan.target.apogee) && Math.abs(plan.insertionAltitude - plan.target.perigee) <= perigeeTolerance(plan.target);
   const last = !plan.target.suborbital && (plan.burns.length === 0 || (!capability.relights && there && turn <= 0.3));
-  // what the ascent's own stages keep for the burns, by the speeds at the two perigees, against what those burns ask and 1,000 m/s more, or 2,300 where the last stage lights under 0.32 g
+  // what the ascent's own stages keep for the burns, by the speeds at the two perigees, against what those burns ask and 1,100 m/s more, or 2,300 where the last stage lights under 0.32 g;
+  // a kick stage pays for the burns, and is asked about too where a full one cannot without the payload's own engine, or has under 100 m/s over them
   const speed = (pe: number, ap: number) => Math.sqrt(MU_EARTH * (2 / (R_EARTH + pe) - 2 / (2 * R_EARTH + pe + ap)));
   const kept = plan.ascentMargin + speed(plan.target.perigee, plan.target.apogee) - speed(plan.insertionAltitude, plan.insertionApoapsis);
   const top = spec.stages.at(-1)!, lights = top.engine.count * top.engine.thrustVac / (top.dryMass + top.propellantMass + payloadMass) / 9.80665;
-  const thin = !plan.target.suborbital && !plan.weakFinalStage && plan.inclinationReachable && !capability.stranded && capability.burnShortfall === 0
-    && kept < (capability.relights ? plan.dvEstimateBurns : 0) + (lights < 0.32 ? 2300 : 1000);
+  const thin = !plan.target.suborbital && plan.inclinationReachable && !capability.stranded && capability.burnShortfall === 0
+    && (plan.weakFinalStage ? kept < 1100 || capability.afterAscent - capability.spacecraftDv < plan.dvEstimateBurns + 100
+      : kept < (capability.relights ? plan.dvEstimateBurns : 0) + (lights < 0.32 ? 2300 : 1100));
   return capability.ascentShortfall > 0 || (cap > 0 && (payloadMass >= cap * 0.85 || last || thin)) || spec.stages[0].throttleWithBoosters !== undefined
     || spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
 }
@@ -537,12 +539,25 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
       expect(verdict, verdict.text).toMatchObject({ level: 'warn', cause: 'margin' });
     }, 20_000);
 
+  /**
+   * Two of 3,120 missions drawn at random, both under a kick stage, which was asked only whether it can make the burns with the payload's
+   * engine helping: the stages below it lose more than the sum has, and the ship falls back with 162 m/s to spare; and the weather
+   * satellite has to finish, and runs dry on 2,401 × 10,989 km.
+   */
+  it('flies the check under a kick stage too', () => {
+    const ellipse: OrbitSpec = { ...circleAt(2402, 37.3), apogee: 11171e3 }, higher: OrbitSpec = { ...circleAt(1391, 31.6), apogee: 14860e3 };
+    expect(verdictFor('electron', 'wallops', circleAt(337, 48.5), 'crew', 209).verdict).toMatchObject({ level: 'fail', cause: 'noInsertion' });
+    expect(verdictFor('vegac', 'kourou', ellipse, 'weather', 1800).verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
+    expect(verdictFor('vegac', 'kourou', higher, 'navigation', 389).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
+  }, 20_000);
+
   /** Every mission of the fleet matrix, and one for each branch of the gate that it does not reach. */
   it('asks for the check flight by the gate written out above', () => {
     const flight5: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: -15e3, apogee: 213e3, inclination: 26.2, suborbital: true };
     const missions = [...allCases().map((c) => missionOf(c.vehicle, c.site, c.orbit, 'cubesats', c.mass)), missionOf('starship', 'starbase', flight5, 'cubesats', 0),
       ...([['h2a202', 'tanegashima', 500, 90, 8490], ['h2a202', 'tanegashima', 500, 90, 6000], ['vulcan', 'vandenberg', 2000, 82.7, 18083], ['vulcan', 'vandenberg', 2000, 82.7, 9000], ['falcon9', 'cape', 420, 51.6, 11400],
         ['falcon9', 'cape', 220, 51.6, 11400], ['soyuz21a', 'vostochny', 200, 51.7, 3715], ['soyuz21a', 'plesetsk', 200, 51.7, 3000], ['protonm', 'baikonur', 3000, 51.6, 8500], ['soyuz21b', 'baikonur', 420, 51.6, 3000],
+        ['electron', 'wallops', 337, 48.5, 180], ['vegac', 'kourou', 1726, 30, 900], ['ariane5g', 'kourou', 8014, 30, 2000],
       ] as const).map(([vehicle, site, km, inclination, mass]) => missionOf(vehicle, site, circleAt(km, inclination), 'cubesats', mass))];
     const asks = missions.map(gateByHand);
     expect(missions.map((m) => marginalMission(m.spec, m.satellite, m.payloadMass, m.plan, m.orbit))).toEqual(asks);
