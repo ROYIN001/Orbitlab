@@ -135,7 +135,7 @@ describe('Angara-A5 without an upper stage', () => {
     ['earthObs', 2200, 500, 'warn', 'the payload’s own engine has to finish the way, and can miss it', false],
     // the three stages do it out of their reserve, with nothing for the engine on top to make up; what they have left goes in the tail-off
     ['comsat', 23700, 200, 'warn', 'reaches this orbit with 0 m/s left', true],
-    // a little less, and the tail-off carries it 12 km past the circle: the engine on top takes that back half a revolution later
+    // a little less, and the tail-off carries it 12 km past the circle: the engine on top takes that back a revolution later
     ['comsat', 23640, 200, 'warn', 'reaches this orbit with 0 m/s left', true],
     // a hundred kilograms more and the engine on top has to
     ['comsat', 23800, 200, 'warn', 'the payload’s own engine has to make up the difference', true],

@@ -87,6 +87,7 @@ export class FailureInjector {
         const n = target.spec.engine.count;
         target.engineFraction = Math.max(0, (n - 1) / n);
         this.sim.event('evt.engineOut', 'warn', { stage: target.spec.name, n: n - 1, total: n });
+        this.sim.burns.engineLost();
         break;
       }
       case 'thrustLoss':

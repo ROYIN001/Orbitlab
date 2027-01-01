@@ -3339,6 +3339,8 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'watch.say.upperStage': 'Above the atmosphere the upper stage keeps accelerating. To stay in orbit it has to reach about 27,000 km/h.',
   'watch.say.coast': 'Engines off. The vehicle glides upward like a thrown ball, towards the high point of its path where it will fire again.',
   'watch.say.burn': 'The engine fires again to add speed, raising the orbit and rounding it out.',
+  'watch.say.coastLower': 'Engines off. The vehicle coasts round to the low point of its path, where it will turn about and brake a little.',
+  'watch.say.burnLower': 'The engine fires against the motion to slow the vehicle a little: the high point of the orbit comes down and the orbit gets rounder.',
   'watch.say.orbit': 'In orbit! It is falling around the Earth all the time, but it moves so fast that the ground keeps curving away beneath it.',
   'watch.say.deployed': 'The satellite has separated from the rocket and begins its own mission.',
   'watch.say.failed': 'The vehicle was lost. Real rockets fail too, and every failure teaches engineers something.',

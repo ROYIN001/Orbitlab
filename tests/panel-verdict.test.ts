@@ -545,11 +545,33 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    * satellite has to finish, and runs dry on 2,401 × 10,989 km.
    */
   it('flies the check under a kick stage too', () => {
-    const ellipse: OrbitSpec = { ...circleAt(2402, 37.3), apogee: 11171e3 }, higher: OrbitSpec = { ...circleAt(1391, 31.6), apogee: 14860e3 };
+    const ellipse: OrbitSpec = { ...circleAt(2402, 37.3), apogee: 11171e3 };
     expect(verdictFor('electron', 'wallops', circleAt(337, 48.5), 'crew', 209).verdict).toMatchObject({ level: 'fail', cause: 'noInsertion' });
     expect(verdictFor('vegac', 'kourou', ellipse, 'weather', 1800).verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
-    expect(verdictFor('vegac', 'kourou', higher, 'navigation', 389).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
+    expect(verdictFor('vegac', 'kourou', circleAt(3152, 15.6), 'comsat', 495).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
   }, 20_000);
+
+  /**
+   * What the check flight has left at the cut-off includes what the core under the kick stage still holds, and the core is dropped: the
+   * first was ready with 2,672 m/s for 2,256, flew with 2,183, and missed (6,963 × 10,345 km).
+   */
+  it('does not count what a stage that is dropped still holds', () => {
+    const { plan, insertion, verdict } = verdictFor('ariane5g', 'kourou', circleAt(7000, 28.6), 'crew', 7150);
+    expect(insertion!.dvLeft).toBeGreaterThan(plan.dvEstimateBurns + 300);
+    expect(verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
+    expect(verdictFor('ariane5g', 'kourou', circleAt(5500, 28.6), 'crew', 7150).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
+  });
+
+  /** Arrivals with next to nothing in hand: the first has 1 m/s in the check flight, a point mass, and in six degrees of freedom ends on 270 × 300 km. */
+  it('warns where the flight arrives all but dry, by the rocket or by the payload’s own engine', () => {
+    const { insertion, verdict } = verdictFor('soyuz21b', 'plesetsk', circleAt(300, 82.7), 'cubesats', 6503);
+    expect(insertion).toMatchObject({ onTarget: true });
+    expect(insertion!.dvLeft).toBeLessThan(100);
+    expect(verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.thinReserve', { left: Math.round(insertion!.dvLeft) }) });
+    // a light satellite on 22 N whose whole tank is 25 m/s more than the way the rocket leaves it
+    const way: OrbitSpec = { ...circleAt(697, 62.2), apogee: 2476e3 };
+    expect(verdictFor('soyuz21a', 'baikonur', way, 'earthObs', 88).verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
+  });
 
   /** Every mission of the fleet matrix, and one for each branch of the gate that it does not reach. */
   it('asks for the check flight by the gate written out above', () => {

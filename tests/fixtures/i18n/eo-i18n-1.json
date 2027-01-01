@@ -2,27 +2,27 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "b120c4aeeec4383361c08edf2830dd960040ca5e",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request of Phase 5's fix set (S20-phase5, topic 1; 2027-01-01). 18 keys differ between the dumps, 17 of them in all three languages: 12 new (abort.load.across, abort.load.emergency, abort.load.nominal, abort.load.over, conj.along, conj.noneElse, evt.crewLoad, mc.assumed, setup.control.unlimited, tel.burn.lowerApoapsis, vehicle.ariane5g.notes, watch.end.crewLoad), 5 reworded (evt.abortCrewSafe, setup.faults.presetNote.ariane501, watch.beat.crewSafe, watch.end.crewSafeTitle, watch.say.crewSafe) and hud.abort.landed in Thai only. Every other key reads as on the base."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request of Phase 5's fix set (S20-phase5, topic 1; 2027-01-01). 20 keys differ between the dumps, 19 of them in all three languages: 14 new (abort.load.across, abort.load.emergency, abort.load.nominal, abort.load.over, conj.along, conj.noneElse, evt.crewLoad, mc.assumed, setup.control.unlimited, tel.burn.lowerApoapsis, vehicle.ariane5g.notes, watch.end.crewLoad, watch.say.burnLower, watch.say.coastLower), 5 reworded (evt.abortCrewSafe, setup.faults.presetNote.ariane501, watch.beat.crewSafe, watch.end.crewSafeTitle, watch.say.crewSafe) and hud.abort.landed in Thai only. Every other key reads as on the base."
   },
-  "unionKeys": 5269,
+  "unionKeys": 5271,
   "languages": {
     "en": {
-      "keys": 5269,
-      "ownKeys": 5269,
-      "raw": "a7bb90eda5ab22f35420645a18f8ea229a231214f9f5d60a4b1e56fdfc1cc009",
-      "resolved": "7da64c3ed43400c1a4fe1743de6fab1626589f0663ac605ae54d3b7a382457e3"
+      "keys": 5271,
+      "ownKeys": 5271,
+      "raw": "2d55e5a59b3cbb67936c2536a15af06119a82049c0e4ac6c09930304929f1f75",
+      "resolved": "7342094075afc42110997c43432a3ae769253ae11d87e756252a96c7cf910a95"
     },
     "th": {
-      "keys": 5269,
-      "ownKeys": 5269,
-      "raw": "26bc42ff551195cb674564397b450f84daaffa2e87d15d12e0c26d0f1f50da91",
-      "resolved": "d6767d31a8f7d3b1f68a4be1312f60387b520b61387f12e3da1efd62f5ba42bf"
+      "keys": 5271,
+      "ownKeys": 5271,
+      "raw": "42e48810c01241f94939ad2ab2721e71d674ea1a483141230d0eab6b17f9c704",
+      "resolved": "12302e4571dc3bbf0fa0b8270f3c34fd0794cc85cd87fe1cb3805f5521b669fe"
     },
     "ru": {
-      "keys": 5269,
-      "ownKeys": 5269,
-      "raw": "560ad43a862fb315557a318fc773e61ad1d80adf1026b0013fba5585eeb1d535",
-      "resolved": "89743da04e94a2b98509f6e21404e07819cd3ae54d45c05226923309e78407ac"
+      "keys": 5271,
+      "ownKeys": 5271,
+      "raw": "3f747707a6e0043963c5e8899bb27d7818f01040d9f02413a16fbab4bee4dd1c",
+      "resolved": "18aceeb14a2e93f0d0be40bea03c8db599c62c9ae62983c28314920539a6f8ca"
     }
   },
   "segments": {
@@ -112,7 +112,7 @@
     "validation": "fdf3bbd52b3c2d27efcd8a047c52894abd4249b6d768b58ae221d973a8499810",
     "vehicle": "5cf6542e16fe39889d44f47caf7fa7b54c361334dcf6e5055a6d339c883ad2ce",
     "wall": "41fe28194a93c611e04beda05b0da07b4bfa607e17ce0781a7b4757c279d7251",
-    "watch": "5eaa27d9de9ff5fb9047125bd432d1f2214741b3d8795df55d6fd4e63d922cba",
+    "watch": "9c867c95983c4f1834eeb869459850ed93815f0f7f771a5db99964dd8c0dcd1a",
     "work": "4a71fb42d769172a13837d63ee42825d82c0b545c7bd824e02ffb8979a7ee5c6",
     "ws": "2012a8db699a363f366c2208e4659d27011996598bff59013965e2bda93426c7",
     "wsc": "6c0da57dc50d708c7fc58d5b504e05211d0f65929fa1385526e9fae54c656558",

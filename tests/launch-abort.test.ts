@@ -15,6 +15,7 @@ import { LoadMeter } from '../src/physics/crew-limits';
 import { ESCAPE, EscapeFlight, capsuleConfiguration, motorImpulse } from '../src/physics/rigid/escape';
 import { captureFrame, interpolateFrames, stackLayout } from '../src/physics/frame';
 import { G0, R_EARTH, OMEGA_EARTH } from '../src/physics/constants';
+import { ORBIT_INSERTION_FLOOR } from '../src/physics/mission';
 import { addScaled, cross, norm, v3 } from '../src/physics/vec3';
 import { enuFrame, julianDate } from '../src/physics/orbital';
 import { groundPositionEci } from './fixtures/astro/wl/legacy/orbital';
@@ -168,6 +169,19 @@ describe('aborts in flight', () => {
     expect(Math.max(...loads.map(([along, across]) => Math.hypot(along, across)))).toBeCloseTo(sim.state.abort!.maxG, 6);
     expect(Math.max(...loads.map(([along]) => along))).toBeLessThan(13);
     expect(Math.max(...loads.map(([, across]) => across))).toBeGreaterThan(17);
+  });
+
+  it('is over once the ship is in orbit, on the way to the one it was sent to', { timeout: 60_000 }, () => {
+    const site = 'plesetsk', orbit = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 200e3, inclination: 62.8, raanMode: 'free' as const };
+    const sim = new Simulation({ vehicleId: 'soyuz21a', satelliteId: 'crew', siteId: site, orbit, launchTime: ABORT_LAUNCH, payloadMassOverride: 7000,
+      guidance: guidanceForVehicle(vehicleById('soyuz21a'), undefined, 'pointMass', 7000), guidanceResolved: true,
+      failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true, equations: false });
+    while (sim.state.status !== 'coast' && sim.state.t < 900) sim.step(sim.suggestedDt());
+    // cut off on 172 x 200 km: a capsule that left the rocket here stayed in orbit, and the flight never ended
+    expect(sim.state.elements.periapsisAlt).toBeGreaterThan(ORBIT_INSERTION_FLOOR);
+    expect(sim.commandAbort()).toBe(false);
+    while (!sim.done && sim.state.t < 10000) sim.step(sim.suggestedDt());
+    expect(keys(sim)).toContain('evt.targetOrbit');
   });
 
   it('leaves an uncrewed rocket\'s failures as they were', { timeout: 60_000 }, () => {

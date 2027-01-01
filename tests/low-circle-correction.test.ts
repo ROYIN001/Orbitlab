@@ -62,9 +62,23 @@ describe('a low circle that the ascent alone makes', { timeout: 60_000 }, () => 
     expect(sound).toMatchObject({ reached: true, burns: 1 });
     expect(sound.after).toBeGreaterThan(5000);
     expect(sound.events.find((e) => e.key === 'evt.burnScheduled')?.params).toMatchObject({ kind: 'raiseApoapsis', lowering: 1 });
-    const lost = fly({ ...cfg, failure: { mode: 'thrustLoss', time: 3000, stage: 1 } });
-    expect(lost).toMatchObject({ reached: false, burns: 0 });
-    expect(lost.after).toBeLessThan(2000);
+    for (const mode of ['thrustLoss', 'engineOut'] as const) { // its only engine
+      const lost = fly({ ...cfg, failure: { mode, time: 3000, stage: 1 } });
+      expect(lost).toMatchObject({ reached: false, burns: 0 });
+      expect(lost.after).toBeLessThan(2000);
+    }
+  });
+
+  it('is corrected by what is left when an engine is lost on the way: the stage above, or the satellite itself', () => {
+    const lost = (cfg: MissionConfig, time: number, stage: number) => fly({ ...cfg, failure: { mode: 'thrustLoss', time, stage } });
+    // the core has shut down and is about to go: its engine is not the one that flies the correction, and the stage above does
+    expect(lost(missionTo('ariane5g', 'kourou', 220, 5.2, 4000), 560.8, 0)).toMatchObject({ reached: true, burns: 1 });
+    // that stage is lost before it lights: the communications satellite finishes, and a load with no engine stays where it is, at once
+    expect(lost(missionTo('ariane5g', 'kourou', 220, 5.2, 4000, 'pointMass', 'comsat'), 560.8, 1).reached).toBe(true);
+    const stays = lost(missionTo('ariane5g', 'kourou', 220, 5.2, 4000), 560.8, 1);
+    expect(stays).toMatchObject({ reached: false, burns: 0 });
+    expect(stays.after).toBeLessThan(20);
+    expect(lost(missionTo('falcon9', 'ksc39a', 220, 28.6, 5500, 'pointMass', 'comsat'), 484.2, 1).reached).toBe(true);
   });
 
   it.each([
@@ -96,6 +110,11 @@ describe('a low circle that the ascent alone makes', { timeout: 60_000 }, () => 
     expect(reached, `${pe.toFixed(1)} x ${ap.toFixed(1)} km`).toBe(true);
     expect(spent).toBeLessThan(20);
   }, 180_000);
+
+  it('is flown to from a core that runs out at the top of the climb, perigee still in the air', { timeout: 240_000 }, () => {
+    // the next top is a revolution away, through the air: the mission ended there with a full second stage
+    expect(fly(missionTo('longmarch5', 'wenchang', 180, 19.5, 6250, 'sixDof')).reached).toBe(true);
+  });
 
   it('is what the check flight before launch waits for', () => {
     // Ariane 6 waits most of a revolution for the point its correction is made at

@@ -326,6 +326,10 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     }));
   }
   const capability = i.plan ? missionCapability(i.spec, i.satellite, i.payloadMass, i.plan) : null;
+  // What the check flight leaves the rocket for the burns. It stops at the cut-off, and what a stage under the kick stage still holds
+  // there goes with that stage: Ariane 5G with the crew ship of 7,150 kg to 7,000 km had 2,672 m/s then and 2,183 once its core had
+  // gone, for burns of 2,256, and was called ready.
+  const stageDv = capability?.relights && i.insertion ? Math.min(i.insertion.dvLeft, capability.afterAscent - capability.spacecraftDv) : 0;
   // These three are sums on paper, and a probe that ended on the mission's own
   // orbit has shown that the stack gets there: `ASCENT_MARGIN_REQUIRED` is a
   // reserve, and it did without part of it (a caution then, below); the plan
@@ -368,11 +372,11 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     // them is less than the stage's whole Δv when it finished the ascent (Proton-M with 3.4 t to geostationary orbit). Where
     // Launch looks for the mission's own ascent a little too little is the standard one's (H-IIA with 9.35 t to 28 degrees).
     const turn = message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) });
-    const short = capability?.relights && i.plan && i.insertion ? i.plan.dvEstimateBurns - i.insertion.dvLeft - capability.spacecraftDv : 0;
+    const short = capability?.relights && i.plan && i.insertion ? i.plan.dvEstimateBurns - stageDv - capability.spacecraftDv : 0;
     if (short > 0 && capability && i.plan && i.insertion) {
       if (i.designable && short <= DESIGN_MAKES_UP) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true };
       return say('fail', 'burnBudget', message('setup.verdict.burnBudget', {
-        dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(i.insertion.dvLeft + capability.spacecraftDv)),
+        dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(stageDv + capability.spacecraftDv)),
       }), turn);
     }
     return say('warn', 'inclination', turn);
@@ -390,18 +394,18 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // standard one that falls short.
   let standardMisses = false;
   if (capability && i.plan && i.insertion && !i.insertion.onTarget) {
-    const own = capability.relights ? i.insertion.dvLeft : 0, left = own + capability.spacecraftDv;
+    const left = stageDv + capability.spacecraftDv;
     const need = orbitGap(i.insertion, i.plan.target), enough = need > 0 ? need + FLOWN_LOSS : 0;
     const short = !capability.singleShot && left < (i.satellite.propulsion ? need : enough), beside = capability.singleShot || i.insertion.onTarget === false;
     if (short || beside) {
       standardMisses = i.designable === true && (beside || left < need);
       notes.push(standardMisses ? message('setup.verdict.standardBeside', { vehicle: i.spec.name })
         : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : message('setup.verdict.insertedOff'));
-    } else if (own < enough && i.satellite.propulsion) {
-      if (capability.relights || ownBurnIsLong(need, i.insertion.bestPerigee, i.insertion.apoapsis)) notes.push(message('setup.verdict.ownEngine'));
+    } else if (stageDv < enough && i.satellite.propulsion) {
+      if (capability.relights || left < enough || ownBurnIsLong(need, i.insertion.bestPerigee, i.insertion.apoapsis)) notes.push(message('setup.verdict.ownEngine'));
     }
   } else if (capability && i.plan && !i.insertion && !capability.relights && i.plan.burns.length > 0
-    && ownBurnIsLong(i.plan.dvEstimateBurns, i.plan.insertionAltitude, i.plan.insertionApoapsis)) {
+    && (capability.spacecraftDv < i.plan.dvEstimateBurns + FLOWN_LOSS || ownBurnIsLong(i.plan.dvEstimateBurns, i.plan.insertionAltitude, i.plan.insertionApoapsis))) {
     // Not flown, and it need not be for this: the rocket cannot burn again, so the whole way that the plan leaves is the payload's own.
     notes.push(message('setup.verdict.ownEngine'));
   }
@@ -412,11 +416,15 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // what the check flight says above goes before it.
   // A stack that burns once and was flown to the orbit made it up itself, out
   // of the reserve; what it has left is said, if that is less than the reserve.
-  if (capability && capability.ascentShortfall > 0 && notes.length === 0) {
-    if (capability.relights || !i.insertion?.onTarget) {
+  // So it is where the sum had the reserve and the flight comes to the orbit all but dry: the check is flown as a point mass, and the
+  // same mission in six degrees of freedom spends up to some 70 m/s more (Soyuz-2.1b with 6.5 t to 300 km at 82.7° has 1 m/s left in
+  // the one and ends on 270 × 300 km in the other).
+  if (capability && notes.length === 0) {
+    const arrived = i.insertion?.onTarget && !i.orbit.suborbital ? i.insertion : null;
+    if (capability.ascentShortfall > 0 && (capability.relights || !arrived)) {
       notes.push(message(capability.relights ? 'setup.verdict.ascentShort' : 'setup.verdict.ascentShortOwn', { dv: num(Math.round(capability.ascentShortfall)) }));
-    } else if (i.insertion.dvLeft < ASCENT_MARGIN_REQUIRED) {
-      notes.push(message('setup.verdict.thinReserve', { left: num(Math.round(i.insertion.dvLeft)) }));
+    } else if (arrived && ((capability.ascentShortfall > 0 && arrived.dvLeft < ASCENT_MARGIN_REQUIRED) || arrived.dvLeft + capability.spacecraftDv < FLOWN_LOSS)) {
+      notes.push(message('setup.verdict.thinReserve', { left: num(Math.round(arrived.dvLeft)) }));
     }
   }
   // At or above 90 % of the rating. Inclusive: the fleet matrix's own 90 % rows

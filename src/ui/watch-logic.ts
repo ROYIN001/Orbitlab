@@ -21,7 +21,7 @@ import { geodeticFromEcef } from '../astro/base/geodesy';
 
 export type WatchBeat =
   | 'countdown' | 'liftoff' | 'climb' | 'transonic' | 'maxQ' | 'gravityTurn' | 'boosterSep' | 'boosterSepCross' | 'boosterSepSolid'
-  | 'fairingSep' | 'stageSep' | 'upperStage' | 'coast' | 'burn' | 'orbit' | 'deployed' | 'failed'
+  | 'fairingSep' | 'stageSep' | 'upperStage' | 'coast' | 'burn' | 'coastLower' | 'burnLower' | 'orbit' | 'deployed' | 'failed'
   // a stage flown home
   | 'boostback' | 'entryBurn' | 'landingBurn' | 'boosterLanded' | 'boosterLandedShip' | 'boosterCaught'
   // a ship flown home from a suborbital cut-off
@@ -67,6 +67,9 @@ export const WATCH_BEATS: Record<WatchBeat, { label: string; text: string }> = {
   upperStage: { label: 'watch.beat.upperStage', text: 'watch.say.upperStage' },
   coast: { label: 'watch.beat.coast', text: 'watch.say.coast' },
   burn: { label: 'watch.beat.burn', text: 'watch.say.burn' },
+  // to a burn against the flight, which brings the top of the orbit down
+  coastLower: { label: 'watch.beat.coast', text: 'watch.say.coastLower' },
+  burnLower: { label: 'watch.beat.burn', text: 'watch.say.burnLower' },
   orbit: { label: 'watch.beat.orbit', text: 'watch.say.orbit' },
   deployed: { label: 'watch.beat.deployed', text: 'watch.say.deployed' },
   failed: { label: 'watch.beat.failed', text: 'watch.say.failed' },
@@ -258,6 +261,12 @@ const TRANSONIC: readonly [number, number] = [0.9, 1.15];
 /** below this the rocket is still rising almost straight up */
 const CLIMB_ALTITUDE = 4000;
 
+/** Whether the burn last planned by this instant is one against the flight, which lowers the apogee. */
+function lowersNext(frame: VisualFrame, events: readonly SimEvent[]): boolean {
+  for (let i = events.length - 1; i >= 0; i--) if (events[i].key === 'evt.burnScheduled' && events[i].t <= frame.t + 1e-6) return !!events[i].params?.lowering;
+  return false;
+}
+
 /**
  * The beat on screen at this instant.
  *
@@ -314,8 +323,8 @@ export function watchBeat(frame: VisualFrame | null, events: readonly SimEvent[]
       if (frame.activeStageIndex > 0) return 'upperStage';
       return frame.altitude < CLIMB_ALTITUDE ? 'climb' : 'gravityTurn';
     }
-    case 'coast': return 'coast';
-    case 'burn': return 'burn';
+    case 'coast': return lowersNext(frame, events) ? 'coastLower' : 'coast';
+    case 'burn': return lowersNext(frame, events) ? 'burnLower' : 'burn';
     case 'descent':
       switch (frame.descentPhase) {
         case 'entry': return groundSpeed(frame) < BELLYFLOP_SPEED ? 'bellyFlop' : 'shipEntry';

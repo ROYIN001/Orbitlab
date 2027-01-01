@@ -7,13 +7,13 @@ import { Simulation } from '../src/physics/simulation';
 import type { MissionConfig, OrbitSpec, SatelliteSpec } from '../src/types';
 
 /**
- * How the last burns of a payload's own engine end, in the point mass. Two of 1,560 missions drawn at random were "ready" and missed for
- * it (docs/VALIDATION.md, §10, "A low circle is corrected after the cut-off, and what the setup panel calls ready").
+ * How the last burns of a payload's own engine begin and end, in the point mass. Two of 1,560 missions drawn at random were "ready" and
+ * missed for how they end (docs/VALIDATION.md, §10, "A low circle is corrected after the cut-off, and what the setup panel calls ready").
  */
-function fly(vehicleId: string, perigee: number, apogee: number, inclination: number, kg: number, satelliteId: SatelliteSpec['id'], launch: number) {
+function fly(vehicleId: string, perigee: number, apogee: number, inclination: number, kg: number, satelliteId: SatelliteSpec['id'], launch: number, siteId = 'baikonur') {
   const orbit: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: perigee * 1e3, apogee: apogee * 1e3, inclination, raanMode: 'free' };
-  const spec = missionLoads(vehicleById(vehicleId), { siteId: 'baikonur', orbit });
-  const cfg: MissionConfig = { vehicleId, siteId: 'baikonur', satelliteId, launchTime: new Date(launch), payloadMassOverride: kg, orbit,
+  const spec = missionLoads(vehicleById(vehicleId), { siteId, orbit });
+  const cfg: MissionConfig = { vehicleId, siteId, satelliteId, launchTime: new Date(launch), payloadMassOverride: kg, orbit,
     guidance: guidanceForVehicle(spec, undefined, 'pointMass', kg), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919 } };
   const sim = new Simulation(cfg, { headless: true, equations: false, stackOnly: true });
@@ -22,7 +22,15 @@ function fly(vehicleId: string, perigee: number, apogee: number, inclination: nu
   return { sim, said: (key: string) => sim.events.find((e) => e.key === key), left: sim.vehicle.spacecraftDeltaV() };
 }
 
-describe('the end of a payload’s last burn', () => {
+describe('a payload’s last burn', () => {
+  it('takes over what the dry stage left of it, and does not fly the whole of it again', { timeout: 30_000 }, () => {
+    // 139 m/s to go when the crew ship's engine took over: it flew 1,019, and the top of the orbit ended at 10,345 km
+    const { said } = fly('ariane5g', 7000, 7000, 28.6, 7150, 'crew', 1798761600000, 'kourou');
+    const { peJudgedM, apJudgedM } = said('evt.targetOrbit')!.params!;
+    expect(Number(peJudgedM) / 1e3).toBeGreaterThan(6900);
+    expect(Number(apJudgedM) / 1e3).toBeLessThan(7100);
+  });
+
   it('ends past the least speed to go, and does not burn on until the tank is dry', () => {
     const { said, left } = fly('sputnik8k71ps', 317, 982, 73.1, 74, 'science', 1856326545000);
     expect(said('evt.spacecraftPropellantOut')).toBeUndefined();

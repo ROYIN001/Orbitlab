@@ -1368,14 +1368,16 @@ export class VehicleModel {
   /**
    * Estimated burn time (s) needed to deliver `dv` m/s of ideal delta-v from the
    * current state, walking through the remaining stages (includes staging gaps).
+   * From stage `from` on, where the ones under it are about to go: they are left out with their mass.
    */
-  burnTimeFor(dv: number, includeSpacecraft = false): number {
+  burnTimeFor(dv: number, includeSpacecraft = false, from = 0): number {
     const act = this.active;
     if (!act) return 0;
     let mass = this.totalMass();
     let dvRem = Math.max(0, dv);
     let t = 0;
-    const stagesAbove = this.stages.filter((s) => s.attached && s.index >= act.index && (includeSpacecraft || !s.spec.isSpacecraft));
+    for (const st of this.stages) if (st.attached && st.index >= act.index && st.index < from) mass -= st.spec.dryMass + st.propellant;
+    const stagesAbove = this.stages.filter((s) => s.attached && s.index >= Math.max(act.index, from) && (includeSpacecraft || !s.spec.isSpacecraft));
     for (const st of stagesAbove) {
       const e = st.spec.engine;
       let prop = this.usablePropellant(st);

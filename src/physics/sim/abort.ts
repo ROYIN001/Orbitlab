@@ -17,6 +17,7 @@ import type { Debris } from './types';
 import { add, addScaled, clone, cross, dot, norm, normalize, scale, v3, type Vec3 } from '../vec3';
 import { enuFrame } from '../orbital';
 import { OMEGA_EARTH } from '../constants';
+import { ORBIT_INSERTION_FLOOR } from '../mission';
 import { quatFromAxisAngle, quatInverseRotate, quatMultiply, quatNormalize, quatRotate, type Quat } from '../rigid/math';
 import { targetAttitude } from '../rigid/runtime';
 import type { RigidState } from '../rigid/integrator';
@@ -91,7 +92,9 @@ export class LaunchEscape {
   get available(): boolean {
     const s = this.sim.state;
     if (!this.fitted || this.flight || s.payloadSeparated || s.destroyed) return false;
-    return s.status === 'prelaunch' || s.status === 'ascent' || s.status === 'burn' || s.status === 'coast';
+    if (s.status === 'prelaunch' || s.status === 'ascent') return true;
+    // in orbit already, on the way to another one: a capsule that left the rocket there would stay up
+    return (s.status === 'burn' || s.status === 'coast') && !(s.elements.e < 1 && s.elements.periapsisAlt >= ORBIT_INSERTION_FLOOR);
   }
 
   /** Which way out the time of the abort gives. */

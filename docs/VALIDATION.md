@@ -5766,9 +5766,9 @@ in `tests/flex-golden-harness.ts`, which carry 300 kg and so fly to the higher f
 
 ### Phase 5's fix set (2026-12-31)
 
-`tests/fixtures/i18n/eo-i18n-1.json` was taken again: ten new texts and five reworded in each language (six in Thai), as
+`tests/fixtures/i18n/eo-i18n-1.json` was taken again: fourteen new texts and five reworded in each language (six in Thai), as
 [S20-phase5](development/plan/S20-phase5.md) §3 tells: new `abort.load.nominal`, `.emergency`, `.over` and `.across`, `evt.crewLoad`,
-`watch.end.crewLoad`, `mc.assumed`, `conj.along`, `conj.noneElse` and `vehicle.ariane5g.notes`; reworded `evt.abortCrewSafe`, `watch.beat.crewSafe`,
+`watch.end.crewLoad`, `watch.say.coastLower`, `watch.say.burnLower`, `tel.burn.lowerApoapsis`, `setup.control.unlimited`, `mc.assumed`, `conj.along`, `conj.noneElse` and `vehicle.ariane5g.notes`; reworded `evt.abortCrewSafe`, `watch.beat.crewSafe`,
 `watch.say.crewSafe`, `watch.end.crewSafeTitle`, `setup.faults.presetNote.ariane501`, and in Thai `hud.abort.landed`. No recorded flight moves: the changes touch the time and the vehicle of the Ariane 501
 preset (a new historical one, whose solid motors alone fly a thrust history), an event that only an abort raises, the list of close approaches, a note on the Monte Carlo page, the time at which Watch launches Electron, the
 texts of lesson 3.3, and the preset's name in a mission saved with the old Ariane 501 failure, which keeps its own time.
