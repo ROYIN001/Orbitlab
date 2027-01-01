@@ -945,7 +945,11 @@ checks accept the design.
   with a caution** or **Not flyable as set**, and the same sentence. When it says "Not flyable as
   set", it lists the rockets in the menu that the same verdict lets fly your satellite, those that are
   ready first and those that come with a caution under them; click one to
-  pick it and read its caution. NAPA-2 on Soyuz-2.1a, for one, is not flyable as set:
+  pick it and read its caution. Where the rocket has to turn the orbit's plane on the way, as most do
+  for a geostationary satellite, no sum tells whether it gets there. The app then flies the whole mission
+  ahead in the background, a second or two for a rocket, and the caution says that it arrives, or by how
+  much it misses; the rockets on which it misses stand last, under a line of their own. GOES-16 arrives on
+  Ariane 64, and on Atlas V 551 it ends about 2,000 km low on one side and 4° off the equator. NAPA-2 on Soyuz-2.1a, for one, is not flyable as set:
   Soyuz-2.1a has no upper stage that can light again to finish its orbit. THEOS-2 has an engine of
   its own and is not flyable on it either: Soyuz-2.1a leaves it at about 200 × 644 km, its orbit is 621 km
   high, and its 4 N would have to push for 3.6 hours in all, which the burns of a flight do not give it. Before you have picked a
@@ -1314,7 +1318,7 @@ a mission will not fly before you spend the time watching it try.
 The rocket is prepared for the mission it flies. Soyuz-2.1b's Fregat is loaded with 2.5 of its 5.25 t of propellant for an orbit up to
 2,000 km that the site can launch into (the propellant readouts count from that load), and full for a higher one or where the plane has to be turned on the way (from Plesetsk to the station); its fairing goes at the time of its launch kits from Baikonur and Vostochny, which the fairing's card in Build lists.
 
-There is one exception, and it exists because of the one thing a static budget cannot see:
+There are two exceptions. The first exists because of the one thing a static budget cannot see:
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
 marginal — the ascent stages short of the orbit they are aimed at, or the payload at 80 % of
 the rating or above — where the payload's own engine has to finish the way, or the last stage is not
@@ -1332,6 +1336,14 @@ ship to the space station (which flies, with the Briz-M making up the difference
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
 cannot close the gap before the trajectory falls back into the atmosphere) — two
 missions the Δv budget alone reads as the same amber note.
+
+The second is a turn of the plane. Where the site cannot launch into the orbit's plane, a last stage may spend over 1 km/s more on
+the turn than the plan has for it, and no margin tells which missions get there. So the panel has the whole mission flown in the
+background when you stop editing, a second or two of work, and says so meanwhile. Then the amber sentence says that it arrives, or
+that it misses, with the orbit it ends in beside the one you asked for. The light stays amber either way, and a mission that is red
+is not flown. On the seven rockets for which **Launch** on a computer or a tablet first looks for an ascent of the mission's own, the
+sentence speaks for the rocket's standard ascent, and the other one may arrive where this one misses. A mission set to fly as a rigid body is
+flown ahead as a point mass, and the sentence says that too. With a failure armed nothing is flown ahead.
 
 Press **Launch**. The mission starts on the pad, T‑10 s.
 

@@ -5470,8 +5470,9 @@ launch window of their plane, which is another matter.
 *Payloads with no engine* gain too. On 615 missions at 25, 50 and 75 % of the rating, to every orbit of the menu, 39 of the 297 called ready missed, among them
 half of Falcon 9's rating to GPS, which ends at 160 × 16,181 km. Each of the 39 has a caution now, and so do two of the 258 that arrive.
 
-*What the verdict still does not say.* A caution that names only the turn of the plane can still be a miss: GOES-16 on Atlas V 551 ends
-at 33,810 × 35,695 km. And of the cautions "can miss it", 21 of 35 on the 521 pairs do, and 14 arrive.
+*What this rule does not say.* A caution that names only the turn of the plane can still be a miss: GOES-16 on Atlas V 551 ends
+at 33,810 × 35,695 km. And of the cautions "can miss it", 21 of 35 on the 521 pairs do, and 14 arrive. The turns are settled by a
+flight since the same day ([below](#a-turn-of-the-plane-flown-before-it-is-spoken-of-s20-phase-5-2027-01-01)), 24 of the 35 among them; of the other 11, 5 arrive, 5 miss and 1 is not over after 110 hours.
 
 *Read again by another author* (2027-01-01, the rule as in `728144bc`, the same flights and the same limit of 110 hours). Another 829 missions called
 ready were flown whole, made-up satellites with engines from 1 N up and the page's own at other masses, heights and thrusts:
@@ -5507,6 +5508,44 @@ to the last bit. No count in the tables and the text above moved, V5's one miss 
 *Cost*, on the merged tree, in Node on the shared 4-core machine, warm, median of three rounds (the quieter of two runs), 14 templates on 22 rockets: a verdict takes under 2 ms, and 33 to
 676 ms where the check flight is flown, which is now for 163 of the 308 pairs (103 before, 35 to 665 ms). Looking the whole fleet through for one design takes
 1.2 to 5.4 s (1.2 to 3.8 before); the page does that a rocket at a time between frames.
+
+### A turn of the plane, flown before it is spoken of (S20 Phase 5, 2027-01-01)
+
+"A plane change is scheduled at apogee" stood over missions that arrive and over missions that miss alike. Where the plane has to be
+turned, the verdict is no failure and no fault is armed, the page and the Launch panel now have the whole mission flown in a worker (`src/config/mission-ahead.ts`,
+`src/ui/build/missions-ahead.ts`) and the caution says what it came to. Rule and bounds were written before the code
+([brief §7.4](development/plan/S20-P5-satellite.md)). Each caution was held against a flight that the harness made with the options of the Launch section's own, to 110 hours:
+
+| set | cautions for a turn | arrive | miss | wrongly said |
+| --- | --- | --- | --- | --- |
+| the 521 pairs above | 66 | 50 | 16 | 0 |
+| 57 payloads with no engine to geostationary orbit (12 rockets at 15 to 75 % of their transfer rating), and Thaicom 8 on Falcon 9 with 1, 20 and 400 N | 60 | 36 | 24 | 0 |
+| 100 missions drawn for this (seed 20270101, 17 rockets), half to geostationary orbit, half to 400 to 36,000 km at 2° to 25° below the site's lowest inclination | 100 | 50 | 50 | 0 |
+
+Of the 50 drawn that miss 9 are not over after 110 hours, which the sentence says, and 5 have the height and the inclination but not the node asked for. Before this change 15 of the 16
+in the first row said "can miss it", and so did 9 of the 50 that arrive; in the second row all 60 said only that the plane is turned. Thaicom 8 with 1 N ends at 31,070 × 35,684 km and 15.6°,
+with 20 N at 31,036 × 35,682 km and 14.7°, and with 400 N it arrives.
+
+| bound, written before the code | result |
+| --- | --- |
+| T1: no caution that says "arrives" belongs to a mission that misses | met: 0 of 136 |
+| T2: no caution that says "misses" belongs to a mission that arrives | met: 0 of 90 |
+| T3: the result moves no level, and lets nothing through that was refused | met: on the 521 pairs every level and cause is the one before, and all 226 stay cautions |
+| T4: at most 2.5 s a mission in Node and 4 s in Chromium over the 44 pairs of the satellites that flew and the catalogue's; the picked rocket's result within 5 s, GOES-16's list within 30 s, no task over 50 ms from it | met: 0.24 to 1.83 s in Node (median 0.56), 0.17 to 1.72 s in the built worker in Chromium (median 0.43); 0.6 to 1.9 s after the verdict; 10.3 to 11.6 s after the list stands; no long task once the list stands |
+| T5: in the list those that miss stand last, and page and panel say the same | met: GOES-16 in Chromium has Proton-M, Angara-A5, Falcon Heavy, Vulcan, Ariane 64 and Long March 5, which arrive, before Falcon 9, Atlas V 551, Long March 3B/E and Starship, which miss; the journey `satellite-answers` reads it, and the same words in the Launch section |
+
+T1 and T2 are as good as the flight is the app's own: what the worker flies is the mission as Launch flies it, and the orbits of the two are equal to the last bit on all 226. They would break if a mission
+were changed on its way to the worker or kept under another one's name. Chromium's arithmetic is not Node's to the last digit: over the 44 pairs the ends agree in every outcome, and the orbits
+to within 64 m. The times were taken on the shared 4-core machine while another program used two of its cores.
+
+*For which flight it speaks.* On seven rockets a computer or a tablet first searches for an ascent of the mission's own. That takes half a minute to minutes and is not done here, and the sentence says
+that it speaks for the standard ascent. Of the 90 missions flown on searched ascents (above) 21 turn the plane: all 21 arrive, and 5 of them miss on the standard ascent, GOES-16 and the communications satellite on
+Falcon 9 among them. So where the standard ascent misses, the page adds that Launch looks for another that may arrive. A rigid body flies a little differently from the point mass that is flown ahead. Six missions were flown as both, and each ends the same way: GOES-16 on
+Atlas V 551 (33,648 × 35,693 km and 4.5° as a rigid body, 33,810 × 35,695 km and 4.1° as a point mass) and the communications satellite on Falcon 9 (9.4° and 10.4°) miss, Thaicom 8 on Falcon 9 and on H-IIA, and GOES-16 on
+Vulcan and on Proton-M arrive. Six are no proof for the rest, and the sentence says that it was a point mass.
+
+*What is still only an estimate.* "Can miss it" from the margin stays where no plane is turned, on 11 of the 521 pairs. The flight readiness review (D04) gives the verdict without this flight, so for a turn of the plane it says that such a flight
+can miss. Without a worker in the browser nothing is flown ahead, and the page and the panel say the same. The word "arrives" is the flight's own, by the acceptance bands that end it.
 
 ### Requirements to an orbit and a satellite (D07)
 
