@@ -131,6 +131,13 @@
  * F22): thrusts, what is left aboard, Proton-M's kick, the Briz-M's tank, the Fregat's load and times. Their four
  * rows moved, the other 25 did not. Before: `protonm/leo/50` acdfa3d56957c0f7, `protonm/gto/50`
  * 52f4d0490e3b5b5c, `soyuz21b/leo/50` 3faaec54c592fff3, `soyuz21b/gto/50` 5b316ca6ae2a6cba.
+ *
+ * A correction of the orbit is timed on the stage that will fly it, also while the spent stage
+ * under it has still to go (2027-01-01, docs/VALIDATION.md §10, the fix set). Electron's second
+ * stage was still attached when its kick stage's burn was planned, and the burn was timed on
+ * both: 2.2 s for a burn of 241. It was lit at the apoapsis, not half its length before, and took
+ * three burns and until T+13 683 s to reach the orbit it now reaches with one, at T+3 258 s. The
+ * other 28 rows are unchanged. Before: `electron/leo/50` 767cf76cda9981bb.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -154,7 +161,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'longmarch5/leo/50': '0e369d6771902c03',
   'h3/leo/50': 'd1ef50272728218a',
   'pslvxl/leo/50': '3d1dd54eafc4cc1c',
-  'electron/leo/50': '767cf76cda9981bb',
+  'electron/leo/50': '70b11c15b958205b',
   'starship/leo/50': 'dc28e381039f531c',
   'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
   'vostok8k72k/leo/50': '68395d757f3220d4',
