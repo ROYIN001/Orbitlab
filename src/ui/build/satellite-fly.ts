@@ -298,7 +298,7 @@ export class SatelliteFly {
         : change === 'cannot' ? 'build.sat.fly.real.cannot' : change === 'mayMiss' ? 'build.sat.fly.real.mayMiss' : 'build.sat.fly.real.none', values), 'small');
   }
 
-  /** A mission flown ahead is in: the verdict, the rockets under it and the note over it are drawn again where they stand, and the rest of the box is left alone. */
+  /** A mission flown ahead is in, or the search has found no rocket to change to: the verdict, the rockets under it and the note over it are drawn again where they stand, and the rest of the box is left alone. */
   private repaint(d: SatelliteDesign): void {
     const { light, real } = this.onPage, alts = this.shown?.alts, { flight, own, mission, picked } = this.flight();
     if (!light || !alts) return;
@@ -430,7 +430,8 @@ export class SatelliteFly {
    * then say which can fly it. A search already under way for the same
    * design and vehicle goes on, and fills the box now on screen. Where the
    * student was told to change the rocket for `verdict` and there is none to
-   * change to (`betterWithRoom`), the box is drawn again to say what it is.
+   * change to (`betterWithRoom`), what the box says of it is drawn again, and
+   * the menu is left alone: the student may have it open.
    */
   private startScan(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[], box: HTMLElement, verdict: Feasibility | null): void {
     const key = this.verdictKey(d, flight);
@@ -445,7 +446,7 @@ export class SatelliteFly {
       while (todo.length && performance.now() < until) this.verdictOf(d, todo.shift()!);
       if (todo.length) { scan.timer = setTimeout(step, 0); return; }
       this.scan = null;
-      if (verdict && !this.betterWithRoom(d, verdict, others)) { this.render(this.lastRefused); return; }
+      if (verdict && !this.betterWithRoom(d, verdict, others)) { this.repaint(d); return; }
       this.paintAlts(scan.box, d, others);
       this.flyAhead(d, flight, others);
     };

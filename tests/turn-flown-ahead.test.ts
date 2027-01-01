@@ -25,8 +25,8 @@
  *   the button above Launch as a result comes in, and no check flight is flown
  *   for a mission that is refused without one, as on the page.
  *
- * The browser's part is played by the few lines of elements below and by a
- * worker that answers when it is told to.
+ * The browser's part is played by the few lines of elements in
+ * ./page-elements.helper.ts and by a worker that answers when it is told to.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flyMissionAhead, missionToFlyAhead, type MissionEnd } from '../src/config/mission-ahead';
@@ -44,48 +44,11 @@ import { Simulation } from '../src/physics/simulation';
 import type { AheadReply, AheadRequest } from '../src/ui/build/readiness-job';
 import { SatelliteFly } from '../src/ui/build/satellite-fly';
 import { SetupPanel } from '../src/ui/panel';
+import { Node } from './page-elements.helper';
 
 const FROM = new Date(Date.UTC(2026, 9, 1, 12));
 const DEG = 180 / Math.PI;
 const plain = (s: string): string => s.replace(/\u2060/g, '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
-
-/** As much of an element as the two boxes use. */
-class Node {
-  className = ''; value = ''; id = ''; type = ''; title = ''; disabled = false; hidden = false;
-  readonly dataset: Record<string, string> = {};
-  readonly attrs: Record<string, string> = {};
-  readonly kids: (Node | string)[] = [];
-  parent: Node | null = null;
-  private readonly on: Record<string, (() => void)[]> = {};
-  constructor(readonly tag: string) {}
-  get classList() { const has = (): string[] => this.className.split(' ').filter(Boolean); return { contains: (c: string) => has().includes(c), add: (c: string) => { if (!has().includes(c)) this.className += ` ${c}`; }, remove: (c: string) => { this.className = has().filter((x) => x !== c).join(' '); } }; }
-  get textContent(): string { return this.kids.map((k) => (typeof k === 'string' ? k : k.textContent)).join(''); }
-  set textContent(text: string) { this.replaceChildren(text); }
-  get isConnected(): boolean { return this.tag === 'body' || !!this.parent?.isConnected; }
-  setAttribute(k: string, v: string): void { this.attrs[k] = v; }
-  addEventListener(what: string, run: () => void): void { (this.on[what] ??= []).push(run); }
-  fire(what: string): void { for (const run of this.on[what] ?? []) run(); }
-  focus(): void { /* nowhere to go */ }
-  contains(n: Node | null): boolean { for (let at = n; at; at = at.parent) if (at === this) return true; return false; }
-  private put(at: number, nodes: (Node | string)[]): void {
-    for (const n of nodes.flatMap((x) => (x instanceof Node && x.tag === '#fragment' ? x.kids.splice(0) : [x]))) {
-      if (n instanceof Node) { n.remove(); n.parent = this; }
-      this.kids.splice(at++, 0, n);
-    }
-  }
-  append(...nodes: (Node | string)[]): void { this.put(this.kids.length, nodes); }
-  prepend(...nodes: (Node | string)[]): void { this.put(0, nodes); }
-  remove(): void { if (this.parent) { this.parent.kids.splice(this.parent.kids.indexOf(this), 1); this.parent = null; } }
-  replaceChildren(...nodes: (Node | string)[]): void { for (const k of this.kids.splice(0)) if (k instanceof Node) k.parent = null; this.append(...nodes); }
-  replaceWith(n: Node): void { const p = this.parent!, at = p.kids.indexOf(this); this.remove(); p.put(at, [n]); }
-  all(): Node[] { return this.kids.flatMap((k) => (k instanceof Node ? [k, ...k.all()] : [])); }
-  /** `.class`, `[data-k="…"]` and a tag */
-  querySelectorAll(sel: string): Node[] {
-    const cls = /^\.([\w-]+)$/.exec(sel)?.[1], key = /^\[data-k="(.+)"\]$/.exec(sel)?.[1];
-    return this.all().filter((n) => (cls ? n.classList.contains(cls) : key ? n.dataset.k === key : n.tag === sel));
-  }
-  querySelector(sel: string): Node | null { return this.querySelectorAll(sel)[0] ?? null; }
-}
 
 /** The one worker of the page and the panel: what it was asked, and its answer when the test gives one. */
 const asked: AheadRequest[] = [];

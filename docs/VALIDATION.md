@@ -5559,7 +5559,7 @@ fairing. A rocket whose fairing is smaller than the satellite by the page's own 
 The page was asked in Node with the Launch section as it opens and with each of the 22 rockets picked, for each of the fourteen designs: 322 boxes and 366 drawings, 177 of the boxes with a list, each held against the page of `06276443`
 on the same results. No rocket too small stands before one that is large enough, at the first drawing, after any result or at the end; no rocket left or joined a list, and no verdict, word or mission flown ahead differs.
 The order differs for one design: GOES-16, whose Proton-M, Angara-A5 and Long March 3B/E (shells of 4.35, 4.35 and 4.2 m, for a box 4.72 m across) now stand after Starship. The science design has Vega-C and PSLV-XL last, where they stood, under the new line; the other twelve have none
-in their lists. In Chromium the buttons of GOES-16's list change place 10 times instead of 24 at 1440 px until all its missions are flown, and 15 times instead of 30 at 390 px. The estimate costs 0.01 to 0.02 ms for a list. It is a round share of the shell and no published envelope, so it orders the list and refuses nothing.
+in their lists. In Chromium the buttons of GOES-16's list change place 10 times instead of 24 at 1440 px until all its missions are flown, and 15 times instead of 30 at 390 px. The estimate costs 0.01 to 0.02 ms for a list. It is a round share of the shell and no published envelope, so it orders the list and refuses nothing. `tests/fairing-in-the-list.test.ts`, written from the brief by another author (an AI review), holds the order on the fourteen designs with every rocket picked.
 
 ### Requirements to an orbit and a satellite (D07)
 
