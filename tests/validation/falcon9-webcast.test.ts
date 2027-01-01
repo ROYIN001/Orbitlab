@@ -15,20 +15,21 @@ import { BLOCK5_THRUST_2018, FALCON9_REFERENCES, TOLERANCE, type Falcon9Referenc
 import { falcon9Rows, formatRows } from './compare';
 
 /**
- * With the first stage held to the thrust SpaceX gave for 2018 (`BLOCK5_THRUST_2018`), on the ascent plan and its kick, 3°, and the low orbit its operator
- * parks in (`OWN_LOW_INSERTION`): 54 of the 66 rows agree. The older counts are in VALIDATION.
+ * With the first stage held to the thrust SpaceX gave for 2018 (`BLOCK5_THRUST_2018`), on the ascent plan and its kick, 3.2°, and the low orbit its operator
+ * parks in (`OWN_LOW_INSERTION`): 55 of the 66 rows agree. The older counts are in VALIDATION.
  */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   crs16: ['T+100/speed', 'T+140/speed', 'meco/altitude'],
   ssoA: ['T+140/altitude', 'T+140/speed', 'meco/speed'],
   iridium8: ['T+140/speed', 'meco/speed'],
   bangabandhu1: ['maxQ/time', 'seco1/altitude'],
-  gps3sv01: ['maxQ/time', 'T+60/speed'],
+  gps3sv01: ['maxQ/time'],
 };
 
-/** The same flights at the thrust of the vehicle's data, which is what the app flies: 52 of the 66 rows agree. */
+/** The same flights at the thrust of the vehicle's data, which is what the app flies: 51 of the 66 rows agree, 52 before the FAA's propellant and a kick of
+ * 3.2° (2026-12-30): CRS-16's speed at the first cut-off is 182 m/s high where 167 is allowed. */
 const AT_FULL_THRUST: Record<string, readonly string[]> = {
-  crs16: ['T+100/speed', 'T+140/speed', 'meco/altitude'],
+  crs16: ['T+100/speed', 'T+140/speed', 'meco/altitude', 'meco/speed'],
   ssoA: ['T+100/speed', 'T+140/speed', 'meco/speed'],
   iridium8: ['maxQ/time', 'T+100/speed', 'T+140/speed', 'meco/speed'],
   bangabandhu1: ['maxQ/time', 'seco1/altitude'],

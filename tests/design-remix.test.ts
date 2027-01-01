@@ -100,13 +100,13 @@ describe('D02 remix: the mass rules', () => {
     const r = remix(f9, [{ op: 'stretch', target: { stage: 1 }, factor: k }], 'f9-long', 'F9 long');
     const s2 = r.spec.stages[1];
     expect(s2.id).toBe('s2');
-    expect(s2.propellantMass).toBe(107500 * k);
+    expect(s2.propellantMass).toBe(105664 * k);
     // the Merlin Vacuum's 550 kg stays; the other 3 450 kg scales with the load
     expect(s2.dryMass).toBe(550 + k * (4000 - 550));
     // the extra load's volume at 3.66 m: kerolox, 1 141 / 810 kg/m³, the family's ratio 2.6 (s2 has no table entry)
     const of = 2.6 / 3.6;
     const perKg = of / 1141 + (1 - of) / 810;
-    const tank = 107500 * perKg / (Math.PI * 3.66 * 3.66 / 4);
+    const tank = 105664 * perKg / (Math.PI * 3.66 * 3.66 / 4);
     expect(Math.abs(s2.length - (15 + (k - 1) * tank))).toBeLessThan(1e-12);
     expect(r.estimates).toEqual([
       { code: 'tankMassScaled', stage: 1 }, { code: 'lengthFromVolume', stage: 1 }, { code: 'originRatings' },
@@ -267,9 +267,9 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
     const { kickDuration: _own, ...electron } = vehicleById('electron').guidanceDefaults!;
     expect(stretched('electron')).toEqual({ ...electron, kickAngle: REMIX_KICK, maxTurnRate: REMIX_TURN_RATE });
     // a narrow kick falls with the climb the stack has left off the pad, a fifth more propellant taking half of a Falcon 9's
-    expect(stretched('falcon9')).toEqual({ ...vehicleById('falcon9').guidanceDefaults, kickAngle: expect.closeTo(1.52, 1), maxTurnRate: REMIX_TURN_RATE });
+    expect(stretched('falcon9')).toEqual({ ...vehicleById('falcon9').guidanceDefaults, kickAngle: expect.closeTo(1.64, 1), maxTurnRate: REMIX_TURN_RATE });
     // and not at all on a stack made lighter
-    expect(remix(vehicleById('falcon9'), [{ op: 'stretch', target: { stage: 0 }, factor: 0.8 }], 'custom-l', 'L').spec.guidanceDefaults!.kickAngle).toBe(3);
+    expect(remix(vehicleById('falcon9'), [{ op: 'stretch', target: { stage: 0 }, factor: 0.8 }], 'custom-l', 'L').spec.guidanceDefaults!.kickAngle).toBe(3.2);
     for (const v of VEHICLES) {
       const g = stretched(v.id);
       expect(g.kickAngle, v.id).toBeLessThanOrEqual(REMIX_KICK);
@@ -281,10 +281,10 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
     const longer = (origin: VehicleSpec, factor: number) => remix(origin, [{ op: 'stretch', target: { stage: 0 }, factor }], 'custom-s', 'S').spec;
     const f9 = vehicleById('falcon9'), kick = (v: VehicleSpec) => v.guidanceDefaults!.kickAngle;
     expect(kick(longer(longer(f9, 1.2), 1.2))).toBe(kick(longer(f9, 1.44)));
-    expect(kick(longer(longer(f9, 1.25), 0.8))).toBe(3);
+    expect(kick(longer(longer(f9, 1.25), 0.8))).toBe(3.2);
     // from a design too heavy to climb under Falcon 9's rated payload: a lighter one is not halved for it, nor a heavier one spared
-    expect(kick(longer(longer(f9, 1.6), 0.5))).toBe(3);
-    expect(kick(longer(longer(f9, 1.5), 1.1))).toBe(1.5);
+    expect(kick(longer(longer(f9, 1.6), 0.5))).toBe(3.2);
+    expect(kick(longer(longer(f9, 1.5), 1.1))).toBe(1.6);
     const vostok = vehicleById('vostokk'), long = longer(vostok, 1.2);
     expect(long.guidanceDefaults!.kickAngle).toBeLessThan(vostok.guidanceDefaults!.kickAngle!);
     expect(long.guidanceDefaultsSixDof!.kickAngle! / vostok.guidanceDefaultsSixDof!.kickAngle!).toBeCloseTo(long.guidanceDefaults!.kickAngle! / vostok.guidanceDefaults!.kickAngle!, 2);

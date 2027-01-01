@@ -12,7 +12,7 @@
  *   bound set after measuring 0.55 km, said where it is used);
  * - headless, a flight coasted on for up to half an hour after its end grades
  *   exactly as it did at its end, on a circle (1.1, 500 km) and on two
- *   ellipses (5.3, the simulated 215 × 940 km orbit, and 12.1, a 251 × 35 727 km transfer
+ *   ellipses (5.3, the simulated 215 × 940 km orbit, and 12.1, a 251 × 35 717 km transfer
  *   orbit), and its head has meanwhile moved — a hook that reads the orbit
  *   (stableOrbit, on 5.4's 181 km perigee) too;
  * - live, at a warp that shows the end ten minutes late — on the main thread
@@ -73,8 +73,8 @@ const measureOf = (l: Lesson, id: string): MeasureId => {
 function endAnswers(l: Lesson, sim: Simulation): LessonAnswers {
   const end = gradingEndEvent(l, sim);
   if (l.id === 'ipst-a-kepler3') {
-    expect(end?.params).toMatchObject({ pe: 251, ap: 35727 });
-    return ellipse(251, 35727);
+    expect(end?.params).toMatchObject({ pe: 251, ap: 35717 });
+    return ellipse(251, 35717);
   }
   const out: Record<string, number> = {};
   for (const c of l.criteria) if (c.kind === 'answer') out[c.id] = MEASURES[c.measure].read(sim, end?.t, end?.state)!;

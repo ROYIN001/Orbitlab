@@ -9,8 +9,8 @@ const current = { ...original, results: [read('recheck/results.orbitlab-results.
 const records = read('recheck/expected.json').records;
 
 for (const [row, request, digest] of [
-  ['recheck', original, '8c066a0e865c201f0ab0a503164c73a93c9d1115377e314da40ca900143b329a'],
-  ['recheck-wl', current, 'b8436a461dc4556a628c8b38b76a47cec6078eb5d98e4a46489cb420218a84c4'],
+  ['recheck', original, 'b32d4adf3b5d661a71954f73ca6c69bf8703520efe1947412f24fbb4ff29b680'],
+  ['recheck-wl', current, '881dfca6a9b89fd44134ceb6f1289267cb15d331557c0bb5343228552111d9a7'],
 ]) {
   test(row + ' requires its own inputs, all six statuses in order and the full reply digest', () => {
     const expected = row === 'recheck' ? records.map((r, i) => ({ ...r, status: 'differs', ...(i < 2 && { recheckedVerdict: 'open' }), ...(i === 3 && { recheckedVerdict: 'fail' }) })) : records;

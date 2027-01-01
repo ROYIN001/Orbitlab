@@ -20,16 +20,21 @@ import { createHash } from 'node:crypto';
 // ec4e395c… before; recheck-wl's request, with those two results built again, 2ccf4b16…), and nothing else moves. The
 // October file's first design was handed in at 10.0 % against a floor of 10 %, re-checked at 10.4 % before this and at
 // 6.9 % after it: it differs, and its verdict turns to fail.
+// And for the propellant the FAA prints for Falcon 9 and its own kick of 3.2° (2026-12-30, VALIDATION.md §10): its two flights move (1359ed7b… and
+// ec4e395c… before; recheck-wl's request, with the results built again, 2ccf4b16…).
+// The last two came on two branches, and each had its own pair of digests: 8c066a0e… and b8436a46… for the array alone, faa14d3b… and
+// 9f633417… for Falcon 9 alone (recheck-wl's requests 3af9b0b5… and cdef616d…). These are of the tree that holds both (2027-01-01),
+// measured on its own build: the two flights move as the one says, the two power margins as the other, and nothing else.
 const pins = {
   recheck: {
     input: '16b08d6a2cc4c93bec9b833c7c866003ff762f02aa2996fa8c7af3af6cea2109',
-    output: '8c066a0e865c201f0ab0a503164c73a93c9d1115377e314da40ca900143b329a',
+    output: 'b32d4adf3b5d661a71954f73ca6c69bf8703520efe1947412f24fbb4ff29b680',
     states: ['differs', 'differs', 'differs', 'differs', 'differs', 'differs'],
     verdicts: { 0: 'open', 1: 'open', 3: 'fail' }, // where today's is not the recorded one
   },
   'recheck-wl': {
-    input: '3af9b0b5e9c500b9107bb046e247a29ade318d23fc32a0469db29b781da56cb6',
-    output: 'b8436a461dc4556a628c8b38b76a47cec6078eb5d98e4a46489cb420218a84c4',
+    input: 'ad0fb03326bcd4c0b5b6b51470c73e38e501fa871de126acc079cc1738f51036',
+    output: '881dfca6a9b89fd44134ceb6f1289267cb15d331557c0bb5343228552111d9a7',
     states: ['borderline', 'match', 'match', 'borderline', 'match', 'differs'],
   },
 };

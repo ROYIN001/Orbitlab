@@ -5,7 +5,7 @@
  * figures with the mark `guidance.design`, so a saved mission flies again what it was saved with.
  */
 import type { ConfigInput } from './validation';
-import type { ExplicitGuidanceConfig, GuidanceParams, MissionConfig } from '../types';
+import type { ExplicitGuidanceConfig, GuidanceParams, MissionConfig, SatelliteKind } from '../types';
 import { missionSatellite } from '../data/satellites';
 import { SIDEREAL_DAY } from '../physics/constants';
 
@@ -15,6 +15,9 @@ import { SIDEREAL_DAY } from '../physics/constants';
  * Falcon Heavy, which the search can design as well, has no published flight to check it on.
  */
 export const DESIGNED_VEHICLES: readonly string[] = ['ariane64', 'vegac', 'h2a202', 'h3', 'pslvxl', 'electron', 'falcon9'];
+
+/** The crewed spacecraft whose flights the search knows (`PAYLOAD_PRACTICE`, src/data/insertion-practice.ts, which only the search loads). Any other crew flies the vehicle's own guidance. */
+export const DESIGNED_CREW: Readonly<Record<string, SatelliteKind>> = { falcon9: 'crewDragon' };
 
 /** What a design adds to a mission. */
 export interface DesignSettings {
@@ -26,7 +29,7 @@ export interface DesignSettings {
 export function designable(s: ConfigInput): boolean {
   return s.vehicleSpec === undefined && DESIGNED_VEHICLES.includes(s.vehicleId)
     && Object.keys(s.guidanceOverrides).length === 0 && s.dynamics?.explicitGuidance === undefined
-    && !s.rendezvous && !s.orbit.suborbital && !s.orbit.backupCutoff && !s.orbit.aim && !missionSatellite(s).crewed;
+    && !s.rendezvous && !s.orbit.suborbital && !s.orbit.backupCutoff && !s.orbit.aim && (!missionSatellite(s).crewed || DESIGNED_CREW[s.vehicleId] === missionSatellite(s).kind);
 }
 
 /** The cycles a designed ascent's explicit guidance has, s (src/physics/ascent-design.ts). */

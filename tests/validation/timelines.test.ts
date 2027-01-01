@@ -27,7 +27,8 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   h2aF50: ['srbSep/time', 'seco/time'],
   vegaVV25: ['fairing/time'],
   protonT14R: [],
-  fhArabsat: ['maxQ/time', 'beco/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'ses1/time', 'fairing/time'],
+  // The second stage lights at T+200 s since the core throttles to 50 % (2026-12-31), inside 222 ± 22.2; at 55 % it lit at T+195.
+  fhArabsat: ['maxQ/time', 'beco/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'fairing/time'],
   angaraF2: [],
   // The app keeps the first orbit's perigee at 200 km, where the Fregat's first burn was planned to leave one of about 140 km (docs/VALIDATION.md §4, F6 and F22).
   soyuzSt27: ['insertion/perigee'],

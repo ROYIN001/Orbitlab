@@ -301,7 +301,7 @@ describe('point-mass returns', () => {
       expect(d.outcome).toBe('landed');
       expect(d.recovery!.missDistance!).toBeLessThan(d.recovery!.target!.radius);
     }
-    // The ship is stationed where the core comes down, some 1,200 km downrange, 1,159 km
+    // The ship is stationed where the core comes down, some 1,200 km downrange, 1,193 km
     // in the point mass (Of Course I Still Love You was 967 km out for the real flight).
     const core = sim.debris.find((d) => d.recovery?.target?.kind === 'droneShip')!;
     const ship = targetPosition(core.recovery!.target!, sim.earth, 0);

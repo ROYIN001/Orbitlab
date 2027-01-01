@@ -138,6 +138,12 @@
  * drift. Every other record, the scenario and the tolerance table are as they
  * were.
  *
+ * The propellant the FAA prints for Falcon 9 and its kick of 3.2° (2026-12-30, docs/VALIDATION.md §10) moved the same two flights, which were built
+ * again the same way (Δv left 2193.62 to 2185.76 m/s and the period 95.208 to 95.205 min; 11.367 to 16.130 m/s and 91.486 to 91.176 min). Every verdict stays; all else is as it was.
+ *
+ * Both of the last two are in this file since the satellite designer took in Falcon 9's propellant (2027-01-01): the two Falcon 9 flights and the
+ * two class-power records were built again together on the joined code and came out as each side had them, bit for bit, so only the file's checksum is new.
+ *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
  * journey is where it is measured, and its log prints the largest difference
