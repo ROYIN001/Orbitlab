@@ -865,10 +865,11 @@ export class BurnSequencer {
       // engine lit, not with the step before: its 0.01 s steps add ~0.02 m/s
       // each once past the minimum, under the 2 % rise the test asks of one
       // step, and Briz-M flew a 7 m/s GTO perigee trim through its minimum and
-      // on until its tanks were dry. (Point-mass keeps the step-to-step form.)
+      // on until its tanks were dry. (Point-mass keeps the step-to-step form, and ends well past the minimum as well: a satellite's 22 N
+      // engine, started half a minute before the apoapsis, left it at 15.7 m/s to go and burned until it was dry, 33 m/s into 184.)
       else if (dv < 40 && (this.sim.rigidRuntime
         ? this.burnIgnited && dv > this.minBurnDv * 1.02 + 0.002
-        : dv > this.lastBurnDv * 1.02 + 0.002)) complete = true;
+        : dv > this.lastBurnDv * 1.02 + 0.002 || (this.burnIgnited && dv > this.minBurnDv * 1.1 + 0.5))) complete = true;
       else if (dv > 40 && s.t - s.burnStartTime > (b.maxDuration ?? this.maxBurnDurationFor(b, el)) && el.e < 1 && el.periapsisAlt > 120e3) {
         // long low-thrust apogee burn: continue at the next apoapsis
         const st = this.sim.vehicle.active;
@@ -1012,6 +1013,8 @@ export class BurnSequencer {
     if (s.currentBurn) s.currentBurn.done = true;
     s.currentBurn = null;
     if (el.e < 1 && el.periapsisAlt > 120e3) {
+      // A last trim may run dry with the orbit inside every band already: that is the target orbit, whatever the trim still asked for.
+      if (orbitResiduals(this.sim.plan.target, this.judgedElements(el), true).onTarget) { this.reachTargetOrbit(el); return; }
       this.sim.event('evt.insufficientDv', 'warn', { ap: Math.round(el.apoapsisAlt / 1000), pe: Math.round(el.periapsisAlt / 1000), inc: +(el.i * RAD).toFixed(2) });
       this.reachTargetOrbit(el, false);
     } else {
