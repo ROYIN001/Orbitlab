@@ -26,6 +26,8 @@
  *   last stage that came there dry.
  * - THE ORDER of the sentences.
  * - THE READINESS REVIEW flies its check for a mission refused on paper too.
+ * - THE ADDITION of 2027-01-01: no sentence says that no burn follows where the
+ *   satellite's own engine flew the correction.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MissionState } from '../src/config/mission-file';
@@ -255,7 +257,18 @@ describe('a correction that the satellite’s own engine has to make', () => {
     expect(judged(over), `${thrust} N`).toMatchObject({ level: 'warn', cause: 'margin', mayMiss: true });
   });
 
-  it('is told that no burn follows where nothing can make one: Long March 2D with an inert payload', () => {
+  // the two burns were flown, and the highest point is still a little over its band: the sentence must not say that no burn followed
+  it.each([['soyuz21a', 'plesetsk', orbit(188, 188, 101), 3092, { thrust: 5.39, isp: 259, propellantFraction: 0.626 }],
+    ['angaraa5leo', 'vostochny', orbit(274, 274, 70.6), 18881, 'science']] as const)('%s from %s: is not told that no burn follows, where its own engine flew the correction and missed', (vehicle, site, to, mass, own) => {
+    const m = ask(mission(vehicle, site, to, mass, own)), probe = flown(m), v = judged(m);
+    expect(probe).toMatchObject({ reachesOrbit: true, onTarget: false });
+    expect(probe.handover).not.toBeNull();
+    expect(v, v.text).toMatchObject({ level: 'warn', cause: 'margin', mayMiss: true });
+    expect(keys({ ...m.input, insertion: probe }).filter((k) => k !== 'setup.verdict.tight')).toEqual(['setup.verdict.ownEngine']);
+    expect(arrives(m)).toBe(false);
+  });
+
+  it('is told so where nothing flew one: Long March 2D with an inert payload', () => {
     const m = ask(mission('longmarch2d', 'jiuquan', orbit(240, 240, 72), 2625));
     expect(flown(m).handover).toBeNull();
     expect(flown(m).onTarget).not.toBe(true);

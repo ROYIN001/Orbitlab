@@ -455,9 +455,11 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     if (short || beside) {
       standardMisses = i.designable === true && (beside || left < need);
       mayMiss = !standardMisses;
+      // with no burn planned the check flight goes on through the correction, and where the payload's own engine made it a burn did follow
+      const corrected = !standardMisses && !short && !!i.insertion.handover;
       notes.push(standardMisses ? message('setup.verdict.standardBeside', { vehicle: i.spec.name })
-        : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : message('setup.verdict.insertedOff'));
-      if (mayMiss && tooLong) notes.push(ownEngineNote);
+        : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : corrected ? ownEngineNote : message('setup.verdict.insertedOff'));
+      if (mayMiss && tooLong && !corrected) notes.push(ownEngineNote);
     } else if (stageDv < enough && i.satellite.propulsion) {
       const from = orbitLeft(i.insertion);
       mayMiss = capability.relights || left < enough || ownBurnIsLong(need, from.perigee, from.apogee);
