@@ -5470,7 +5470,7 @@ launch window of their plane, which is another matter.
 *Payloads with no engine* gain too. On 615 missions at 25, 50 and 75 % of the rating, to every orbit of the menu, 39 of the 297 called ready missed, among them
 half of Falcon 9's rating to GPS, which ends at 160 × 16,181 km. Each of the 39 has a caution now, and so do two of the 258 that arrive.
 
-*What this rule does not say.* A caution that names only the turn of the plane can still be a miss: GOES-16 on Atlas V 551 ends
+*What this rule does not say.* Where the plane is turned it cannot tell which missions arrive: GOES-16 on Atlas V 551 ends
 at 33,810 × 35,695 km. And of the cautions "can miss it", 21 of 35 on the 521 pairs do, and 14 arrive. The turns are settled by a
 flight since the same day ([below](#a-turn-of-the-plane-flown-before-it-is-spoken-of-s20-phase-5-2027-01-01)), 24 of the 35 among them; of the other 11, 5 arrive, 5 miss and 1 is not over after 110 hours.
 
@@ -5492,7 +5492,7 @@ end on other figures and none changes from arriving to missing or back. No fligh
 A turn of the plane to the equator costs the flight more than the plan has for it. On 57 missions of payloads with no engine to geostationary orbit,
 12 rockets at 15 to 75 % of their transfer rating, 35 arrive, and their last stages spend 104 to 221 m/s over the plan with a Briz-M, 236 to 246 from Kourou and 824 to
 1,165 on the others. The verdict adds "can miss it" to that caution only where the last stage has under 100 m/s to spare over the plan, and only for a payload with an engine:
-GOES-16 on Atlas V 551 has 148, and the 22 that miss here have 19 to 1,070 and a caution that names only the turn.
+GOES-16 on Atlas V 551 has 148, and the 22 that miss here have 19 to 1,070 and, by this rule alone, a caution that named only the turn.
 
 All of these flights are on the standard ascent. On seven rockets the Launch section looks for an ascent of the mission's own first, and 90 missions
 were flown on the ones it finds, in Node: all 62 called ready arrive, and so do six with a caution that miss on the standard ascent, among them
@@ -5505,9 +5505,10 @@ arriving and missing; the other 481 are the same to the last bit. On the page's 
 V3 and V5 ask what the verdict was before this change, on the same flights: the code of `8e4f9968`, with the same main merged into it, was asked about the merged flights, and it flies all 521 as the merged tree does,
 to the last bit. No count in the tables and the text above moved, V5's one miss included.
 
-*Cost*, on the merged tree, in Node on the shared 4-core machine, warm, median of three rounds (the quieter of two runs), 14 templates on 22 rockets: a verdict takes under 2 ms, and 33 to
-676 ms where the check flight is flown, which is now for 163 of the 308 pairs (103 before, 35 to 665 ms). Looking the whole fleet through for one design takes
-1.2 to 5.4 s (1.2 to 3.8 before); the page does that a rocket at a time between frames.
+*Cost*, on the merged tree, in Node on the shared 4-core machine, warm, median of three rounds (the quieter of two runs), 14 templates on 22 rockets: a verdict takes under 2 ms, and 99 to
+636 ms where the check flight is flown. The rule asks for that flight on 163 of the 308 pairs (103 before). On 94 of them the mission is refused before the flight is read, for no rating, a payload over it, a plane outside the corridor
+or burns that nothing can make, and since the last reading the page leaves it out there, with the same verdict. So it flies for 69 pairs, and looking the whole fleet through for one design takes
+0.7 to 2.4 s (1.3 to 5.2 with all 163, the same day); the page does that a rocket at a time between frames.
 
 ### A turn of the plane, flown before it is spoken of (S20 Phase 5, 2027-01-01)
 
@@ -5537,6 +5538,12 @@ with 20 N at 31,036 × 35,682 km and 14.7°, and with 400 N it arrives.
 T1 and T2 are as good as the flight is the app's own: what the worker flies is the mission as Launch flies it, and the orbits of the two are equal to the last bit on all 226. They would break if a mission
 were changed on its way to the worker or kept under another one's name. Chromium's arithmetic is not Node's to the last digit: over the 44 pairs the ends agree in every outcome, and the orbits
 to within 64 m. The times were taken on the shared 4-core machine while another program used two of its cores.
+
+*Read again by another author* (2027-01-01, on `21db9de2`, and once more after that reading's mends, with the same verdicts and the same flights). Another 347 missions, 107 chosen at the edges of both rules and 240 drawn (seed 424242):
+the seven satellites lighter and heavier, with their own engine, with 1, 20 and 400 N and with none, on the 22 rockets from 16 sites, 251 to 35,786 km high and at other inclinations, 8 of them with settings of the Launch panel's (wind, a booster that comes back, another payload mass, a kick of
+one's own, a node asked for). The page's code and the panel's say the same on the other 339. Each mission was then flown as Launch flies it. 107 have a caution for a turn: 81 arrive and 26 miss, and each caution says which. None that is refused for what the rocket or the payload's engine can do arrives.
+Of the 85 called ready 84 arrive. The one is NAPA-2 without its engine, 2.3 kg, to 520 × 540 km at 27.7° on PSLV-XL, which ends at 510 × 528 km, 1.2 km outside the app's band of 10.8 km. So 80 more were flown on that rocket, NAPA-2 at 2.3 to 1,000 kg with and without its engine, at 20° to 70°, to 520 × 540 and to 600 × 600 km: all are
+called ready, and 4 miss, all to 520 × 540 km at 20° or 27.7° with 30 kg or less. Main `a9fd3989` says and flies the same on all 80: it is no matter of these two rules, and nothing was changed for it.
 
 *For which flight it speaks.* On seven rockets a computer or a tablet first searches for an ascent of the mission's own. That takes half a minute to minutes and is not done here, and the sentence says
 that it speaks for the standard ascent. Of the 90 missions flown on searched ascents (above) 21 turn the plane: all 21 arrive, and 5 of them miss on the standard ascent, GOES-16 and the communications satellite on
