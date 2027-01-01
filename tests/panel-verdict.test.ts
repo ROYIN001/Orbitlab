@@ -498,7 +498,10 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(beside.verdict, beside.verdict.text).toMatchObject({ level: 'warn', cause: 'margin' });
     expect(beside.verdict.text).toContain('ends in an orbit beside this one, and no burn follows to correct it');
     expect(beside.plan.ascentMargin).toBeGreaterThan(300);
-    expect(low('r7sputnik', 'baikonur', 300, 71.7, 332).verdict).toMatchObject({ level: 'fail', cause: 'noInsertion' });
+    // dry on 235 x 271 km: an orbit, if not this one (it was "failed" for its apogee, short of the cut-off's)
+    const dry = low('r7sputnik', 'baikonur', 300, 71.7, 332);
+    expect(dry.insertion).toMatchObject({ reachesOrbit: true, onTarget: null });
+    expect(dry.verdict, dry.verdict.text).toMatchObject({ level: 'warn', cause: 'margin' });
   }, 20_000);
 
   it.each([
