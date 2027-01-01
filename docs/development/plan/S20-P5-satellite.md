@@ -384,3 +384,35 @@ The measured set is the 521 pairs of §7.1, flown whole.
 A bound that cannot be met honestly is said to be missed. None is moved.
 
 **What the rule has seen.** The set was flown to find the causes, so passing it is no blind test. Three sets that the rule has not seen are flown after this commit and reported whatever they give, with V1 and V2 asked of them too: the same pairs launched from 2027-03-20 12:00 UTC on; made-up satellites with an engine of 2 to 600 mm/s² on the five rockets whose last stage cannot light again (`angaraa5leo`, `longmarch2d`, `soyuz21a`, `vostok8k72k`, `vostokk`), 40 each from seed 31; and made-up satellites with an engine of 20 and of 200 mm/s² on every rocket on offer, to every orbit of the menu, at 35, 60 and 80 % of its rated payload.
+
+### 7.4 A turn of the plane, flown to its end before it is spoken of
+
+Written on commit `be848b8a`, before any code of this subsection.
+
+**What is wrong.** "A plane change is scheduled at apogee" says what the plan is and not what the flight does. GOES-16 on Atlas V 551, second in the page's list of rockets with a caution, ends 4.1° off the equator; Thaicom 8 on Falcon 9 with an engine of 1 N or 20 N misses by 15° on the standard ascent; of 57 payloads with no engine to geostationary orbit on 12 rockets 22 miss, and all of them stand under that one sentence. No margin separates them: Ariane 64, Vulcan and Long March 5 spend 236 to 1,165 m/s over the plan and arrive.
+
+**What the page does today.** The page and the Launch panel work the verdict out on the browser's main thread. The page keeps each one by rocket, site, time and design (400 at most) and goes through its list a rocket at a time between frames. The panel keeps the check flight of the last mission only, and flies again when the mission changes in anything but its launch time.
+
+**What a whole flight costs.** Measured before this rule, on `be848b8a`, warm in Node on the shared machine, three rounds: the 44 pairs among the 521 that have a caution for a turn (the seven satellites that flew and the seven of the catalogue), each flown whole. The median pair takes 0.6 s, the cheapest 0.24 s and the dearest 1.9 s (GOES-16 on Angara-A5, 78 hours of flight), of which the check flight that the verdict makes already is 0.13 to 0.53 s. The ten of GOES-16 take 9.5 s together. That is too long for the main thread and short enough for a worker.
+
+**The rule.**
+
+1. *When.* A plane that the site cannot reach has to be turned, the verdict is not a failure, and no fault is armed: then the mission is flown ahead to its end or to `LONGEST_MISSION` (110 hours), with the app's own flight, as a point mass, as it is set, the armed fault aside. The result is the orbit that the flight itself is judged on, whether it arrives (`evt.targetOrbit`), and by what it misses.
+2. *Where.* In a worker, one flight at a time, never on the main thread. The rocket chosen goes first, then the page's list in its order. Each result is kept by mission, and the page and the Launch panel share what is kept, so a mission that the page has flown ahead is not flown again when it is opened in Launch. Where no worker can be made nothing is flown ahead.
+3. *What is said.* Before the result, or without one: such a flight can miss its orbit. After it: that the mission flown ahead arrives, or that it misses, with the orbit it ends in beside the orbit wanted. The estimate "can miss it" gives way to the result.
+4. *For which ascent it speaks.* On a computer or a tablet Launch first looks for an ascent of the mission's own on seven rockets, which takes from half a minute to minutes and cannot be done here. There the sentence says that it speaks for the rocket's standard ascent, and if that one misses the page says that Launch looks for another first. A mission that already carries its own ascent is flown ahead on that one. Where the mission is set to fly as a rigid body the sentence says that it was flown ahead as a point mass.
+5. *The level.* It stays a caution in every case.
+6. *The list.* Rockets that are ready come first, then those with a caution, and last, under a line of their own, those on which the mission flown ahead misses. A rocket chosen on which it misses gets the list too.
+7. No flight code changes.
+
+**The bounds.**
+
+- **T1.** No caution that says that the flight arrives belongs to a mission that misses on the ascent that the sentence names.
+- **T2.** No caution that says that it misses belongs to a mission that arrives on that ascent.
+- **T3.** The result moves no level: what was a caution stays one, and nothing refused before is let through.
+- **T4, the cost.** No flight is added to the main thread. A mission flown ahead takes at most 2.5 s warm in Node and 4 s in Chromium on this machine, over the 44 pairs. In Chromium the chosen rocket's result is there within 5 s of its verdict, and the whole list of GOES-16 within 30 s, while the page answers: no task longer than 50 ms comes from this. A result that is kept costs nothing.
+- **T5.** In the page's list no rocket on which the mission flown ahead misses stands before one that is ready or on which it arrives, and the page and the Launch panel say the same of the same mission.
+
+T1 and T2 are asked of the 521 pairs, of the 57 missions of the reader, and of a draw that nobody has looked at: satellites with and without an engine from seed 20270101, 100 missions that the verdict does not refuse and whose plane has to be turned, half of them to geostationary orbit and half to round or elliptic orbits between 400 and 36,000 km at an inclination 2° to 25° below the lowest of the site, on every rocket with a rating for them, launched from 2027-05-14 06:00 UTC on. The flight that the words are held against is flown by the harness with the options of the Launch section's own flight, not by the code that makes the words.
+
+If T4 cannot be met, nothing is flown ahead and the sentence alone is changed to say that such a flight can miss. If T1 or T2 is broken by one mission, the cause is found and written down, and the sentence is not used where it holds.
