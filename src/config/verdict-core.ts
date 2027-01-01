@@ -8,12 +8,12 @@ import { lowestInclinationDeg, type SiteExtra } from '../data/sites';
 import { VehicleModel } from '../physics/vehicle';
 import {
   inclinationCorridor, maxInclinationFor, canBurnAfterAscent, apsisTolerance, perigeeTolerance,
-  ASCENT_MARGIN_REQUIRED, RAAN_TOLERANCE, type MissionPlan,
+  ASCENT_MARGIN_REQUIRED, INCLINATION_TOLERANCE, RAAN_TOLERANCE, type MissionPlan,
 } from '../physics/mission';
 import { visViva, wrapPi } from '../physics/orbital';
 import type { InsertionProbe } from '../physics/autotune';
 import { SHIP_RETURN_VERIFIED_PAYLOAD } from '../physics/sim/ship-descent';
-import { DEG, MU_EARTH, RAD, R_EARTH } from '../physics/constants';
+import { DEG, G0, MU_EARTH, RAD, R_EARTH } from '../physics/constants';
 import { sunSyncByDrift } from '../astro/tools/drift';
 
 /** A serializable clause, localized only after computation reaches the UI. */
@@ -131,6 +131,8 @@ export interface Capability {
   stranded: boolean;
   /** m/s the post-ascent burns exceed what can possibly fly them, 0 when they do not */
   burnShortfall: number;
+  /** the most there can be for the burns after the ascent, m/s: the last stage full, where it can light again, and the spacecraft's own engine */
+  afterAscent: number;
   /** the launcher's last stage can light again after the ascent, so that what a probe has left counts for the burns */
   relights: boolean;
   /** what the spacecraft's own engine adds to it, m/s */
@@ -155,6 +157,7 @@ export function missionCapability(
     singleShot,
     stranded: singleShot && !onTarget,
     burnShortfall: Math.max(0, plan.dvEstimateBurns - afterAscent),
+    afterAscent,
     relights,
     spacecraftDv,
   };
@@ -191,10 +194,10 @@ export interface VerdictInput {
    * the static alternatives). Left null the verdict behaves exactly as it did.
    *
    * `SetupPanel` runs it only when the static budget already says the mission
-   * is marginal — the ascent stages short of the orbit, or the payload at 90 %
-   * of the rating or above — or cannot say it (`marginalMission`), so a
-   * comfortable configuration still costs nothing, and a marginal one costs
-   * the 7-95 ms the probe measures at.
+   * is marginal — the ascent stages short of the orbit or with little to spare
+   * for the burns after it, or the payload near the rating — or cannot say it
+   * (`marginalMission`): a slow or throttled end of the ascent, or an insertion
+   * with no burn after it. Any other configuration still costs nothing.
    */
   insertion?: InsertionProbe | null;
   /** The mission may still get an ascent designed for it (S20-LV): a standard one that falls short is then no limit of the vehicle. */
@@ -323,14 +326,17 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     }));
   }
   const capability = i.plan ? missionCapability(i.spec, i.satellite, i.payloadMass, i.plan) : null;
-  if (capability && i.plan) {
+  // These three are sums on paper, and a probe that ended on the mission's own
+  // orbit has shown that the stack gets there: `ASCENT_MARGIN_REQUIRED` is a
+  // reserve, and it did without part of it (a caution then, below); the plan
+  // asks for 0.2° of plane that the bands allow (Soyuz-2.1a at Vostochny's lowest
+  // inclination, which lies under the pad's own latitude); and Vostok-1 was
+  // aimed at a lower apogee than the one it is judged on.
+  if (capability && i.plan && !i.insertion?.onTarget) {
     // Nothing can burn after cut-off, so the ascent has to BE the mission: the
     // two ways that fails are not having the Δv for the orbit and not being
     // able to arrive on it (direct insertion closes at DIRECT_INSERTION_CEILING).
-    // The first of them on paper: `ASCENT_MARGIN_REQUIRED` is a reserve, and a
-    // probe that ended on the mission's own orbit has shown that the stack does
-    // without part of it. A caution then, below.
-    if (capability.singleShot && capability.ascentShortfall > 0 && !i.insertion?.onTarget) {
+    if (capability.singleShot && capability.ascentShortfall > 0) {
       return say('fail', 'beyondCapability', message('setup.verdict.beyondCapability', { dv: num(Math.round(capability.ascentShortfall)), vehicle: i.spec.name }));
     }
     if (capability.stranded) {
@@ -375,6 +381,9 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     return say('warn', 'siteChanged', message('setup.verdict.siteChanged', { site: siteName(i.site) }));
   }
   const notes: VerdictMessage[] = [];
+  /** Whether the payload's own engine burns for a good part of a revolution to make `dv` up from a `pe` × `ap` orbit (`LONG_BURN`). */
+  const ownBurnIsLong = (dv: number, pe: number, ap: number): boolean => i.satellite.propulsion !== undefined
+    && dv * i.payloadMass / i.satellite.propulsion.thrust > LONG_BURN * 2 * Math.PI * Math.sqrt((R_EARTH + (pe + ap) / 2) ** 3 / MU_EARTH);
   // Flown into an orbit that is not the mission's yet: with too little Δv for the
   // way there, with no burn to come, or with a payload whose own engine has to
   // finish. Where Launch looks for the mission's own ascent it is only the
@@ -389,9 +398,12 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
       notes.push(standardMisses ? message('setup.verdict.standardBeside', { vehicle: i.spec.name })
         : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : message('setup.verdict.insertedOff'));
     } else if (own < enough && i.satellite.propulsion) {
-      const burn = need * i.payloadMass / i.satellite.propulsion.thrust, a = R_EARTH + (i.insertion.bestPerigee + i.insertion.apoapsis) / 2;
-      if (capability.relights || burn > LONG_BURN * 2 * Math.PI * Math.sqrt(a ** 3 / MU_EARTH)) notes.push(message('setup.verdict.ownEngine'));
+      if (capability.relights || ownBurnIsLong(need, i.insertion.bestPerigee, i.insertion.apoapsis)) notes.push(message('setup.verdict.ownEngine'));
     }
+  } else if (capability && i.plan && !i.insertion && !capability.relights && i.plan.burns.length > 0
+    && ownBurnIsLong(i.plan.dvEstimateBurns, i.plan.insertionAltitude, i.plan.insertionApoapsis)) {
+    // Not flown, and it need not be for this: the rocket cannot burn again, so the whole way that the plan leaves is the payload's own.
+    notes.push(message('setup.verdict.ownEngine'));
   }
   // Short on paper, but something above the ascent can make it up — which is
   // how Proton-M flies its missions in this model, and Angara-A5 its heavier
@@ -428,8 +440,69 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
 }
 
 /**
+ * Whether the orbit that the ascent is cut off in is the one the mission is judged on: the plan has no burn after it, as for a
+ * circle of up to 300 km, or only a turn of the plane inside the band it is judged on, after a rocket that cannot burn again.
+ *
+ * The cut-off is made on the ellipse of its instant and the mission is judged on the lowest and highest height of the next
+ * revolution, which the Earth's oblateness puts up to 23 km from it. A stage that can light again makes that up in the flight
+ * (`Simulation.finishAscent`), and the check flight follows it; a stack that burns once does not, unless the payload has an engine of
+ * its own to do it with, and closes too low or runs dry (Long March 2D, the first R-7s: 137 of 1,796 circles of 160 to 300 km that
+ * the sum called ready, under a payload without one).
+ */
+function endsAtCutoff(plan: MissionPlan, capability: Capability): boolean {
+  const { target, burns, insertionAltitude, insertionApoapsis, ascentInclination } = plan;
+  if (target.suborbital) return false;
+  return burns.length === 0 || (!capability.relights && Math.abs(target.inclination - ascentInclination) <= INCLINATION_TOLERANCE
+    && Math.abs(insertionApoapsis - target.apogee) <= apsisTolerance(target.apogee) && Math.abs(insertionAltitude - target.perigee) <= perigeeTolerance(target));
+}
+
+/**
+ * How much more than the sum allows an ascent may cost, m/s: the sum takes 1,750 m/s of losses for every rocket
+ * (`ASCENT_LOSS_ALLOWANCE`). Chosen over the largest found in flights of every vehicle that lights a strong last stage again, from
+ * each of its pads over the whole of its corridor, with up to 85 % of its rating to circles of 305 km and more: 962 for Ariane 64
+ * and 906 for H-IIA to 305 km at 94.9°, 700 for the Saturn V of AS-506 and 470 for the other, and 127 or less for the rest but the
+ * one below (Soyuz-2.1b's 618 apart, whose ascent is always flown: `marginalMission`).
+ */
+const ASCENT_LOSS_SPREAD = 1100;
+
+/**
+ * The same for a last stage that lights under `SLOW_LAST_STAGE` g with the payload on it. It is for Vulcan, whose second stage has
+ * 5.7 km/s to give at 0.29 g and sinks under a heavy payload before it is fast enough to hold its height: 1,685 where it still arrives,
+ * and with 85 % of its rating to 90 to 95° it runs dry where the sum left it 2,140 (`CHECK_FLIGHT_SHARE`). Atlas V and PSLV-XL light as slowly, but higher and
+ * faster, and lose under 100 more than the sum; they are checked for nothing.
+ */
+const SLOW_STAGE_LOSS_SPREAD = 2300;
+const SLOW_LAST_STAGE = 0.32;
+
+/**
+ * Whether the ascent's stages have so little to spare for the burns that follow that a flight with more losses than the sum's would
+ * run dry. `ascentMargin` is measured against the mission's own orbit, whose speed is less the higher it is, and not against the low
+ * ellipse the ascent is cut off in; so 10.4 t to the GPS orbit on Atlas V were "ready" with 1.9 km/s for burns of 3.0. What the
+ * payload's own engine could add is not counted, because the verdict has to say when it is needed. A kick stage has a sum of its own,
+ * which needs no flight where it refuses the mission (`burnShortfall`); where a full one cannot make the burns without the payload's
+ * engine the flight says so (Vega-C with the 1.8 t weather satellite to 2,402 × 11,171 km was ready, and ends at 2,401 × 10,989).
+ */
+function thinAfterAscent(spec: VehicleSpec, payloadMass: number, plan: MissionPlan, capability: Capability): boolean {
+  if (plan.target.suborbital || !plan.inclinationReachable || capability.stranded || capability.burnShortfall > 0) return false;
+  if (plan.weakFinalStage) return capability.afterAscent - capability.spacecraftDv < plan.dvEstimateBurns + FLOWN_LOSS;
+  const speed = (pe: number, ap: number): number => visViva(R_EARTH + pe, R_EARTH + (pe + ap) / 2);
+  const kept = plan.ascentMargin + speed(plan.target.perigee, plan.target.apogee) - speed(plan.insertionAltitude, plan.insertionApoapsis);
+  const last = spec.stages[spec.stages.length - 1];
+  const slow = last.engine.count * last.engine.thrustVac < SLOW_LAST_STAGE * G0 * (last.dryMass + last.propellantMass + payloadMass);
+  return kept < (capability.relights ? plan.dvEstimateBurns : 0) + (slow ? SLOW_STAGE_LOSS_SPREAD : ASCENT_LOSS_SPREAD);
+}
+
+/**
+ * The share of the rating from which a mission is flown to its insertion before the verdict, whatever the sum: the allowances above
+ * are measured up to it, and losses grow with the payload (Vulcan runs dry with 87 % of its sun-synchronous rating to 112.3°, though
+ * the sum leaves it 2.3 km/s, and arrives with 86).
+ */
+const CHECK_FLIGHT_SHARE = 0.85;
+
+/**
  * Whether the static budget already calls a mission marginal — the ascent
- * stages short of the orbit, or the payload at 90 % of the rating or above —
+ * stages short of the orbit or with little to spare for the burns after it
+ * (`thinAfterAscent`), or the payload near the rating (`CHECK_FLIGHT_SHARE`) —
  * which is when the verdict flies the insertion probe (see
  * `SetupPanel.refreshInsertionProbe`).
  *
@@ -445,10 +518,15 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
  * the ascent at 0.15 to 0.5 g, for up to seven minutes, and runs dry with 7.1 t to 500 km at +800 m/s, with 6.2 t to 800 km over the
  * poles at +960 and, full, with 5.4 t to 2 001 km. And so is a kick stage that has the end of the ascent to fly before its own burns
  * (`MissionPlan.ascentMakeUp`): Proton-M falls back with 8.5 t to 3 000 km, 37 % of its rating, which the sum called ready.
+ *
+ * And so is an insertion with nothing to follow it (`endsAtCutoff`), whatever the margin: its height is all there is, and the plan
+ * takes it to be the one it aims at.
  */
 export function marginalMission(spec: VehicleSpec, satellite: SatelliteSpec, payloadMass: number, plan: MissionPlan, orbit: OrbitSpec): boolean {
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
   const slowEnd = spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
-  return capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined || slowEnd;
+  // with no rating for the orbit it is refused, whatever a flight would show
+  return capability.ascentShortfall > 0 || (cap > 0 && (payloadMass >= cap * CHECK_FLIGHT_SHARE || endsAtCutoff(plan, capability) || thinAfterAscent(spec, payloadMass, plan, capability)))
+    || spec.stages[0].throttleWithBoosters !== undefined || slowEnd;
 }

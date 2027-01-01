@@ -742,7 +742,7 @@ const CONFIG_PROPERTIES: Record<string, unknown> = {
   },
   control: {
     type: 'object',
-    description: 'Six-DOF attitude autopilot tuning (roadmap E04; absent, the default autopilot). Per channel (roll; pitchYaw, the pitch–yaw pair): K_θ attitudeGain and K_ω rateGain in 1/s, the rate limit maxRateDegS and the angular-acceleration ceiling maxAccelerationDegS2; and feedForward, the weight of the aerodynamic feed-forward (0–1). Pitch–yaw gains set here are flown as set, without the flexible-vehicle cap. Merged into the current settings; null resets a field, a channel or (control: null) all of it.',
+    description: 'Six-DOF attitude autopilot tuning (roadmap E04; absent, the default autopilot). Per channel (roll; pitchYaw, the pitch–yaw pair): K_θ attitudeGain and K_ω rateGain in 1/s, the rate limit maxRateDegS and the angular-acceleration ceiling maxAccelerationDegS2; and feedForward, the weight of the aerodynamic feed-forward (0–1). Pitch–yaw gains set here are flown as set, without the flexible-vehicle cap. Ariane 5G (ariane5g) flies without the two limits while its boosters burn, unless they are set. Merged into the current settings; null resets a field, a channel or (control: null) all of it.',
     properties: {
       ...Object.fromEntries(CONTROL_CHANNELS.map((channel) => [channel, { type: ['object', 'null'], properties: Object.fromEntries(CONTROL_CHANNEL_KEYS.map((key) =>
         [key, { type: ['number', 'null'], minimum: CONTROL_LIMITS[key][0], maximum: CONTROL_LIMITS[key][1] }])), additionalProperties: false }])),

@@ -523,9 +523,11 @@ the first Ariane 5, here for its accident.
   is not modelled.
 - **Ariane 5G (flight 501, 1996; added 2026-12-31)**: `epc`, two `eap` strap-ons and `eps`. The
   boosters' nozzles gimbal ±7.3° (ESA) and the Aestus ±8° (ESA's "maximum angle of 16°", read as the
-  whole swing); the Vulcain's ±6° is an estimate.
+  whole swing); the Vulcain's ±6° is an estimate. While the boosters burn, the autopilot's limits on rate and
+  acceleration are off (`STEERS_TO_THE_STOPS` in `rigid/control-config.ts`): flight 501's nozzles went to their stops.
   Loads: LOX over LH2 at 5.12 in the core (LOX forward), a solid grain, and N₂O₄ over MMH at 2.05
-  in the EPS. The hydrazine thrusters of the equipment bay (400 N, Isp 220 s, 35 kg; E) roll the core
+  in the EPS. The hydrazine thrusters of the equipment bay (460 N; Isp 220 s, E) with their 77 kg, two spheres of 38 litres on the
+  first two flights ([French Wikipedia](https://fr.wikipedia.org/wiki/Ariane_5)), roll the core
   and hold the EPS on three axes. Its climb is set beside flight 501's in PHYSICS.md §13.15.
 - **The physical forecast** (`physicalApsides`) uses the shared Earth field.
   For a revolution beyond the two-day limit, such as Apollo 11's translunar

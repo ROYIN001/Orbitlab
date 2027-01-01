@@ -56,7 +56,7 @@
  * how every vehicle in the fleet matrix behaves; a design that is not would
  * give a lower end that still flew.
  *
- * Cost: 7–95 ms a probe flight (`probeInsertion`), about 8–10 flights a
+ * Cost: 0.1 to 0.5 s a probe flight (`probeInsertion`), about 8–10 flights a
  * rating at the default resolution; tests/design-ratings.test.ts records its
  * own runtime.
  *

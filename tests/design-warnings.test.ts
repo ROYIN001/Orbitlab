@@ -187,7 +187,7 @@ describe('design warnings · each on one design and its negation', () => {
   });
 
   it('fixedThrustOverAccel: a solid with a published thrust history, which pushes hardest before its thrust goes to nothing', () => {
-    // the first Ariane 5's boosters end at 0, and it flies its peak at 110 s of their 129
+    // the first Ariane 5's boosters end at 0, and it flies its peak at 104 s of their 129
     const spec = copyOf('ariane5g', { maxAccel: 40 });
     const sim = new Simulation(mission(spec, 6000), { headless: true });
     let peak = 0;

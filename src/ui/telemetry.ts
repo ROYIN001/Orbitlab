@@ -796,7 +796,7 @@ export class TelemetryPanel {
     let bi = 0;
     for (const b of view.plan.burns) {
       const done = bi++ < completed;
-      this.row(this.plan, t(`tel.burn.${b.kind}`), `${b.dvEstimate.toFixed(0)} m/s · ${done ? t('tel.burn.done') : t('tel.burn.pending')}`, done ? 'done' : 'pending');
+      this.row(this.plan, t(`tel.burn.${b.kind === 'raiseApoapsis' && b.lowering ? 'lowerApoapsis' : b.kind}`), `${b.dvEstimate.toFixed(0)} m/s · ${done ? t('tel.burn.done') : t('tel.burn.pending')}`, done ? 'done' : 'pending');
     }
     this.endRows(this.plan);
 

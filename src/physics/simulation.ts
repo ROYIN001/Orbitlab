@@ -37,7 +37,7 @@ import { resolveFlexOptions } from './rigid/flex';
 import { resolveControl } from './rigid/control-config';
 import { resolveNavigation } from './nav/config';
 import { resolveControlFaults, faultSeed, validControlFaultsConfig } from './rigid/fault-config';
-import { BREAKUP_Q_ALPHA_KPA_DEG } from './rigid/faults';
+import { breakupLimit } from './rigid/faults';
 import { dispersedVehicle, type FlightDispersion } from './dispersion';
 import { configuredDispersion } from './dispersed-flight';
 import { attitudeTestStub, validateAttitudeTestSpec, type AttitudeTestRecord, type AttitudeTestSpec } from './rigid/attitude-test';
@@ -269,7 +269,7 @@ export class Simulation {
           ...(dispersion ? { air: { densityFactor: dispersion.densityFactor, windENU: dispersion.windENU, windSeed: dispersion.windSeed } } : {}) };
         // E04: the mission's autopilot tuning, on the vehicle only; absent, the runtime's defaults untouched.
         const control = resolveControl(cfgIn.dynamics.control);
-        const tuned = control ? { ...options, controlGains: control.gains, feedForward: control.feedForward, capPitchYawGains: control.capPitchYawGains } : options;
+        const tuned = control ? { ...options, controlGains: control.gains, feedForward: control.feedForward, capPitchYawGains: control.capPitchYawGains, limitsSet: control.limitsSet } : options;
         // G02: inertial navigation, on the vehicle only.
         const navigation = resolveNavigation(cfgIn.dynamics.navigation && dispersion?.navigationSeed !== undefined
           ? { ...cfgIn.dynamics.navigation, seed: dispersion.navigationSeed } : cfgIn.dynamics.navigation, cfgIn.dynamics.seed);
@@ -1609,14 +1609,14 @@ export class Simulation {
 
   /**
    * A six-DOF launcher that has lost control on the ascent breaks up under the air's lateral load,
-   * q·α past BREAKUP_Q_ALPHA_KPA_DEG (G08; every six-DOF ascent since G05's Q0). A re-entry is
+   * q·α past the vehicle's limit (`breakupLimit`; G08; every six-DOF ascent since G05's Q0). A re-entry is
    * flown at a large angle of attack on purpose and is not judged by it.
    */
   private checkAeroBreakup(q: number): boolean {
     const s = this.state, rigid = s.rigid;
     if (!rigid || s.status !== 'ascent' || !s.liftoff || s.payloadSeparated || this.isFailed()) return false;
     const alphaDeg = Math.hypot(rigid.angleOfAttack, rigid.sideslip) * RAD, qAlpha = q / 1000 * alphaDeg;
-    if (!(qAlpha > BREAKUP_Q_ALPHA_KPA_DEG)) return false;
+    if (!(qAlpha > breakupLimit(this.vehicleSpec.id))) return false;
     this.event('evt.aeroBreakup', 'fail', { qAlpha: Math.round(qAlpha), alphaDeg: +alphaDeg.toFixed(1), q: +(q / 1000).toFixed(1) });
     this.destroy();
     return true;

@@ -22,6 +22,20 @@ export const CONTROL_DEFAULTS: Readonly<Record<ControlChannel, Readonly<Required
   feedForward: 1,
 };
 
+/**
+ * Vehicles whose computer steers with nothing between the attitude error and
+ * the nozzles' stops while the strap-ons burn: the shared gains, without their
+ * limits on the rate and the angular acceleration asked for. That Ariane 5's did
+ * is inferred from where its nozzles went; no document gives its control law.
+ * Told of a deviation that had not occurred, it swung the nozzles of both
+ * boosters, and then the main engine's, to the extreme position (the Ariane 501
+ * inquiry board, 19 July 1996, §2.1 and §3.1; docs/PHYSICS.md §13.15). Behind
+ * the shared limits a false attitude moves them 2 degrees, 3 at the most. The
+ * report speaks of the boosters' flight, so the rest is flown on the shared
+ * limits; so is a limit that the mission's own tuning sets.
+ */
+export const STEERS_TO_THE_STOPS: ReadonlySet<string> = new Set(['ariane5g']);
+
 /** Accepted ranges, in the same units (the feed-forward as a fraction). */
 export const CONTROL_LIMITS: Readonly<Record<ControlChannelKey | 'feedForward', readonly [number, number]>> = {
   attitudeGain: [0.05, 10],
@@ -81,12 +95,16 @@ export function controlValue(control: ControlConfig | undefined, channel: Contro
   return control?.[channel]?.[key] ?? CONTROL_DEFAULTS[channel][key];
 }
 
+/** The mission's own words on each channel: what it leaves undefined it leaves to the vehicle. */
+export type LimitsSet = Readonly<Record<ControlChannel, Readonly<Pick<ControlChannelConfig, 'maxRateDegS' | 'maxAccelerationDegS2'>>>>;
+
 /**
  * What the runtime flies for a mission's tuning, or undefined to fly its defaults untouched.
  * Gains set for the pitch–yaw pair are flown as set: the flexible-vehicle autopilot's cap on
- * them (P05's bandwidth ratio) applies to the default gains only.
+ * them (P05's bandwidth ratio) applies to the default gains only. `limitsSet` tells a limit that the
+ * mission sets from the default, equal or not (`STEERS_TO_THE_STOPS`).
  */
-export function resolveControl(control: ControlConfig | undefined): { gains: ControlGains; feedForward: number; capPitchYawGains: boolean } | undefined {
+export function resolveControl(control: ControlConfig | undefined): { gains: ControlGains; feedForward: number; capPitchYawGains: boolean; limitsSet: LimitsSet } | undefined {
   if (!control) return undefined;
   const set = (c?: ControlChannelConfig) => !!c && Object.values(c).some((v) => v !== undefined);
   if (!set(control.roll) && !set(control.pitchYaw) && control.feedForward === undefined) return undefined;
@@ -99,5 +117,6 @@ export function resolveControl(control: ControlConfig | undefined): { gains: Con
   };
   const py = control.pitchYaw;
   return { gains, feedForward: control.feedForward ?? CONTROL_DEFAULTS.feedForward,
-    capPitchYawGains: !(py && (py.attitudeGain !== undefined || py.rateGain !== undefined)) };
+    capPitchYawGains: !(py && (py.attitudeGain !== undefined || py.rateGain !== undefined)),
+    limitsSet: { roll: { ...control.roll }, pitchYaw: { ...py } } };
 }

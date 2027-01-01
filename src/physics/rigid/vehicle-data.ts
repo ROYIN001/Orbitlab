@@ -337,9 +337,11 @@ export const STAGE_RCS: Readonly<Record<string, StageRcs>> = {
   // C01: the S-IVB's auxiliary propulsion system, two modules of 147 lbf
   // hypergolic thrusters; the S-II rolls on its gimballed engines.
   sivb: { axes: 'all', forceN: 650, isp: 280, propellantKg: 300 },
-  // Ariane 5G's hydrazine thrusters sit on the equipment bay and roll the core too
-  epc: { axes: 'roll', forceN: 400, isp: 220, propellantKg: 35 },
-  eps: { axes: 'all', forceN: 400, isp: 220, propellantKg: 35 },
+  // Ariane 5G's hydrazine thrusters, 460 N each at sea level, sit on the equipment bay and roll the core too, from the same two
+  // spheres of 38 litres, 77 kg (fr.wikipedia, Ariane 5: the first two flights'; six after flight 502). The load is entered on both
+  // stages, so the telemetry reads it twice until the core has gone; the core takes under half a kilo of it.
+  epc: { axes: 'roll', forceN: 460, isp: 220, propellantKg: 77 },
+  eps: { axes: 'all', forceN: 460, isp: 220, propellantKg: 77 },
 };
 
 export interface ChamberGeometry {

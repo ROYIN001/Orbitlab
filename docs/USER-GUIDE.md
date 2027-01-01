@@ -1276,13 +1276,16 @@ The rocket is prepared for the mission it flies. Soyuz-2.1b's Fregat is loaded w
 
 There is one exception, and it exists because of the one thing a static budget cannot see:
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
-marginal — the ascent stages short of the orbit they are aimed at, or the payload at 90 % of
-the rating or above — and always for Falcon Heavy and Angara-A5, whose centre core is held back
-beside its strap-ons, and where a slow last stage has the end of the ascent to fly (Soyuz-2.1b, Proton-M
-with all but light payloads, Vega-C and Electron with heavy ones), the panel flies the ascent and the insertion headlessly and asks a
+marginal — the ascent stages short of the orbit they are aimed at or with little to spare for the burns
+after it, as with a heavy payload to a high circle, or the payload at 85 % of the rating or above — and always
+for Falcon Heavy and Angara-A5, whose centre core is held back
+beside its strap-ons, where a slow last stage has the end of the ascent to fly (Soyuz-2.1b, Proton-M
+with all but light payloads, Vega-C and Electron with heavy ones), and where no burn follows the
+insertion, as to a circle of up to 300 km, the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
 whatever the budget says; an orbit that is not the one asked for, with too little left to
-correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. Where the plane has to be
+correct it, or barely enough, or no burn to come that would, or with the rest of the way left to the payload's own engine, is amber. (A circle of up to 300 km
+ends with its lowest point 10 to 23 km too low on many rockets. Where the last stage can light again it corrects that by itself, mostly at once, some after most of a revolution; Long March 2D and the first R-7s burn once and cannot, unless the payload has an engine of its own.) The check takes a fraction of a second, on a phone from one to several seconds (an estimate). Where the plane has to be
 turned on the way, a payload that leaves the stage less than those burns cost is refused as well (3.4 t to geostationary orbit on Proton-M), but amber where little is missing and Launch looks for an ascent of the mission's own first. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
@@ -1799,7 +1802,7 @@ attitude-loop inspector (§9) marks the IMU, actuator and control-law blocks tha
 unit's and engine's state; its rate chart shows what the IMUs read against the truth. The event log
 reports every failure and every FDIR action; the CSV adds the failures' columns and
 `read_flight_state` a `controlFaults` summary. A six-DOF launcher that loses control on the ascent
-breaks up when its lateral load q·α passes 300 kPa·° — with or without the failures layer.
+breaks up when its lateral load q·α passes 300 kPa·° (the first Ariane 5: 550) — with or without the failures layer.
 Details in PHYSICS.md §2i.
 
 ## 15. PEG and IGM ascent guidance (Engineer mode)

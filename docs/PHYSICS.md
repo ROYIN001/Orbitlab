@@ -317,7 +317,8 @@ control clock) is a cascade, per body axis:
    angular-acceleration limit**, 35 % of the authority left once the air's moment and the
    gyroscopic term are paid for, over the inertia (at most 5°/s² in roll, 3°/s² in pitch and
    yaw). K_θ = 1.5 s⁻¹ and K_ω = 3 s⁻¹ on every axis; with P05's bending filter K_ω ≤ ω_b/6 and
-   K_θ half that.
+   K_θ half that. Ariane 5G flies its boosters on the same gains without the limits of steps 2 and 3
+   (`STEERS_TO_THE_STOPS`, §13.15), unless the mission sets them; one it sets is flown as set, the default's own figure included.
 4. **Moment.** M = I·ε + ω × Iω; with P05, through the notch.
 5. **Actuators.** The gimbals are asked for M − M_aero; whatever they cannot give goes to the
    attitude thrusters; whatever the thrusters cannot give is left unmet (the telemetry's
@@ -773,9 +774,10 @@ engine-out: its share of `engineFraction` (thrust and flow alike), with the engi
 
 **Break-up.** A launcher that loses control in the air is broken up by the air: on any six-DOF
 ascent (with the failures layer or without it, since G05), the attached stack is lost when q·α —
-the dynamic pressure times the total angle of attack — exceeds 300 kPa·°. A re-entry, flown at a
+the dynamic pressure times the total angle of attack — exceeds 300 kPa·°; the first Ariane 5 at 550, from the inquiry
+into its first flight (§13.15). A re-entry, flown at a
 large angle of attack on purpose, is not judged by it. The fleet's healthy ascents stay under 135 kPa·°
-(Angara A5; calm and shear winds, measured over all eighteen vehicles; the first Ariane 5, §13.15, 115), much of it late in the
+(Angara A5; calm and shear winds, measured over all eighteen vehicles; the first Ariane 5, §13.15, 114), much of it late in the
 ascent where q is small and α large.
 
 **The accidents re-created** (tests/control-faults.test.ts; calm wind, LEO):
@@ -788,11 +790,10 @@ ascent where q is small and α large.
   the main engine's ignition: the exception at H0+36.7 s and the break-up at about H0+39 s, 3.7 to
   4 km up. A flight here counts from lift-off, which was the boosters' ignition at H0+7.5 s, so all
   three IMUs of the first Ariane 5 (§13.15) fail at T+29.2 s (the board rounds it to "approx. 30 seconds
-  after lift-off"): without the FDIR the computer steers by
-  the false attitude and the vehicle breaks up at T+32.1 s, 4.1 km up (T+31.5 s in flight); with it,
-  the loop is opened and the vehicle — aerodynamically unstable — breaks up at T+36.7 s, 5.4 km up.
-  Until 29 December 2026 the preset struck at T+36.7 s, on Ariane 6, which broke up 6.6 km up; on
-  Ariane 6 at the right second it is 4.4 km, for that vehicle climbs faster.
+  after lift-off"): without the FDIR the computer steers by the false attitude, swings the nozzles of both boosters
+  and of the main engine to their stops, as the board has it, and the vehicle breaks up at T+30.8 s, 3.65 km up
+  (about T+31.5 s in flight, §13.15); with the FDIR the loop is opened and the
+  vehicle — aerodynamically unstable — breaks up at T+38.0 s, 5.5 km up.
 - **Vega VV17, 17 November 2020**: two cables of the AVUM's nozzle actuators swapped at
   integration. The AVUM+ nozzle wired backwards from stage 4: at its burn the stage tumbles (up
   to 168° off its attitude), and the orbit is 242 × 500 km instead of 500 × 500 km. The gimbal
@@ -1995,8 +1996,12 @@ orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcas
   reporting what it actually achieved. With the plane still to be turned on a nearly round orbit (e up to 0.02) the rest is
   tried once more, at a node, if the stage has the Δv for it, with what the satellite's own engine adds in ten passes; and a trim of the orbit's top that has no solution in the
   field, when it is planned or when it is lit, is left out when a burn waits behind it, instead of ending the mission. A last burn whose orbit
-  lies beside the target in the field gets a correction (`finalPhysicalCorrection`), at most two. For a circle it is aimed at the mean of the lowest and highest point; where that is inside the deadband below and the orbit still misses, out of round, the two start over once, the first of them taking the point that misses half way back into the band. A cut-off of the ascent does not, though the conic of that instant can be the target's as well and leave
-  no burn to plan: only Soyuz-2.1b's does, whose Fregat may be loaded so light that the stage below makes the whole insertion (VALIDATION.md, F22).
+  lies beside the target in the field gets a correction (`finalPhysicalCorrection`), at most two. For a circle it is aimed at the mean of the lowest and highest point; where that is inside the deadband below and the orbit still misses, out of round, the two start over once, the first of them taking the point that misses half way back into the band. A cut-off of the ascent that leaves
+  no burn to plan, as to a circle of up to 300 km, gets the same correction where an engine is left that can light: the conic of that instant can be the target's, and the lowest point of the next revolution 10 to 23 km under it. Until 2026-12-31 only
+  Soyuz-2.1b got it (VALIDATION.md, F22). It is flown at once where that puts the orbit on the target as well: a guidance that cut off by the real orbit would have let the engine run that moment longer, and the log shows it as a burn of a second or less. Where only the best point will do, and where the burn goes against the flight and the stack has to turn
+  round for it, it waits for that point, up to a revolution. It costs 4 m/s (a median), and up to 1.2 km/s of what a stage has left where that stage is let go first (Ariane 5G, Vega-C, Electron). An ellipse no longer than both bands together is corrected like a circle, at its mean height. The burn gets 1.2 times the time it should need, up to a fifth of a
+  revolution (a satellite's own 22 N engine pushes for ten minutes), and one that this limit ends is judged and corrected again. An engine lost on the way to it ends the mission there. A rocket that burns once (Long March 2D, the first R-7s) still ends where its cut-off leaves it, unless the payload has an engine of its own, which then makes the
+  correction with its own propellant. The search for an ascent of the mission's own (§5.3) takes one that needs no correction before one that does. The setup panel flies the ascent of every mission that leaves no burn to plan, the correction with it, before it speaks (VALIDATION.md §10, 2026-12-31).
 - **Burn deadband.** A burn whose velocity-to-be-gained would not move the apsis it aims at by a
   fifth of the acceptance band is skipped: it would ignite and report `evt.burnComplete` inside
   a single integration step without moving anything, and be re-planned next revolution. The
@@ -5073,46 +5078,106 @@ everywhere below: the main engine is lit at H0 and proved on the pad, and the bo
 |---|---|---|
 | Lift-off mass | 746 t with 6 t for a transfer orbit | [ESA](https://www.esa.int/Our_Activities/Launchers/Launch_vehicles/Ariane_5_Generic); the stages below add up to it |
 | Boosters (EAP), two | 277.5 t each with 237.65 t of propellant, 641.8 MN·s in 128.8 s: 4,984 kN and 275.4 s in vacuum | [Brügge](https://b14643.eu/Spacerockets_1/West_Europe/Ariane-5/Design/Ariane-5G.htm), the second column (see below); the mean, the Isp and the load are also [ESA Bulletin 104](https://esamultimedia.esa.int/multimedia/publications/ESA-Bulletin-104/)'s, p. 63 |
-| Their thrust history | 6.0 MN in vacuum at ignition (5.4 at sea level), 6.7 after 20 s, about 4.0 at 40 s, 6.0 at 110 s, nothing at 129 s | TU Delft, memorandum M-712 (2013), §2, in words and with no source named; it has the low "between 30-40 s". Its highest agrees with the Bulletin's 6,709 kN |
+| Their thrust history | 6.0 MN in vacuum at ignition, 6.7 after 15 s, 4.6 at 41 s, 5.9 at 104 s, nothing at 129 s, on 25 points | a graph, "poussée réelle dans le vide des boosters", on the teaching site [MECASPA](https://mecaspa.cannes-aero-patrimoine.net/PROJETS/LANCEUR/ARIANE5/ariane5.htm), which does not say where it has it from; checked below |
+| Their nozzles | 2.99 m across at the exit on flight 501, so 0.71 MN less at sea level than in vacuum | ESA Bulletin 104, p. 63, Fig. 2: "for flight 501, extended from flight 502"; the longer ones are 3.1 m ([ESA](https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Boosters_EAP)). Brügge has 12,200 kN at sea level for the two, 0.61 MN less than in vacuum for each: the air on an exit of known size is taken before his figure |
 | Core (EPC) | 170.3 t with 158.11 t; Vulcain 885 kN at sea level, 1,125 kN and 431 s in vacuum, 594 s | Brügge |
 | Upper stage (EPS) and equipment bay | 12.39 t with 9.71 t; Aestus 27.5 kN, 324 s | Brügge; [ESA N° 35-1994](https://www.esa.int/Newsroom/Press_Releases/Ariane_5_-_Successful_first_long_duration_test_of_the_storable_propellant_stage); [astronautix](http://www.astronautix.com/a/ariane5g.html) |
+| Attitude thrusters, on the bay | 77 kg of hydrazine, two spheres of 38 litres; 460 N a jet; 220 s is an estimate | [French Wikipedia](https://fr.wikipedia.org/wiki/Ariane_5), which has 460 N at sea level, and six spheres after flight 502. The core and the EPS draw on the same spheres, and each carries the load here, so the telemetry counts it twice until the core has gone. Six-DOF 16 t to a low orbit use 48 kg |
 | Fairing | the short one, 2.0 t, on a Speltra, 0.7 t, in which the lower two Cluster satellites stood; off at H0+193 s | Brügge; French Wikipedia; ESA N° 40-1998 (flight 503) |
-| Steering | the boosters' nozzles up to 7.3°, Aestus 8° | ESA: [boosters](https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Boosters_EAP) (M-712 has 6°, which breaks the vehicle up at the same moment) and [upper stage](https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Storable_Propellant_Stage_EPS) ("a maximum angle of 16°", read as 8° each way); Vulcain's 6° is an estimate |
+| Steering | the boosters' nozzles up to 7.3°, Aestus 8° | ESA: [boosters](https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Boosters_EAP) (Bulletin 104: 6°, 7.3 at the most) and [upper stage](https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Storable_Propellant_Stage_EPS) ("a maximum angle of 16°", read as 8° each way); Vulcain's 6° is an estimate |
 
 Three figures are set on a flight, and not on this one but on Ariane 503
 ([ESA N° 40-1998](https://www.esa.int/Newsroom/Press_Releases/ARIANE-5_completes_an_outstandingly_successful_test_flight)):
 the boosters' release, 8.5 s after they burn out (H0+143 s); the fairing's (H0+193 s); and the pitch-over,
-19°, which puts the boosters' release near that flight's 62 km. The climb of 501 is a check, with the 4.7 t of
-its four satellites:
+21.5°, which puts the boosters' release near that flight's 62 km (point mass 60.3 km, six-DOF 63.6, with 6 t in calm
+air). One figure is flight 501's own, the load that breaks the vehicle (below); nothing else is set on it. Flight 503 and
+the Manual's flight had the longer nozzles, and are flown here on flight 501's: with 3.1 m the boosters would go at 58.7 km, and
+the load factor below agree within 2.8 % instead of 3.5.
+
+*The thrust history, checked.* The graph was read off its pixels, 25 points with straight lines between. As drawn it
+holds 645 MN·s, 0.5 % over the 641.8 published as a number, and only its shape is flown, about the published mean:
+its highest is then 6,716 kN for the Bulletin's 6,709. The same reading of a graph whose table is beside it, the design
+curve of 1992 ([ESA Bulletin 69](https://esamultimedia.esa.int/multimedia/publications/ESA-Bulletin-069/), p. 64), comes
+within 0.5 % of its table. The check that matters is the
+[User's Manual](https://archive.org/details/ariane-5-users-manual-issue-3-rev-0-2000-03) (issue 3, March 2000), which plots
+the load factor and the speed of an ascent with 6,640 kg to a transfer orbit, its boosters lit at H0+7.05 s. Point mass:
+
+| H0 + | 10 s | 20 | 30 | 37 | 45 | 50 | 60 | 80 | 100 | 110 | 120 | highest |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| the Manual, g | 1.63 | 1.91 | 1.92 | 1.63 | 1.60 | 1.66 | 1.98 | 2.67 | 3.69 | 4.32 | 3.18 | 4.37 at 111 s |
+| the model, g | 1.63 | 1.91 | 1.93 | 1.68 | 1.62 | 1.65 | 1.99 | 2.66 | 3.71 | 4.38 | 3.27 | 4.48 at 111 s |
+
+The speed is within 5 % up to H0+110 s (240 m/s at H0+37 s, and 245 in the model). The Manual's own limit, "4.55 g", holds
+with 4.7 t and more; with 1 to 2 t the model reaches 4.57. This load factor is what the history is for: on the four points it was
+before, taken from words, it was up to 13 % off. That climb goes higher, 63.5 km at H0+139 s for the model's 57.5:
+its pitch-over is another flight's.
+
+The climb of 501 is a check, with the 4.7 t of its four satellites:
 
 | | flight | point mass | six-DOF |
 |---|---|---|---|
-| H0+37 s (T+29.5 s), height | 3,500 m | 3,375 m (−4 %) | 3,406 m (−3 %) |
-| the same, speed | 857 km/h | 914 km/h (+7 %) | 916 km/h (+7 %) |
-| break-up | about H0+39 s (T+31.5 s), 3.7 to 4 km | — | T+32.1 s, 4.06 km |
-| flight 503's boosters leave (H0+143 s, T+135.5 s; the model with 6 t, in calm air): set, not a check | 62 km | 61.6 km | 64.4 km |
+| H0+37 s (T+29.5 s), height | 3,500 m | 3,309 m (−5 %) | 3,338 m (−5 %) |
+| the same, speed | 857 km/h | 875 km/h (+2 %) | 877 km/h (+2 %) |
+
+It was 3,375 m and 914 km/h (+7 %) before the history and the nozzles were taken from their sources. The nozzles do most of that
+mend: alone they take 29 km/h off, and 122 m; the history alone takes 11 km/h off and adds 69 m; the pitch-over is worth 14 m.
+So the speed checks the nozzles rather than the history, and the height is short for the same reason.
 
 *What stands in.* The lift-off mass of 501 itself is not published; the four satellites' 4.7 t leaves the
-stack 1.3 t under the 746. The first EPS burned once: on flight 503 for some 18 minutes, from H0+15:14 to
+stack 1.3 t under the 746. Its boosters' thrust at lift-off comes to 5.26 MN each, for ESA's round 5.4. The first EPS
+burned once: on flight 503 for some 18 minutes, from H0+15:14 to
 H0+33:07, after five minutes of coast in which the re-entry demonstrator was let go. The app's sequencer parks
 first and breaks so long a burn into passes of the perigee, so its EPS relights, as the later one could. The
-aerodynamics are the shape's estimate, as for every vehicle. The boosters' last push takes the vehicle to 4.7 to
-4.9 g at T+110 s, a little over the 45 m/s² it carries, a limit taken from Ariane 64 that nothing aboard can hold: the
-core does not throttle. The pad drawn is the one the app has at Kourou, Ariane 6's ELA-4 with its gantry; flight 501 left from ELA-3,
-where the rocket came to the pad on its launch table.
+aerodynamics are the shape's estimate, as for every vehicle. The pad drawn is the one the app has at Kourou, Ariane 6's
+ELA-4 with its gantry; flight 501 left from ELA-3, where the rocket came to the pad on its launch table.
 
-*Which boosters.* The sources do not agree on what the motors of 1996 held. ESA gave the first launcher's 237 t
-each before the flight ([N° 10-1995](https://www.esa.int/Newsroom/Press_Releases/Ariane_5_progressing_towards_qualification_for_launch)),
-and that load is flown. Brügge has it only for the flights from November 2000; for those before, 501 among them,
+*Which boosters.* The sources do not agree on what the motors of 1996 held, and none gives the load of flight 501 as
+such. ESA gave the first launcher's 237 t each before the flight
+([N° 10-1995](https://www.esa.int/Newsroom/Press_Releases/Ariane_5_progressing_towards_qualification_for_launch)), and
+its Bulletin 104 has 237.7 t in a figure that marks what was different on flight 501, the nozzle, and no other load; that
+is flown. The Bulletin gives its figures as those of 2000, though, so for 1996 the case rests on ESA's 237 t alone. Brügge has it only for the flights from November 2000; for those before, 501 among them,
 his first column has 235.45 t and 632.0 MN·s, in 143.6 s, which is longer than flight 503's boosters stayed on
-(135.5 s). With that motor, burning as this one does, the vehicle would be 3,292 m up at 886 km/h at H0+37 s
-(six-DOF), and would break up 3.94 km up.
+(135.5 s). With that motor, burning as this one does, the vehicle would be 3,264 m up at 857 km/h at H0+37 s
+(six-DOF). That the speed is then flight 501's to the unit does not choose the motor: the
+drag and the pitch-over are uncertain by more.
 
-*What the accident does not check.* The inquiry has the nozzles at full deflection and the vehicle torn apart at an
-angle of attack of more than 20°. The model's autopilot limits the rate it asks for, so its boosters' nozzles
-swing 1.3°, and the vehicle is lost at 10°, on the load all vehicles share (§2i). The one makes it last longer and the
-other shorter: that it is lost 0.6 s after the real one says little about either, and the height says that the
-climb is right.
+*The accident.* The inquiry board
+([report](https://www-users.cse.umn.edu/~arnold/disasters/ariane5rep.html), 19 July 1996) says what the computer was given
+and what it did. The unit put out "a diagnostic bit pattern" where flight data should have been, it "did not send correct
+attitude data", and the computer commanded the boosters' nozzles, "and somewhat later the main engine nozzle also, to
+make a large correction for an attitude deviation that had not occurred". The attitude is what the report names as false, and
+the failure of every vehicle here, *imuFailure*, is that: an attitude 34° off, with no rate (§2i).
+
+Full deflection does not follow from it on an autopilot that limits the rate and the acceleration it asks for, as the
+model's does for every other vehicle: those limits leave the boosters' nozzles within some 3° of
+their axis (1.3° for this failure, 3.1° for one of 34° about all three axes). Ariane 5's went to the stops, "recorded by telemetry"
+([ESA, 6 June 1996](https://esa.int/Newsroom/Press_Releases/Flight_501_failure-_first_information)). So the
+failure is left as it is, for the vehicles, lessons and saved missions that use it, and the vehicle has a property of its
+own: on its boosters it steers by the same gains with no such limits (§2d). Before the failure the two fly alike (the
+same height to a metre at H0+37 s, to 20 m when the boosters leave in a shear wind). It is inferred from where the nozzles went: the
+board does not describe the control law. It is not a number set on when or where the vehicle broke up, and it has no size to set:
+a false attitude of 6° or of 86° in pitch or yaw, with the rate read as zero or right, takes the nozzles to their stops (7.1° of
+7.3 at 6°) and moves the loss by 0.15 s at the most. A false roll alone does not turn the vehicle across the air at once: it is lost some eight seconds later.
+
+And the vehicle has a strength of its own. The board has it breaking up "because of high aerodynamic loads due to an angle
+of attack of more than 20 degrees", which in the model's air at that point of the climb is 550 kPa·°, nearly twice the 300 at which
+every other vehicle is taken to break (§2i). That is the least it held, and it is flown as its limit (`breakupLimit`). So
+the 20° are given here, not found; the nozzles, the second and the height are found.
+
+| | flight | six-DOF | the same with the shared limits |
+|---|---|---|---|
+| boosters' nozzles, main engine's | "extreme position", then the same | 7.3° and 6°, their stops, 0.9 s after the failure | 1.4° and 0.2° |
+| break-up, at 20° across the air | about H0+39 s (T+31.5 s), 3.7 to 4 km | T+30.8 s, 3.65 km | T+33.2 s, 4.2 km, at 19° |
+| distance from the pad | about 1 km | 0.7 km | 1.0 km |
+
+The vehicle is lost 0.7 s before the board's round second and 0.05 km below its heights. On the shared limits it is not across the
+air until the real one had been gone for two seconds, and the nozzles hardly move. With the shared 300 kPa·° in place of its own
+strength it would be lost at T+30.4 s, 3.54 km up, at 11°. What is left of the difference is not explained: the rate of the
+real nozzles is not published, and at 10°/s, half of what the model gives every nozzle, all of it comes 0.16 s later.
+
+*To geostationary orbit*, for which no figure of the maker's was found, it takes up to 1.6 t of a payload without an engine of its own; the communications satellite finishes the way itself, and arrives with 2 t. With 1.7 to 2 t and no such engine the EPS runs dry in its last burn, which is
+the one that turns the plane, and ends 0.9 to 3.5° off it, 50 to 190 m/s short. The EPS's figures are not at fault: the app's ascent
+ends the core's burn in the parking orbit, 200 by 1,960 km, and lets it go with 7 t aboard, 1.0 km/s for that stack.
 
 ## Glossary (EN / RU / TH)
 

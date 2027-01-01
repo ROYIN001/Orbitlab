@@ -134,7 +134,7 @@ export const NOZZLES: Readonly<Record<string, NozzleRecord>> = {
   'AVUM+ (RD-869)': { family: 'hypergolic', expansionRatio: 60, chamberPressure: 2.04 * MPa },
   // --- Ariane 5G (historical)
   'Vulcain': { family: 'hydrolox', expansionRatio: 45.1, chamberPressure: 10 * MPa },
-  'P230': { family: 'solid', expansionRatio: 11 },
+  'P230': { family: 'solid', expansionRatio: 11, exitDiameter: { value: 2.99, nozzles: 1 } },
   'Aestus': { family: 'hypergolic', expansionRatio: 84, chamberPressure: 1.1 * MPa },
   // --- Long March
   'YF-77': { family: 'hydrolox', expansionRatio: 49, chamberPressure: 10.1 * MPa },
@@ -313,7 +313,8 @@ export const NOZZLE_SOURCES: Readonly<Record<string, NozzleProvenance>> = {
   },
   'P230': {
     expansionRatio: { source: 'B. T. C. Zandbergen (TU Delft), Some typical solid propellant rocket motors, M-712 version 2.0 (2013), §2: throat 0.900 m, exit 2.99 m, “11,0:1 expansion ratio”' },
-    note: 'the exit area flown is the thrust pair’s, 6.0 m², for the 7.0 m² of the published exit diameter: the page’s 6.0 MN in vacuum and 5.4 MN at sea level leave 0.6 MN to the air',
+    exitDiameter: { source: 'ESA Bulletin 104 (November 2000), p. 63, Fig. 2: “2.99 m”, “for flight 501, extended from flight 502”, https://esamultimedia.esa.int/multimedia/publications/ESA-Bulletin-104/' },
+    note: 'the sea-level air on that exit takes 0.71 MN; M-712’s 6.0 MN in vacuum and 5.4 MN at sea level, both rounded, leave 0.6',
   },
   'Aestus': {
     expansionRatio: { source: 'https://en.wikipedia.org/wiki/Aestus' },

@@ -14,13 +14,17 @@ const published = (t: number) => {
   const [[t0, f0], [t1, f1]] = [curve[i - 1], curve[i]];
   return f0 + (f1 - f0) * (t - t0) / (t1 - t0);
 };
+/** Its last second, its area in MN·s, and its mean in MN. */
+const drawn = () => {
+  const curve = booster().engine.thrustCurve!, last = curve.at(-1)![0];
+  const area = curve.slice(1).reduce((sum, [t, f], i) => sum + (t - curve[i][0]) * (f + curve[i][1]) / 2, 0);
+  return { last, area, mean: area / last };
+};
 
 describe('a solid motor with a published thrust history', () => {
   it('flies that history: the thrust at each second of the burn, about the same mean, for the same burn time', () => {
     const { engine, propellantMass } = booster();
-    const burn = propellantMass / engineMassFlow(engine), last = engine.thrustCurve!.at(-1)![0];
-    let mean = 0;
-    for (let i = 0; i < 1290; i++) mean += published((i + 0.5) / 10) / 1290;
+    const burn = propellantMass / engineMassFlow(engine), { last, mean } = drawn();
     // burn the grain down in small steps on the level alone
     const dt = 0.01;
     let burned = 0, t = 0;
@@ -31,16 +35,28 @@ describe('a solid motor with a published thrust history', () => {
       t += dt;
     }
     expect(Math.abs(t - burn)).toBeLessThan(0.3);
-    expect(solidPeak(engine)).toBeCloseTo(6.7 / mean, 3);
+    expect(solidPeak(engine)).toBeCloseTo(6.75 / mean, 3);
     expect(engine.peakFactor!).toBeCloseTo(6.0 / mean, 3);
   });
 
-  it('lifts the vehicle off on 5.4 MN a motor and runs it dry at its burn time', () => {
+  it('is read off its graph right: the area under it and its highest are the ones published as numbers', () => {
+    const { engine } = booster(), { area } = drawn();
+    // Brügge: 641.8 MN·s in vacuum; ESA Bulletin 104: 6,709 kN at the most. Neither was used to read the graph.
+    expect(Math.abs(area / 641.8 - 1)).toBeLessThan(0.01);
+    expect(Math.abs(solidPeak(engine) * engine.thrustVac / 6709e3 - 1)).toBeLessThan(0.005);
+    // the low as the top segment burns out: "between 30-40 s" (TU Delft M-712), and what the rest of the grain climbs back to
+    const at = (t: number) => published(t) / published(16);
+    expect(Math.min(...[20, 30, 41, 50, 60, 100].map(at))).toBe(at(41));
+    expect(at(41)).toBeCloseTo(0.68, 2);
+    expect(at(104)).toBeCloseTo(0.87, 2);
+  });
+
+  it('lifts the vehicle off on 5.3 MN a motor and runs it dry at its burn time', () => {
     const spec = vehicleById('ariane5g'), vm = new VehicleModel(spec, 5000), st = vm.stages[0], group = st.boosters[0];
-    // two boosters of 5.4 MN at sea level (ESA; TU Delft) and a Vulcain of 885 kN, 92 % of it theirs (ESA)
+    // two boosters, 5.4 MN each at sea level by ESA's round figure, and a Vulcain of 885 kN, 92 % of it theirs (ESA)
     const total = liftoffThrust(spec), core = spec.stages[0].engine.thrustSL;
-    expect((total - core) / 2 / 1e6).toBeGreaterThan(5.35);
-    expect((total - core) / 2 / 1e6).toBeLessThan(5.45);
+    expect((total - core) / 2 / 1e6).toBeGreaterThan(5.4 * 0.97);
+    expect((total - core) / 2 / 1e6).toBeLessThan(5.4);
     expect((total - core) / total).toBeCloseTo(0.92, 1);
     vm.igniteStage(st, 0);
     vm.igniteBooster(group, 0);
@@ -54,14 +70,12 @@ describe('a solid motor with a published thrust history', () => {
   it('is flown by a solid stage as by a strap-on', () => {
     const spec = structuredClone(vehicleById('ariane5g')), { engine, dryMass, propellantMass } = booster();
     Object.assign(spec.stages[0], { engine, dryMass, propellantMass, boosters: undefined });
-    const vm = new VehicleModel(spec, 5000), st = vm.stages[0], burn = propellantMass / engineMassFlow(engine);
-    let mean = 0;
-    for (let i = 0; i < 1290; i++) mean += published((i + 0.5) / 10) / 1290;
+    const vm = new VehicleModel(spec, 5000), st = vm.stages[0], burn = propellantMass / engineMassFlow(engine), { last, mean } = drawn();
     vm.igniteStage(st, 0);
     for (let step = 1; step <= 2000; step++) {
       vm.consume(step * 0.05, 1, 0.05);
       const t = step * 0.05;
-      if (step % 400 === 0) expect(Math.abs(st.level - published(t * 129 / burn) / mean), `T+${t} s`).toBeLessThan(0.03);
+      if (step % 400 === 0) expect(Math.abs(st.level - published(t * last / burn) / mean), `T+${t} s`).toBeLessThan(0.03);
     }
   });
 

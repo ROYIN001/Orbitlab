@@ -900,13 +900,15 @@ const J2_SIVB: EngineSpec = { name: 'Rocketdyne J-2', count: 1, thrustSL: 426 * 
  * 641.8 MN·s in vacuum (Brügge, b14643.eu), so 4,984 kN and 275.4 s, the mean and the Isp of ESA Bulletin 104, p. 63, Fig. 2
  * (https://esamultimedia.esa.int/multimedia/publications/ESA-Bulletin-104/). ESA gave the first launcher's motors 237 t before
  * the flight (N° 10-1995); Brügge has 237.65 t only from November 2000 and 235.45 before: §13.15 says what that would change.
- * The thrust history is TU Delft's memorandum M-712, §2, in words and with no source named; its highest is the Bulletin's
- * 6,709 kN: 6.0 MN in vacuum at ignition, 6.7 after 20 s, down to about 4.0 as the top segment burns out "between 30-40 s",
- * back up to 6.0 at 110 s, then nothing in some 20 s; 641 MN·s by these straight lines. At sea level it lifts off with 5.4 MN
- * (M-712; ESA), 0.6 less than in vacuum: that, taken off the mean, is `thrustSL`.
+ * The thrust history, in MN in vacuum, is read off a published graph (MECASPA, "poussée réelle dans le vide des boosters",
+ * https://mecaspa.cannes-aero-patrimoine.net/PROJETS/LANCEUR/ARIANE5/ariane5.htm). As drawn it holds 645 MN·s, 0.5 % over the
+ * published 641.8; flown on the published mean, its highest is 6,716 kN for the Bulletin's 6,709. The check on it is the load
+ * factor of the User's Manual (§13.15). `thrustSL` is the mean less the sea-level air on flight 501's own exit, 2.99 m across
+ * (the Bulletin: "extended from flight 502"); flight 501's speed is mostly a check on that.
  */
-const P230: EngineSpec = { name: 'P230', count: 1, thrustSL: 4380 * kN, thrustVac: 4984 * kN, ispSL: 242, ispVac: 275.4, solid: true, peakFactor: 1.207,
-  thrustCurve: [[0, 6.0], [20, 6.7], [40, 4.0], [110, 6.0], [129, 0]] };
+const P230: EngineSpec = { name: 'P230', count: 1, thrustSL: 4272.543 * kN, thrustVac: 4984 * kN, ispSL: 236.1, ispVac: 275.4, solid: true, peakFactor: 1.198,
+  thrustCurve: [[0, 6.0], [5, 6.3], [10, 6.6], [15, 6.75], [18, 6.72], [22, 6.35], [25, 5.65], [30, 5.08], [35, 4.75], [41, 4.6], [45, 4.78], [50, 5.02],
+    [58, 5.33], [63, 5.21], [70, 5.34], [80, 5.64], [90, 5.78], [104, 5.88], [107, 4.95], [111, 4.15], [114, 3.2], [117, 2.05], [120, 1.25], [124, 0.6], [128.8, 0]] };
 /** The first Vulcain (Brügge): 885 kN and 3,326 N·s/kg at sea level; 668.2 MN·s in vacuum from 158.11 t in 594 s. */
 const VULCAIN1: EngineSpec = { name: 'Vulcain', count: 1, thrustSL: 885 * kN, thrustVac: 1125 * kN, ispSL: 339.2, ispVac: 431 };
 /** Aestus: 27.5 kN (ESA N° 35-1994), 324 s (astronautix). */
@@ -1121,7 +1123,7 @@ export const HISTORICAL_VEHICLES: VehicleSpec[] = [
     sites: ['kourou'], maxQ: 55e3, maxAccel: 45,
     padBurnS: 4.5,
     // the pitch-over that lets the boosters go near Ariane 503's 62 km; the rest are Ariane 64's
-    guidanceDefaults: { kickAngle: 19, kickDuration: 18, maxTurnRate: 0.8, pitchMax: 35 },
+    guidanceDefaults: { kickAngle: 21.5, kickDuration: 18, maxTurnRate: 0.8, pitchMax: 35 },
     notes: 'The first Ariane 5: a hydrogen core between two 278 t solid boosters, and a small storable upper stage. Its first flight, 501 on 4 June 1996, broke up 39 s after its main engine was lit.',
   },
 ];

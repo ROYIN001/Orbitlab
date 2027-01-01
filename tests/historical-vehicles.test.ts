@@ -136,26 +136,41 @@ describe('Ariane 5G, the vehicle of flight 501', () => {
     failure: { ...watchMissionSettings('vostok1').failure }, boosterRecovery: false, dynamics: { model, wind: 'calm', seed: 1 },
   }, { headless: true });
   const until = (sim: Simulation, t: number) => { while (!sim.isFailed() && sim.state.t < t) sim.step(Math.min(sim.suggestedDt(), t - sim.state.t)); return sim; };
+  const groundSpeed = ({ state: { r, v } }: Simulation) => norm(sub(v, cross(v3(0, 0, 7.292115e-5), r)));
 
   it('weighs, pushes and burns as published', () => {
     const v = vehicleById('ariane5g'), core = v.stages[0], eap = core.boosters![0], eps = v.stages[1];
     // 746 t with its rated 6 t for a transfer orbit (ESA)
     expect(Math.abs(liftoffMass(v, 6000) / 1e3 - 746)).toBeLessThan(2);
-    // the boosters give 92 % of the thrust at lift-off (ESA), 5.4 MN each
+    // the boosters give 92 % of the thrust at lift-off (ESA)
     expect((liftoffThrust(v) - core.engine.thrustSL) / liftoffThrust(v)).toBeCloseTo(0.92, 2);
     expect(burn(eap.propellantMass, eap.engine.thrustVac, eap.engine.ispVac)).toBeCloseTo(128.8, 0);
     expect(Math.abs(burn(core.propellantMass, core.engine.thrustVac, core.engine.ispVac) - 594)).toBeLessThan(2);
     expect(Math.abs(burn(eps.propellantMass, eps.engine.thrustVac, eps.engine.ispVac) - 1100)).toBeLessThan(25);
   });
 
-  it.each(['pointMass', 'sixDof'] as const)('climbs as 501 did until its last second, within 10 %%, %s', (model) => {
+  it('pushes and climbs as the User\'s Manual\'s own ascent, within 4 %, its boosters lit at H0 + 7.05 s', () => {
+    // Ariane 5 User's Manual, issue 3 (March 2000), Fig. 3.1.2.a and 2.3.1.b: 6,640 kg to a transfer orbit. Nothing was set on these curves.
+    const sim = climb('pointMass', 'gto', 6640);
+    const rows: [h0: number, g: number, speed?: number][] = [[10, 1.634], [20, 1.905], [30, 1.922], [37, 1.628, 240], [45, 1.604, 294], [50, 1.655, 326],
+      [60, 1.977, 426], [70, 2.251], [80, 2.668], [90, 3.140], [100, 3.687], [110, 4.322], [115, 3.870], [120, 3.176]];
+    let highest = 0;
+    for (const [h0, g, speed] of rows) {
+      while (sim.state.t < h0 - 7.05 - 1e-6) { sim.step(Math.min(sim.suggestedDt(), h0 - 7.05 - sim.state.t)); highest = Math.max(highest, sim.state.gLoad); }
+      expect(Math.abs(sim.state.gLoad / g - 1), `H0+${h0} s: ${sim.state.gLoad} g`).toBeLessThan(0.04);
+      if (speed) expect(Math.abs(groundSpeed(sim) / speed - 1), `H0+${h0} s: ${groundSpeed(sim)} m/s`).toBeLessThan(0.04);
+    }
+    // "will not exceed 4.55 g"
+    expect(highest).toBeGreaterThan(4.3);
+    expect(highest).toBeLessThan(4.55);
+  }, 60_000);
+
+  it.each(['pointMass', 'sixDof'] as const)('climbs as 501 did until its last second, its height within a tenth and its speed within a twenty-fifth, %s', (model) => {
     // ESA, 6 June 1996: at H0 + 37 s, 29.5 s after the boosters lit, 3,500 m up at 857 km/h, with the four Clusters on top
-    const sim = until(climb(model, 'leo', 4700), 29.5), { r, v } = sim.state;
+    const sim = until(climb(model, 'leo', 4700), 29.5);
     expect(sim.state.altitude, `${sim.state.altitude}`).toBeGreaterThan(3500 * 0.9);
     expect(sim.state.altitude).toBeLessThan(3500 * 1.1);
-    const speed = norm(sub(v, cross(v3(0, 0, 7.292115e-5), r)));
-    expect(speed, `${speed}`).toBeGreaterThan(857 / 3.6 * 0.9);
-    expect(speed).toBeLessThan(857 / 3.6 * 1.1);
+    expect(Math.abs(groundSpeed(sim) / (857 / 3.6) - 1), `${groundSpeed(sim)}`).toBeLessThan(0.04);
   }, 60_000);
 
   it.each(['pointMass', 'sixDof'] as const)('lets its boosters go where Ariane 503 did, %s', (model) => {

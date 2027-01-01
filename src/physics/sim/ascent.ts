@@ -483,11 +483,10 @@ export class AscentMonitor {
       s.status = 'coast';
       s.note = 'coast';
       this.sim.burns.scheduleNextBurn(el);
-    } else if (this.sim.vehicle.spec.lowOrbitLoad !== undefined && this.canReigniteAfterCutoff()) {
+    } else if (this.canReigniteAfterCutoff() && (this.sim.vehicle.active?.engineFraction ?? 0) > 0) {
       // The conic of the cut-off's instant is the target's and the orbit the mission is judged on is not: the correction that a
-      // last burn gets (`finalPhysicalCorrection`) is flown for this cut-off too. With its Fregat loaded for a low orbit Soyuz-2.1b
-      // leaves the whole insertion to the stage below, and ended there: 3 t to 240 km over Plesetsk on 240 x 255 km, with 1.6 km/s
-      // in the Fregat. Other vehicles end beside a circle under 300 km in the same way and are left as they were (VALIDATION, F22).
+      // last burn gets (`finalPhysicalCorrection`) is flown for this cut-off too, by every rocket with an engine left to light.
+      // Falcon 9 with 12 t to 220 km ended on 208 x 220 km, with 1.9 km/s in its second stage (VALIDATION, F22).
       s.status = 'coast';
       s.note = 'coast';
       this.sim.burns.scheduleNextBurn(el);

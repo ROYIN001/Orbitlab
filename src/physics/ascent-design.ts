@@ -96,6 +96,8 @@ export interface DesignCandidate {
   reason: 'ok' | 'failed' | 'noOrbit' | 'maxQ' | 'offTarget';
   /** set on a finalist: whether the mission it starts ends on its target */
   onTarget?: boolean;
+  /** set on a finalist that ends there only by a correction after its cut-off: another ascent that needs none goes before it */
+  corrected?: boolean;
   /** set with `onTarget` where a published azimuth moves it: how far the mission's node ends from the one its launch time was to give, deg */
   nodeShiftDeg?: number;
 }
@@ -339,7 +341,9 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     const found = best();
     if (found?.throttle !== undefined) for (const throttle of LONG_BURN_THROTTLES) fly({ kickAngle: found.kickAngle, direct, throttle });
   };
-  // The best of one kind of insertion: the first of its finalists whose mission ends on the target, else the first of them.
+  // The best of one kind of insertion: the first of its finalists whose mission ends on the target by its own cut-off, else the first
+  // that a correction takes there, else the first of them. The correction can be the payload's own, hours of its propellant later:
+  // H-IIA with 11 t to 300 km ran dry short of the circle on the first ascent kept, and the next ones reach it with 81 m/s to spare.
   // A transfer's end is hours and several burns away and says nothing of the ascent: its best is the most mass on it.
   const choose = (direct: boolean): DesignCandidate | null => {
     const ranked = candidates.filter((c) => c.direct === direct && c.reason === 'ok').sort((a, b) => b.mass - a.mass).slice(0, FINALISTS);
@@ -355,14 +359,17 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
         const design = { ...mission.guidance.design!, nodeShiftDeg: shift };
         end = flyToTarget({ ...mission, launchTime: new Date(mission.launchTime.getTime() - shift / 360 * SIDEREAL_DAY * 1000) }, { ...mission.guidance, design });
       }
-      return c.onTarget = end.onOrbit;
+      if (end.onOrbit && end.corrected) c.corrected = true;
+      return c.onTarget = end.onOrbit && !end.corrected;
     };
     for (const c of ranked) if (ends(c)) return c;
+    let second = ranked.find((c) => c.corrected);
     for (const c0 of ranked) {
       const { c } = fly({ ...choiceOf(c0), cycleS: FINE_CYCLE_S });
       if (c.reason === 'ok' && ends(c)) return c;
+      if (c.reason === 'ok' && c.corrected) second ??= c;
     }
-    return ranked[0] ?? null;
+    return second ?? ranked[0] ?? null;
   };
   // First the way its operator goes, then the other where that one does not end on the target. An ellipse takes one burn on any of them.
   const straight = target.perigee <= DIRECT_CEILING, circle = target.apogee - target.perigee <= DIRECT_TOLERANCE;
@@ -399,13 +406,17 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   const left = [...ways];
   while (left.length && !(best && (!reachable || best.onTarget) && enough(best))) {
     const found = bestOf(left.shift()!);
-    if (!best || found?.onTarget) best = found;
+    if (!best || found?.onTarget || (found?.corrected && !best.corrected)) best = found;
   }
   // A design that does not end on its target gives way to the vehicle's own guidance where that does. A transfer's end, hours and several burns away, is looked at here only.
   if (best) {
-    const ends = (guidance: GuidanceParams, mission = nominal): boolean => flyToTarget(mission, guidance, LONGEST_MISSION).onOrbit;
-    if (!reachable) { const mission = steered(nominal, nominal.dynamics!, best); best.onTarget = ends(mission.guidance, mission); }
-    if (!best.onTarget && ends(own)) return { config: null, best: null, reason: 'ownReaches', candidates };
+    const ends = (guidance: GuidanceParams, mission = nominal) => flyToTarget(mission, guidance, LONGEST_MISSION);
+    if (!reachable) { const mission = steered(nominal, nominal.dynamics!, best); best.onTarget = ends(mission.guidance, mission).onOrbit; }
+    if (!best.onTarget) {
+      const end = ends(own);
+      if (end.onOrbit && !(end.corrected && best.corrected)) return { config: null, best: null, reason: 'ownReaches', candidates };
+      if (best.corrected) best.onTarget = true;
+    }
   }
   // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that
   // takes it along the path found: at the end of the gravity turn its height is that of the point mass, by one step and one line.

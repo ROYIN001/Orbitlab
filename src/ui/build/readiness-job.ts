@@ -1,7 +1,7 @@
 /**
  * The flight readiness review (roadmap D04; src/design/readiness.ts) off the
  * main thread. A review of a vehicle of one's own always flies its probe, a
- * headless point-mass flight of 7–95 ms on a laptop and several times that on
+ * headless point-mass flight of 0.2 to 1 s on a laptop and several times that on
  * a school tablet, and the review runs again on every change the student
  * makes; so it runs in a Web Worker, one for the panel's life, and the page
  * keeps drawing while it flies. A newer review supersedes an older one: the

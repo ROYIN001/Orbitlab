@@ -58,6 +58,13 @@ export const FDIR = {
  * every six-DOF ascent breaks up past this.
  */
 export const BREAKUP_Q_ALPHA_KPA_DEG = 300;
+/**
+ * The same limit for a vehicle whose own is known from a flight. The first Ariane 5 came apart "due to an angle of attack
+ * of more than 20 degrees" (the Ariane 501 inquiry board, 19 July 1996, §2.1), which in the model's air at that point of its
+ * climb is 550 kPa·°: what it held at the least (docs/PHYSICS.md §13.15).
+ */
+const BREAKUP_OF_VEHICLE: Readonly<Record<string, number>> = { ariane5g: 550 };
+export const breakupLimit = (vehicleId: string): number => BREAKUP_OF_VEHICLE[vehicleId] ?? BREAKUP_Q_ALPHA_KPA_DEG;
 /** A failed unit's attitude output: its diagnostic word flown as data (Ariane 501), a large fixed error, rad. */
 export const GARBAGE_ATTITUDE = v3(0, 0, -0.6);
 

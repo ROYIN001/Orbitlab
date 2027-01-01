@@ -94,6 +94,7 @@ export class FailureInjector {
         this.sim.event('evt.thrustLoss', 'fail', { stage: target.spec.name });
         // a crew does not wait for the rocket to fall back
         if (this.sim.escape.available) this.sim.escape.begin('evt.thrustLoss', true);
+        else this.sim.burns.engineLost();
         break;
       case 'prematureSep': {
         // A stage that has not lit yet cannot separate prematurely — it is
