@@ -15,7 +15,8 @@
  * - the vehicle is `openTopVehicle` of the mission's vehicle and satellite;
  * - one `planMission`, and the insertion probe (`probeInsertion`, point
  *   mass) only when `marginalMission` says so — the panel's gate (`refreshInsertionProbe`), not
- *   the readiness review's, which always flies it for a vehicle of one's own;
+ *   the readiness review's, which always flies it for a vehicle of one's own. It is left out where the mission is refused without
+ *   it, which the panel does not ask, so its flight would change no word;
  * - `missionVerdict` with no armed failure (the hand-off arms none) and no
  *   site reassignment (the mission names its own site).
  * tests/d06-satellite-verdict.test.ts checks it against the verdict of the
@@ -33,11 +34,11 @@
  *
  * Cost, measured in node on the shared 4-core machine on 2027-01-01 for the
  * fourteen templates on the 22 vehicles on offer (median of three rounds,
- * warm): a verdict is under 2 ms unless the mission is marginal and the probe
- * flies, 33 to 676 ms (half of them under 190); the whole fleet 1.2 to 5.4 s
- * for one design. The probe flies for 163 of the 308 pairs since the
- * satellite's own engine is judged too, for 103 before, when the fleet took
- * 1.2 to 3.8 s on the same machine and day. So the page works the
+ * warm): a verdict is under 2 ms unless the probe flies, then 99 to 636 ms
+ * (half of them under 230); the whole fleet 0.7 to 2.4 s for one design. The
+ * probe flies for 69 of the 308 pairs. Another 94 are marginal too but are
+ * refused before its flight is read (`refusedUnflown`); with theirs the fleet
+ * took 1.3 to 5.2 s on the same machine and day. So the page works the
  * picked vehicle's verdict out once the typing pauses, and the fleet's a
  * vehicle at a time between frames, keeping each (src/ui/build/satellite-fly.ts).
  *
@@ -47,7 +48,7 @@
  */
 import type { MissionPlan } from '../physics/mission';
 import { planMission, resolveTarget } from '../physics/mission';
-import { probeForVerdict, type InsertionProbe } from '../physics/autotune';
+import { probeForVerdict } from '../physics/autotune';
 import type { MissionConfig } from '../types';
 import type { MissionEnd } from '../config/mission-ahead';
 import { RAD } from '../physics/constants';
@@ -72,17 +73,27 @@ export function designCheck(design: SatelliteDesign, f: DesignFlight): DesignChe
   const site = siteById(s.siteId);
   let plan: MissionPlan | null = null;
   try { plan = planMission(cfg, site, spec); } catch { plan = null; }
-  let insertion: InsertionProbe | null = null;
-  if (plan && marginalMission(spec, satellite, s.payloadMass, plan, s.orbit)) {
-    try {
-      insertion = probeForVerdict(cfg);
-    } catch { insertion = null; }
-  }
-  return { cfg, input: {
+  const input: VerdictInput = {
     spec, site, orbit: s.orbit, satellite, payloadMass: s.payloadMass,
     inclinationDeg: resolveTarget(s.orbit, site, s.launchTime).inclination * RAD,
-    plan, insertion, designable: designable(s), rigid: s.dynamics?.model === 'sixDof', failureMode: s.failure.mode, siteReassigned: false,
-  } };
+    plan, insertion: null, designable: designable(s), rigid: s.dynamics?.model === 'sixDof', failureMode: s.failure.mode, siteReassigned: false,
+  };
+  if (plan && marginalMission(spec, satellite, s.payloadMass, plan, s.orbit) && !refusedUnflown(input)) {
+    try {
+      input.insertion = probeForVerdict(cfg);
+    } catch { /* judged without it */ }
+  }
+  return { cfg, input };
+}
+
+/**
+ * Whether the mission is refused before its check flight is read, so that flying it would change nothing: no rating for the
+ * orbit or a payload over it, a plane outside the site's corridor, burns that nothing in the stack can make. Only "beyond its
+ * capability" is asked of that flight as well, which may show that the stack does without part of its reserve.
+ */
+function refusedUnflown(input: VerdictInput): boolean {
+  const v = missionVerdict(input);
+  return v.level === 'fail' && v.cause !== 'beyondCapability';
 }
 
 /** The setup panel's verdict on the mission "Fly it" would hand over (see the module's note); `ahead` as the panel has it once the mission is flown ahead. */

@@ -58,6 +58,9 @@
  *   again with the mission flown ahead (plan §7.4, 2027-01-01). The panel's is the
  *   mission it read back from the document, flown by itself here, and the two
  *   verdicts are equal on it too. No pin moved: the level and the cause stay.
+ * - The check flight is not flown for a refusal that does not read it (2027-01-01):
+ *   the five causes below come before it in `missionVerdict`. "Beyond its capability"
+ *   does read it and keeps its flight.
  */
 import { describe, expect, it } from 'vitest';
 import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
@@ -65,14 +68,14 @@ import { VEHICLES, openTopVehicle, missionVehicle, vehicleById } from '../src/da
 import { missionSatellite } from '../src/data/satellites';
 import { siteById } from '../src/data/sites';
 import { planMission, resolveTarget, type MissionPlan } from '../src/physics/mission';
-import { probeInsertion, type InsertionProbe } from '../src/physics/autotune';
+import { probeForVerdict, probeInsertion, type InsertionProbe } from '../src/physics/autotune';
 import { RAD } from '../src/physics/constants';
 import { designable } from '../src/config/designed-ascent';
 import { flyMissionAhead, missionToFlyAhead } from '../src/config/mission-ahead';
 import { marginalMission, missionVerdict, type Feasibility } from '../src/config/verdict';
 import { parseMissionDocument } from '../src/config/mission-file';
 import { defaultMissionState, missionConfigFromState } from '../src/lessons/config';
-import { designFromTemplate } from '../src/design/satellite-model';
+import { designFromTemplate, withEngine, withSso, withValue } from '../src/design/satellite-model';
 import { designMissionDocument, designMissionIssues, designSite, realRocket, type DesignFlight } from '../src/design/satellite-launch';
 import { designCheck, designRockets, designVerdict } from '../src/design/satellite-verdict';
 import { t } from '../src/i18n';
@@ -222,6 +225,26 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
       expect(v.mayMiss, tpl.id).toBeUndefined();
     }
     for (const tpl of EARLIER_TEMPLATES) expect(realRocket({ template: tpl.id }), tpl.id).toBeNull();
+  }, 60_000);
+
+  it('flies no check flight for a mission that is refused without one, and says the same as with it', () => {
+    for (const [id, vehicle, cause] of [
+      ['rtaf-napa2', 'angaraa5leo', 'noRestart'], ['rtaf-napa2', 'protonm', 'corridor'], ['thaicom8', 'soyuz21a', 'noRating'],
+      ['sentinel2', 'electron', 'overCapacity'], ['galileo', 'soyuz21a', 'burnBudget'],
+    ] as const) {
+      const where = `${id} on ${vehicle}`, flight = { vehicle: vehicleById(vehicle), from: FROM };
+      const { input, cfg } = designCheck(designFromTemplate(id, `s-${id}`, id), flight);
+      expect(marginalMission(input.spec, input.satellite, input.payloadMass, input.plan!, input.orbit), where).toBe(true);
+      expect(input.insertion, where).toBeNull();
+      expect(missionVerdict(input).cause, where).toBe(cause);
+      expect(missionVerdict({ ...input, insertion: probeForVerdict(cfg) }), where).toEqual(missionVerdict(input));
+    }
+    // 3395 kg to 300 × 540 km on Long March 2D, whose ascent has to be the whole mission
+    let heavy = withSso(withEngine(designFromTemplate('gistda-theos2', 's', 'heavy'), false), false);
+    for (const [path, value] of [['orbit.apogee', 540e3], ['orbit.perigee', 300e3], ['orbit.inclination', 55], ['bus.dryMass', 3395]] as const) heavy = withValue(heavy, path, value);
+    const { input } = designCheck(heavy, { vehicle: vehicleById('longmarch2d'), from: FROM });
+    expect(input.insertion).not.toBeNull();
+    expect(missionVerdict(input).cause).toBe('beyondCapability');
   }, 60_000);
 
   it('offers Electron and Falcon 9 for NAPA-2 among the three reference rockets', () => {
