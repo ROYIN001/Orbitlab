@@ -468,3 +468,5 @@ Written on commit `06276443`, before the merge, before any code of this subsecti
 Told with them, whatever it is: how many check flights the joined gate asks for on both sets beside either side alone, and what they take; and that the check flights which `wantsCheckFlight` leaves out would have changed no verdict, by flying them all the same.
 
 A bound that is missed is said to be missed, with its cause, and is not moved. No number of the rule is moved after a result is seen.
+
+**Result, 2027-01-01.** J1 to J6 are met, and no number of the rule was moved ([VALIDATION §9](../../VALIDATION.md), "The two verdicts joined"). The missions of the other sets of 7.3 and 7.4 were not flown again on the joined tree, and T4 was not timed again.

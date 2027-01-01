@@ -5451,6 +5451,7 @@ before **Fly it**. A mission file is version 3 only when it carries such a satel
 
 Called "Ready to fly" on the page's first rocket, Soyuz-2.1a, THEOS-2 ended on 196 × 610 km and Sentinel-2 on 197 × 787 km; an
 independent reader found it and these are that reader's figures. Causes, rule and bounds were written before the code ([brief §7](development/plan/S20-P5-satellite.md)).
+The figures of this subsection and the next are of this change before Phase 5's fix set was under it; [the two joined](#the-two-verdicts-joined-s20-phase-5-2027-01-01) come after them.
 521 pairs were flown whole, as a point mass and to the app's own limit of 110 hours: the seven satellites that flew and the seven
 teaching designs by the page's "Fly it", and the seven satellites of the catalogue with an engine of their own, on the 22 rockets on
 offer and the 4 historical ones.
@@ -5578,6 +5579,45 @@ Vulcan and on Proton-M arrive. Six are no proof for the rest, and the sentence s
 
 *What is still only an estimate.* "Can miss it" from the margin stays where no plane is turned, on 11 of the 521 pairs. The flight readiness review (D04) gives the verdict without this flight, so for a turn of the plane it says that such a flight
 can miss. Without a worker in the browser nothing is flown ahead, and the page and the panel say the same. The word "arrives" is the flight's own, by the acceptance bands that end it.
+
+### The two verdicts joined (S20 Phase 5, 2027-01-01)
+
+The two subsections above were measured on the satellite designer's branch before Phase 5's fix set ([#378](https://github.com/ROYIN001/Orbitlab/pull/378)) was under it, and what [§10](#a-low-circle-is-corrected-after-the-cut-off-and-what-the-setup-panel-calls-ready-2026-12-31)
+says of the setup panel is of #378 alone. Both changed the same verdict, and #378 changes the flight as well: a burn that runs out of its time no longer ends the mission, a trim of the highest point
+is made up to three times and a last correction twice, and every engine left corrects the orbit after a cut-off. The flights of this subsection are #378's (head `1c947c81`), with nothing added. The joined rule, place by place, and its bounds J1 to J6
+were written and committed before the merge ([brief §7.6](development/plan/S20-P5-satellite.md)). "Before" is the verdict of #378's head on the same flights, as a point mass and to 110 hours.
+
+The 521 pairs of the first table above, flown again:
+
+| verdict | before: arrive | before: miss | joined: arrive | joined: miss |
+| --- | --- | --- | --- | --- |
+| Ready to fly | 130 | 0 | 130 | 0 |
+| With a caution | 74 | 35 | 74 | 24 |
+| Not flyable as set | 112 | 170 | 112 | 181 |
+
+316 of them arrive, 17 more than on the flights of this branch alone and none fewer. The 112 that are refused and would arrive are refused for the corridor (91), for a rating that is not published (12) or for a payload over it (9).
+
+| bound, written before the merge | result |
+| --- | --- |
+| J1: of the app's own missions (3,207, the set of §10) none that is called ready misses | met: 0 of 1,484, every one flown to its end. 549 are cautions and 1,174 refused (1,482, 595 and 1,130 before) |
+| J2: V1 to V4 on the 521 pairs | met: 0 of 130 ready miss; 0 of 11 refused as too weak arrive; none that arrives is newly refused, and 0 of 130 turn to a caution; the first rocket of each of the seven arrives or the page asks to choose |
+| J3: V5, the Launch section's default missions | met: of 344 four changed their level, the science satellite on Soyuz-2.1a, Angara-A5 for low orbit, Vostok 8K72K and Vostok-K, from a caution to refused, and all four miss (508 × 800 to 806 km). The one that V5 missed above, PSLV-XL's, has its caution on #378 too |
+| J4: T1, T2, T3 and T5 where the plane is turned | met: 66 missions, 50 said to arrive do, 16 said to miss do, and no level or cause moves; the order of the list and the words by `tests/turn-flown-ahead.test.ts` |
+| J5: the page and the Launch panel say the same | met by the tests that hold them together (`tests/d06-satellite-verdict.test.ts`, `tests/verdict-own-engine-rule.test.ts`, `tests/turn-flown-ahead.test.ts`) |
+| J6: nothing that #378 calls ready and that arrives is refused, and at most 5 % of it turns to a caution | met: 0 and 0 of 1,482 |
+
+*What moved against #378.* On the app's own missions 44 cautions are refusals: 23 that turn the plane and cannot pay for it, and 21 whose own engine is too weak. All 44 were flown, and none arrives. Two cautions are ready, the communications satellite on Soyuz-2.1a from Baikonur and from Vostochny to the Starlink shell,
+which ends on 542 × 556 km.
+
+*What moved against the subsections above.* THEOS-2 on Soyuz-2.1a was refused, because its first burn, 717 s of trim, was over what one burn may last and the mission ended there. With three trims it reaches 594 × 620 km of 621 with its propellant gone, so it is a caution that says it can miss, and so are the two Earth-observation satellites
+of the teaching designs and the catalogue, which arrive there. Sentinel-2 on it stays refused: its twelve hours of burning do not fit into the burns that a flight gives it, and it ends on 215 × 796 km. Without a turn of the plane 19 of the 521 pairs "can miss it" now: 13 arrive, 5 miss and 1 is not over after 110 hours.
+The end of a burn that ran the tank dry, which the other author found above, is mended by #378 (`tests/last-burn.test.ts`); that author's 829 missions and the 76 kg satellite were not flown again here.
+
+*Satellites that the joined rule had not seen*, made up for it, 2 to 600 mm/s² on the five rockets that cannot light again (seed 20270102): of 224 missions 57 are ready and arrive, 54 are refused as too weak and miss, and of 113 cautions 100 arrive.
+Drawn again at the weak end, 2 to 30 mm/s² (seed 20270103): of 338 missions 162 are refused as too weak and miss, none is ready, and of 176 cautions 130 arrive.
+
+*The check flights.* On the 521 pairs the joined rule asks for 128, #378's alone for 207 and this branch's alone for 104; on the app's own missions for 1,149, where #378's asks for 1,275. The gate itself holds on 317 and 1,673. The rest are left out because nothing that they can show would change a word:
+they were flown all the same, and no verdict changed. All verdicts of the 3,207 took 338 s in Node, 356 s with #378's rule; one with its check flight takes 0.27 s (a median) and about 1 s at the most. None of this was timed in a browser.
 
 ### Requirements to an orbit and a satellite (D07)
 
