@@ -158,6 +158,7 @@ export function flyToTarget(
   while (!sim.done && sim.state.t < maxTime && guard++ < maxSteps) sim.step(sim.suggestedDt());
   const hit = sim.events.find((e) => e.key === 'evt.targetOrbit');
   const res = orbitResiduals(sim.plan.target, sim.state.elements, true);
+  const corrected = sim.plan.burns.length > 0 && sim.plan.burns.every((b) => b.id.startsWith('physical-'));
   // A candidate can also fail by never getting far enough to have a residual at
   // all (it broke up, or it is still climbing at the horizon). That used to be
   // reported as a fabricated `ended <status>` entry in the residual list, which
@@ -170,23 +171,24 @@ export function flyToTarget(
     // on its target but for the node, which is the launch time's: by the orbit the flight itself was judged on
     onOrbit: !!hit || offByNodeOnly(sim),
     // its ascent was to end on the target and did not: it took a correction after the cut-off, by whatever could still light
-    corrected: sim.plan.burns.length > 0 && sim.plan.burns.every((b) => b.id.startsWith('physical-')),
+    corrected,
     // the flown node against the one the launch time was to give
     nodeShiftDeg: wrapPi(sim.state.elements.raan - sim.plan.raanExpected) / DEG,
-    ...(hit ? {} : { apogeeOff: offByApogeeOnly(sim) }),
+    // of the orbit the ascent itself left, where a correction followed it; a flight that ran dry has lost its apogee to that
+    ...(hit && !corrected ? {} : { apogeeOff: offByApogeeOnly(corrected ? sim.plan.burns[0].missed : sim.events.some((e) => e.key === 'evt.insufficientDv') ? undefined : missedBut(sim)) }),
   };
 }
 
-/** What a flight that ended off its target missed but for the node, by the orbit it was itself judged on; undefined for one that ran dry in its last burn: it is told off target for that, wherever in the band it stopped. */
+/** What a flight that ended off its target missed but for the node, by the orbit it was itself judged on. */
 function missedBut(sim: Simulation): OrbitMiss[] | undefined {
   const off = sim.events.find((e) => e.key === 'evt.offTargetOrbit')?.params;
-  return !off || sim.events.some((e) => e.key === 'evt.insufficientDv') ? undefined : orbitResiduals({ ...sim.plan.target, raan: null },
+  return !off ? undefined : orbitResiduals({ ...sim.plan.target, raan: null },
     { periapsisAlt: Number(off.peJudgedM), apoapsisAlt: Number(off.apJudgedM), i: Number(off.incJudgedRad), raan: 0, e: 0 }).misses;
 }
+/** Run dry or not: the launch calls an orbit inside every band the target (`finishBurnIncomplete`), and no more than the launch's hour is asked of this one. */
 const offByNodeOnly = (sim: Simulation): boolean => missedBut(sim)?.length === 0;
-/** How far above its target the apogee ended, m, where that is all the flight missed. */
-function offByApogeeOnly(sim: Simulation): number | undefined {
-  const misses = missedBut(sim);
+/** How far above its target the apogee ended, m, where that is all that was missed. */
+function offByApogeeOnly(misses?: readonly OrbitMiss[]): number | undefined {
   return misses?.length === 1 && misses[0].param === 'apogee' ? misses[0].achieved - misses[0].target : undefined;
 }
 

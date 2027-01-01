@@ -834,8 +834,8 @@ end at a gate; PROGRESS's register holds each package's state.
   - PSLV-XL's first stage is 29 % slow at separation, because of its ascent profile, not its
     solid-motor thrust curve.
   - H3's first stage flies far flatter than planned.
-  - Electron's second stage cut off 12.1 % early on one of 38 cut-offs of its exam, for a bound of 10 %. Where that stage's burn ends to 700 km and more and near 42° was set afterwards and
-    has not been tried on closed flights. It carries 296, 289 and 271 kg at the most to 500 km, the station's orbit and the Starlink shell, and nothing to GPS, GLONASS, Molniya or Tundra
+  - Electron's second stage cut off 12.1 % early on one of 38 cut-offs of its exam, for a bound of 10 %. Where that stage's burn ends to 700 km and more and near 42° was set afterwards;
+    two closed flights bear the second out (3.1 and 2.0 % off), and none has tried the first. It carries 296, 289 and 271 kg at the most to 500 km, the station's orbit and the Starlink shell, and nothing to GPS, GLONASS, Molniya or Tundra
     ([VALIDATION.md](VALIDATION.md) §3).
   - Atlas V's and Falcon Heavy's fairings come off 17–27 % early. Proton-M and Angara-A5 now fly
     their operator's jettison rule.

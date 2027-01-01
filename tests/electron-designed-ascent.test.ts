@@ -99,21 +99,22 @@ describe('S20-LV: Electron\'s designed ascent', () => {
   }, 120_000);
 
   it('raises an ellipse\'s perigee without spending the kick stage on the last tenth of a degree, and leaves a satellite\'s own weak engine its passes', () => {
-    const own = (cfg: MissionConfig) => {
+    const own = (cfg: MissionConfig, hours = 24) => {
       const sim = new Simulation(cfg, { headless: true, equations: false });
-      while (!sim.done && sim.state.t < 24 * 3600) sim.step(sim.suggestedDt());
+      while (!sim.done && sim.state.t < hours * 3600) sim.step(sim.suggestedDt());
       return sim;
     };
     // 0.1 deg to turn, inside the band, near the highest latitude, where that is a turn of several degrees about the radius: the stage ran dry on it
     const kick = own(mission('electron', 'mahia', { perigee: 700e3, apogee: 1200e3, inclination: 39.21 }, 150, { satelliteId: 'cubesats' }));
     expect(kick.events.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
     expect(kick.vehicle.stages[2].propellant).toBeGreaterThan(9);
-    // 22 N: steered along the path the raise had no radial speed left to pause on, and one burn went on for three hours, past the perigee
-    const passes = own(mission('soyuz21a', 'baikonur', { perigee: 345e3, apogee: 811e3, inclination: 64.8 }, 2700, { satelliteId: 'earthObs' })).events;
+    // 22 N: steered along the path the raise had no radial speed left to pause on, and one burn went on for three hours, past the perigee.
+    // It is on its orbit after 28 h: since #378 a pass ends where the speed to gain grows again, so they are more and shorter (22 h before), and the last, aimed in the field, may take a fifth of a revolution
+    const passes = own(mission('soyuz21a', 'baikonur', { perigee: 345e3, apogee: 811e3, inclination: 64.8 }, 2700, { satelliteId: 'earthObs' }), 36).events;
     expect(passes.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
     const starts = passes.filter((e) => e.key === 'evt.burnStart'), ends = passes.filter((e) => e.key === 'evt.burnPaused' || e.key === 'evt.burnComplete');
     expect(starts.length).toBeGreaterThan(5);
-    starts.forEach((e, k) => expect(ends[k].t - e.t).toBeLessThan(900));
+    starts.forEach((e, k) => expect(ends[k].t - e.t).toBeLessThan(1200));
   }, 60_000);
 
   it('does not wait a revolution low in the air for an apoapsis that has only just gone by', () => {
@@ -143,16 +144,21 @@ describe('S20-LV: Electron\'s designed ascent', () => {
     expect(weak.events.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
   }, 120_000);
 
-  it('does not take a flight that ran dry in its last burn for one that ends on its target, wherever in the band it stopped', () => {
-    // 230 kg is a kilogram past what goes to 500 km: the last trim, of 7 m/s, takes the last 0.4 kg and leaves 499 x 508 km
+  it('judges a flight that ran dry in its last burn as the launch does: on its target inside the band, off it outside', () => {
+    // 230 kg is the most that goes to 500 km: the last trim, of 7 m/s, takes the last 0.4 kg and leaves 499 x 508 km, inside the band
     const { best, config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 230, { satelliteId: 'cubesats' }));
-    expect(best).toMatchObject({ reason: 'ok', onTarget: false });
-    const sim = new Simulation(config!, { headless: true, equations: false });
-    while (!sim.done && sim.state.t < 5 * 3600) sim.step(sim.suggestedDt());
-    const off = sim.events.find((e) => e.key === 'evt.offTargetOrbit')!.params!;
-    for (const height of [off.peJudgedM, off.apJudgedM]) expect(Math.abs(Number(height) - 500e3)).toBeLessThan(10e3);
-    expect(sim.events.some((e) => e.key === 'evt.insufficientDv')).toBe(true);
-    expect(flyToTarget(config!, config!.guidance).onOrbit).toBe(false);
+    expect(best).toMatchObject({ reason: 'ok', onTarget: true });
+    for (const [payload, on] of [[230, true], [232, false]] as const) {
+      const cfg = { ...config!, payloadMassOverride: payload }, sim = new Simulation(cfg, { headless: true, equations: false });
+      while (!sim.done && sim.state.t < 5 * 3600) sim.step(sim.suggestedDt());
+      expect(sim.vehicle.deltaVRemaining()).toBeLessThan(1);
+      expect(sim.events.some((e) => e.key === (on ? 'evt.targetOrbit' : 'evt.offTargetOrbit'))).toBe(true);
+      expect(sim.events.some((e) => e.key === 'evt.insufficientDv')).toBe(!on);
+      expect(flyToTarget(cfg, cfg.guidance).onOrbit).toBe(on);
+      // and no otherwise at an hour that leaves the node somewhere else
+      const elsewhere = flyToTarget({ ...cfg, orbit: { ...cfg.orbit, raanMode: 'fixed', raan: 100 } }, cfg.guidance);
+      expect(elsewhere).toMatchObject({ onTarget: false, onOrbit: on });
+    }
   }, 300_000);
 
   it('takes Electron straight to its height where the kick stage has a plane to turn to', () => {

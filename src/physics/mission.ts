@@ -68,6 +68,8 @@ export interface BurnPlan {
    * R_EARTH. A shape burn flies it at the highest point, an apoapsis burn at
    * the lowest. */
   physicalObjective?: { measure: AltitudeMeasure; altitudeM: number };
+  /** Such a correction: what of the target the orbit it was planned on missed. */
+  missed?: OrbitMiss[];
 }
 
 export interface MissionPlan {

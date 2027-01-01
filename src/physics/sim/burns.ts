@@ -261,10 +261,10 @@ export class BurnSequencer {
     const rA = R_EARTH + judged.apoapsisAlt, rP = R_EARTH + judged.periapsisAlt;
     const correction: BurnPlan = perigeeMiss
       ? { id: `physical-perigee-${this.finalCorrections}`, kind: 'shapeAtApoapsis', atU: 0, targetPeriapsis: target.perigee,
-        physicalObjective, done: false,
+        physicalObjective, missed: res.misses, done: false,
         dvEstimate: Math.max(10, 1.2 * Math.abs(visViva(rA, (rA + R_EARTH + target.perigee) / 2) - visViva(rA, (rA + rP) / 2))) }
       : { id: `physical-apogee-${this.finalCorrections}`, kind: 'raiseApoapsis', atU: 'asap', targetApoapsis: target.apogee,
-        physicalObjective, done: false,
+        physicalObjective, missed: res.misses, done: false,
         dvEstimate: Math.max(10, 1.2 * Math.abs(visViva(rP, (rP + R_EARTH + target.apogee) / 2) - visViva(rP, (rA + rP) / 2))) };
     this.sim.plan.burns.push(correction);
     return correction;
