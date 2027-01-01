@@ -64,7 +64,7 @@
  * hand-over, and draw 21 is lost (`evt.structuralFailure`, T+57.4 s). RC1's and RC5's numbers are recorded from the
  * base; nothing else is.
  * RC1's and RC4's Falcon 9 numbers were read again on its sourced data (S20-LV, LV-2; the owner's approval of 2026-12-23 20:07Z in docs/DECISIONS.md): 0.07 % on
- * the ceiling's angles, 26 m and 0.7 m/s on the flight; the rule itself is not touched.
+ * the ceiling's angles, 26 m and 0.7 m/s on the flight; the rule itself is not touched. And on the FAA's propellant (2026-12-30, docs/VALIDATION.md §10): 0.14 %, and 115 m and 2.9 m/s.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { DEG } from '../src/physics/constants';
@@ -116,11 +116,11 @@ function standalone() {
 
 /** RC1: the base `f72179e`'s answers, recorded there by running this case. */
 const RC1_RECORDED: [q: number, mach: number, rad: number][] = [
-  [1000, 0.1, 0.001966284783653721],
+  [1000, 0.1, 0.001963487196646802],
   [4, 0.2, 0.2617993877991494],
-  [5000, 0.8, 0.0003945109701082919],
-  [22000, 0.9, 0.00008682223744706691],
-  [35000, 1.5, 0.000047883015472173275],
+  [5000, 0.8, 0.0003939555488775302],
+  [22000, 0.9, 0.00008669374447577128],
+  [35000, 1.5, 0.00004779719094485627],
 ];
 
 describe('relief ceiling, RC1: ceiling true is today\'s function', () => {
@@ -346,10 +346,10 @@ describe('relief ceiling, RC4: the two flights', () => {
  */
 const RC5_RECORDED = {
   t: 60.00999999999646,
-  r: { x: -406935.28419275966, y: 5599676.491530133, z: 3035977.7508288748 },
-  v: { x: -522.7256952028043, y: 224.7450695642857, z: 149.6526464747187 },
-  attitudeQ: { w: 0.5534260456430244, x: 0.18067723054457507, y: -0.1703702278134936, z: 0.7950153054133271 },
-  mass: 398329.238012352,
+  r: { x: -406949.2992736798, y: 5599776.056722552, z: 3036033.476913145 },
+  v: { x: -523.2540669278225, y: 227.21288857110636, z: 151.07980673850622 },
+  attitudeQ: { w: 0.553416505326992, x: 0.18072177927175967, y: -0.17040123633903673, z: 0.7950051753181464 },
+  mass: 395588.2352817934,
 };
 
 describe('relief ceiling, RC5: what must not move', () => {

@@ -146,9 +146,13 @@ export async function missionFingerprint(cfg: MissionConfig, until: number): Pro
  * three stages under it are then seen to reach 200 x 500 km, where they were
  * aimed at 200 x 200, so the flight moves too. Angara-A5's two hashes were
  * '84ed11c53b2c3e4c' / '516741a3d88f3c0b'; the other two vehicles' are unchanged.
+ *
+ * The propellant the FAA prints for Falcon 9 and Falcon Heavy (2026-12-30, S20-LV §20;
+ * docs/VALIDATION.md §10), and Falcon 9's kick of 3.2°, re-record Falcon 9's two hashes, which were
+ * '0c60cac878c1f2a2' / '6cfca24b5e186d12'; the other two vehicles' are unchanged.
  */
 export const GOLDEN: Record<(typeof GOLDEN_FLIGHTS)[number]['vehicle'], { first160s: string; mission: string }> = {
-  falcon9: { first160s: '0c60cac878c1f2a2', mission: '6cfca24b5e186d12' },
+  falcon9: { first160s: 'f23f700e027bb0c4', mission: '0e793813ff2d5b5e' },
   soyuz21a: { first160s: 'c27353edaa06dacb', mission: 'f5f364ac64d8b1d4' },
   angaraa5: { first160s: '6360badeb799b13c', mission: '5a4fe3e9e0ab77a2' },
 };

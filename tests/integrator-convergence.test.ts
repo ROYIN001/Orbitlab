@@ -173,10 +173,11 @@ describe('integrator against exact solutions', () => {
         // W-L: the final row is non-monotone. Preserve the observed exception
         // separately from the fixed-cadence integration test in astro-wl-steps.
         // S20-LV's second stage and later ignition (2026-12-23): 1464.05 and 1557.77 m before, 577.51 and 1052.53 m with
-        // them; these are on the ascent plan and its pitch-over (2026-12-24).
+        // them; 379.87 and 983.50 m on the ascent plan and its
+        // pitch-over (2026-12-24); these with the FAA's propellant and a kick of 3.2° (2026-12-30).
         expect(p24).toBeGreaterThan(p12);
-        expect(p12).toBeCloseTo(379.87, 1);
-        expect(p24).toBeCloseTo(983.50, 1);
+        expect(p12).toBeCloseTo(131.61, 1);
+        expect(p24).toBeCloseTo(931.64, 1);
       } else {
         expect(p24, `T+${until} s, k = 2 to 4 against k = 1 to 2, position`).toBeLessThan(p12);
       }

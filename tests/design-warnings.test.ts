@@ -231,9 +231,9 @@ describe('design warnings · each on one design and its negation', () => {
   it('implausibleFraction: a stage or a strap-on outside the catalogue’s range; not inside it', () => {
     const [min, max] = PROPELLANT_FRACTION_RANGE;
     const heavy = f9();
-    heavy.stages[1].dryMass = 120000;           // 107.5 t / 227.5 t = 0.47
+    heavy.stages[1].dryMass = 120000;           // 105.7 t / 225.7 t = 0.47
     expect(find(designWarnings(heavy, PAYLOAD), 'implausibleFraction')).toEqual([
-      { code: 'implausibleFraction', level: 'warn', stage: 1, params: { fraction: 107500 / 227500, min, max } }]);
+      { code: 'implausibleFraction', level: 'warn', stage: 1, params: { fraction: 105664 / 225664, min, max } }]);
     const light = copyOf('ariane64');
     light.stages[0].boosters![0].dryMass = 2000; // 142 t / 144 t = 0.986
     expect(find(designWarnings(light, 10000), 'implausibleFraction')).toEqual([

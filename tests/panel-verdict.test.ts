@@ -423,15 +423,20 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    * flights do: 28 t arrive, 30 t are left on 129 × 1 894 km with nothing in
    * the tanks, 33 t fall back; to the station 24 t, 26 t and 30 t. To 200 km
    * the plan has no burn of its own and still 30 t are left on 129 × 1 901 km.
+   * On the FAA's propellant (2026-12-30) the second stage is 1.8 t lighter where it is
+   * handed over low, climbs better and arrives with more: 31 t to 500 km, 27 t to the
+   * station; 32 and 28 t are left short with nothing in the tanks, 35 and 31 t fall back.
+   * With the core at 50 % and 16° of pitch (2026-12-31) 30 and 26 t arrive, 31 and 27 t are left short.
    */
   const circle200: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 200e3, inclination: 28.6, raanMode: 'free' };
   it.each([
-    ['leo', 28000, 'ok', ''], ['leo', 30000, 'warn', 'has 0 m/s left, and this orbit is at least 434 m/s away'], ['leo', 33000, 'fail', 'does not reach orbit'],
-    ['iss', 24000, 'ok', ''], ['iss', 26000, 'warn', 'has 0 m/s left'], ['iss', 30000, 'fail', 'does not reach orbit'],
-    [circle200, 28000, 'ok', ''], [circle200, 30000, 'warn', 'has 0 m/s left'], [circle200, 32500, 'fail', 'does not reach orbit'],
+    ['leo', 30000, 'ok', ''], ['leo', 31000, 'warn', 'has 0 m/s left, and this orbit is at least 365 m/s away'], ['leo', 35000, 'fail', 'does not reach orbit'],
+    ['iss', 26000, 'ok', ''], ['iss', 27000, 'warn', 'has 0 m/s left'], ['iss', 31000, 'fail', 'does not reach orbit'],
+    [circle200, 30000, 'ok', ''], [circle200, 32000, 'warn', 'has 0 m/s left'], [circle200, 35000, 'fail', 'does not reach orbit'],
   ] as const)('flies Falcon Heavy with its boosters coming home before it says yes: %o, %i kg, %s', (orbit, mass, level, says) => {
     const { plan, insertion, verdict } = verdictFor('falconheavy', 'cape', orbit, 'cubesats', mass, {}, true);
-    expect(plan.ascentMargin).toBeGreaterThan(250); // the budget alone calls every one of them ready
+    // the budget alone calls all of them ready but the heaviest two, which it leaves with 197 and 26 m/s
+    expect(plan.ascentMargin).toBeGreaterThan(mass < 35000 ? 250 : 0);
     expect(insertion?.reachesOrbit).toBe(level !== 'fail');
     expect(verdict.level, verdict.text).toBe(level);
     expect(verdict.text).toContain(says);
@@ -692,8 +697,8 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
   });
 
   it('says when a spacecraft has to finish on its own engine: it can miss', () => {
-    // the comsat's 1.9 km/s could close the 430 m/s, but at 490 N that is hours of burning, in passes: the flight ends on 454 × 1 677 km
-    const comsat = verdictFor('falconheavy', 'cape', 'leo', 'comsat', 30500, {}, true).verdict;
+    // the comsat's 1.9 km/s could close what is missing (some 240 m/s), but at 490 N that is hours of burning, in passes, and it can miss
+    const comsat = verdictFor('falconheavy', 'cape', 'leo', 'comsat', 32000, {}, true).verdict;
     expect(comsat, comsat.text).toMatchObject({ level: 'warn' });
     expect(comsat.text).toContain('own engine has to finish the way');
     // the second stage runs dry on the way up to GPS with 1.8 km/s to go, and the flight ends on 215 × 15 759 km
@@ -707,7 +712,7 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
   it('says what is left for the way where it is too little, and of a searched ascent only that the standard one misses', () => {
     // 400 kg over what Falcon 9's standard ascent brings to the station: tight, and what is left is said too
     const f9 = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800).verdict;
-    expect(f9.text).toMatch(/has 86 m\/s left, and this orbit is at least 131 m\/s away.* Tight margin/);
+    expect(f9.text).toMatch(/has 78 m\/s left, and this orbit is at least 131 m\/s away.* Tight margin/);
     // short on paper too, and the second stage cannot make it up: the flight ends on 179 × 407 km
     const station = verdictFor('falconheavy', 'cape', 'iss', 'cubesats', 56800);
     expect(station.plan.ascentMargin).toBeLessThan(150);

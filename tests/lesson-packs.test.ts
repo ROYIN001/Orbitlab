@@ -218,7 +218,7 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     expect(gradeLesson(l, sim, wrong).verdict).toBe('fail');
   });
 
-  it('A1 Kepler\'s third law: the reached heights pass; the planned axis, 29 km off, and a 300 km perigee are outside 25 km', () => {
+  it('A1 Kepler\'s third law: the reached heights pass; the planned axis, 34 km off, and a 300 km perigee are outside 25 km', () => {
     const l = lesson('ipst-a-kepler3');
     const sim = fly(l);
     const { hp, ha } = heights(sim);
@@ -228,7 +228,7 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     const planned = ellipse(250, 35786);
     // W-L put the planned answer 22 km off, inside A1's 25 km; with S20-LV's vehicle data it is just outside: the lesson asks for
     // the heights the event log gives.
-    expect(planned.a - o.a).toBeCloseTo(29, 6);
+    expect(planned.a - o.a).toBeCloseTo(34, 6);
     expect(gradeLesson(l, sim, { ...solved, a: planned.a }).verdict).toBe('fail');
     expect(gradeLesson(l, sim, { ...solved, a: ellipse(300, 35786).a }).verdict).toBe('fail');
     // the Earth's radius forgotten

@@ -125,6 +125,9 @@
  * Soyuz-2.1a's programme read in its own frame (2026-12-25, docs/VALIDATION.md §10) moves one figure of expected.json, the peak load the
  * re-check of the abort expects: 17.427964687914454 to 17.427965188134696 g. The record still matches, and the results file is unchanged.
  *
+ * The propellant the FAA prints for Falcon 9 and its kick of 3.2° (2026-12-30, docs/VALIDATION.md §10) moved the same two flights, which were built
+ * again the same way (Δv left 2193.62 to 2185.76 m/s and the period 95.208 to 95.205 min; 11.367 to 16.130 m/s and 91.486 to 91.176 min). Every verdict stays; all else is as it was.
+ *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
  * journey is where it is measured, and its log prints the largest difference

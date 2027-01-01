@@ -13,24 +13,26 @@ import { FALCON9_REFERENCES, type Falcon9Reference } from '../validation/referen
 import { falcon9Rows, formatRows } from '../validation/compare';
 
 /**
- * Measured with the first stage held to the thrust SpaceX gave for 2018 (`BLOCK5_THRUST_2018`), on the ascent plan, its kick, 3° in both models, and the
- * low orbit its operator parks in (2026-12-25): 56 of the 66 rows agree (docs/VALIDATION.md §10, which has the counts before each change).
+ * Measured with the first stage held to the thrust SpaceX gave for 2018 (`BLOCK5_THRUST_2018`), on the ascent plan, its kick, 3.2° in both models, and the
+ * low orbit its operator parks in (2026-12-25): 56 of the 66 rows agree (docs/VALIDATION.md §10, which has the counts before each change). As many with the FAA's
+ * propellant and a kick of 3.2° (2026-12-30): GPS III SV01's speed at T+60 s agrees now, and Iridium-8's at the first cut-off is 210 m/s high where 195 is allowed.
  */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   crs16: ['T+100/speed', 'T+140/speed'],
   ssoA: ['T+140/speed', 'meco/speed'],
-  iridium8: ['maxQ/time', 'T+140/speed'],
+  iridium8: ['maxQ/time', 'T+140/speed', 'meco/speed'],
   bangabandhu1: ['maxQ/time', 'seco1/altitude'],
-  gps3sv01: ['maxQ/time', 'T+60/speed'],
+  gps3sv01: ['maxQ/time'],
 };
 
-/** The same flights at the thrust of the vehicle's data, which is what the app flies: 50 of the 66 rows agree, 49 before the low orbit (2026-12-24). */
+/** The same flights at the thrust of the vehicle's data, which is what the app flies: 52 of the 66 rows agree, 50 before the FAA's propellant and the kick of
+ * 3.2° (2026-12-30). */
 const AT_FULL_THRUST: Record<string, readonly string[]> = {
   crs16: ['T+100/speed', 'T+140/speed'],
-  ssoA: ['maxQ/time', 'T+100/speed', 'T+140/speed', 'meco/speed'],
+  ssoA: ['T+100/speed', 'T+140/speed', 'meco/speed'],
   iridium8: ['maxQ/time', 'T+100/speed', 'T+140/speed', 'meco/speed'],
   bangabandhu1: ['maxQ/time', 'T+140/altitude', 'seco1/altitude'],
-  gps3sv01: ['maxQ/time', 'T+60/speed', 'T+140/speed'],
+  gps3sv01: ['maxQ/time', 'T+140/speed'],
 };
 
 describe('Falcon 9 against webcast telemetry (six-DOF)', () => {
