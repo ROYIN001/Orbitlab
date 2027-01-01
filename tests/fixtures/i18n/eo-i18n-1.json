@@ -2,27 +2,27 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "a9fd398964984c2e8745c7696e894fe3ec69d160",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on main a9fd3989, the base, and on the pull request of the satellite designer on real satellites (S20 Phase 5, topic 5; 2026-12-31, after the owner's \"go on mending\", and 2027-01-01 with the verdict on a satellite's own engine and the turn of the plane flown ahead). Between the six dumps: in all three languages alike 123 keys more, 2 fewer (build.sat.tpl.group.class, build.sat.bench.sources) and 35 reworded; 1 more reworded in English and Thai (build.sat.tpl.navigation.about) and 2 in Russian (build.sat.origin.sourced, build.sat.u.years). Every one is under build.sat., build.req. or sat.why., but for the verdict's fourteen new ones: setup.verdict.weakEngine, .weakEngineRest, .ownEngineLong, .turnCanMiss, .flying, .aheadArrives, .aheadMisses, .aheadLong, .aheadNode, .aheadLost, .aheadFlight, .aheadStandard, .aheadPointMass and .aheadStandardPointMass; all others in order."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on main a9fd3989, the base, and on the pull request of the satellite designer on real satellites (S20 Phase 5, topic 5; 2026-12-31, after the owner's \"go on mending\", and 2027-01-01 with the verdict on a satellite's own engine, the turn of the plane flown ahead and the rockets too small for the satellite listed last). Between the six dumps: in all three languages alike 126 keys more, 2 fewer (build.sat.tpl.group.class, build.sat.bench.sources) and 35 reworded; 1 more reworded in English and Thai (build.sat.tpl.navigation.about) and 2 in Russian (build.sat.origin.sourced, build.sat.u.years). Every one is under build.sat., build.req. or sat.why., but for the verdict's fourteen new ones: setup.verdict.weakEngine, .weakEngineRest, .ownEngineLong, .turnCanMiss, .flying, .aheadArrives, .aheadMisses, .aheadLong, .aheadNode, .aheadLost, .aheadFlight, .aheadStandard, .aheadPointMass and .aheadStandardPointMass; all others in order."
   },
-  "unionKeys": 5378,
+  "unionKeys": 5381,
   "languages": {
     "en": {
-      "keys": 5378,
-      "ownKeys": 5378,
-      "raw": "98c254fe41189cdac66062320bdf6fa6b4dc23cb0213f932e0393128959cc8b8",
-      "resolved": "2031aadcd575c207cabfe987053abf00e7666a13710b9c6b4728caa51fb78f9f"
+      "keys": 5381,
+      "ownKeys": 5381,
+      "raw": "685fe62307aa9bf85f97d41e6648eddc152e409771b0872e9434e4f61514b7e4",
+      "resolved": "fa2ed8c063f1ac31d85ed09da4014e7d05dce3521157c82c52655683f49ca7e6"
     },
     "th": {
-      "keys": 5378,
-      "ownKeys": 5378,
-      "raw": "947038e17508d05a7d923f90f8990d333823225ffb8a3799138f5ba4c30b9742",
-      "resolved": "3cf6abfafcf38dad6f50216e0e76cf0acd1acc79b3eccde39442cff7eb57552f"
+      "keys": 5381,
+      "ownKeys": 5381,
+      "raw": "5ac5306ce0f5aee2d81c22487f223c28f0cd6077d77ff9ae13c0f4655c096237",
+      "resolved": "3be27f67e36f0accd6e37a40e3100690a1b268455a44317f9a06e6445736cc14"
     },
     "ru": {
-      "keys": 5378,
-      "ownKeys": 5378,
-      "raw": "a64adc39a68661e18775309c695c8d8fae2145e73bb3617a20fe9d9c889a6d0f",
-      "resolved": "546144dd7095a6906838d64a12037ccf226117ed3ae4fcbe912c6b6ba735656e"
+      "keys": 5381,
+      "ownKeys": 5381,
+      "raw": "e1cf580f86586ae4b6e43bc800658568dd2988c5de9e762574c5abc0396f4ee4",
+      "resolved": "cb9a8a522d497e22722464c0c1d85e128f95590aad9e34dcdb7351c36f6f5fd1"
     }
   },
   "segments": {
@@ -32,7 +32,7 @@
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
     "assess": "99c612012756632ce38ef1f2f2b0d6aa815850c22320dcb8ba061f921c7ecb33",
-    "build": "55b573246c2553363fa39e418241a76ebcc958499e2364e5e677272584f1127c",
+    "build": "42ef913a8ac713b86ebdd850524a3bc44da217df94dd6bd05a92077e3bbf606d",
     "cam": "6b71b587459f77dc41d2e76a012141f4fc8200e0199c258be334ef4a3d9d0f05",
     "cases": "bcd1e9770154057291f80e414feafeb4b2dc7fd4a0b3808b014087169a88be2f",
     "cdm": "a5283dfa328161b1fb9c42d88829f1050f4975966de3a714ececd2dbd4f7cb2e",

@@ -15,16 +15,18 @@
  * - WHAT (rules 1 and 4): a point mass, on the mission's own ascent where it has
  *   one, and the sentence names the ascent and the model it speaks for.
  * - THE PAGE (rules 2, 3 and 6, T5) asks for one flight at a time, in the order
- *   of its list, each once; those on which the satellite misses end up last,
- *   under a line of their own; a rocket picked there says by how much, keeps the
- *   list, and the Launch panel has the same words with no further flight.
+ *   of its list, each once; those on which the satellite misses end up after
+ *   those on which it arrives, under a line of their own; a rocket picked there
+ *   says by how much, keeps the list, and the Launch panel has the same words with
+ *   no further flight. Since §7.5 those whose fairing is smaller than the satellite
+ *   stand last, whatever it does on them: three of GOES-16's ten.
  * - A list in the making survives the page's limit on verdicts kept.
  * - THE PANEL, added when this file was read (2027-01-01): the keyboard stays on
  *   the button above Launch as a result comes in, and no check flight is flown
  *   for a mission that is refused without one, as on the page.
  *
- * The browser's part is played by the few lines of elements below and by a
- * worker that answers when it is told to.
+ * The browser's part is played by the few lines of elements in
+ * ./page-elements.helper.ts and by a worker that answers when it is told to.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flyMissionAhead, missionToFlyAhead, type MissionEnd } from '../src/config/mission-ahead';
@@ -42,48 +44,11 @@ import { Simulation } from '../src/physics/simulation';
 import type { AheadReply, AheadRequest } from '../src/ui/build/readiness-job';
 import { SatelliteFly } from '../src/ui/build/satellite-fly';
 import { SetupPanel } from '../src/ui/panel';
+import { Node } from './page-elements.helper';
 
 const FROM = new Date(Date.UTC(2026, 9, 1, 12));
 const DEG = 180 / Math.PI;
 const plain = (s: string): string => s.replace(/\u2060/g, '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
-
-/** As much of an element as the two boxes use. */
-class Node {
-  className = ''; value = ''; id = ''; type = ''; title = ''; disabled = false; hidden = false;
-  readonly dataset: Record<string, string> = {};
-  readonly attrs: Record<string, string> = {};
-  readonly kids: (Node | string)[] = [];
-  parent: Node | null = null;
-  private readonly on: Record<string, (() => void)[]> = {};
-  constructor(readonly tag: string) {}
-  get classList() { const has = (): string[] => this.className.split(' ').filter(Boolean); return { contains: (c: string) => has().includes(c), add: (c: string) => { if (!has().includes(c)) this.className += ` ${c}`; }, remove: (c: string) => { this.className = has().filter((x) => x !== c).join(' '); } }; }
-  get textContent(): string { return this.kids.map((k) => (typeof k === 'string' ? k : k.textContent)).join(''); }
-  set textContent(text: string) { this.replaceChildren(text); }
-  get isConnected(): boolean { return this.tag === 'body' || !!this.parent?.isConnected; }
-  setAttribute(k: string, v: string): void { this.attrs[k] = v; }
-  addEventListener(what: string, run: () => void): void { (this.on[what] ??= []).push(run); }
-  fire(what: string): void { for (const run of this.on[what] ?? []) run(); }
-  focus(): void { /* nowhere to go */ }
-  contains(n: Node | null): boolean { for (let at = n; at; at = at.parent) if (at === this) return true; return false; }
-  private put(at: number, nodes: (Node | string)[]): void {
-    for (const n of nodes.flatMap((x) => (x instanceof Node && x.tag === '#fragment' ? x.kids.splice(0) : [x]))) {
-      if (n instanceof Node) { n.remove(); n.parent = this; }
-      this.kids.splice(at++, 0, n);
-    }
-  }
-  append(...nodes: (Node | string)[]): void { this.put(this.kids.length, nodes); }
-  prepend(...nodes: (Node | string)[]): void { this.put(0, nodes); }
-  remove(): void { if (this.parent) { this.parent.kids.splice(this.parent.kids.indexOf(this), 1); this.parent = null; } }
-  replaceChildren(...nodes: (Node | string)[]): void { for (const k of this.kids.splice(0)) if (k instanceof Node) k.parent = null; this.append(...nodes); }
-  replaceWith(n: Node): void { const p = this.parent!, at = p.kids.indexOf(this); this.remove(); p.put(at, [n]); }
-  all(): Node[] { return this.kids.flatMap((k) => (k instanceof Node ? [k, ...k.all()] : [])); }
-  /** `.class`, `[data-k="…"]` and a tag */
-  querySelectorAll(sel: string): Node[] {
-    const cls = /^\.([\w-]+)$/.exec(sel)?.[1], key = /^\[data-k="(.+)"\]$/.exec(sel)?.[1];
-    return this.all().filter((n) => (cls ? n.classList.contains(cls) : key ? n.dataset.k === key : n.tag === sel));
-  }
-  querySelector(sel: string): Node | null { return this.querySelectorAll(sel)[0] ?? null; }
-}
 
 /** The one worker of the page and the panel: what it was asked, and its answer when the test gives one. */
 const asked: AheadRequest[] = [];
@@ -268,11 +233,13 @@ function page(d: SatelliteDesign, flyVehicle: string | null = null, inLaunch?: s
 describe('the page has flown ahead', () => {
   // GOES-16's outcomes, from the flights of §7.4's record
   const MISSES = ['falcon9', 'atlasv551', 'longmarch3be', 'starship'];
+  // and the rockets of its list of whose fairing the page says that it does not fit: its box is 4.72 m across, their shells 4.35, 4.35 and 4.2 m
+  const TOO_SMALL = ['protonm', 'angaraa5', 'longmarch3be'];
   const end = (r: AheadRequest): MissionEnd => (MISSES.includes(r.ahead.vehicleId)
     ? { arrives: false, over: true, orbit: { perigee: 33_810e3, apogee: 35_695e3, inclination: 4.1 / DEG }, misses: ['perigee', 'inclination'], nodeOff: 0 }
     : { arrives: true, over: true, orbit: { perigee: 35_715e3, apogee: 35_717e3, inclination: 0 }, misses: [], nodeOff: 0 });
 
-  it('GOES-16\'s list, one flight at a time and each once; those that miss stand last, and one of them says by how much', () => {
+  it('GOES-16\'s list, one flight at a time and each once; those that miss stand after those that arrive, those too small for it last, and one that misses says by how much', () => {
     const d = design('goes16', { 'bus.dryMass': 2865 }), p = page(d);
     p.fly.render(false);
     vi.runAllTimers();
@@ -284,12 +251,14 @@ describe('the page has flown ahead', () => {
       answer(end);
     }
     expect(asked.map((r) => r.ahead.vehicleId)).toEqual(listed);
-    const [arrive, miss] = p.rows();
-    expect(p.rows()).toHaveLength(2);
-    const inMenu = VEHICLES.map((v) => v.id).filter((id) => listed.includes(id));
-    expect(arrive).toEqual(inMenu.filter((id) => !MISSES.includes(id)));
-    expect(miss).toEqual(MISSES);
+    const [arrive, miss, tooSmall] = p.rows();
+    expect(p.rows()).toHaveLength(3);
+    const inMenu = VEHICLES.map((v) => v.id).filter((id) => listed.includes(id)), roomy = inMenu.filter((id) => !TOO_SMALL.includes(id));
+    expect(arrive).toEqual(roomy.filter((id) => !MISSES.includes(id)));
+    expect(miss).toEqual(roomy.filter((id) => MISSES.includes(id)));
+    expect(tooSmall).toEqual(TOO_SMALL);
     expect(p.text()).toContain('On these the app’s test flight misses the orbit.');
+    expect(p.text()).toContain('By this page’s estimate the satellite is larger than these rockets’ fairings:');
     expect(p.text()).not.toMatch(/now test-flying|is test-flying/);
 
     p.press('atlasv551');

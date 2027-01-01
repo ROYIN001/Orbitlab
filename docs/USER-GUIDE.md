@@ -948,8 +948,11 @@ checks accept the design.
   pick it and read its caution. Where the rocket has to turn the orbit's plane on the way, as most do
   for a geostationary satellite, no sum tells whether it gets there. The app then flies the whole mission
   ahead in the background, a second or two for a rocket, and the caution says that it arrives, or by how
-  much it misses; the rockets on which it misses stand last, under a line of their own. GOES-16 arrives on
-  Ariane 64, and on Atlas V 551 it ends about 2,000 km low on one side and 4° off the equator. NAPA-2 on Soyuz-2.1a, for one, is not flyable as set:
+  much it misses; the rockets on which it misses stand after the others, under a line of their own. GOES-16 arrives on
+  Ariane 64, and on Atlas V 551 it ends about 2,000 km low on one side and 4° off the equator. The verdict does not
+  ask whether the satellite goes into the fairing. Rockets whose fairing is smaller than your satellite, by the same
+  estimate as above, therefore stand last in the list whatever their light, under a line that says so: for GOES-16
+  Proton-M, Angara-A5 and Long March 3B/E. You can still pick one. NAPA-2 on Soyuz-2.1a, for one, is not flyable as set:
   Soyuz-2.1a has no upper stage that can light again to finish its orbit. THEOS-2 has an engine of
   its own and is not flyable on it either: Soyuz-2.1a leaves it at about 200 × 644 km, its orbit is 621 km
   high, and its 4 N would have to push for 3.6 hours in all, which the burns of a flight do not give it. Before you have picked a

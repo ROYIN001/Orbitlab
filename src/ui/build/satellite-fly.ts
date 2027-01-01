@@ -48,6 +48,12 @@
  * menu stays open. Rockets on which the mission misses are listed last, apart,
  * and one that is picked and misses gets the list as one that fails does.
  *
+ * ROCKETS TOO SMALL FOR IT (the same plan, §7.5): the verdict does not ask about the
+ * fairing, and GOES-16's list began with a rocket of which the note above it says that
+ * the satellite does not fit. Those whose fairing is smaller than the satellite by that
+ * note's own estimate stand last, under a line that says so, and where only such rockets
+ * can fly it the student is not told to choose another.
+ *
  * The thin DOM part: every decision is satellite-launch.ts's and
  * satellite-verdict.ts's.
  */
@@ -62,7 +68,7 @@ import { satelliteDesignProblems } from '../../config/satellite-design';
 import {
   LAUNCH_ISP, designLaunch, designMissionDocument, designMissionIssues, designSite, designTargetOrbit, realRocket, type DesignFlight, type DesignLaunch,
 } from '../../design/satellite-launch';
-import { cautionRank, designCheck, designRockets, rocketGroups, type DesignCheck, type DesignRocket } from '../../design/satellite-verdict';
+import { designCheck, designRockets, rocketGroups, tooSmallFor, type DesignCheck, type DesignRocket } from '../../design/satellite-verdict';
 import type { SatelliteDesign } from '../../design/satellite-spec';
 import { button, el, hhmm, num } from '../orbit/dom';
 import { localized, siteName } from '../names';
@@ -169,9 +175,20 @@ export class SatelliteFly {
 
   /** Have the missions flown ahead whose verdicts wait for it, the picked rocket's first and then the list's in the order it stands in; in place of those asked for before. */
   private flyAhead(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[]): void {
-    const listed = others.filter((f) => this.waits(d, f)).sort((a, b) => cautionRank(this.kept(d, a)!) - cautionRank(this.kept(d, b)!));
-    const missions = [flight, ...listed].flatMap((f) => this.checks.get(this.verdictKey(d, f))?.ahead ?? []);
+    const { caution, tooSmall } = rocketGroups(this.rockets(d, others.filter((f) => this.waits(d, f))));
+    const missions = [flight, ...[...caution, ...tooSmall].map((r) => r.flight)].flatMap((f) => this.checks.get(this.verdictKey(d, f))?.ahead ?? []);
     missionsAhead.want(this, missions, () => { if (this.onPage.light?.isConnected) this.repaint(d); });
+  }
+
+  /** Of these flights, whose verdicts are kept, the rockets that can fly it. */
+  private rockets(d: SatelliteDesign, others: DesignFlight[]): DesignRocket[] {
+    return designRockets(d, others, (dd, f) => this.kept(dd, f)!);
+  }
+
+  /** Whether one of these rockets does better than `v`, which fails or may miss, or may yet, and is not too small for the satellite: then another is to be chosen. */
+  private betterWithRoom(d: SatelliteDesign, v: Feasibility, others: DesignFlight[]): boolean {
+    const small = tooSmallFor(d);
+    return others.some((f) => better(v, this.kept(d, f)) && !small(f));
   }
 
   /** The mission flown ahead for this flight is on its way: its verdict is still to change. */
@@ -281,7 +298,7 @@ export class SatelliteFly {
         : change === 'cannot' ? 'build.sat.fly.real.cannot' : change === 'mayMiss' ? 'build.sat.fly.real.mayMiss' : 'build.sat.fly.real.none', values), 'small');
   }
 
-  /** A mission flown ahead is in: the verdict, the rockets under it and the note over it are drawn again where they stand, and the rest of the box is left alone. */
+  /** A mission flown ahead is in, or the search has found no rocket to change to: the verdict, the rockets under it and the note over it are drawn again where they stand, and the rest of the box is left alone. */
   private repaint(d: SatelliteDesign): void {
     const { light, real } = this.onPage, alts = this.shown?.alts, { flight, own, mission, picked } = this.flight();
     if (!light || !alts) return;
@@ -299,8 +316,9 @@ export class SatelliteFly {
    * The setup panel's light and sentence for the mission (`designVerdict`),
    * and when it fails, the rockets offered here that the same verdict lets
    * fly it. Before the student has `picked` a rocket a failing one is put as
-   * a choice to make, unless no rocket here can; so is the Launch section's
-   * own where it only stands in and may miss, unless none here does better.
+   * a choice to make, unless no rocket here that is large enough can; so is
+   * the Launch section's own where it only stands in and may miss, unless none
+   * here that is large enough does better.
    * Worked out only once the figures are the design on screen's; until then
    * the last stays, faded.
    */
@@ -322,8 +340,8 @@ export class SatelliteFly {
     let change: Stands | null = null, others: DesignFlight[] = [];
     if (v.level === 'fail' || v.ahead === 'misses' || (v.mayMiss && standsIn)) {
       others = this.offered(own, mission).filter((f) => f.vehicle.id !== flight.vehicle.id);
-      if ((v.level === 'fail' || standsIn) && others.some((f) => better(v, this.kept(d, f)))) change = v.level === 'fail' ? 'cannot' : 'mayMiss';
-      if (v.level === 'fail' || v.ahead === 'misses' || change) this.paintAlts(alts, d, others);
+      if ((v.level === 'fail' || standsIn) && this.betterWithRoom(d, v, others)) change = v.level === 'fail' ? 'cannot' : 'mayMiss';
+      if (v.level === 'fail' || v.ahead === 'misses' || others.some((f) => better(v, this.kept(d, f)))) this.paintAlts(alts, d, others);
       if (others.some((f) => !this.kept(d, f))) this.startScan(d, flight, others, alts, change ? v : null);
       else this.stopScan();
     } else this.stopScan();
@@ -358,7 +376,7 @@ export class SatelliteFly {
     return note;
   }
 
-  /** The rockets that are ready to fly it, those with a caution and those on which the mission flown ahead misses, once each offered one's verdict is kept; until then, that they are being looked for. */
+  /** The rockets that are ready to fly it, those with a caution, those on which the mission flown ahead misses and those too small for it, once each offered one's verdict is kept; until then, that they are being looked for. */
   private paintAlts(box: HTMLElement, d: SatelliteDesign, others: DesignFlight[]): void {
     box.classList.remove('stale');
     if (others.some((f) => !this.kept(d, f))) {
@@ -367,17 +385,20 @@ export class SatelliteFly {
       box.replaceChildren(p);
       return;
     }
-    const can = designRockets(d, others, (dd, f) => this.kept(dd, f)!);
+    const can = this.rockets(d, others);
     if (!can.length) {
       box.replaceChildren(this.note(t('build.sat.fly.alts.none'), 'small'));
       return;
     }
-    const { ready, caution, misses } = rocketGroups(can);
+    const { ready, caution, misses, tooSmall } = rocketGroups(can);
     const turns = can.filter((r) => r.verdict.ahead), waiting = turns.filter((r) => this.waits(d, r.flight)).length;
     const parts: HTMLElement[] = [];
     if (ready.length) parts.push(this.note(t('build.sat.fly.alts.lead'), 'small'), this.altRow(ready));
-    if (caution.length) parts.push(this.note(t(ready.length ? 'build.sat.fly.alts.caution' : 'build.sat.fly.alts.cautionOnly'), 'small'), this.altRow(caution));
+    // "no rocket here is ready" would be untrue over one that is too small and marked ready
+    const noneReady = tooSmall.some((r) => r.verdict.level === 'ok') ? 'build.sat.fly.alts.cautionRoom' : 'build.sat.fly.alts.cautionOnly';
+    if (caution.length) parts.push(this.note(t(ready.length ? 'build.sat.fly.alts.caution' : noneReady), 'small'), this.altRow(caution));
     if (misses.length) parts.push(this.note(t('build.sat.fly.alts.misses'), 'small'), this.altRow(misses));
+    if (tooSmall.length) parts.push(this.note(t(tooSmall.length < can.length ? 'build.sat.fly.alts.tooSmall' : 'build.sat.fly.alts.tooSmallAll'), 'small'), this.altRow(tooSmall));
     if (waiting) parts.push(this.note(t('build.sat.fly.alts.flying', { n: turns.length - waiting, total: turns.length }), 'small'));
     box.replaceChildren(...parts);
   }
@@ -408,8 +429,9 @@ export class SatelliteFly {
    * Work the offered vehicles' verdicts out a few at a time between frames,
    * then say which can fly it. A search already under way for the same
    * design and vehicle goes on, and fills the box now on screen. Where the
-   * student was told to change the rocket for `verdict` and none does better,
-   * the box is drawn again to say what it is.
+   * student was told to change the rocket for `verdict` and there is none to
+   * change to (`betterWithRoom`), what the box says of it is drawn again, and
+   * the menu is left alone: the student may have it open.
    */
   private startScan(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[], box: HTMLElement, verdict: Feasibility | null): void {
     const key = this.verdictKey(d, flight);
@@ -424,7 +446,7 @@ export class SatelliteFly {
       while (todo.length && performance.now() < until) this.verdictOf(d, todo.shift()!);
       if (todo.length) { scan.timer = setTimeout(step, 0); return; }
       this.scan = null;
-      if (verdict && !others.some((f) => better(verdict, this.kept(d, f)))) { this.render(this.lastRefused); return; }
+      if (verdict && !this.betterWithRoom(d, verdict, others)) { this.repaint(d); return; }
       this.paintAlts(scan.box, d, others);
       this.flyAhead(d, flight, others);
     };
