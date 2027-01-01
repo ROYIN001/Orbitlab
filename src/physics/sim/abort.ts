@@ -17,6 +17,7 @@ import type { Debris } from './types';
 import { add, addScaled, clone, cross, dot, norm, normalize, scale, v3, type Vec3 } from '../vec3';
 import { enuFrame } from '../orbital';
 import { OMEGA_EARTH } from '../constants';
+import { STAYS_UP } from '../mission';
 import { quatFromAxisAngle, quatInverseRotate, quatMultiply, quatNormalize, quatRotate, type Quat } from '../rigid/math';
 import { targetAttitude } from '../rigid/runtime';
 import type { RigidState } from '../rigid/integrator';
@@ -91,7 +92,9 @@ export class LaunchEscape {
   get available(): boolean {
     const s = this.sim.state;
     if (!this.fitted || this.flight || s.payloadSeparated || s.destroyed) return false;
-    return s.status === 'prelaunch' || s.status === 'ascent' || s.status === 'burn' || s.status === 'coast';
+    if (s.status === 'prelaunch') return true;
+    // in orbit already, on the way to another one or at the very end of the ascent: a capsule that left the rocket there would stay up
+    return (s.status === 'ascent' || s.status === 'burn' || s.status === 'coast') && !(s.elements.e < 1 && s.elements.periapsisAlt > STAYS_UP);
   }
 
   /** Which way out the time of the abort gives. */
@@ -356,7 +359,11 @@ export class LaunchEscape {
       s.status = 'landed';
       s.note = this.crewId !== undefined ? 'vostokLanded' : this.returning ? 'capsuleLanded' : 'abortLanded';
       // a planned return has said so in its own splashdown event
-      if (!this.returning) sim.event('evt.abortCrewSafe', 'success', { km: Math.round(s.downrange / 100) / 10, g: +flight.status.maxG.toFixed(1) });
+      if (!this.returning) {
+        // the crew is down; whether unhurt is not computed, only which published limit the loads kept within
+        sim.event('evt.crewLoad', flight.crewLoad === 'over' || flight.crewLoad === 'across' ? 'warn' : 'info', { crewLoad: flight.crewLoad });
+        sim.event('evt.abortCrewSafe', 'success', { km: Math.round(s.downrange / 100) / 10, g: +flight.status.maxG.toFixed(1) });
+      }
     }
   }
 

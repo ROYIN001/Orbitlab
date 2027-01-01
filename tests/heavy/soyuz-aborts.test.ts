@@ -44,6 +44,7 @@ describe('Soyuz MS-10: a strap-on strikes the core', () => {
     expect(sim.state.downrange).toBeLessThan(500e3);
     expect(sim.state.abort!.maxG).toBeGreaterThan(6);
     expect(sim.state.abort!.maxG).toBeLessThan(12);
+    expect(sim.events.find((e) => e.key === 'evt.crewLoad')?.params?.crewLoad).toBe('nominal');
     expect(sim.state.abort!.touchdownSpeed).toBeLessThan(3);
     for (const key of ['evt.escapeFins', 'evt.escapeCapsule', 'evt.escapeDrogue', 'evt.escapeMain', 'evt.escapeHeatShield', 'evt.escapeSoftLanding', 'evt.abortCrewSafe']) {
       expect(sim.events.some((e) => e.key === key), `${key}\n${log(sim)}`).toBe(true);
@@ -69,6 +70,8 @@ describe('Soyuz 18a: a stage separation half-fails', () => {
     expect(Math.abs(sim.state.lon - 83.42)).toBeLessThan(2.2);
     expect(sim.state.abort!.maxG).toBeGreaterThan(15);
     expect(sim.state.abort!.maxG).toBeLessThan(22);
+    // seconds at that load: past the limit for a normal flight, inside the emergency's, and the crew of 1975 lived
+    expect(sim.events.find((e) => e.key === 'evt.crewLoad')?.params?.crewLoad).toBe('emergency');
     expect(sim.state.abort!.touchdownSpeed).toBeLessThan(3);
   });
 });

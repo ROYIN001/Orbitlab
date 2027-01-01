@@ -601,6 +601,12 @@ export const ASCENT_MARGIN_REQUIRED = 150;
  */
 export const ORBIT_INSERTION_FLOOR = 140e3;
 
+/**
+ * The perigee above which a path counts as staying up, m, where a flight's end is judged and none was planned there: with its last
+ * ascent engine lost or dry the ascent ends in that orbit, and a capsule that left the rocket would not come down.
+ */
+export const STAYS_UP = 100e3;
+
 /** The lowest cut-off flown on purpose, m: Falcon 9's with a heavy payload for a low circle (`LOW_TARGET`), half a revolution before the burn that raises it. */
 export const LOWEST_FLOWN_INSERTION = 135e3;
 

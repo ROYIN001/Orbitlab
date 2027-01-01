@@ -66,7 +66,7 @@ import type { FlexConfig } from '../types';
 import { FLEX_DEFAULTS } from '../physics/rigid/flex';
 import type { ControlConfig, NavigationConfig } from '../types';
 import { aidingFor, imuFor, IMU_KEYS, NAV_FIELD_KEYS, NAV_GRADES } from '../physics/nav/config';
-import { CONTROL_CHANNEL_KEYS, CONTROL_CHANNELS, CONTROL_DEFAULTS, controlFieldKey, controlValue, type ControlChannelKey } from '../physics/rigid/control-config';
+import { CONTROL_CHANNEL_KEYS, CONTROL_CHANNELS, CONTROL_DEFAULTS, STEERS_TO_THE_STOPS, controlFieldKey, controlValue, type ControlChannelKey } from '../physics/rigid/control-config';
 import { PROFILE_IDS, rendezvousAvailable, type RendezvousProfileId } from '../physics/rendezvous/profiles';
 import { PORT_IDS, type PortId } from '../physics/rendezvous/ports';
 import type { ControlFaultKind, ControlFaultSpec, ControlFaultsConfig } from '../types';
@@ -1711,6 +1711,7 @@ export class SetupPanel {
     if (control) section.open = true;
     section.append(this.el('summary', undefined, t('setup.control.title')));
     section.append(this.el('p', 'field-note', t('setup.control.note')));
+    if (STEERS_TO_THE_STOPS.has(this.state.vehicleId)) section.append(this.el('p', 'field-note', t('setup.control.unlimited')));
     const update = (next: ControlConfig | undefined, rebuild = false): void => {
       const dynamics = this.state.dynamics ?? defaultDynamics(missionVehicle(this.state));
       this.state.dynamics = { ...dynamics, ...(next ? { control: next } : {}) };
@@ -2403,16 +2404,18 @@ export class SetupPanel {
    * static budget is right about the overwhelming majority of configurations
    * and costs nothing, so the probe is only run when that budget already says
    * the mission is marginal — the ascent stages short of the orbit they are
-   * aimed at, or the payload at 90 % of the rating or above — and for a rocket
-   * whose core is held back beside its strap-ons or whose slow last stage has the
-   * end of the ascent to fly (`marginalMission`). The second is the
-   * cache: a payload slider fires on every value, and the probe is 7-95 ms, so
-   * it is flown once per distinct configuration rather than once per event.
+   * aimed at or with little to spare for the burns after it, or the payload at
+   * 85 % of the rating or above — and for a rocket whose core is held back beside
+   * its strap-ons or whose slow last stage has the end of the ascent to fly, and
+   * for an insertion that no burn follows (`marginalMission`). The second is the
+   * cache: a payload slider fires on every value, and a probe holds the page for
+   * 0.1 to 0.5 s on a computer, on a phone for one to several seconds (an
+   * estimate), so it is flown once per distinct configuration, not per event.
    *
-   * The signature deliberately leaves out the launch time. Nothing in the
-   * ascent or the insertion depends on it — it sets the RAAN the plane is
-   * reached at, which the verdict judges from the plan — and including it would
-   * re-fly the mission on every tick of the clock control.
+   * The signature has the launch time in it. The node it sets is judged from the
+   * plan, but the end of the ascent moves with it a little too: the perigee of a
+   * low circle by up to 2 km, which decides a mission on the edge of its band
+   * (Falcon 9 with 5.7 t from Kennedy to 200 km).
    */
   private refreshInsertionProbe(): void {
     const plan = this.planCache;

@@ -416,6 +416,43 @@ export function solidProfile(fractionBurned: number, peakFactor = 1.2): number {
   return p * (1 - solidTail(p) * f);
 }
 
+/** A thrust history's area up to each of its points, and over the whole burn; kept per curve. */
+const curveAreas = new WeakMap<[number, number][], number[]>();
+function curveArea(curve: [number, number][]): number[] {
+  let areas = curveAreas.get(curve);
+  if (!areas) {
+    areas = [0];
+    for (let i = 1; i < curve.length; i++) areas.push(areas[i - 1] + (curve[i][0] - curve[i - 1][0]) * (curve[i][1] + curve[i - 1][1]) / 2);
+    curveAreas.set(curve, areas);
+  }
+  return areas;
+}
+
+/**
+ * A solid motor's thrust over its mean at the fraction of the grain it has burned: its published history
+ * (`EngineSpec.thrustCurve`) where it has one, else the falling ramp of `solidProfile`.
+ *
+ * The grain burns as the thrust, so the fraction burned is the history's area so far, and between two points, where the
+ * thrust runs straight in time at the slope s, F² = F₀² + 2 s ΔA. The mean over the burn time is 1 whatever the curve is.
+ */
+export function solidLevel(e: EngineSpec, fractionBurned: number): number {
+  const curve = e.thrustCurve;
+  if (!curve || curve.length < 2) return solidProfile(fractionBurned, e.peakFactor);
+  const areas = curveArea(curve), total = areas[areas.length - 1];
+  const area = Math.min(1, Math.max(0, fractionBurned)) * total;
+  let i = 1;
+  while (i < curve.length - 1 && areas[i] <= area) i++;
+  const [t0, f0] = curve[i - 1], [t1, f1] = curve[i];
+  const thrust = Math.sqrt(Math.max(0, f0 * f0 + 2 * ((f1 - f0) / (t1 - t0)) * (area - areas[i - 1])));
+  return thrust * (curve[curve.length - 1][0] - curve[0][0]) / total;
+}
+/** The highest of it over the burn. */
+export function solidPeak(e: EngineSpec): number {
+  const curve = e.thrustCurve;
+  if (!curve || curve.length < 2) return e.peakFactor ?? 1.2;
+  return Math.max(...curve.map(([, f]) => f)) * (curve[curve.length - 1][0] - curve[0][0]) / curveArea(curve)[curve.length - 1];
+}
+
 /**
  * Propellant fractions held back for recovery, core and strap-ons.
  *
@@ -647,11 +684,11 @@ export class VehicleModel {
    */
   private solidProfileFor(st: StageState): number {
     const usable = Math.max(1e-9, st.spec.propellantMass - (st.index === 0 ? this.recoveryReserve * st.spec.propellantMass : 0));
-    return solidProfile(1 - this.usablePropellant(st) / usable, st.spec.engine.peakFactor);
+    return solidLevel(st.spec.engine, 1 - this.usablePropellant(st) / usable);
   }
   private solidProfileForBooster(b: BoosterState): number {
     const usable = Math.max(1e-9, b.spec.propellantMass * (1 - this.boosterRecoveryReserve));
-    return solidProfile(1 - this.usableBoosterPropellant(b) / usable, b.spec.engine.peakFactor);
+    return solidLevel(b.spec.engine, 1 - this.usableBoosterPropellant(b) / usable);
   }
 
   totalMass(): number {
@@ -1388,18 +1425,17 @@ export class VehicleModel {
   /**
    * Estimated burn time (s) needed to deliver `dv` m/s of ideal delta-v from the
    * current state, walking through the remaining stages (includes staging gaps).
-   * `from` is the stage that will fly it where the active one, spent but still
-   * attached, is to be let go first: neither its mass nor what is left in its
-   * tanks counts then.
+   * From stage `from` on, where the ones under it are about to go: they are left out with their mass.
    */
-  burnTimeFor(dv: number, includeSpacecraft = false, from = this.active): number {
-    const act = from;
+  burnTimeFor(dv: number, includeSpacecraft = false, from = 0): number {
+    const act = this.active;
     if (!act) return 0;
     let mass = this.totalMass();
     for (const st of this.stages) if (st.attached && st.index < act.index) mass -= st.spec.dryMass + st.propellant;
     let dvRem = Math.max(0, dv);
     let t = 0;
-    const stagesAbove = this.stages.filter((s) => s.attached && s.index >= act.index && (includeSpacecraft || !s.spec.isSpacecraft));
+    for (const st of this.stages) if (st.attached && st.index >= act.index && st.index < from) mass -= st.spec.dryMass + st.propellant;
+    const stagesAbove = this.stages.filter((s) => s.attached && s.index >= Math.max(act.index, from) && (includeSpacecraft || !s.spec.isSpacecraft));
     for (const st of stagesAbove) {
       const e = st.spec.engine;
       let prop = this.usablePropellant(st);
@@ -1529,9 +1565,10 @@ export function liftoffMass(spec: VehicleSpec, payloadMass: number): number {
  * Sea-level liftoff thrust (all ground-lit engines), N.
  *
  * A solid motor's `thrustSL` is its *mean* thrust, so the thrust it actually
- * makes at t = 0 is the head of the regressive profile — `solidProfile(0)`,
- * flown as a level through the thrust law (the air takes p₀·A_e off the peak,
- * not a share of it). That
+ * makes at t = 0 is the start of its thrust history — `solidLevel(e, 0)`, the
+ * head of the falling ramp or the first point of its published curve (not
+ * always its highest) — flown as a level through the thrust law (the air takes
+ * p₀·A_e off that thrust, not a share of it). That
  * applies to a solid FIRST STAGE (Vega-C's P120C, PSLV's S139) exactly as it
  * does to a strap-on; the earlier form of this function applied it only to
  * boosters, so every solid-first-stage vehicle reported a liftoff thrust 20 %
@@ -1541,10 +1578,10 @@ export function liftoffMass(spec: VehicleSpec, payloadMass: number): number {
 export function liftoffThrust(spec: VehicleSpec): number {
   const st = spec.stages[0];
   const core = st.engine;
-  let T = core.count * engineThrustAt(core, P0, core.solid ? solidProfile(0, core.peakFactor) : 1);
+  let T = core.count * engineThrustAt(core, P0, core.solid ? solidLevel(core, 0) : 1);
   for (const b of st.boosters ?? []) {
     if ((b.igniteAt ?? 0) > 0) continue;
-    T += b.count * b.engine.count * engineThrustAt(b.engine, P0, b.engine.solid ? solidProfile(0, b.engine.peakFactor) : 1);
+    T += b.count * b.engine.count * engineThrustAt(b.engine, P0, b.engine.solid ? solidLevel(b.engine, 0) : 1);
   }
   return T;
 }

@@ -137,11 +137,17 @@
  * Falcon Heavy's core at 50 % beside its side boosters, 55 before, and 16° of pitch, 15 before
  * (2026-12-31, docs/VALIDATION.md §10), move `falconheavy/leo/50` alone. Before: 5fdda560774f0693.
  *
+ * A correction of the orbit is timed on the stage that will fly it, also while the spent stage
+ * under it has still to go (2027-01-01, docs/VALIDATION.md §10, the fix set). Electron's second
+ * stage was still attached when its kick stage's burn was planned, and the burn was timed on
+ * both: 2.2 s for a burn of 241. It was lit at the apoapsis, not half its length before, and took
+ * three burns and until T+13 683 s to reach the orbit it now reaches with one, at T+3 258 s. The
+ * other 28 rows are unchanged. Before: `electron/leo/50` 767cf76cda9981bb.
  * Electron on what its webcasts show (2026-12-30, S20-LV §25; docs/VALIDATION.md F7 and
  * §10): the first stage on its flown throttle, the second at 17.9 kN and then 15.1 kN
  * once its spent batteries are gone, new masses of the three stages, and 311 s as
  * Rutherford's vacuum value. Its one row moved.
- * Before: `electron/leo/50` 767cf76cda9981bb. The others are unchanged.
+ * Before: `electron/leo/50` 70b11c15b958205b. The others are unchanged.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';

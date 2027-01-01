@@ -28,7 +28,7 @@
 import type { VehicleSpec } from '../types';
 import { G0 } from '../physics/constants';
 import { throttleAt } from '../physics/guidance';
-import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustAt, liftoffThrust, solidProfile } from '../physics/vehicle';
+import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustAt, liftoffThrust, solidLevel } from '../physics/vehicle';
 
 /**
  * `parallel`: a first stage burning with its strap-ons, until they run dry.
@@ -241,7 +241,7 @@ export function vehicleFigures(spec: VehicleSpec, payloadKg: number): VehicleFig
       ignitionMass += payloadKg;
       if (i === 1 && spec.fairing) ignitionMass += spec.fairing.mass;
       const e = st.engine;
-      const thrust = e.count * engineThrustAt(e, 0, e.solid ? solidProfile(0, e.peakFactor) : 1);
+      const thrust = e.count * engineThrustAt(e, 0, e.solid ? solidLevel(e, 0) : 1);
       tw = thrust / (ignitionMass * G0);
     }
     return {

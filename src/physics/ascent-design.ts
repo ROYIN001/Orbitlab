@@ -118,6 +118,8 @@ export interface DesignCandidate {
   onTarget?: boolean;
   /** set with `onTarget` where the apogee alone misses: by how much the mission's orbit rises above it, m */
   apogeeOff?: number;
+  /** set on a finalist that ends there only by a correction after its cut-off: another ascent that needs none goes before it */
+  corrected?: boolean;
   /** set with `onTarget` where a published azimuth moves it: how far the mission's node ends from the one its launch time was to give, deg */
   nodeShiftDeg?: number;
 }
@@ -386,7 +388,9 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   const flownOut = (mission: MissionConfig, shift?: number): ReturnType<typeof flyToTarget> => shift
     ? flyToTarget({ ...mission, launchTime: new Date(mission.launchTime.getTime() - shift / 360 * SIDEREAL_DAY * 1000) }, { ...mission.guidance, design: { ...mission.guidance.design!, nodeShiftDeg: shift } })
     : flyToTarget(mission, mission.guidance);
-  // The best of one kind of insertion: the first of its finalists whose mission ends on the target, else the first of them.
+  // The best of one kind of insertion: the first of its finalists whose mission ends on the target by its own cut-off, else the first
+  // that a correction takes there, else the first of them. The correction can be the payload's own, hours of its propellant later:
+  // H-IIA with 11 t to 300 km ran dry short of the circle on the first ascent kept, and the next ones reach it with 81 m/s to spare.
   // A transfer's end is hours and several burns away and says nothing of the ascent: its best is the most mass on it.
   const choose = (direct: boolean, among: readonly DesignCandidate[] = candidates): DesignCandidate | null => {
     const ranked = among.filter((c) => c.direct === direct && c.reason === 'ok').sort((a, b) => b.mass - a.mass).slice(0, FINALISTS);
@@ -402,14 +406,17 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
         end = flownOut(mission, shift);
       }
       if (end.apogeeOff !== undefined) c.apogeeOff = end.apogeeOff;
-      return c.onTarget = end.onOrbit;
+      if (end.onOrbit && end.corrected) c.corrected = true;
+      return c.onTarget = end.onOrbit && !end.corrected;
     };
     for (const c of ranked) if (ends(c)) return c;
+    let second = ranked.find((c) => c.corrected);
     for (const c0 of ranked) {
       const { c } = fly({ ...choiceOf(c0), cycleS: FINE_CYCLE_S });
       if (c.reason === 'ok' && ends(c)) return c;
+      if (c.reason === 'ok' && c.corrected) second ??= c;
     }
-    return ranked[0] ?? null;
+    return second ?? ranked[0] ?? null;
   };
   // First the way its operator goes, then the other where that one does not end on the target. An ellipse takes one burn, but where a kick stage follows (`CORE_LEFT`): that one raises
   // its perigee, and the stage before it need not lift its nose to climb there.
@@ -478,18 +485,18 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     }
     // Where the published path leaves enough and the kick stage still cannot pay for its burns, another pitch-over ends as far from the target, and swings the nose at the staging.
     const searched = choose(direct);
-    return asPublished && affords(asPublished, kickStage) && !searched?.onTarget ? asPublished : searched;
+    return asPublished && affords(asPublished, kickStage) && !searched?.onTarget && (asPublished.corrected || !searched?.corrected) ? asPublished : searched;
   };
   let best: DesignCandidate | null = null;
   const left = [...ways];
   while (left.length && !(best && (!reachable || best.onTarget) && enough(best))) {
     const found = bestOf(left.shift()!);
-    if (!best || found?.onTarget) best = found;
+    if (!best || found?.onTarget || (found?.corrected && !best.corrected)) best = found;
   }
   // A design that does not end on its target gives way to the vehicle's own guidance where that does. A transfer's end, hours and several burns away, is looked at here only.
   if (best) {
-    const ends = (guidance: GuidanceParams, mission = nominal): boolean => flyToTarget(mission, guidance, LONGEST_MISSION).onOrbit;
-    const arrives = (c: DesignCandidate): boolean => { const mission = steered(nominal, nominal.dynamics!, c); return c.onTarget = ends(mission.guidance, mission); };
+    const ends = (guidance: GuidanceParams, mission = nominal) => flyToTarget(mission, guidance, LONGEST_MISSION);
+    const arrives = (c: DesignCandidate): boolean => { const mission = steered(nominal, nominal.dynamics!, c); return c.onTarget = ends(mission.guidance, mission).onOrbit; };
     if (!reachable) arrives(best);
     // On the way to the Moon's distance no burn at the apogee raises the perigee that a low parking orbit leaves: where that misses, the parking orbit is at the perigee itself.
     if (!reachable && !best.onTarget && parking) {
@@ -502,13 +509,17 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
       const c = candidates[candidates.length - 1];
       if (arrives(c)) { best = c; break; }
     }
-    if (!best.onTarget && ends(own)) return { config: null, best: null, reason: 'ownReaches', candidates };
+    if (!best.onTarget) {
+      const end = ends(own);
+      if (end.onOrbit && !(end.corrected && best.corrected)) return { config: null, best: null, reason: 'ownReaches', candidates };
+      if (best.corrected) best.onTarget = true;
+    }
   }
   // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that
   // takes it along the path found: at the end of the gravity turn its height is that of the point mass, by one step and one line.
   const asRigid = (found: DesignCandidate): DesignCandidate | null => {
     // the last stage may have to finish the climb and have too little to spare after the burns it owes: a smaller remainder comes first
-    if (more && !found.onTarget) return null;
+    if (more && !found.onTarget && !found.corrected) return null;
     const { kickAngle } = found, choice = choiceOf(found);
     const rigid: MissionConfig = { ...cfg, failure: nominal.failure };
     const aim = onPath(steered(nominal, nominal.dynamics!, found));

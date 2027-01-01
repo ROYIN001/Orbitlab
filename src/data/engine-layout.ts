@@ -122,9 +122,9 @@ export function engineLayout(id: string, engine: EngineSpec, R: number, nozzleLe
     case 'v1': return { nozzles: ring(2, R * 0.36, R * 0.30, R * 0.85), verniers: [], clusterRadius: R * 0.7 };
     case 'cz5core': return { nozzles: ring(2, R * 0.32, R * 0.26, R * 0.8), verniers: [], clusterRadius: R * 0.62 };
     case 'h3s1': return { nozzles: ring(2, R * 0.34, R * 0.28, R * 0.95), verniers: [], clusterRadius: R * 0.66 };
-    case 'llpm': return { nozzles: [{ x: 0, z: 0, r: R * 0.30, len: R * 1.0 }], verniers: [], clusterRadius: R * 0.4 };
+    case 'llpm': case 'epc': return { nozzles: [{ x: 0, z: 0, r: R * 0.30, len: R * 1.0 }], verniers: [], clusterRadius: R * 0.4 };
     // --- solid strap-ons: one nozzle each
-    case 'gem63': case 'gem63xl': case 'p120c': case 'srb3': case 'psomg': case 'psoma':
+    case 'gem63': case 'gem63xl': case 'p120c': case 'eap': case 'srb3': case 'psomg': case 'psoma':
       return { nozzles: [{ x: 0, z: 0, r: R * 0.62, len: R * 1.1 }], verniers: [], clusterRadius: R * 0.75 };
     // --- Saturn V (C01): five F-1s and five J-2s in a cross — the four outboard
     // engines first, the centre one (index 4, the one each stage shuts down early)

@@ -8,6 +8,7 @@ import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../
 import { allocateEngineGimbals, allocateRcs, createEngineStates, engineWrench, stepEngineActuators, stepRcs, type EngineActuatorSpec, type EngineActuatorState, type RcsThrusterSpec } from './actuators';
 import { aerodynamicWrench, staticAeroMoment, windVelocityECI, type WindScenario } from './aero';
 import { attitudeControl, rateControl, type ControlDemand, type ControlGains, type ControlTrace } from './control';
+import { STEERS_TO_THE_STOPS, type LimitsSet } from './control-config';
 import { encodeLoopLimits, type AttitudeLoopTelemetry } from './loop';
 import { linearise, type LinearModel } from './linear';
 import { integrateRigidStep, rigidDerivative, type RigidState } from './integrator';
@@ -51,6 +52,8 @@ export interface RigidRuntimeOptions {
   feedForward?: number;
   /** E04: false when the pitch–yaw gains were set by hand, which P05's flexible-vehicle cap then leaves alone. */
   capPitchYawGains?: boolean;
+  /** E04: the rate and acceleration limits that the mission sets itself; one of `STEERS_TO_THE_STOPS` flies those and no other. */
+  limitsSet?: LimitsSet;
   /** G02: inertial navigation aided by GNSS and a star tracker; the autopilot then flies on its estimate (in this `earth`). */
   navigation?: Omit<NavigationOptions, 'earth'>;
   /** G08: failures of the control system and the FDIR; absent, nothing fails. */
@@ -168,6 +171,7 @@ export class RigidRuntime {
   /** E04: the aerodynamic feed-forward's weight, and whether P05's cap applies to the pitch–yaw gains. */
   readonly feedForward: number;
   readonly capPitchYawGains: boolean;
+  private readonly limitsSet?: LimitsSet;
   /** G02: the vehicle's navigation, when it flies one. */
   readonly navigation?: NavigationSystem;
   /** G08: the control system's failures and its FDIR, when the flight carries any. */
@@ -209,6 +213,7 @@ export class RigidRuntime {
     this.feedForward = options.feedForward ?? 1;
     if (!(this.feedForward >= 0 && this.feedForward <= 1)) throw new RangeError('Invalid feed-forward weight');
     this.capPitchYawGains = options.capPitchYawGains ?? true;
+    this.limitsSet = options.limitsSet;
     if (options.navigation) this.navigation = new NavigationSystem({ ...options.navigation, earth: options.earth });
     if (options.faults) this.enableFaults(options.faults);
     const flex = options.flex;
@@ -391,17 +396,30 @@ export class RigidRuntime {
     return perSinAngle > 0 ? Math.min(snapshot.aero.validAngleRad, Math.asin(Math.min(1, margin / perSinAngle))) : Math.PI;
   }
 
+  /** Whether this body now flies one of `STEERS_TO_THE_STOPS` on its burning strap-ons. */
+  private steersToTheStops(snapshot: RigidVehicleSnapshot): boolean {
+    const { vehicleId, boosters } = snapshot.geometry;
+    return this.bodyId === 'vehicle' && STEERS_TO_THE_STOPS.has(vehicleId)
+      && snapshot.engines.some(engine => engine.thrustBudgetN > 0 && boosters.some(b => engine.id.startsWith(`${b.id}.`)));
+  }
+
   private scheduledGains(snapshot: RigidVehicleSnapshot, aeroMoment: Vec3, omega: Vec3, dynamicPressure = 0, surfaceFlows: SurfaceFlow = 1): ControlGains {
     const authority = this.authority(snapshot, dynamicPressure, surfaceFlows), gyro = cross(omega, matVecMul(snapshot.inertia, omega));
-    const acceleration = v3();
+    const acceleration = v3(), rate = { ...this.controlGains.maxRate }, free = this.steersToTheStops(snapshot);
     (['x', 'y', 'z'] as const).forEach((axis, index) => {
       const offset = authority.center[axis] + aeroMoment[axis] - gyro[axis];
       // Symmetric braking reserve, conservative about cross-axis inertia.
       const margin = (this.controlGains.authorityShare ?? 0.35) * Math.max(0, authority.radius[axis] - Math.abs(offset));
       const inertiaBound = Math.abs(snapshot.inertia[index * 3]) + Math.abs(snapshot.inertia[index * 3 + 1]) + Math.abs(snapshot.inertia[index * 3 + 2]);
       acceleration[axis] = Math.min(this.controlGains.maxAngularAcceleration[axis], margin / Math.max(1e-12, inertiaBound));
+      if (!free) return;
+      // The largest error there is, half a turn, still asks for its whole rate, and that rate for its whole acceleration.
+      const { attitudeGain, rateGain } = this.controlGains, whole = Math.PI * attitudeGain[axis];
+      const set = this.limitsSet?.[axis === 'x' ? 'roll' : 'pitchYaw'];
+      if (set?.maxRateDegS === undefined) rate[axis] = whole;
+      if (set?.maxAccelerationDegS2 === undefined) acceleration[axis] = rateGain[axis] * (whole + Math.abs(omega[axis]));
     });
-    return { ...this.controlGains, maxAngularAcceleration: acceleration,
+    return { ...this.controlGains, maxRate: rate, maxAngularAcceleration: acceleration,
       responseDelayS: Math.max(this.controlGains.responseDelayS ?? 0, authority.delay) };
   }
   /** Apply a discrete upstream ignition/failure at the current clock. Chamber

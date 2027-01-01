@@ -160,10 +160,29 @@ function searchRun(a: Ephemeris, b: Ephemeris, jd0: number, jd1: number, within:
     if (!s || s.range > within) continue;
     // an approach at the window's edge is still coming closer (or has been): not a closest approach
     if ((k === 0 && tca - jd0 < 2 * MS) || (k === n && jd1 - tca < 2 * MS)) continue;
-    const d = sub(s.b.r, s.a.r);
-    const [R, T, N] = rtnAxes(s.a);
-    out.push({ tca, miss: s.range, speed: s.speed, rtn: { radial: dot(d, R), along: dot(d, T), cross: dot(d, N) }, a: s.a, b: s.b });
+    out.push(approachAt(tca, s));
   }
+}
+
+/** The two as they are at `tca`, as an approach. */
+function approachAt(tca: number, s: { range: number; speed: number; a: PosVel; b: PosVel }): Approach {
+  const d = sub(s.b.r, s.a.r);
+  const [R, T, N] = rtnAxes(s.a);
+  return { tca, miss: s.range, speed: s.speed, rtn: { radial: dot(d, R), along: dot(d, T), cross: dot(d, N) }, a: s.a, b: s.b };
+}
+
+/**
+ * The nearest `b` is to `a` between `jd0` and `jd1`, however far that is: at a closest approach or at an end of the
+ * window. Two that carry one element set have no closest approach, and are 0 m apart throughout.
+ */
+export function nearestPoint(a: Ephemeris, b: Ephemeris, jd0: number, jd1: number, step = 60): Approach | null {
+  let best: Approach | null = null;
+  for (const jd of [jd0, jd1]) {
+    const s = between(a, b, jd);
+    if (s && !(best && best.miss <= s.range)) best = approachAt(jd, s);
+  }
+  for (const c of closeApproaches(a, b, jd0, jd1, Infinity, step)) if (!best || c.miss < best.miss) best = c;
+  return best;
 }
 
 // ─── the probability of collision ───────────────────────────────────────────

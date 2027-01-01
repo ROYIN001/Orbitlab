@@ -186,6 +186,7 @@ const OVERRIDES: Record<string, Partial<StageLivery>> = {
   'angaraa5leo/urm1core': { base: '#f2f2f2', text: 'ANGARA', textColor: '#b02b2b', textAt: 0.5, bands: [{ at: 0.0, h: 0.09, color: '#b02b2b' }] },
   'atlasv551/ccb': { base: '#c8792a', text: 'ATLAS V', textColor: '#ffffff', textAt: 0.5, bands: [{ at: 0.9, h: 0.08, color: '#f2f2f2' }] },
   'vulcan/v1': { base: '#f2f2f4', text: 'VULCAN', textColor: '#c0392b', textAt: 0.5, bands: [{ at: 0.0, h: 0.07, color: '#c0392b' }] },
+  'ariane5g/epc': { base: '#f2f2f4', text: 'ARIANE 5', textColor: '#1d4f91', textAt: 0.5, bands: [] },
   'ariane64/llpm': { base: '#f2f2f4', text: 'ARIANE 6', textColor: '#1d4f91', textAt: 0.48, bands: [{ at: 0.0, h: 0.08, color: '#1d4f91' }] },
   'longmarch5/cz5core': { base: '#f3f3f5', text: 'CZ-5', textColor: '#c0392b', textAt: 0.52, bands: [{ at: 0.0, h: 0.07, color: '#1f5fbf' }] },
   'h3/h3s1': { base: '#f4f4f4', text: 'H3', textColor: '#1b3b6f', textAt: 0.55, bands: [{ at: 0.0, h: 0.08, color: '#d35400' }] },

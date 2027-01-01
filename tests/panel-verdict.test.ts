@@ -24,15 +24,17 @@ import { marginalMission, missionVerdict, missionCapability, orbitClassOf, rated
 import { orbitGap } from '../src/config/verdict-core';
 import { siteById, type SiteExtra } from '../src/data/sites';
 import { missionLoads, vehicleById } from '../src/data/vehicles';
-import { satelliteById } from '../src/data/satellites';
+import { missionSatellite, satelliteById } from '../src/data/satellites';
 import { orbitById } from '../src/data/orbits';
-import { planMission, resolveTarget, launchWindows } from '../src/physics/mission';
+import { apsisTolerance, launchWindows, perigeeTolerance, planMission, resolveTarget } from '../src/physics/mission';
 import { probeInsertion } from '../src/physics/autotune';
 import { guidanceForVehicle, DEFAULT_FAILURE } from '../src/physics/defaults';
-import { RAD } from '../src/physics/constants';
+import { MU_EARTH, R_EARTH, RAD } from '../src/physics/constants';
 import { t, tFor } from '../src/i18n';
 import { siteName } from '../src/ui/names';
 import { allCases, caseKey, fleetCases, BEYOND_CAPABILITY, ARCHITECTURE, LAUNCH_TIME } from './fleet-harness';
+import { watchMissionSettings } from '../src/ui/watch-missions';
+import { missionConfigFromState } from '../src/lessons/config';
 import type { MissionConfig, OrbitSpec, VehicleSpec } from '../src/types';
 
 const spec = { id: 'testbed', name: 'Testbed-1', payloadLEO: 10000, payloadGTO: 3000, payloadSSO: 8000 } as unknown as VehicleSpec;
@@ -164,19 +166,8 @@ describe('mission verdict', () => {
 // Against the real data: the range-safety corridor and the capability tables
 // ---------------------------------------------------------------------------
 
-/**
- * The verdict for a real mission, planned by the real planner — and, when the
- * static budget calls it marginal, flown by the real simulation.
- *
- * The probe gate here is `SetupPanel.refreshInsertionProbe`'s gate, written out
- * rather than imported so that this file keeps saying what the panel does
- * instead of agreeing with it by construction: the insertion is flown when the
- * ascent stages are short of the orbit they are aimed at, when the payload
- * is at 90 % of the rating or above, when the core is held back beside its
- * strap-ons, or when a slow last stage has the end of the ascent to fly. That
- * it is the product's gate is checked on every mission asked about here.
- */
-function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSpec, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}, boosterRecovery = false) {
+/** A mission as the panel sets it up, with its plan. */
+function missionOf(vehicleId: string, siteId: string, orbitId: string | OrbitSpec, satelliteId: string, mass?: number, boosterRecovery = false) {
   const site = siteById(siteId);
   const orbit = typeof orbitId === 'string' ? orbitById(orbitId) : orbitId;
   const spec = missionLoads(vehicleById(vehicleId), { siteId, orbit });
@@ -190,14 +181,39 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSp
     guidance: guidanceForVehicle(spec, undefined, undefined, payloadMass), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery, payloadMassOverride: payloadMass,
   };
-  const plan = planMission(cfg, site, spec);
+  return { site, orbit, spec, satellite, payloadMass, cfg, plan: planMission(cfg, site, spec) };
+}
+
+/**
+ * The gate of `SetupPanel.refreshInsertionProbe` (`marginalMission`), written out rather than imported: the insertion is flown when the
+ * ascent stages are short of the orbit they are aimed at, or keep little for the burns after it, when a kick stage cannot make those
+ * burns without the payload's engine, when the payload is at 85 % of the rating or above, when the core is held back beside its strap-ons, when a slow last stage has the end of the ascent to fly, or when
+ * nothing burns after the insertion. Held against the product's in one test of its own.
+ */
+function gateByHand({ spec, satellite, payloadMass, plan, orbit }: ReturnType<typeof missionOf>): boolean {
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined
+  const turn = Math.abs(plan.target.inclination - plan.ascentInclination) * RAD;
+  const there = Math.abs(plan.insertionApoapsis - plan.target.apogee) <= apsisTolerance(plan.target.apogee) && Math.abs(plan.insertionAltitude - plan.target.perigee) <= perigeeTolerance(plan.target);
+  const last = !plan.target.suborbital && (plan.burns.length === 0 || (!capability.relights && there && turn <= 0.3));
+  // what the ascent's own stages keep for the burns, by the speeds at the two perigees, against what those burns ask and 1,100 m/s more, or 2,300 where the last stage lights under 0.32 g;
+  // a kick stage pays for the burns, and is asked about too where a full one cannot without the payload's own engine, or has under 100 m/s over them
+  const speed = (pe: number, ap: number) => Math.sqrt(MU_EARTH * (2 / (R_EARTH + pe) - 2 / (2 * R_EARTH + pe + ap)));
+  const kept = plan.ascentMargin + speed(plan.target.perigee, plan.target.apogee) - speed(plan.insertionAltitude, plan.insertionApoapsis);
+  const top = spec.stages.at(-1)!, lights = top.engine.count * top.engine.thrustVac / (top.dryMass + top.propellantMass + payloadMass) / 9.80665;
+  const thin = !plan.target.suborbital && plan.inclinationReachable && !capability.stranded && capability.burnShortfall === 0
+    && (plan.weakFinalStage ? kept < 1100 || capability.afterAscent - capability.spacecraftDv < plan.dvEstimateBurns + 100
+      : kept < (capability.relights ? plan.dvEstimateBurns : 0) + (lights < 0.32 ? 2300 : 1100));
+  return capability.ascentShortfall > 0 || (cap > 0 && (payloadMass >= cap * 0.85 || last || thin)) || spec.stages[0].throttleWithBoosters !== undefined
     || spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
-  expect(marginalMission(spec, satellite, payloadMass, plan, orbit), `${vehicleId} ${payloadMass} kg: the gate of the product`).toBe(marginal);
-  const insertion = marginal ? probeInsertion(cfg) : null;
+}
+
+/** The verdict for a real mission, planned by the real planner and, when the product's own gate asks for it, flown by the real simulation. */
+function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSpec, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}, boosterRecovery = false) {
+  const { site, orbit, spec, satellite, payloadMass, cfg, plan } = missionOf(vehicleId, siteId, orbitId, satelliteId, mass, boosterRecovery);
+  const insertion = marginalMission(spec, satellite, payloadMass, plan, orbit) ? probeInsertion(cfg) : null;
   return {
+    spec,
     plan,
     insertion,
     verdict: missionVerdict({
@@ -336,9 +352,11 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(verdict.level).toBe('fail');
     expect(verdict.text).toContain('no restartable upper stage');
     // The same launcher with the payload class it really flies — a spacecraft
-    // with its own engine — is a mission, and says so.
-    const real = verdictFor('longmarch2d', 'jiuquan', 'sso', 'earthObs', 650);
+    // with its own engine — is a mission, and says so. One of 22 N needs more
+    // than half a revolution for the way, and is told that it can miss.
+    const real = verdictFor('longmarch2d', 'jiuquan', 'sso', 'weather', 650);
     expect(real.verdict.level, real.verdict.text).toBe('ok');
+    expect(verdictFor('longmarch2d', 'jiuquan', 'sso', 'earthObs', 650).verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
   });
 
   /**
@@ -456,6 +474,194 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(insertion).not.toBeNull();
     expect(verdict.level, verdict.text).toBe(level);
     expect(verdict.text).toContain(says);
+  });
+
+  /**
+   * A circle of up to 300 km is flown to in one burn, cut off on the ellipse of its instant, and judged on the lowest and highest
+   * height of its next revolution. These end their ascent with the perigee 11 to 23 km low, and a stage that can light again corrects
+   * it (tests/low-circle-correction.test.ts); the check flight waits for that. Until 2026-12-31 nothing did, and the panel said ready.
+   */
+  const low = (vehicle: string, site: string, km: number, inclination: number, mass: number) => verdictFor(vehicle, site, circleAt(km, inclination), 'cubesats', mass);
+  it.each([
+    ['ariane5g', 'kourou', 220, 5.2, 4000], ['ariane64', 'kourou', 180, 5.2, 10800], ['falcon9', 'ksc39a', 220, 28.6, 11400], ['longmarch5', 'wenchang', 180, 19.5, 18750],
+    ['saturnv', 'ksc39a', 220, 28.6, 88500], ['atlasv551', 'cape', 180, 28.5, 14138], ['longmarch3be', 'xichang', 180, 29.6, 5750], ['starship', 'starbase', 200, 26, 50000],
+  ] as const)('calls a low circle ready where the last stage corrects what the cut-off left: %s from %s to %i km at %f°, %i kg', (vehicle, site, km, inclination, mass) => {
+    const { plan, insertion, verdict } = low(vehicle, site, km, inclination, mass);
+    expect(verdict, verdict.text).toMatchObject({ level: 'ok', cause: 'ready' });
+    expect(plan.burns).toEqual([]);
+    expect(insertion?.onTarget).toBe(true);
+  }, 20_000);
+
+  // Long March 2D and the first R-7 burn once, and close too low or run dry, with hundreds of m/s to spare by the budget
+  it('does not call one ready that nothing can correct', () => {
+    const beside = low('longmarch2d', 'jiuquan', 240, 72, 2625);
+    expect(beside.verdict, beside.verdict.text).toMatchObject({ level: 'warn', cause: 'margin' });
+    expect(beside.verdict.text).toContain('ends in an orbit beside this one, and no burn follows to correct it');
+    expect(beside.plan.ascentMargin).toBeGreaterThan(300);
+    expect(low('r7sputnik', 'baikonur', 300, 71.7, 332).verdict).toMatchObject({ level: 'fail', cause: 'noInsertion' });
+  }, 20_000);
+
+  it.each([
+    ['soyuz21a', 'baikonur', 200, 51.6, 3715], ['falcon9', 'cape', 200, 57.6, 11400], ['atlasv551', 'cape', 200, 43, 9425], ['vostokk', 'baikonur', 200, 51.6, 2365],
+  ] as const)('still calls ready the one that arrives: %s from %s to %i km at %f°, %i kg', (vehicle, site, km, inclination, mass) => {
+    const { insertion, verdict } = low(vehicle, site, km, inclination, mass);
+    expect(insertion?.onTarget).toBe(true);
+    expect(verdict.level, verdict.text).toBe('ok');
+  });
+
+  it('does not fly the check where a burn follows, nor for a ship that comes home: there the budget speaks', () => {
+    expect(verdictFor('falcon9', 'cape', 'leo', 'cubesats', 11400).insertion).toBeNull();
+    expect(verdictFor('falcon9', 'cape', circleAt(420), 'cubesats', 11400).insertion).toBeNull();
+    const flight5: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: -15e3, apogee: 213e3, inclination: 26.2, suborbital: true };
+    const { plan, insertion } = verdictFor('starship', 'starbase', flight5, 'cubesats', 0);
+    expect(plan.burns).toEqual([]);
+    expect(insertion).toBeNull();
+  });
+
+  /**
+   * The sum takes the same losses for every rocket, and measures what is left against the mission's own orbit. Each of these is under
+   * 90 % of its rating with 0.3 to 5 km/s to spare by it, and was called ready: the first two never reach an orbit, the others run dry
+   * on the way. The lighter one beside each arrives.
+   */
+  it.each([
+    ['vulcan', 'vandenberg', 82.7, 19046, 'fail', 'noInsertion', 18404], ['saturnv506', 'ksc39a', 43.1, 119000, 'fail', 'noInsertion', 105000],
+    ['vulcan', 'vandenberg', 112.3, 16050, 'warn', 'margin', 15836], ['atlasv551', 'vandenberg', 112.3, 16777, 'warn', 'margin', 16211],
+    ['saturnv506', 'ksc39a', 57.6, 110600, 'warn', 'margin', 106400],
+  ] as const)('does not call a heavy payload to 400 km ready by its share of the rating: %s from %s to %f°, %i kg', (vehicle, site, inclination, mass, level, cause, lighter) => {
+    const { plan, verdict } = low(vehicle, site, 400, inclination, mass);
+    expect(plan.burns.length).toBeGreaterThan(0);
+    expect(plan.ascentMargin).toBeGreaterThan(200); // the budget alone calls every one of them ready
+    expect(verdict, verdict.text).toMatchObject({ level, cause });
+    expect(low(vehicle, site, 400, inclination, lighter).verdict, `${lighter} kg`).toMatchObject({ level: 'ok', cause: 'ready' });
+  }, 20_000); // two check flights, of the slowest there are
+
+  // under 85 % of the rating, with 0.8 to 1.6 km/s over the burns by the sum: both run dry, on 260 x 500 km and 788 x 1,993 km
+  it.each([['h2a202', 'tanegashima', 500, 90, 8490], ['vulcan', 'vandenberg', 2000, 82.7, 18083]] as const)(
+    'flies the check where an ascent costs more than the sum allows: %s from %s to %i km at %f°, %i kg', (vehicle, site, km, inclination, mass) => {
+      const { spec, insertion, verdict } = verdictFor(vehicle, site, circleAt(km, inclination), 'cubesats', mass);
+      expect(mass / ratedPayload(spec, orbitClassOf(circleAt(km, inclination))).cap).toBeLessThan(0.85);
+      expect(insertion).not.toBeNull();
+      expect(verdict, verdict.text).toMatchObject({ level: 'warn', cause: 'margin' });
+    }, 20_000);
+
+  /**
+   * Two of 3,120 missions drawn at random, both under a kick stage, which was asked only whether it can make the burns with the payload's
+   * engine helping: the stages below it lose more than the sum has (Electron, before its webcasts were read, fell back with 162 m/s to
+   * spare; as it flies now, with 250 kg to 500 km over the poles it has 288 and ends on 196 × 366 km); and the weather satellite has to finish, and runs dry on
+   * 2,401 × 10,989 km.
+   */
+  it('flies the check under a kick stage too', () => {
+    const ellipse: OrbitSpec = { ...circleAt(2402, 37.3), apogee: 11171e3 };
+    const polar = verdictFor('electron', 'mahia', circleAt(500, 90), 'cubesats', 250);
+    expect(polar.plan.ascentMargin).toBeGreaterThan(250);
+    expect(polar.verdict).toMatchObject({ level: 'warn', cause: 'margin' });
+    expect(polar.verdict.text).toContain('m/s left, and this orbit is at least');
+    expect(verdictFor('vegac', 'kourou', ellipse, 'weather', 1800).verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
+    expect(verdictFor('vegac', 'kourou', circleAt(3152, 15.6), 'comsat', 495).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
+  }, 20_000);
+
+  /**
+   * What the check flight has left at the cut-off includes what the core under the kick stage still holds, and the core is dropped: the
+   * first was ready with 2,672 m/s for 2,256, flew with 2,183, and missed (6,963 × 10,345 km).
+   */
+  it('does not count what a stage that is dropped still holds', () => {
+    const { plan, insertion, verdict } = verdictFor('ariane5g', 'kourou', circleAt(7000, 28.6), 'crew', 7150);
+    expect(insertion!.dvLeft).toBeGreaterThan(plan.dvEstimateBurns + 300);
+    expect(verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
+    expect(verdictFor('ariane5g', 'kourou', circleAt(5500, 28.6), 'crew', 7150).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
+  });
+
+  /** Arrivals with next to nothing in hand: the first has 1 m/s in the check flight, a point mass, and in six degrees of freedom ends on 270 × 300 km. */
+  it('warns where the flight arrives all but dry, by the rocket or by the payload’s own engine', () => {
+    const { insertion, verdict } = verdictFor('soyuz21b', 'plesetsk', circleAt(300, 82.7), 'cubesats', 6503);
+    expect(insertion).toMatchObject({ onTarget: true });
+    expect(insertion!.dvLeft).toBeLessThan(100);
+    expect(verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.thinReserve', { left: Math.round(insertion!.dvLeft) }) });
+    // a light satellite on 22 N whose whole tank is 25 m/s more than the way the rocket leaves it
+    const way: OrbitSpec = { ...circleAt(697, 62.2), apogee: 2476e3 };
+    expect(verdictFor('soyuz21a', 'baikonur', way, 'earthObs', 88).verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
+    // Fregat dry at the orbit, under a satellite that has an engine: in six degrees of freedom that engine needs 11 hours to finish the way
+    const dry = verdictFor('soyuz21b', 'plesetsk', { ...circleAt(287, 89.7), apogee: 306e3 }, 'earthObs', 6368);
+    expect(dry.insertion).toMatchObject({ onTarget: true, dvLeft: 0 });
+    expect(dry.verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
+  });
+
+  /**
+   * Ready, by the sum and by a check flight that arrives, and Electron's kick stage has some 200 m/s of the ascent to fly at 0.04 g. With
+   * the propellant it had until its webcasts were read it had 300 to 500 m/s of it, and sank back in six degrees of freedom; these arrive.
+   */
+  it('warns where the kick stage had to finish the ascent', () => {
+    for (const kg of [250, 254]) {
+      const { plan, insertion, verdict } = verdictFor('electron', 'mahia', circleAt(281, 79.6), 'science', kg);
+      expect(plan.ascentMargin).toBeGreaterThan(200);
+      expect(insertion!.onTarget).toBe(true);
+      expect(verdict).toMatchObject({ level: 'warn', cause: 'margin' });
+      expect(verdict.text).toContain(t('setup.verdict.ascentShort', { dv: '@' }).split('@')[1]);
+    }
+    expect(verdictFor('electron', 'mahia', circleAt(281, 79.6), 'science', 240).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
+  });
+
+  /** Every mission of the fleet matrix, and one for each branch of the gate that it does not reach. */
+  it('asks for the check flight by the gate written out above', () => {
+    const flight5: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: -15e3, apogee: 213e3, inclination: 26.2, suborbital: true };
+    const missions = [...allCases().map((c) => missionOf(c.vehicle, c.site, c.orbit, 'cubesats', c.mass)), missionOf('starship', 'starbase', flight5, 'cubesats', 0),
+      ...([['h2a202', 'tanegashima', 500, 90, 8490], ['h2a202', 'tanegashima', 500, 90, 6000], ['vulcan', 'vandenberg', 2000, 82.7, 18083], ['vulcan', 'vandenberg', 2000, 82.7, 9000], ['falcon9', 'cape', 420, 51.6, 11400],
+        ['falcon9', 'cape', 220, 51.6, 11400], ['soyuz21a', 'vostochny', 200, 51.7, 3715], ['soyuz21a', 'plesetsk', 200, 51.7, 3000], ['protonm', 'baikonur', 3000, 51.6, 8500], ['soyuz21b', 'baikonur', 420, 51.6, 3000],
+        ['electron', 'wallops', 337, 48.5, 180], ['vegac', 'kourou', 1726, 30, 900], ['ariane5g', 'kourou', 8014, 30, 2000],
+      ] as const).map(([vehicle, site, km, inclination, mass]) => missionOf(vehicle, site, circleAt(km, inclination), 'cubesats', mass))];
+    const asks = missions.map(gateByHand);
+    expect(missions.map((m) => marginalMission(m.spec, m.satellite, m.payloadMass, m.plan, m.orbit))).toEqual(asks);
+    expect(new Set(asks).size).toBe(2);
+  }, 20_000);
+
+  it.each([
+    ['atlasv551', 'cape', 'gps', 'starlink', 'warn', 'this orbit is at least'], ['longmarch5', 'wenchang', 'glonass', 'starlink', 'warn', 'this orbit is at least'],
+    ['h2a202', 'tanegashima', 'gps', 'crew', 'warn', 'this orbit is at least'], ['atlasv551', 'cape', 'gps', 'comsat', 'ok', 'Ready to simulate'],
+  ] as const)('knows that a high circle is not cheap because its speed is low: %s from %s to %s with %s', (vehicle, site, orbit, satellite, level, says) => {
+    const { plan, insertion, verdict } = verdictFor(vehicle, site, orbit, satellite);
+    expect(plan.ascentMargin).toBeGreaterThan(4000); // against the speed at 20,000 km
+    expect(insertion).not.toBeNull();
+    expect(verdict.level, verdict.text).toBe(level);
+    expect(verdict.text).toContain(says);
+  });
+
+  /**
+   * The rocket cannot burn again, and the catalogue's science satellite, 2.7 t of it, pushes with 22 N: no check flight is needed to know
+   * who has to finish. These end on 200 × 810 km for 800, 452 × 459 for 500 and 508 × 512 for 550.
+   */
+  it('says that the payload has to finish the way with a slow engine of its own, without flying it', () => {
+    for (const [vehicle, site, orbit] of [['soyuz21a', 'plesetsk', 'polar'], ['soyuz21a', 'plesetsk', 'leo'], ['vostok8k72k', 'baikonur', 'starlink']] as const) {
+      const { insertion, verdict } = verdictFor(vehicle, site, orbit, 'science');
+      expect(insertion).toBeNull();
+      expect(verdict, verdict.text).toMatchObject({ level: 'warn', cause: 'margin', text: t('setup.verdict.ownEngine') });
+    }
+    // the crew ship's engine and the weather satellite's are strong enough
+    expect(verdictFor('soyuz21a', 'plesetsk', 'leo', 'weather').verdict.level).toBe('ok');
+    expect(verdictFor('soyuz21a', 'baikonur', 'iss', 'crew').verdict.text).not.toContain(t('setup.verdict.ownEngine'));
+  });
+
+  /** The pad stands at 51.9°, 0.2° over the lowest inclination the site states, and the plan asks for that turn; the mission is judged to 0.3°. */
+  it('does not refuse a rocket that burns once for a quarter of a degree of plane that the orbit is allowed', () => {
+    const { plan, insertion, verdict } = low('soyuz21a', 'vostochny', 200, 51.7, 3715);
+    expect(plan.burns).toHaveLength(1);
+    expect(insertion?.onTarget).toBe(true);
+    expect(verdict, verdict.text).toMatchObject({ level: 'ok', cause: 'ready' });
+    // nor does a satellite have to turn it with its own slow engine
+    expect(verdictFor('soyuz21a', 'vostochny', circleAt(200, 51.7), 'science').verdict).toMatchObject({ level: 'ok', cause: 'ready' });
+    // eleven degrees are no such thing, and no check is flown for them
+    const far = low('soyuz21a', 'plesetsk', 200, 51.7, 3000);
+    expect(far.insertion).toBeNull();
+    expect(far.verdict.level, far.verdict.text).toBe('fail');
+  });
+
+  /** The stack burns once and was aimed at 230 km, with the record of an engine that ran on to 327 beside it: the paper saw an insertion beside the orbit. */
+  it('does not refuse Vostok-1 as it is loaded from the list, since its flight arrives', () => {
+    const s = watchMissionSettings('vostok1'), cfg = missionConfigFromState(s), site = siteById(s.siteId), spec = vehicleById(s.vehicleId), satellite = missionSatellite(s);
+    const plan = planMission(cfg, site, spec);
+    expect(marginalMission(spec, satellite, s.payloadMass, plan, s.orbit)).toBe(true);
+    const verdict = missionVerdict({ spec, site, orbit: s.orbit, satellite, payloadMass: s.payloadMass, inclinationDeg: resolveTarget(s.orbit, site, s.launchTime).inclination * RAD,
+      plan, insertion: probeInsertion(cfg), failureMode: s.failure.mode, siteReassigned: false });
+    expect(verdict, verdict.text).toMatchObject({ level: 'warn', cause: 'margin' }); // its 4,725 kg are the whole of the rating
   });
 
   /** The plane is turned on the way there, which the least way (`orbitGap`) leaves out: the plan's burns have it, 4,884 m/s. */

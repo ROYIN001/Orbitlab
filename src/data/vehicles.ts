@@ -4,18 +4,19 @@
  * Numbers are drawn from public sources (manufacturer user guides, press kits,
  * encyclopedic summaries) and rounded. Solid motors use an average thrust so
  * that propellant mass / mass-flow gives the published burn time; the
- * simulation applies a regressive thrust profile on top of that. Where dry
+ * simulation applies a regressive thrust profile on top of that, or the
+ * motor's published history where it has one (`thrustCurve`). Where dry
  * masses are not published they are estimated from stage mass fractions.
  * Treat every figure as approximate (±10 %). The hardware figures and their
  * sources live in the parts catalogue, src/data/parts.ts (roadmap D01).
  *
- * FAIRING JETTISON. Ten vehicles carry a `fairing.sepTime`, a published
+ * FAIRING JETTISON. Eleven vehicles carry a `fairing.sepTime`, a published
  * callout, because one is published and was flown: of VEHICLES, Soyuz-2.1a
  * crewed 153.3 s and cargo 183.2 s, 2.1b 208.4 s (290 s from Baikonur and
  * 215 s from Vostochny, `fairing.sepTimeBySite`), Ariane 64 191 s, Long
  * March 2D 220 s, Long March 3B/E 215 s, H-IIA 202 245 s, Electron 184 s,
- * Vostok-K 156 s; of HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s and Vostok-K
- * (`vostokk`) 156 s. Proton-M, Angara-A5 and Vega-C carry a
+ * Vostok-K 156 s; of HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s, Vostok-K
+ * (`vostokk`) 156 s and Ariane 5G (`ariane5g`) 185.5 s. Proton-M, Angara-A5 and Vega-C carry a
  * `fairing.sepAfterIgnition`: Proton-M drops it ten seconds after its third
  * stage (`p3`) ignites, Angara-A5 twelve seconds after its URM-2 (`urm2`)
  * ignites, Vega-C five seconds after its Zefiro 9 (`z9`). The rest stay on the physical
@@ -907,6 +908,24 @@ const F1_AS506: EngineSpec = { name: 'Rocketdyne F-1', count: 5, thrustSL: 6886.
 const J2_SII: EngineSpec = { name: 'Rocketdyne J-2', count: 5, thrustSL: 486 * kN, thrustVac: 1028.3 * kN, ispSL: 200, ispVac: 423.2, vacuumOnly: true };
 /** The S-IVB's J-2, first burn: 901.2 kN, 428.7 s (FER). */
 const J2_SIVB: EngineSpec = { name: 'Rocketdyne J-2', count: 1, thrustSL: 426 * kN, thrustVac: 901.2 * kN, ispSL: 200, ispVac: 428.7, vacuumOnly: true };
+/**
+ * The engines of the first Ariane 5, for flight 501 (docs/PHYSICS.md §13.15). P230, one motor: 237.65 t burned in 128.8 s,
+ * 641.8 MN·s in vacuum (Brügge, b14643.eu), so 4,984 kN and 275.4 s, the mean and the Isp of ESA Bulletin 104, p. 63, Fig. 2
+ * (https://esamultimedia.esa.int/multimedia/publications/ESA-Bulletin-104/). ESA gave the first launcher's motors 237 t before
+ * the flight (N° 10-1995); Brügge has 237.65 t only from November 2000 and 235.45 before: §13.15 says what that would change.
+ * The thrust history, in MN in vacuum, is read off a published graph (MECASPA, "poussée réelle dans le vide des boosters",
+ * https://mecaspa.cannes-aero-patrimoine.net/PROJETS/LANCEUR/ARIANE5/ariane5.htm). As drawn it holds 645 MN·s, 0.5 % over the
+ * published 641.8; flown on the published mean, its highest is 6,716 kN for the Bulletin's 6,709. The check on it is the load
+ * factor of the User's Manual (§13.15). `thrustSL` is the mean less the sea-level air on flight 501's own exit, 2.99 m across
+ * (the Bulletin: "extended from flight 502"); flight 501's speed is mostly a check on that.
+ */
+const P230: EngineSpec = { name: 'P230', count: 1, thrustSL: 4272.543 * kN, thrustVac: 4984 * kN, ispSL: 236.1, ispVac: 275.4, solid: true, peakFactor: 1.198,
+  thrustCurve: [[0, 6.0], [5, 6.3], [10, 6.6], [15, 6.75], [18, 6.72], [22, 6.35], [25, 5.65], [30, 5.08], [35, 4.75], [41, 4.6], [45, 4.78], [50, 5.02],
+    [58, 5.33], [63, 5.21], [70, 5.34], [80, 5.64], [90, 5.78], [104, 5.88], [107, 4.95], [111, 4.15], [114, 3.2], [117, 2.05], [120, 1.25], [124, 0.6], [128.8, 0]] };
+/** The first Vulcain (Brügge): 885 kN and 3,326 N·s/kg at sea level; 668.2 MN·s in vacuum from 158.11 t in 594 s. */
+const VULCAIN1: EngineSpec = { name: 'Vulcain', count: 1, thrustSL: 885 * kN, thrustVac: 1125 * kN, ispSL: 339.2, ispVac: 431 };
+/** Aestus: 27.5 kN (ESA N° 35-1994), 324 s (astronautix). */
+const AESTUS: EngineSpec = { name: 'Aestus', count: 1, thrustSL: 10 * kN, thrustVac: 27.5 * kN, ispSL: 120, ispVac: 324, vacuumOnly: true };
 const RD0109: EngineSpec = { name: 'RD-0109', count: 1, thrustSL: 40 * kN, thrustVac: 54.52 * kN, ispSL: 240, ispVac: 323.5, vacuumOnly: true };
 
 /**
@@ -1085,6 +1104,40 @@ export const HISTORICAL_VEHICLES: VehicleSpec[] = [
     targetPlane: true,
     guidanceDefaultsSixDof: { pitchOverAltitude: 50, kickAngle: 3, kickDuration: 12, maxTurnRate: 0.5 },
     notes: 'The Moon rocket: five F-1s, five J-2s and one restartable J-2 on three stages, 2,938 t at ignition. Apollo 11\'s flew on 16 July 1969.',
+  },
+  {
+    id: 'ariane5g', name: 'Ariane 5G', country: 'EU', manufacturer: 'Aerospatiale / ESA / CNES',
+    // ESA: 46 to 52 m by what is on top, 746 t for a double launch, 6 t to a transfer orbit (580 km perigee, 7°), 9.5 t to a
+    // sun-synchronous one (https://www.esa.int/Our_Activities/Launchers/Launch_vehicles/Ariane_5_Generic); 16 t to 407 km at
+    // 51.6° (astronautix). Masses by stage: https://b14643.eu/Spacerockets_1/West_Europe/Ariane-5/Design/Ariane-5G.htm , which
+    // add up to ESA's 746 t. Lengths: the boosters' 30 m is ESA's (N° 10-1995); the core's 29.2 m is an estimate of its body
+    // without the engine, which makes it 30.5 (ESA) to 32.
+    height: 51.6, payloadLEO: 16000, payloadGTO: 6000, payloadSSO: 9500,
+    // The short fairing, 2,025 kg and 13.73 m, on the Speltra, 704 kg and 4.16 m (fr.wikipedia), in which Cluster's lower two
+    // satellites stood; the real Speltra stays until the upper two have gone. Off at H0 + 3 min 13 s (Ariane 503, below).
+    fairing: { mass: 2730, diameter: 5.4, length: 17.9, sepAltitude: 100e3, sepTime: 185.5, color: '#f4f4f4' },
+    stages: [
+      // EPC: 170.30 t with 158.11 t of LOX and LH2 (132.27 + 25.84). Vulcain is lit at H0 and proved on the pad; the boosters
+      // light, and it lifts off, at H0 + 7.5 s (ESA, 6 June 1996). Of the 7.5 s the model flies 2.5; `padBurnS` is the rest,
+      // less a half second for the start.
+      { id: 'epc', name: 'EPC (Vulcain)', dryMass: 12190, propellantMass: 158110, engine: VULCAIN1,
+        diameter: 5.4, length: 29.2, color: '#f4f4f4', accentColor: '#1d4f91',
+        // EAP: 277.5 t with 237.65 t of propellant. Ariane 503 let them go 2 min 23 s after H0, 62 km up (ESA N° 40-1998): the
+        // 8.5 s they stay on after they burn out is set on that second.
+        boosters: [{ id: 'eap', name: 'EAP (P230)', count: 2, dryMass: 39850, propellantMass: 237650, engine: P230,
+          diameter: 3.05, length: 30, sepDelay: 8.5, color: '#f4f4f4' }] },
+      // EPS and the equipment bay round it: 12.39 t with 9.71 t of MMH and N2O4. Its two delays are Ariane 64's: estimates.
+      // `restartable` is an approximation: the first EPS burned once, for some 18 minutes on Ariane 503 (ESA), and only the later
+      // one was relit (astronautix); a burn sequencer that breaks a burn so long into passes of the perigee needs the relight.
+      { id: 'eps', name: 'EPS (Aestus)', dryMass: 2680, propellantMass: 9710, engine: AESTUS, restartable: true,
+        diameter: 5.4, length: 1.76, sepDelay: 6, ignitionDelay: 8, color: '#f4f4f4' },
+    ],
+    // both limits are Ariane 64's
+    sites: ['kourou'], maxQ: 55e3, maxAccel: 45,
+    padBurnS: 4.5,
+    // the pitch-over that lets the boosters go near Ariane 503's 62 km; the rest are Ariane 64's
+    guidanceDefaults: { kickAngle: 21.5, kickDuration: 18, maxTurnRate: 0.8, pitchMax: 35 },
+    notes: 'The first Ariane 5: a hydrogen core between two 278 t solid boosters, and a small storable upper stage. Its first flight, 501 on 4 June 1996, broke up 39 s after its main engine was lit.',
   },
 ];
 

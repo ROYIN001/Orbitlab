@@ -9,6 +9,7 @@ import { Vec3, v3, add, sub, scale, dot, cross, norm, normalize, addScaled, clon
 import { detachedOwnerPartitions, fairingHalfPartitions } from '../rigid/partition';
 import { quatFromAxisAngle } from '../rigid/math';
 import { elementsFromState } from '../orbital';
+import { STAYS_UP } from '../mission';
 import { TAILOFF_SPAN, engineTailoffS, type StageState, type BoosterState } from '../vehicle';
 import type { Simulation } from '../simulation';
 import { FAIRING_ALTITUDE_FLOOR, FAIRING_HEAT_FLUX_LIMIT, FAIRING_Q_LIMIT } from './constants';
@@ -164,6 +165,11 @@ export class Staging {
         this.sim.burns.finishBurnIncomplete();
         return;
       }
+      if (next.engineFraction <= 0) {
+        // the one that should go on with it has lost its engine
+        this.sim.burns.engineLost();
+        return;
+      }
       if (isLast && this.sim.vehicle.hasSpacecraftStage) {
         this.separatePayload(true);
         return;
@@ -197,7 +203,9 @@ export class Staging {
         nearApo = shortfall < (aNext < 0.9 * gEff ? 700 : 400);
       }
       if (isLast) {
-        if (el.periapsisAlt > 100e3 && el.apoapsisAlt >= hIns - 3e3 && el.e < 1) {
+        // dry short of the cut-off's apogee, it is the orbit's end only where an engine is left above to go on
+        const goesOn = this.sim.vehicle.stages.some((x) => x.index > st.index && x.engineFraction > 0 && !x.burnedOut);
+        if (el.periapsisAlt > STAYS_UP && el.e < 1 && (goesOn || el.apoapsisAlt >= hIns - 3e3)) {
           this.cutoffAscentStage(st);
           this.sim.event('evt.lowPerigee', 'warn', { pe: Math.round(el.periapsisAlt / 1000) });
           this.sim.ascent.finishAscent(el);
@@ -229,7 +237,7 @@ export class Staging {
    * stage below separates. Lighting a stage already lit does nothing.
    */
   igniteHotStage(next: StageState, t: number): void {
-    if (next.ignited || !next.attached) return;
+    if (next.ignited || !next.attached || next.engineFraction <= 0) return;
     this.sim.vehicle.igniteStage(next, t);
     this.stagingInProgress = true;
     this.sim.event('evt.ignition', 'major', { stage: next.spec.name }, t);
@@ -263,9 +271,10 @@ export class Staging {
       this.sim.failures.onStageSeparation(prev.index);
       if (igniteNext) {
         this.sim.schedule(this.sim.state.t + ignDelay, 'ignition', () => {
+          this.stagingInProgress = false;
+          if (next.engineFraction <= 0 || next.burnedOut || !next.attached) return; // lost since, or gone: it does not light
           this.sim.vehicle.igniteStage(next, this.sim.state.t);
           this.sim.event('evt.ignition', 'major', { stage: next.spec.name });
-          this.stagingInProgress = false;
         });
       } else {
         this.stagingInProgress = false;
@@ -401,6 +410,7 @@ export class Staging {
       const sc = this.sim.vehicle.active;
       if (sc && sc.spec.isSpacecraft) {
         this.sim.schedule(s.t + (sc.spec.ignitionDelay ?? 5), 'ignition', () => {
+          if (sc.engineFraction <= 0) return;
           this.sim.vehicle.igniteStage(sc, this.sim.state.t);
           this.sim.event('evt.ignition', 'major', this.sim.stageParams(sc));
         });

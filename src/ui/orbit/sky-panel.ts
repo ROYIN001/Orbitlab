@@ -1479,10 +1479,12 @@ export class RealSky {
       if (running) status.textContent = t('conj.running', { p: Math.round(run.progress * 100) });
       else if (run.state === 'stopped') status.textContent = t('conj.stopped');
       else {
-        const list = run.result ?? [];
+        // a craft docked to it, or one that shares its orbit, is beside it all the time: named apart, not counted
+        const list = (run.result ?? []).filter((c) => !c.along), beside = (run.result ?? []).filter((c) => c.along);
         const km = num(run.inputs!.within / 1000);
-        status.textContent = list.length ? t('conj.found', { n: num(list.length), km, from: `${dayName(run.startedAt!)} ${clockTime(run.startedAt!)}` }) : t('conj.none', { km });
+        status.textContent = list.length ? t('conj.found', { n: num(list.length), km, from: `${dayName(run.startedAt!)} ${clockTime(run.startedAt!)}` }) : t(beside.length ? 'conj.noneElse' : 'conj.none', { km });
         if (list.length) results.append(this.approachList(o, list, run.inputs!.radius, engineer));
+        if (beside.length) results.append(this.besideNote(beside, run.inputs!.within));
       }
       box.append(...provenance(run, this.screeningInputs(o), status, results));
     }
@@ -1561,6 +1563,12 @@ export class RealSky {
     const words = { miss: num(Math.hypot(plane.miss.x, plane.miss.y), 0), s1: num(plane.sigma[0], 0), s2: num(plane.sigma[1], 0), r: num(plane.radius, 1) };
     fig.append(holder, el('figcaption', 'pg-note', `${t('conj.planeNote', words)}${shown ? ` ${t('conj.planeShown')}` : ''}`));
     return fig;
+  }
+
+  /** The objects that fly together with the satellite (`fliesAlong`), with the nearest their element sets bring them where that is within the limit. */
+  private besideNote(list: RatedConjunction[], within: number): HTMLElement {
+    const names = list.map(({ other, approach: { miss } }) => (other.el.name ?? t('sky.unnamed')) + (miss > within ? '' : ` (${num(miss / 1000, miss ? 2 : 0)} ${t('u.km')})`));
+    return el('p', 'pg-note pg-conj-along', t('conj.along', { names: names.join(', ') }));
   }
 
   /** The approaches found, with the odds they were given for the pair's `radius`, m, that they were searched with. */

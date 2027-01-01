@@ -1414,7 +1414,7 @@ class App {
     this.liveBtn.addEventListener('click', () => this.goLive());
     this.abortBtn = document.getElementById('btn-abort') as HTMLButtonElement;
     this.abortBtn.addEventListener('click', () => {
-      if (this.mode !== 'engineer' || !this.player.live || !this.abortArmed(this.shown)) return;
+      if (this.mode !== 'engineer' || !this.player.live || !this.sim?.escape.available) return;
       this.session?.commandAbort();
     });
     document.querySelectorAll<HTMLButtonElement>('.cam-btn[data-cam]').forEach((b) => {
@@ -1912,12 +1912,6 @@ class App {
     this.playing = !this.playing;
     if (this.playing) this.panel.setRunning(true);
     this.updatePlayButton();
-  }
-
-  /** Whether a launch abort can be commanded at `frame`: armed from the countdown until orbit or the spacecraft's separation. */
-  private abortArmed(frame: VisualFrame | null): boolean {
-    if (!frame || frame.abort || frame.payloadSeparated || frame.destroyed) return false;
-    return frame.status === 'prelaunch' || frame.status === 'ascent' || frame.status === 'burn' || frame.status === 'coast';
   }
 
   private updatePlayButton(): void {
@@ -2596,7 +2590,7 @@ class App {
     const frame = drawnFrame(shown);
     // G06: the abort is there on a crewed Soyuz, and live until the escape system stands down
     this.abortBtn.hidden = !sim.escape.fitted;
-    this.abortBtn.disabled = !this.player.live || !this.abortArmed(frame);
+    this.abortBtn.disabled = !this.player.live || !sim.escape.available;
     if (this.mode === 'watch') this.steerWatchFocus(frame);
     this.followCameraPlan(frame);
     if (this.wasLive !== this.player.live) {

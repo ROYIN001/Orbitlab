@@ -36,6 +36,8 @@ const NODE_START_MAX_E = 0.02;
 const NODE_BY_APOAPSIS = Math.cos(30 * DEG);
 /** Most corrections a six-DOF mission flies to bring its physical apsides into the band at the end. */
 const MAX_FINAL_CORRECTIONS = 2;
+/** The longest arc of its revolution that an aimed correction burns through in one go, and the time it gets over what it should need. */
+const AIMED_ARC = 0.2, AIMED_MARGIN = 1.2;
 /**
  * How many passes of a satellite's own engine count towards a plane change left over. Each one costs perigee, and a long turn is given up
  * half way. Flown on 77 missions to low orbits under their sites' lowest inclination: of the 27 that needed up to ten passes 6 arrive and
@@ -55,12 +57,16 @@ export class BurnSequencer {
   private minBurnDv = Infinity;
   /** the current burn has lit (the attitude-alignment gate has been passed once) */
   burnIgnited = false;
+  /** when it was first seen lit, s */
+  private litAt = NaN;
   /** How long the current burn may wait for its attitude (six-DOF), s. */
   alignmentAllowanceS = BURN_PREORIENT_TIME;
   /** How long before the scheduled burn the stack turns to its attitude, s, the fastest it goes there, and the fastest off its path's own swing until then, rad/s (`planTurn`). */
   preorientS = BURN_PREORIENT_TIME;
   private turnRate = Infinity;
   private pathRate = Infinity;
+  /** the stage that is to fly the burn scheduled, which may still sit on a spent one */
+  private burnStage: StageState | null = null;
   rigidBurnForecast: { burn: BurnPlan; time: number; context: string; r: Vec3; v: Vec3 } | null = null;
   rigidTransfer: { burn: BurnPlan; context: string; direction: Vec3; requiredDv: number; deliveredDv: number } | null = null;
   /**
@@ -247,8 +253,9 @@ export class BurnSequencer {
     // falls by kilometres whatever the speed, and only the mean of its lowest and
     // highest point can always be put on the target. With the mean there already and the
     // orbit out of round (`outOfRound`), the point that misses is taken half way back into
-    // the band first, and the mean after it.
-    const circular = Math.abs(target.apogee - target.perigee) < 1e3, inside = circular ? 0.5 * apsisTolerance(target.apogee) : 0;
+    // the band first, and the mean after it. An ellipse no longer than both bands together counts as a circle here: a round
+    // orbit at its mean height is on it, while its perigee as the lowest height has no solution where the top of the orbit is no higher.
+    const circular = Math.abs(target.apogee - target.perigee) <= 2 * apsisTolerance(target.perigee), inside = circular ? 0.5 * apsisTolerance(target.apogee) : 0;
     const physicalObjective = circular && !(this.outOfRound && this.finalCorrections === 1) ? { measure: 'mean' as const, altitudeM: (target.apogee + target.perigee) / 2 }
       : perigeeMiss ? { measure: 'lowest' as const, altitudeM: target.perigee - inside } : { measure: 'highest' as const, altitudeM: target.apogee + inside };
     const rA = R_EARTH + judged.apoapsisAlt, rP = R_EARTH + judged.periapsisAlt;
@@ -261,6 +268,35 @@ export class BurnSequencer {
         dvEstimate: Math.max(10, 1.2 * Math.abs(visViva(rP, (rP + R_EARTH + target.apogee) / 2) - visViva(rP, (rA + rP) / 2))) };
     this.sim.plan.burns.push(correction);
     return correction;
+  }
+
+  /** Whether the plan holds nothing but corrections of the orbit the ascent ended on: a direct insertion, off by what the field does to it. */
+  private trimsInsertion(): boolean {
+    return this.sim.plan.burns.every((b) => b.physicalObjective !== undefined && b.id.startsWith('physical-'));
+  }
+
+  /**
+   * Such a correction flown at once, s from now to its middle, where that puts the orbit on the target as well: an engine that has
+   * just shut down a few kilometres short goes on for a moment, it does not wait a revolution for the best point. Null where only the
+   * extreme will do, and for a correction against the flight, which the stack has to turn around for.
+   */
+  private atOnce(burn: BurnPlan, el: OrbitalElements, stage: StageState): number | null {
+    const s = this.sim.state, arc = AIMED_ARC * (isFinite(el.period) ? el.period : 5400);
+    // a second from now, or from the separation that is still to come (Vega-C lets its third stage go 38 s after the cut-off)
+    const parting = this.sim.pending.find((p) => p.label === 'stageSep'), lead = Math.max(1, parting ? parting.t - s.t + 1 : 1);
+    let dv = 0, middle = lead;
+    // the shot sizes the burn, and the burn's length says where its middle lies
+    for (let pass = 0; pass < 2; pass++) {
+      const length = this.sim.vehicle.burnTimeFor(dv, true, stage.index);
+      if (!(length < arc)) return null;
+      middle = lead + length / 2;
+      const at = propagateCoast(this.sim.earth, s, s.t, middle, { forecast: true }), shot = at && this.physicalObjectiveShot(burn, at, s.t + middle);
+      if (!at || !shot || shot.speedMS <= norm(at.v)) return null;
+      dv = shot.speedMS - norm(at.v);
+      const after = physicalApsides(this.sim.earth, { r: at.r, v: scale(normalize(at.v), shot.speedMS) }, s.t + middle, { forecast: true });
+      if (!after || !orbitResiduals(this.sim.plan.target, { ...el, ...after }, this.sim.raanWasReachable()).onTarget) return null;
+    }
+    return middle;
   }
 
   /**
@@ -276,7 +312,7 @@ export class BurnSequencer {
     return burn.kind === 'shapeAtApoapsis'
       && Math.abs(target.apogee - target.perigee) < 1e3 && Math.abs(target.inclination - el.i) < 0.5 * INCLINATION_TOLERANCE
       && this.sim.plan.burns.filter((b) => !b.done).length === 1
-      && this.sim.vehicle.burnTimeFor(burn.dvEstimate, true, stage) < 0.8 * this.maxBurnDurationFor(burn, el);
+      && this.sim.vehicle.burnTimeFor(burn.dvEstimate, true, stage.index) < 0.8 * this.maxBurnDurationFor(burn, el);
   }
 
   /** Whether `burn` trims the physical apex ahead of a burn still to be flown: with no solution for it the plan can go on without. */
@@ -287,6 +323,18 @@ export class BurnSequencer {
   private leaveOutTrim(burn: BurnPlan): void {
     burn.done = true;
     this.apexAdrift = true;
+  }
+
+  /**
+   * The stage that was flying an aimed burn has run dry or gone: the one that goes on has the rest of it to fly, not the whole again.
+   * (Ariane 5G with the crew ship to 7,000 km had 139 m/s to go when the payload's own engine took over and flew 1,019: the top ended
+   * 3,300 km too high.) So has a stage that the operator gives back after steering it by hand. Its engine lights once it points the way.
+   */
+  handOver(burn: BurnPlan): void {
+    if (this.rigidAim?.burn === burn && this.rigidTransfer?.burn === burn) {
+      this.rigidAim = { ...this.rigidAim, requiredDv: Math.max(0, this.rigidAim.requiredDv - this.rigidTransfer.deliveredDv) };
+    }
+    this.rigidTransfer = null; this.burnIgnited = false;
   }
 
   prepareRigidTransfer(burn: BurnPlan): boolean {
@@ -348,9 +396,15 @@ export class BurnSequencer {
     }
     // ensure a stage with propellant is available (stage to the next one if needed)
     let stage = this.sim.vehicle.active;
-    if (stage && (stage.burnedOut || !this.sim.vehicle.activeHasPropellant() || (!stage.spec.restartable && stage.ignited))) {
-      if (stage.index + 1 < this.sim.vehicle.stages.length) {
+    if (stage && (stage.burnedOut || stage.engineFraction <= 0 || !this.sim.vehicle.activeHasPropellant() || (!stage.spec.restartable && stage.ignited))) {
+      if (this.sim.vehicle.stages.some((st) => st.index > stage!.index && st.engineFraction > 0)) {
         const next = this.sim.vehicle.stages[stage.index + 1];
+        if (next.engineFraction <= 0) {
+          // its engine is lost before it ever lit: it goes too, once the one under it has
+          if (stage.attached && !this.parting()) this.sim.staging.stageTo(next.index, false);
+          this.planAfterParting();
+          return;
+        }
         if (next.spec.isSpacecraft) {
           if (!s.payloadSeparated) this.sim.staging.separatePayload(false);
         } else if (stage.attached) {
@@ -495,7 +549,7 @@ export class BurnSequencer {
       // Electron's second stage, 15 m/s short of 180 km, left the kick stage at 130 × 180 km, 18 s past the apoapsis, and the burn waited a revolution.
       // Not a burn of many minutes: a kick stage of 100 N chased the speed of a circle for 81 minutes while it sank, and none of its trims brought it back.
       if (burn.kind === 'circularize' && !atNode && el.apoapsisAlt < NO_WAIT_BELOW && tGo > el.period - 150
-        && this.sim.vehicle.burnTimeFor(norm(sub(desiredVelocity(s.r, s.v, burn.kind, burn.targetApoapsis, burn.targetPeriapsis, burn.targetInclination), s.v)), true, stage) < NO_WAIT_LONGEST_S) tGo = 0;
+        && this.sim.vehicle.burnTimeFor(norm(sub(desiredVelocity(s.r, s.v, burn.kind, burn.targetApoapsis, burn.targetPeriapsis, burn.targetInclination), s.v)), true, stage.index) < NO_WAIT_LONGEST_S) tGo = 0;
     }
     if (burn.kind === 'raiseApoapsis' && tGo > 0 && !atNode && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
       const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true, forecast: true });
@@ -509,7 +563,10 @@ export class BurnSequencer {
       // down — which on a round orbit in the field need not be the next local apsis.
       const extremes = physicalApsides(this.sim.earth, s, s.t, { forecast: true });
       if (!extremes) { this.failRigidOrbitPrediction(); return; }
-      tGo = burn.kind === 'raiseApoapsis' ? extremes.periapsisTimeS : extremes.apoapsisTimeS;
+      const round = this.sim.plan.target;
+      // after a planned burn a circle waits for the best point, as it always has; an ellipse that is all but round was lit at once before too
+      tGo = (this.trimsInsertion() || (burn.physicalObjective.measure === 'mean' && round.apogee - round.perigee >= 1e3) ? this.atOnce(burn, el, stage) : null)
+        ?? (burn.kind === 'raiseApoapsis' ? extremes.periapsisTimeS : extremes.apoapsisTimeS);
       atNode = false;
     }
     if (!isFinite(tGo)) tGo = 0;
@@ -520,8 +577,10 @@ export class BurnSequencer {
     // away through the Earth, the coast prediction rightly reports the impact,
     // and the mission used to end there with the kick stage full. The apex is
     // where it is: burn now. Only when the prediction has failed, so every
-    // flight it did not fail is flown as before.
-    if (!at && el.periapsisAlt < 0) {
+    // flight it did not fail is flown as before. So too with the perigee in the
+    // air (Long March 5 with 6.25 t to 180 km at 19.5°: its core ran out at the
+    // apex, perigee 10 km, and the mission ended there with a full second stage).
+    if (!at && el.periapsisAlt < ORBIT_INSERTION_FLOOR) {
       tGo = 0;
       at = { r: s.r, v: s.v };
     }
@@ -549,11 +608,13 @@ export class BurnSequencer {
     // By the stage that flies it: the one below may still be on, let go in a moment, and a burn of minutes on Electron's kick stage was
     // timed as the seconds the second stage would take on what is left in its tanks, and began at the apsis, not half of itself before.
     // (Six-DOF plans it again once that stage is off.)
-    const tBurn = thrust > 0 ? this.sim.vehicle.burnTimeFor(dv, true, stage) : 1e9;
-    const maxDur = this.maxBurnDurationFor(burn, el);
+    const tBurn = thrust > 0 ? this.sim.vehicle.burnTimeFor(dv, true, stage.index) : 1e9;
+    const period = isFinite(el.period) ? el.period : 5400;
+    // An aimed correction is one impulse: it gets the time it needs, as long as it is short beside the revolution. A satellite's own
+    // 22 N engine needed 538 to 595 s for one, was stopped by the limit at 528 to 543, and the orbit it had reached was called a miss.
+    const maxDur = burn.physicalObjective ? Math.max(this.maxBurnDurationFor(burn, el), Math.min(AIMED_MARGIN * tBurn, AIMED_ARC * period)) : this.maxBurnDurationFor(burn, el);
     burn.maxDuration = maxDur;
     const tBurnThis = Math.min(tBurn, maxDur);
-    const period = isFinite(el.period) ? el.period : 5400;
     let tStart = s.t + tGo - tBurnThis / 2;
     // `atU: 'asap'` means "any point on a circular parking orbit will do", and
     // for a burn that RAISES the apoapsis that is true. It is false for a
@@ -574,7 +635,9 @@ export class BurnSequencer {
     // periapsis is ABOVE the current radius, which cannot happen at the point a
     // lowering burn is flown from. Instrumented per-step, `desiredVelocity`
     // returned the correct retrograde target throughout.)
-    if (burn.kind === 'raiseApoapsis' && burn.atU === 'asap' && el.e <= 0.01 && !burn.lowering) {
+    // Nor is it true of an aimed correction, whose direction is that of the velocity where it is aimed: lit 30 s after the cut-off with
+    // the attitude of a perigee half a revolution ahead it braked (H3 to 185 x 195 km: 140 to 151 degrees off the flight, and 10 km lower).
+    if (burn.kind === 'raiseApoapsis' && burn.atU === 'asap' && el.e <= 0.01 && !burn.lowering && !burn.physicalObjective) {
       tStart = s.t + 30;
     } else if (burn.kind !== 'raiseApoapsis' && el.periapsisAlt < 120e3) {
       // suborbital: no second chance; burn now unless the apoapsis is clearly still ahead
@@ -622,6 +685,7 @@ export class BurnSequencer {
     }
     s.nextBurnTime = tStart;
     s.currentBurn = burn;
+    this.burnStage = stage;
     if (this.sim.rigidRuntime) {
       this.rigidScheduledContext = this.rigidOrbitContext();
       this.rigidCoastIntervened = false;
@@ -630,7 +694,7 @@ export class BurnSequencer {
     if (!ignition) { this.failRigidOrbitPrediction(); return; }
     this.planTurn(burn, ignition, tStart);
     burn.dvEstimate = dv;
-    this.sim.event('evt.burnScheduled', 'info', { kind: burn.kind, dv: Math.round(dv), tgo: Math.round(tStart - s.t), dur: Math.round(tBurnThis) });
+    this.sim.event('evt.burnScheduled', 'info', { kind: burn.kind, ...this.sense(burn), dv: Math.round(dv), tgo: Math.round(tStart - s.t), dur: tBurnThis < 10 ? +tBurnThis.toFixed(1) : Math.round(tBurnThis) });
     const stRef = stage;
     // Staging still pending: retry shortly, checking the stage again each time.
     // A retry that did not look again landed on the same instant as the
@@ -675,6 +739,11 @@ export class BurnSequencer {
     return Math.abs(burn.targetInclination - el.i) > 0.5 * DEG ? planeNormal(burn.targetInclination, el.raan) : null;
   }
 
+  /** What an event says of a burn that brings the apogee down: its kind is 'raiseApoapsis' like that of one that lifts it. */
+  private sense(burn: BurnPlan): Record<string, number> {
+    return burn.kind === 'raiseApoapsis' && burn.lowering ? { lowering: 1 } : {};
+  }
+
   startBurn(burn: BurnPlan): void {
     const s = this.sim.state;
     if (this.sim.rigidRuntime && (burn.done || s.status === 'orbit' || s.status === 'failed')) return;
@@ -701,6 +770,7 @@ export class BurnSequencer {
     this.lastBurnDv = Infinity;
     this.minBurnDv = Infinity;
     this.burnIgnited = false;
+    this.litAt = NaN;
     this.rigidTransfer = null;
     s.burnPlaneNormal = null;
     this.alongPath = this.onlyRaisesPerigee(burn, elementsFromState(s.r, s.v));
@@ -716,7 +786,55 @@ export class BurnSequencer {
         s.burnPlaneNormal = planeNormalThrough(normalize(at.r), burn.targetInclination, curNormal);
       }
     }
-    this.sim.event('evt.burnStart', 'major', { kind: burn.kind, ...this.sim.stageParams(st) });
+    this.sim.event('evt.burnStart', 'major', { kind: burn.kind, ...this.sense(burn), ...this.sim.stageParams(st) });
+  }
+
+  /**
+   * An engine is lost, or a stage with it. If it is the one that was to fly the next burn, or is flying it, or is to go on with it, the
+   * rest is planned again with what is left: the next stage or the satellite's own engine takes it over, and with neither the orbit as
+   * it is ends the mission. Without this a dead engine was lit and "burned" to its time limit, ten minutes or more.
+   *
+   * @param gone the stage itself has let go in the middle of its burn: the one above it is sound, and its burn is planned anew too
+   */
+  engineLost(gone = false): void {
+    const s = this.sim.state, active = this.sim.vehicle.active;
+    const flies = s.status === 'coast' ? this.burnStage : active && (this.parting() || active.burnedOut) ? this.sim.vehicle.stages[active.index + 1] : active;
+    if ((s.status !== 'coast' && s.status !== 'burn') || !s.currentBurn || !flies
+      || (flies.engineFraction > 0 && !flies.burnedOut && !(gone && s.status === 'burn'))) return;
+    this.sim.pending = this.sim.pending.filter((action) => action.label !== 'burnStart');
+    if (s.status === 'burn' && this.sim.vehicle.active) this.sim.vehicle.cutoffStage(this.sim.vehicle.active, s.t);
+    s.currentBurn = null; s.nextBurnTime = -1; s.burnDvRemaining = 0; s.burnPlaneNormal = null;
+    s.status = 'coast'; s.note = 'coast';
+    this.burnStage = null;
+    if (this.parting()) this.planAfterParting();
+    else this.planAnew(elementsFromState(s.r, s.v));
+  }
+
+  /**
+   * Plan what is left from the orbit as it is, with every allowance back: what flies it has changed, and the burns as they were planned
+   * hold aims that were worked out for another engine (Soyuz-2.1b's Fregat lost on the way to 600 km: the weather satellite was left at
+   * 200 km, its tanks full, because the height aimed at for Fregat has no solution on an engine of 200 N).
+   */
+  private planAnew(el: OrbitalElements): void {
+    this.replans = 0; this.stalledReplans = 0; this.lastResidual = Infinity;
+    this.finalCorrections = 0; this.outOfRound = false; this.rigidApexCorrections = 0; this.apexAdrift = this.planeToNode = false;
+    this.replanRemainingBurns(el);
+    this.scheduleNextBurn(el);
+  }
+
+  /** A stage has still to let go. */
+  private parting(): boolean {
+    return this.sim.pending.some((p) => p.label === 'stageSep');
+  }
+
+  /** Plan the next burn once the stage under it has gone. */
+  private planAfterParting(): void {
+    this.sim.schedule(this.sim.state.t + 1, 'burnPlan', () => {
+      const s = this.sim.state;
+      if (s.status !== 'coast' || this.sim.isFailed()) return;
+      if (this.parting()) this.planAfterParting();
+      else this.planAnew(elementsFromState(s.r, s.v));
+    });
   }
 
   checkCoast(el: OrbitalElements): void {
@@ -732,10 +850,7 @@ export class BurnSequencer {
       // A changed operator command/body/engine is a new planning context, not
       // a failed automatic burn. Do not consume stall or correction allowances
       // merely by switching modes while the engines remain off.
-      this.replans = 0; this.stalledReplans = 0; this.lastResidual = Infinity;
-      this.finalCorrections = 0; this.outOfRound = false; this.rigidApexCorrections = 0; this.apexAdrift = this.planeToNode = false;
-      this.replanRemainingBurns(el);
-      this.scheduleNextBurn(el);
+      this.planAnew(el);
     }
   }
 
@@ -767,11 +882,23 @@ export class BurnSequencer {
       return;
     }
     let complete = false;
+    if (this.burnIgnited && Number.isNaN(this.litAt)) this.litAt = s.t;
     if (physicalTarget(b)) {
       complete = this.burnIgnited && !!this.rigidTransfer
         && this.rigidTransfer.deliveredDv + tailDv >= this.rigidTransfer.requiredDv - 0.01;
-      if (!complete && this.burnIgnited && s.t - s.burnStartTime > (b.maxDuration ?? 300)) {
-        this.failRigidOrbitPrediction(); return;
+      if (!complete && this.burnIgnited && s.t - this.litAt > (b.maxDuration ?? 300)) {
+        // An aimed burn that its time limit ends has still moved the orbit: it is judged, and corrected from there.
+        if (this.sim.vehicle.active) this.sim.vehicle.cutoffStage(this.sim.vehicle.active, s.t);
+        b.done = true;
+        s.currentBurn = null;
+        // (for good: what is left to correct is a burn of its own)
+        this.sim.event('evt.burnComplete', 'success', {
+          kind: b.kind, ...this.sense(b), ap: Math.round(el.apoapsisAlt / 1000), pe: Math.round(el.periapsisAlt / 1000), inc: +(el.i * RAD).toFixed(2),
+        });
+        s.status = 'coast';
+        s.note = 'coast';
+        this.scheduleNextBurn(el);
+        return;
       }
     } else if (b.kind === 'raiseApoapsis') {
       const target = b.targetApoapsis ?? 0;
@@ -819,10 +946,11 @@ export class BurnSequencer {
       // engine lit, not with the step before: its 0.01 s steps add ~0.02 m/s
       // each once past the minimum, under the 2 % rise the test asks of one
       // step, and Briz-M flew a 7 m/s GTO perigee trim through its minimum and
-      // on until its tanks were dry. (Point-mass keeps the step-to-step form.)
+      // on until its tanks were dry. (Point-mass keeps the step-to-step form, and ends well past the minimum as well: a satellite's 22 N
+      // engine, started half a minute before the apoapsis, left it at 15.7 m/s to go and burned until it was dry, 33 m/s into 184.)
       else if (dv < 40 && (this.sim.rigidRuntime
         ? this.burnIgnited && dv > this.minBurnDv * 1.02 + 0.002
-        : dv > this.lastBurnDv * 1.02 + 0.002)) complete = true;
+        : dv > this.lastBurnDv * 1.02 + 0.002 || (this.burnIgnited && dv > this.minBurnDv * 1.1 + 0.5))) complete = true;
       else if ((dv > 40 || this.alongPath) && s.t - s.burnStartTime > (b.maxDuration ?? this.maxBurnDurationFor(b, el)) && el.e < 1 && el.periapsisAlt > 120e3) {
         // long low-thrust apogee burn: continue at the next apoapsis (a raise steered along the path whatever it has left, for nothing else ends it before it has gone round the orbit)
         const st = this.sim.vehicle.active;
@@ -856,7 +984,7 @@ export class BurnSequencer {
       b.done = true;
       s.currentBurn = null;
       this.sim.event('evt.burnComplete', 'success', {
-        kind: b.kind, ap: Math.round(el.apoapsisAlt / 1000), pe: Math.round(el.periapsisAlt / 1000), inc: +(el.i * RAD).toFixed(2),
+        kind: b.kind, ...this.sense(b), ap: Math.round(el.apoapsisAlt / 1000), pe: Math.round(el.periapsisAlt / 1000), inc: +(el.i * RAD).toFixed(2),
       });
       if (b.kind === 'circularize' && !this.sim.events.some((e) => e.key === 'evt.parkingOrbit')) {
         // Nothing under the insertion floor is a parking orbit. A circularise
@@ -966,6 +1094,8 @@ export class BurnSequencer {
     if (s.currentBurn) s.currentBurn.done = true;
     s.currentBurn = null;
     if (el.e < 1 && el.periapsisAlt > 120e3) {
+      // A last trim may run dry with the orbit inside every band already: that is the target orbit, whatever the trim still asked for.
+      if (orbitResiduals(this.sim.plan.target, this.judgedElements(el), true).onTarget) { this.reachTargetOrbit(el); return; }
       this.sim.event('evt.insufficientDv', 'warn', { ap: Math.round(el.apoapsisAlt / 1000), pe: Math.round(el.periapsisAlt / 1000), inc: +(el.i * RAD).toFixed(2) });
       this.reachTargetOrbit(el, false);
     } else {
@@ -1056,18 +1186,14 @@ export class BurnSequencer {
       dirCmd = this.rigidAim?.burn === b ? this.rigidAim.direction : norm(s.v) > 1 ? scale(normalize(s.v), sign) : s.dir;
       s.burnDvRemaining = Math.abs(need);
       if (physicalTarget(b)) {
-        if (this.rigidTransfer && this.rigidTransfer.context !== this.rigidOrbitContext()) {
-          this.rigidTransfer = null; this.burnIgnited = false;
-        }
+        if (this.rigidTransfer && this.rigidTransfer.context !== this.rigidOrbitContext()) this.handOver(b);
         s.burnDvRemaining = this.rigidTransfer
           ? Math.max(0, this.rigidTransfer.requiredDv - this.rigidTransfer.deliveredDv) : Math.max(0.05, b.dvEstimate);
       }
     } else if (b.physicalObjective) {
       // A physical perigee correction: along or against the velocity, sized
       // by shooting in the field at the aligned ignition state like an apex correction.
-      if (this.rigidTransfer && this.rigidTransfer.context !== this.rigidOrbitContext()) {
-        this.rigidTransfer = null; this.burnIgnited = false;
-      }
+      if (this.rigidTransfer && this.rigidTransfer.context !== this.rigidOrbitContext()) this.handOver(b);
       dirCmd = this.rigidAim?.burn === b ? this.rigidAim.direction : norm(s.v) > 1 ? scale(normalize(s.v), b.lowering ? -1 : 1) : s.dir;
       s.burnDvRemaining = this.rigidTransfer
         ? Math.max(0, this.rigidTransfer.requiredDv - this.rigidTransfer.deliveredDv) : Math.max(0.05, b.dvEstimate);
@@ -1247,11 +1373,17 @@ export class BurnSequencer {
     return dirCmd;
   }
 
-  /** An aimed burn (six-DOF, and the point mass since plan S20-WL's group (c)) counts the impulse actually delivered along its direction. */
+  /**
+   * An aimed burn (six-DOF, and the point mass since plan S20-WL's group (c)) counts the impulse actually delivered along its direction,
+   * also what the operator gives it by hand: taken back, it has only the rest to fly.
+   */
   accountDeliveredDv(propulsionECI: Vec3, burning: boolean, dt: number): void {
     const s = this.sim.state;
-    if (this.rigidTransfer && (this.sim.rigidRuntime?.command.mode ?? 'auto') === 'auto' && this.burnIgnited && burning
-      && this.rigidTransfer.burn === s.currentBurn) {
+    if ((this.sim.rigidRuntime?.command.mode ?? 'auto') !== 'auto') {
+      if (burning && this.rigidAim && this.rigidAim.burn === s.currentBurn) {
+        this.rigidAim = { ...this.rigidAim, requiredDv: Math.max(0, this.rigidAim.requiredDv - dot(propulsionECI, this.rigidAim.direction) * dt) };
+      }
+    } else if (this.rigidTransfer && this.burnIgnited && burning && this.rigidTransfer.burn === s.currentBurn) {
       this.rigidTransfer.deliveredDv += dot(propulsionECI, this.rigidTransfer.direction) * dt;
       s.burnDvRemaining = Math.max(0, this.rigidTransfer.requiredDv - this.rigidTransfer.deliveredDv);
     }

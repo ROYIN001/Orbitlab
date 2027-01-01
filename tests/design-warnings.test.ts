@@ -186,6 +186,21 @@ describe('design warnings · each on one design and its negation', () => {
     }
   });
 
+  it('fixedThrustOverAccel: a solid with a published thrust history, which pushes hardest before its thrust goes to nothing', () => {
+    // the first Ariane 5's boosters end at 0, and it flies its peak at 104 s of their 129
+    const spec = copyOf('ariane5g', { maxAccel: 40 });
+    const sim = new Simulation(mission(spec, 6000), { headless: true });
+    let peak = 0;
+    while (!sim.isFailed() && sim.state.t < 125) { sim.step(sim.suggestedDt()); peak = Math.max(peak, sim.state.thrust / sim.state.mass); }
+    const w = find(designWarnings(spec, 6000), 'fixedThrustOverAccel');
+    expect(w.map((x) => [x.stage, x.params.strapOnPhase])).toEqual([[0, 1]]);
+    expect(Math.abs((w[0].params.accel as number) / peak - 1), `${w[0].params.accel} ${peak}`).toBeLessThan(0.02);
+    // and a stage of its own
+    const { engine, dryMass, propellantMass } = spec.stages[0].boosters![0];
+    Object.assign(spec.stages[0], { engine, dryMass, propellantMass, boosters: undefined });
+    expect(find(designWarnings(spec, 6000), 'fixedThrustOverAccel').map((x) => x.stage)).toContain(0);
+  });
+
   it('fixedThrustOverAccel: a stage that cannot throttle below the limit at burnout; not with a deep enough throttle', () => {
     const spec = f9();
     const s2 = spec.stages[1];

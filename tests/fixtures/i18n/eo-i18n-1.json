@@ -1,33 +1,33 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "b120c4aeeec4383361c08edf2830dd960040ca5e",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that flies Electron as its webcasts show (#377; S20; 2026-12-30, and again on 2027-01-01 for the figures of the third exam in setup.design.note.electron). Seven keys differ between the six dumps, in all three languages: three new (evt.batterySep, tl.evt.batterySep, setup.design.note.electron) and four reworded (setup.design.note, build.eng.size.dvNote, build.fig.note, build.ex.figNote); all others in order. See docs/VALIDATION.md §10."
+    "base": "13d102dd7972a4f4d460d8e7e63a4234c5442067",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that flies Electron as its webcasts show (#377; S20; 2026-12-30, and again on 2027-01-01 for the figures of the third exam in setup.design.note.electron, and on the base of Phase 5's fix set). Seven keys differ between the dumps, in all three languages: three new (evt.batterySep, tl.evt.batterySep, setup.design.note.electron) and four reworded (setup.design.note, build.eng.size.dvNote, build.fig.note, build.ex.figNote); all others in order. See docs/VALIDATION.md §10."
   },
-  "unionKeys": 5260,
+  "unionKeys": 5274,
   "languages": {
     "en": {
-      "keys": 5260,
-      "ownKeys": 5260,
-      "raw": "0cdd94ac47d6b114f0df6a3bc617fd1b8c5ee795e821ff6ab195f69a7646b968",
-      "resolved": "bd9a922ffe5a553e9d08de76ccd8d0e129423eba2ace0b43e3d086a8f3ef74c0"
+      "keys": 5274,
+      "ownKeys": 5274,
+      "raw": "04e7d98b2b1a64fecbc1be046364a90b519940081670d055a07918dac4bf0d48",
+      "resolved": "03bf1ed47e2cc86a7facd50c92ca52e0fe13fcef7600307448e0f941eb11b8f5"
     },
     "th": {
-      "keys": 5260,
-      "ownKeys": 5260,
-      "raw": "4c9b02d9d7677bdf00a935333c7c99ab11d055a30d2930fe989ff0e8a258de82",
-      "resolved": "007a4cb6ed7e9a5a03944f0cd63f7964b4c9ecdf7f2a13b711859863a6d402b1"
+      "keys": 5274,
+      "ownKeys": 5274,
+      "raw": "495e29e4b2b40ffa59476807fa3ae475a871eab5df946cf9acdbbf428fda882d",
+      "resolved": "cc81ed67d193d10359c7addb3bbd110327b4ed5a2cd9c2b340d2d46e16b8c1cc"
     },
     "ru": {
-      "keys": 5260,
-      "ownKeys": 5260,
-      "raw": "3725da4d6c5ee7eebdf29fad9995ec53e3267c1eaeb20bc2f9dfd9c9d94a635b",
-      "resolved": "671283f36d16f8ce67cce445a452b8e92ef7658b16d0b162f3fe7b117b0cf209"
+      "keys": 5274,
+      "ownKeys": 5274,
+      "raw": "3efd754578c3c2787c3c171066c6fa4cef44851d2054e8b76838b4977eb79725",
+      "resolved": "d2fd7e09aedc7ba92247512439384aaafb68f8553be35a9c2e9409fccd6cf299"
     }
   },
   "segments": {
     "a11y": "d3788d959291ff76396ea5933caa18bee11bc8cfa343ac463afa6648702fad08",
-    "abort": "38927a31465bb3080cb993523d52f0f4906de932ba931d23e7181a197ef2b2b7",
+    "abort": "bef514f1fee836cf5b18ed9268e055f04e6e5d459e5724bbdb72557bab0c55de",
     "about": "d62f69fa4d076a4d591fcac3fdf7261c5bddbc53ffac6d0a16d52c50072ca05f",
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
@@ -40,7 +40,7 @@
     "classroom": "0ce3dc90377918ff9e858a23b749003130807671c92c930a7a84704e2568b5e2",
     "clock": "955b5085bd9ec3047dedaa9b785074a68b797db2d3b7bb1c39bbb40372b69c8c",
     "cmp": "ad37cfc89b5b6b736d50217468385a2c8dde60bec4469722a6892ffe0fecdb67",
-    "conj": "71c50912220e2559c837689ad0ae9e8269c87140ec1c4b33c84500f625c70c5c",
+    "conj": "1d8d07d6137a17093fc27b753cfee9ef0ffa3c7e5d47e25dbdf87a7936e350c5",
     "control": "bc41e561d8ad82576d4be8edcc60e2fea9cdfdd61e4cecf2c8a7ce40f68035b0",
     "ctl": "61e394fb73cd222e381ae7353f3c635b9ebe0b785bc69d41206e39a2ad75aeb1",
     "ctx": "915d22587d681fa5178ae1f8d19c56a187733ea3ac5700de08cb5d1f221afd44",
@@ -49,7 +49,7 @@
     "dlg": "7770effa77539c1346935c669af4f7e45cbce8a42bcb56272ad822102f008dfa",
     "dock": "32ab987d75ccdccbbb1bdc43f3aaa64dfc934fa3eb64d09d7e7e97f4e9ec66d7",
     "eq": "3491f874473a0f661266fa06e6af1bb309afa74e19ff6660bd64de9f0cfe46d0",
-    "evt": "7d5510ec629665eece10ad217c9ea7bf5d967587ba9ba72b1145635bcb98d7cb",
+    "evt": "6c19cdee8ad47d974ea029a847cb0dc5e382d715746fc0ac962d21257eab4097",
     "exp": "39da5837a11e0d51887713d93d9fce1d3bbccb16bcceddd97084f1da15b07b63",
     "fault": "c678fef32509d4fa62058db1ee5786e68df2d94796db59443a43856f98669d47",
     "flown": "f396355111a1e01ddf104e8800e27b8ea62e9ffd891d97937db82d05eabc1cbd",
@@ -59,12 +59,12 @@
     "guide": "88eede5bf63ead015bf18a8c29e2151280383870e9b35635132b91efe33ad82e",
     "handoff": "b0132ea4afe2d440b512d4d8a52e96b499b99b7280ecc7ef53463a962b57015f",
     "home": "4f496da2f20b1fee9cf9b0868d48e9771805d29c1cd3cc106039369f5edcad0e",
-    "hud": "b1c189ccc1a0a78a9839f7925e58965f13560577b2eff06395fbce440a052911",
+    "hud": "bb2d007583a686c732e69d51cc6566e255af91a360d7609bcdafe2566d78890a",
     "lesson": "b2930e4fa8e37c29742652855a259cbef68221aea11e2af8a8ddc000fba8ba6a",
     "life": "638d14b934298dc38ffa27f647e07dba8f047179e58ecf9bbcaa67e3b81a0835",
     "loop": "379900238c4d9c045682599215b1b9b4d4a29e2b926a6e3600af9764127a9922",
     "map": "fb3aa4ea613b287298cb53ac6aa400c3ae00c9bf8bebc518b42d50ff775192b6",
-    "mc": "8e4c73700872f7b78515b3c0ed8382e82f7841fbc4c4420bae2ce95868370736",
+    "mc": "a42b3b0534955fd1b006b33f877287b08dd08d9b35e1369095af94f9e6feb33f",
     "misc": "8ed2078f28fffd5f3673cbfc267baa121b590e5a8f23a81cab3cc237fb70b7c8",
     "mode": "85be367f33db0d5ddc0fe5600c3fef7dc2044c12565fbd4daf459e02befcacae",
     "mv": "8f11742f5ef1cfb1efc982b2902107f5acb57a2511aa809f79426b2880872502",
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "434db7088fd8dd6bb77fbead155816e809650b9ad4686145d0b3909f45ced3cd",
+    "setup": "b0776f7eb9050eeed8bd03fbe263526f3226209c05d1613e9fa7a955075075d8",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",
@@ -100,7 +100,7 @@
     "stage": "468789ddc7a6c4b8a2d460cbc6aa5ebb9a6f8240cd2ea1f61dd776719f57ab3d",
     "startup": "a0ee4035e8d50ab5c8c699148db3db26f40d45f7725277a5c33ca30fd71fe114",
     "step": "23755c89146ce9a485fbb57d48d083b742fed06c5337ad3d0a8848f47f5cf6ad",
-    "tel": "8cfca0956e4716d1083468beb8ff2a51f7d35b33d0a99f0650a47cf8b640adda",
+    "tel": "04565cfef44b59fa02b90e6cea00c9453f8f0ddfe5e14447ae70cb9cd7a429ab",
     "thai": "c9220076c4e7ddfd5d40ea03c98bb193911408b4c16faee828c22eec5ee9f2d6",
     "tl": "788453a9df4c753e82ad09f0f4e47228c07d69be35c3cee0ae40bc6080d17ca1",
     "toru": "be4ac2598396c98327e65d5cc9876a0e76670b0ddec37af5de5b9e40bc29eeee",
@@ -110,9 +110,9 @@
     "unc": "cb96a4112a478aea1dcee0e44869ad2e668fc795245bcbc064178cdd4fa7b5ad",
     "use": "689339d2582afb2b34b2c5833f207a6f6af9c26feb1efd2fcd1971612d146c81",
     "validation": "fdf3bbd52b3c2d27efcd8a047c52894abd4249b6d768b58ae221d973a8499810",
-    "vehicle": "ae757ccf01c027ce5e2673d02588ee366d3c4d74ef0c25a4ab69ade528fb24b6",
+    "vehicle": "5cf6542e16fe39889d44f47caf7fa7b54c361334dcf6e5055a6d339c883ad2ce",
     "wall": "41fe28194a93c611e04beda05b0da07b4bfa607e17ce0781a7b4757c279d7251",
-    "watch": "48fbb6661d41df4eb913bffdea0ef0b67c402feeb22d5c8da157ddaf3bdf045b",
+    "watch": "9c867c95983c4f1834eeb869459850ed93815f0f7f771a5db99964dd8c0dcd1a",
     "work": "4a71fb42d769172a13837d63ee42825d82c0b545c7bd824e02ffb8979a7ee5c6",
     "ws": "2012a8db699a363f366c2208e4659d27011996598bff59013965e2bda93426c7",
     "wsc": "6c0da57dc50d708c7fc58d5b504e05211d0f65929fa1385526e9fae54c656558",

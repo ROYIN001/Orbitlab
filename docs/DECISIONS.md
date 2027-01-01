@@ -1392,6 +1392,14 @@ In the thread of [the gate report after Phase 4](development/reports/S20-gate-ph
 |---|---|---|
 | "จะรันการทดสอบชุดใหญ่รอบเดียว แล้วรวมงานที่เหลือของเฟส 4 ขึ้นเว็บแบบไหน", a card with four options: all five changes (recommended); without Electron's climb; without Proton-M's tank; only what moves no flight | "รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ" (2026-12-29, 08:40:23Z, typed in place of an option) | Read as: one heavy and fleet run, and the merge if it passes, for what has no open problem: the sources ([#375](https://github.com/ROYIN001/Orbitlab/pull/375)), Falcon 9's climb ([#376](https://github.com/ROYIN001/Orbitlab/pull/376)) and Soyuz-2.1b's plans, all in [#374](https://github.com/ROYIN001/Orbitlab/pull/374). Electron's climb ([#377](https://github.com/ROYIN001/Orbitlab/pull/377)), which misses its bound on speed, and Proton-M's tank, which takes two orbits farther over the published ratings, are held back and go on, and so does the mending of what Soyuz-2.1b's plans show. The owner was told this reading before the run. The answer doesn't say whether the phase is closed. |
 
+## Decided 2026-12-29 (Phase 5; chat)
+
+Put on a card by the session on `claude/project-thread-0xzjac` on 28 December, 22:34Z, with [the draft plan in Thai](https://claude.ai/artifact/21gi7W9Rahr54MmGyo5sia). The plan is [S20-phase5](development/plan/S20-phase5.md).
+
+| Question | Owner's answer | Application |
+|---|---|---|
+| "เลือกว่าจะเริ่มเฟส 5 ของ Orbitlab แบบไหน": all seven topics in three lanes at once; the flight lane first; or the six fixes only. The card said what the choice covers: "เริ่มงานในหัวข้อที่เลือก และรับระดับ C ในสามหัวข้อข้างบน" (Falcon 9's descent, satellites, payload); "รันชุดทดสอบหนักได้หนึ่งรอบต่อหัวข้อ รอบละราวหนึ่งชั่วโมง ถ้าต้องรันซ้ำผมถามก่อน"; "จรวดนอก Soyuz, Angara, Falcon 9 และ Electron เปลี่ยนได้เฉพาะวิธีคำนวณที่ใช้ร่วมกัน"; "งานที่เปลี่ยนตัวเลขหรือหน้าตาบนเว็บ ผมยังถามก่อนรวม" | The option "ครบเจ็ดข้อ", which read "สามสายเดินพร้อมกัน ราว 33 ถึง 47 PR คุณต้องตรวจมากที่สุด" (2026-12-29, 09:26:54Z) | D-65's word to start all seven topics: the fix set, Falcon 9's descent, wind at launch, break-up with Monte Carlo, satellites, payload with rockets of one's own, and collision probability. The first four go one after another in this session; two other threads take the design and the orbit lanes. One heavy and fleet run for each topic is granted. Not granted: any merge that changes a figure or the site's look, a second run for a topic, and changes to the data of rockets outside the four families. |
+
 ## Decided 2026-12-31 (Proton-M and Soyuz-2.1b mended; chat)
 
 In the thread that mended the two, with a table of both rockets before and after.
