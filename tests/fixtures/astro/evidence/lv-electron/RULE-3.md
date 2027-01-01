@@ -75,3 +75,39 @@ Royin, 31 Dec 2026 00:02Z, asked whether the version of the second exam should b
    - **F50 is not graded.** Two rows were read on 31 December before the connection to the computer was lost. On 1 January bilibili answered the first page with a refusal of its security control ("automatic verification failed"). For F87 the reading stopped there. F50's page then opened by itself and its reader went on for two minutes; that broke point 3, so the reader was stopped and the 34 rows are not used. No other recording of it that plays without an account was found. So eight flights are graded, F64 and F99 among them, where point 11 asks for seven.
    - **F87's cut-offs** rest on stills 2 s apart, not 0.5 s, and the rows at 142 and 528 s are missing, because of the same refusal.
 25. **sha256 of the joined file: `913e32046274e4305491e0f316cc4bb69cae9dbd36e246161cc682faa6eaff07`.** It holds the rows and the cut-offs of the ten flights and nothing else. It is opened once, with the files of point 18, after this text is on GitHub.
+
+## The result, opened once on 1 January 2027 at 19:45:41Z
+26. **Every bound holds.** The text above was on GitHub at 56a72a3a before the opening. `score3.py` and the files of point 18 had the sha256 printed there, and ran once.
+
+| | bound | point mass | six-DOF |
+| --- | --- | ---: | ---: |
+| E1, height, the mean of eight flights | 10 % | **3.6 %** (35.5 with the app before) | 3.6 % |
+| E2, speed, the mean of eight flights | 10 % | **5.4 %** (70.0 before) | 5.4 % |
+| E3, nearer than the app before, in height and in speed | 6 of 8 | 8 and 8 | not asked |
+| E4, no flight more than 5 points farther in height | 5 | the least gain is 27.1 points | not asked |
+| E5, in its orbit, the second stage alone as far as the insertion | all nine | 9 | 9 |
+| E6, every cut-off within 10 % of the flight's own time | every one of 16 | 16; the farthest are F52's first, 7.9 %, F65's first, 6.8 %, and F17's second, 5.2 % | not asked |
+| E8, the height at the second cut-off | 8 % in the mean | 2.5 % on eight flights | 2.5 % |
+| E8, F64 and F99 nearer than with 190 km | both | 3.1 % for 25.5, 2.0 % for 24.6 | the same |
+| E7, the class | B if every row is within 5 % | **C**: the worst row is 22.8 % away | C |
+
+27. **Flight by flight**, mean difference on the rows that count, point mass (`rows-3.csv` has every row, `flights-3.json` every reading):
+
+| flight | payload, orbit | rows | height | speed | first cut-off, real and model | second | height at the second, km |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| F16 (apart) | 46 kg, 500 km, 97.3° | 35 | 5.2 % | 6.6 % | 153.7, 151.0 | 522.7, 538.6 | 202.7, 203.6 |
+| F17 | 150 kg, 500 km, 97.3° | 35 | 5.1 % | 9.4 % | 152.4, 144.8 | 525.5, 552.9 | 203.0, 203.8 |
+| F45 | 100 kg, 561 km, 97.56° | 36 | 2.5 % | 6.7 % | 144.5, 151.0 | 541.4, 550.8 | 203.6, 203.7 |
+| F49 | 15 kg, 525 km, 97.5° | 36 | 4.0 % | 3.7 % | 156.4, 151.0 | 552.9, 532.2 | 223.3, 203.5 |
+| F50 (not graded) | 150 kg, 635 km, 98.05° | 2 | 2.1 % | 3.4 % | not read, 144.8 | not read, 553.9 | not read, 203.8 |
+| F52 | 165 kg, 615 km, 53.01° | 36 | 5.6 % | 5.1 % | 157.3, 144.8 | 550.5, 547.3 | 196.4, 201.7 |
+| F64 | 100 kg, 575 km, 41.94° | 35 | 1.8 % | 5.3 % | 146.6, 151.0 | 537.5, 542.2 | 267.8, 259.5 |
+| F65 | 138 kg, 470 km, 58.94° | 35 | 6.8 % | 6.8 % | 157.0, 146.3 | 546.4, 543.7 | 203.3, 202.4 |
+| F87 | 25 kg, 540 km, 97.5° | 35 | 2.0 % | 2.0 % | 153.0, 151.0 | 537.5, 534.4 | 208.0, 203.6 |
+| F99 | 100 kg, 575 km, 42.04° | 35 | 1.2 % | 4.1 % | 144.5, 151.0 | 535.9, 542.2 | 264.8, 259.6 |
+
+28. **Without the missions flown before** (point 14) three flights are left, F17, F52 and F87: 4.2 % in height and 5.5 % in speed.
+29. **What it shows.** The 250 km near 42° hold on two more flights, which ended their burn at 268 and 265 km where the model ends at 260. The other new choices of 31 December (285 km, the climb straight up, the path above 225 kg) were not tried, as said at the top. And the exam says nothing about F50.
+30. **What it shows against the model.** The first stage's throttle goes by the payload in the model, and these flights do not follow it. With 100 kg (F45, F64, F99) the real first stage cuts off at T+144.5 to 146.6 s and the model at 151.0, up to 12 % slow before it. With 138 to 165 kg (F65, F17, F52) the real one cuts off at 152.4 to 157.3 s and the model at 144.8 to 146.3, and at T+140 s it is 20 % too fast on F65 and 23 % on F52. All of it is inside the bounds, and it is the largest difference left. What sets the throttle of a flight is not known: on ten flights of one mission (100 kg to 575 km at 42°, F42 to F100 and F64 and F99 here) the first cut-off comes anywhere from T+144.5 to 157 s, and the model's 151.0 lies between.
+31. **A second scorer**, written from the rule's text by someone who had not opened `score2.py` or `score3.py`, gives the same means, rows and verdicts on the eight flights. It differs on F16 alone, by 0.4 of a point in height: point 7 of RULE.md drops a figure that stands still for 10 s, `score2.py` leaves that to the readers, and F16's height stands at its top for two pairs of readings. F16 counts in no bound. Of nine places where the rule leaves a choice none moves a mean of the method by more than 0.4 of a point.
+32. **The reserve is spent.** A further change of Electron's ascent needs flights that are not in the three sets to be tried on.
