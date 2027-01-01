@@ -5471,6 +5471,26 @@ half of Falcon 9's rating to GPS, which ends at 160 × 16,329 km. Each of the 39
 *What the verdict still does not say.* A caution that names only the turn of the plane can still be a miss: GOES-16 on Atlas V 551 ends
 at 33,810 × 35,695 km. And of the cautions "can miss it", 21 of 35 on the 521 pairs do, and 14 arrive.
 
+*Read again by another author* (2027-01-01, the rule as in `728144bc`, the same flights and the same limit of 110 hours). Another 829 missions called
+ready were flown whole, made-up satellites with engines from 1 N up and the page's own at other masses, heights and thrusts:
+
+| target and rocket | ready | miss |
+| --- | --- | --- |
+| any orbit, a rocket whose last stage lights again | 262 | 0 |
+| highest and lowest point within 100 km, one of the three on offer that cannot (Soyuz-2.1a, Long March 2D, Angara-A5 for low orbit) | 209 | 0 |
+| 100 to 500 km between them, on the same three | 358 | **18** |
+
+The 76 kg above is of that last kind. The 18 run dry in the burn that lifts the lowest point. The point mass ends such a burn when the Δv to go grows by 2 % from
+one step to the next (`checkBurn`, `src/physics/sim/burns.ts`), and under 40 m/s to go nothing else ends it. Where the burn is long, 7 to 19 % of a revolution
+in the cases with a set length, its Δv to go creeps past the least, and the engine burns on, past the time the sequencer gave it, and takes the highest point down.
+The six-DOF flight compares with the least since ignition; with that one test in the point mass, on a scratch copy, 14 of the 18 arrive, and of the 521 pairs 17
+end on other figures and none changes from arriving to missing or back. No flight code was changed. All 71 missions of the same sets that the rule calls too weak miss.
+
+A turn of the plane to the equator costs the flight more than the plan has for it. On 57 missions of payloads with no engine to geostationary orbit,
+12 rockets at 15 to 75 % of their transfer rating, 35 arrive, and their last stages spend 104 to 221 m/s over the plan with a Briz-M, 236 to 246 from Kourou and 824 to
+1,164 on the others. The verdict adds "can miss it" to that caution only where the last stage has under 100 m/s to spare over the plan, and only for a payload with an engine:
+GOES-16 on Atlas V 551 has 148, and the 22 that miss here have 19 to 1,070 and a caution that names only the turn.
+
 *Cost*, in Node on the shared 4-core machine, warm, median of three rounds, 14 templates on 22 rockets: a verdict takes under 2 ms, and 38 to
 725 ms where the check flight is flown, which is now for 163 of the 308 pairs (103 before, 38 to 741 ms). Looking the whole fleet through for one design takes
 1.3 to 5.6 s (1.4 to 4.3 before); the page does that a rocket at a time between frames.
