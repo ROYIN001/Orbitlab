@@ -48,7 +48,7 @@ describe('the verdict where the satellite has to finish on its own engine, again
       expect(v.text).toMatch(text);
     }, 30_000);
 
-    it(`calls it ready on Vega-C, where it arrives`, () => {
+    it(`calls ${id} ready on Vega-C, where it arrives`, () => {
       expect(verdict(id, 'vegac')).toMatchObject({ level: 'ok', cause: 'ready' });
       expect(fly(id, 'vegac').arrives).toBe(true);
     }, 30_000);
