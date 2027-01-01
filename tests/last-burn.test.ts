@@ -7,17 +7,22 @@ import { Simulation } from '../src/physics/simulation';
 import type { FailureConfig, MissionConfig, OrbitSpec, SatelliteSpec } from '../src/types';
 
 /**
- * How the last burns of a payload's own engine begin and end, in the point mass. Two of 1,560 missions drawn at random were "ready" and
+ * How the last burns of a payload's own engine begin and end, in the point mass but for the last of these tests. Two of 1,560 missions drawn at random were "ready" and
  * missed for how they end (docs/VALIDATION.md, §10, "A low circle is corrected after the cut-off, and what the setup panel calls ready").
  */
-function fly(vehicleId: string, perigee: number, apogee: number, inclination: number, kg: number, satelliteId: SatelliteSpec['id'], launch: number, siteId = 'baikonur',
-  failure: Partial<FailureConfig> = {}) {
+function start(vehicleId: string, perigee: number, apogee: number, inclination: number, kg: number, satelliteId: SatelliteSpec['id'], launch: number, siteId = 'baikonur',
+  failure: Partial<FailureConfig> = {}, model: 'pointMass' | 'sixDof' = 'pointMass') {
   const orbit: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: perigee * 1e3, apogee: apogee * 1e3, inclination, raanMode: 'free' };
   const spec = missionLoads(vehicleById(vehicleId), { siteId, orbit });
   const cfg: MissionConfig = { vehicleId, siteId, satelliteId, launchTime: new Date(launch), payloadMassOverride: kg, orbit,
-    guidance: guidanceForVehicle(spec, undefined, 'pointMass', kg), guidanceResolved: true,
-    failure: { ...DEFAULT_FAILURE, ...failure }, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919 } };
-  const sim = new Simulation(cfg, { headless: true, equations: false, stackOnly: true });
+    guidance: guidanceForVehicle(spec, undefined, model, kg), guidanceResolved: true,
+    failure: { ...DEFAULT_FAILURE, ...failure }, boosterRecovery: false, dynamics: { model, wind: 'calm', seed: 20260919 } };
+  return { sim: new Simulation(cfg, { headless: true, equations: false, stackOnly: true }) };
+}
+
+/** The same, flown to its end in the point mass. */
+function fly(...mission: Parameters<typeof start>) {
+  const { sim } = start(...mission);
   let guard = 0;
   while (!sim.done && sim.state.t < 12 * 3600 && guard++ < 2e6) sim.step(sim.suggestedDt());
   return { sim, said: (key: string) => sim.events.find((e) => e.key === key), left: sim.vehicle.spacecraftDeltaV() };
@@ -88,4 +93,46 @@ describe('an engine lost on the way', () => {
     expect(falcon.sim.state.status).not.toBe('ascent');
     expect(falcon.sim.state.t).toBeLessThan(6000);
   });
+
+  it('hands the burn on, aimed anew, where the stage that is flying it lets go too early', { timeout: 30_000 }, () => {
+    // the satellite's engine went on with the aim and the allowances of the stage's burn: 891 x 941 km, 2.9 t left in its tanks
+    const { said } = fly('ariane64', 941, 941, 30.9, 10865, 'navigation', 1831569990000, 'kourou', { mode: 'prematureSep', time: 3774.8, stage: 1 });
+    expect(said('evt.prematureSep')!.t).toBeCloseTo(3774.8, 0);
+    const { peJudgedM, apJudgedM } = said('evt.targetOrbit')!.params!;
+    expect(Number(peJudgedM) / 1e3).toBeGreaterThan(930);
+    expect(Number(apJudgedM) / 1e3).toBeLessThan(952);
+  });
+
+  it('ends the ascent in orbit as well where its last stage lets go too early on a path that stays up', { timeout: 30_000 }, () => {
+    // 167 x 194 km, 1.7 km/s in the satellite, and the flight was called failed for its apogee, short of the cut-off's
+    const { sim, said } = fly('ariane5g', 413, 1687, 52.5, 10345, 'science', 1794263426000, 'kourou', { mode: 'prematureSep', time: 681.6, stage: 1 });
+    expect(said('evt.outOfPropellant')).toBeUndefined();
+    expect(sim.state.status).not.toBe('failed');
+    expect(sim.state.elements.apoapsisAlt / 1e3).toBeGreaterThan(200);
+  });
+
+  it('does not announce a stage lit whose engine was lost before, or that has gone', { timeout: 30_000 }, () => {
+    const hot = fly('soyuz21b', 500, 500, 51.8, 4000, 'earthObs', 1784548800000, 'baikonur', { mode: 'thrustLoss', time: 150, stage: 1 });
+    const third = hot.sim.vehicle.stages[1].spec.name;
+    expect(hot.sim.events.some((e) => e.key === 'evt.ignition' && e.params?.stage === third)).toBe(false);
+  });
+});
+
+/** In six degrees of freedom, where the operator can take the controls. */
+it('flies only the rest of a burn of which the operator gave a part by hand', { timeout: 120_000 }, () => {
+  // 34 of 112 m/s were flown, 31 more given by hand, and the guidance then flew 79 where 47 were left
+  const { sim } = start('soyuz21b', 600, 600, 62.8, 3000, 'weather', Date.UTC(2027, 0, 15, 12), 'baikonur', {}, 'sixDof');
+  const transfer = () => sim.burns.rigidTransfer;
+  while (!sim.done && !(sim.state.status === 'burn' && sim.burns.rigidAim && transfer() && transfer()!.deliveredDv > 0.3 * transfer()!.requiredDv)) sim.step(sim.suggestedDt());
+  const { requiredDv, deliveredDv } = transfer()!, from = sim.state.t;
+  sim.setRigidCommand({ mode: 'manual', rates: { x: 0, y: 0, z: 0 }, throttle: 1 });
+  let given = 0;
+  while (sim.state.t < from + 10) {
+    const push = sim.state.thrust / sim.state.mass, t = sim.state.t;
+    sim.step(sim.suggestedDt());
+    given += push * (sim.state.t - t);
+  }
+  sim.setRigidCommand({ mode: 'auto', rates: { x: 0, y: 0, z: 0 }, throttle: 0 });
+  expect(given).toBeGreaterThan(20);
+  expect(sim.burns.rigidAim!.requiredDv).toBeCloseTo(requiredDv - deliveredDv - given, -1);
 });

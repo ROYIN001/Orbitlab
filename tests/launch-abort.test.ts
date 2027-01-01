@@ -180,12 +180,22 @@ describe('aborts in flight', () => {
     // cut off on 172 x 200 km: a capsule that left the rocket here stayed in orbit, and the flight never ended
     expect(sim.state.elements.periapsisAlt).toBeGreaterThan(ORBIT_INSERTION_FLOOR);
     expect(sim.commandAbort()).toBe(false);
-    // nor in the last second before the cut-off, when the path stays up already
-    sim.state.status = 'ascent';
-    expect(sim.escape.available).toBe(false);
-    sim.state.status = 'coast';
     while (!sim.done && sim.state.t < 10000) sim.step(sim.suggestedDt());
     expect(keys(sim)).toContain('evt.targetOrbit');
+  });
+
+  it('is over as well in the last second of the ascent, once the path stays up above the air', { timeout: 60_000 }, () => {
+    // a capsule that left the rocket here went round on 104 x 160 to 155 x 208 km, and the flight never ended
+    const orbit = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 242e3, inclination: 51.6, raanMode: 'free' as const };
+    const sim = new Simulation({ vehicleId: 'soyuz21a', satelliteId: 'crew', siteId: 'baikonur', orbit, launchTime: new Date(1784548800000), payloadMassOverride: 7150,
+      guidance: guidanceForVehicle(vehicleById('soyuz21a'), undefined, 'pointMass', 7150), guidanceResolved: true,
+      failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true, equations: false });
+    while (sim.state.status !== 'ascent' || sim.state.elements.periapsisAlt < 50e3) sim.step(sim.suggestedDt());
+    expect(sim.escape.available).toBe(true);
+    while (sim.state.elements.periapsisAlt < 105e3) sim.step(sim.suggestedDt());
+    expect(sim.state.status).toBe('ascent');
+    expect(sim.state.elements.periapsisAlt).toBeLessThan(ORBIT_INSERTION_FLOOR);
+    expect(sim.commandAbort()).toBe(false);
   });
 
   it('leaves an uncrewed rocket\'s failures as they were', { timeout: 60_000 }, () => {

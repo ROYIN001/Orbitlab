@@ -5,7 +5,7 @@
 import { MU_EARTH, R_EARTH, RAD } from '../constants';
 import { dot, norm, type Vec3 } from '../vec3';
 import type { OrbitalElements } from '../orbital';
-import { orbitResiduals, apsisTolerance, insertionFloor, ORBIT_INSERTION_FLOOR } from '../mission';
+import { orbitResiduals, apsisTolerance, insertionFloor, ORBIT_INSERTION_FLOOR, STAYS_UP } from '../mission';
 import { CAPSULE_SEPARATION_DELAY } from './abort';
 import type { Simulation } from '../simulation';
 import { ASCENT_MIN_PERIAPSIS, FAIRING_Q_LIMIT, SINGLE_SHOT_CUTOFF_BAND } from './constants';
@@ -195,7 +195,7 @@ export class AscentMonitor {
     const s = this.sim.state, lost = this.sim.vehicle.active;
     // The engine is lost when the path stays up already: the ascent ends here, and what is left above it flies on from this orbit. (It
     // was waited for without end: Falcon 9, its engine lost at T+482 s, went round on 132 × 231 km "in ascent".)
-    if (lost && lost.engineFraction <= 0 && !this.sim.staging.stagingInProgress && el.e < 1 && el.periapsisAlt > 100e3) {
+    if (lost && lost.engineFraction <= 0 && !this.sim.staging.stagingInProgress && el.e < 1 && el.periapsisAlt > STAYS_UP) {
       this.commandCutoff(el);
       return;
     }

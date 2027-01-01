@@ -492,9 +492,10 @@ const SLOW_LAST_STAGE = 0.32;
 
 /**
  * The thrust, in g, under which a kick stage that has more than `FLOWN_LOSS` of the ascent to fly sinks back where the stages under it
- * bring it a little less far than in the check flight, which is a point mass. It is for Electron's, at 0.03 to 0.06 g: of eight such
- * missions in six degrees of freedom seven fell back or ended off their orbit. Briz-M, from 0.068 g, has up to 0.5 km/s of it to fly
- * where the mission is called ready, and arrives in every one flown there (docs/VALIDATION.md, §10).
+ * bring it less far than in the check flight, which is a point mass. It is for Electron's, at 0.03 to 0.06 g: of eight such missions
+ * in six degrees of freedom seven fell back or ended off their orbit. Vega-C's is under it from 2.3 t, and one mission in 224 drawn
+ * was cautioned that arrives. Briz-M is above it, from 0.068 g, in every mission called ready; it has up to 0.5 km/s of the ascent to
+ * fly there, and arrives in every one flown (docs/VALIDATION.md, §10).
  */
 const SINKING_KICK_STAGE = 0.065;
 

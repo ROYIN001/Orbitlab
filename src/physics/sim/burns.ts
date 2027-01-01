@@ -778,11 +778,14 @@ export class BurnSequencer {
    * An engine is lost, or a stage with it. If it is the one that was to fly the next burn, or is flying it, or is to go on with it, the
    * rest is planned again with what is left: the next stage or the satellite's own engine takes it over, and with neither the orbit as
    * it is ends the mission. Without this a dead engine was lit and "burned" to its time limit, ten minutes or more.
+   *
+   * @param gone the stage itself has let go in the middle of its burn: the one above it is sound, and its burn is planned anew too
    */
-  engineLost(): void {
+  engineLost(gone = false): void {
     const s = this.sim.state, active = this.sim.vehicle.active;
     const flies = s.status === 'coast' ? this.burnStage : active && (this.parting() || active.burnedOut) ? this.sim.vehicle.stages[active.index + 1] : active;
-    if ((s.status !== 'coast' && s.status !== 'burn') || !s.currentBurn || !flies || (flies.engineFraction > 0 && !flies.burnedOut)) return;
+    if ((s.status !== 'coast' && s.status !== 'burn') || !s.currentBurn || !flies
+      || (flies.engineFraction > 0 && !flies.burnedOut && !(gone && s.status === 'burn'))) return;
     this.sim.pending = this.sim.pending.filter((action) => action.label !== 'burnStart');
     if (s.status === 'burn' && this.sim.vehicle.active) this.sim.vehicle.cutoffStage(this.sim.vehicle.active, s.t);
     s.currentBurn = null; s.nextBurnTime = -1; s.burnDvRemaining = 0; s.burnPlaneNormal = null;
@@ -1326,11 +1329,17 @@ export class BurnSequencer {
     return dirCmd;
   }
 
-  /** An aimed burn (six-DOF, and the point mass since plan S20-WL's group (c)) counts the impulse actually delivered along its direction. */
+  /**
+   * An aimed burn (six-DOF, and the point mass since plan S20-WL's group (c)) counts the impulse actually delivered along its direction,
+   * also what the operator gives it by hand: taken back, it has only the rest to fly.
+   */
   accountDeliveredDv(propulsionECI: Vec3, burning: boolean, dt: number): void {
     const s = this.sim.state;
-    if (this.rigidTransfer && (this.sim.rigidRuntime?.command.mode ?? 'auto') === 'auto' && this.burnIgnited && burning
-      && this.rigidTransfer.burn === s.currentBurn) {
+    if ((this.sim.rigidRuntime?.command.mode ?? 'auto') !== 'auto') {
+      if (burning && this.rigidAim && this.rigidAim.burn === s.currentBurn) {
+        this.rigidAim = { ...this.rigidAim, requiredDv: Math.max(0, this.rigidAim.requiredDv - dot(propulsionECI, this.rigidAim.direction) * dt) };
+      }
+    } else if (this.rigidTransfer && this.burnIgnited && burning && this.rigidTransfer.burn === s.currentBurn) {
       this.rigidTransfer.deliveredDv += dot(propulsionECI, this.rigidTransfer.direction) * dt;
       s.burnDvRemaining = Math.max(0, this.rigidTransfer.requiredDv - this.rigidTransfer.deliveredDv);
     }

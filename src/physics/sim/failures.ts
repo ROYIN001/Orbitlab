@@ -112,8 +112,8 @@ export class FailureInjector {
         victim.cutoffTime = s.t;
         if (this.sim.escape.available) { this.sim.escape.begin('evt.prematureSep', true); break; }
         for (const b of victim.boosters) if (b.attached) { b.burnedOut = true; this.sim.staging.detachBooster(b); }
-        // on a coast nothing burns out: the burn that it was to fly is another's now
-        if (s.status === 'coast') this.sim.burns.engineLost();
+        // nothing has burned out: the burn that it was to fly, or was flying, is another's now, and is planned for that one
+        if (s.status === 'coast' || (s.status === 'burn' && s.currentBurn && victim.index < this.sim.vehicle.stages.length - 1)) this.sim.burns.engineLost(true);
         else this.sim.staging.onCoreBurnout(victim, s.r, s.v);
         break;
       }
