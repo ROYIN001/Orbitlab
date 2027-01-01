@@ -38,7 +38,7 @@ describe('the verdict where the satellite has to finish on its own engine, again
   // A. the trim of the highest point is made in one burn or not at all
   for (const [id, orbit, text] of [
     ['gistda-theos2', [199, 627], /leaves it at 200 × 644 km, this orbit is 621 × 621 km, .* about 3\.6 hours in all/],
-    ['sentinel2', [200, 804], /leaves it at 200 × 811 km, this orbit is 786 × 786 km, .* about 12\.2 hours in all/],
+    ['sentinel2', [200, 804], /leaves it at 200 × 811 km, this orbit is 786 × 786 km, .* about 12 hours in all/],
   ] as const) {
     it(`fails ${id} on Soyuz-2.1a, whose flight ends on ${orbit.join(' × ')} km`, () => {
       const v = verdict(id, 'soyuz21a'), flown = fly(id, 'soyuz21a');

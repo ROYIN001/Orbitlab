@@ -512,7 +512,7 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     const gps = verdictFor('falconheavy', 'cape', 'gps', 'comsat', 31900);
     expect(gps.insertion?.dvLeft).toBeGreaterThan(1000);
     expect(gps.verdict, gps.verdict.text).toMatchObject({ level: 'fail', cause: 'weakEngine' });
-    expect(gps.verdict.text).toMatch(/leaves it at least 1,8\d\d m\/s to go, about 25\.0 hours of burning/);
+    expect(gps.verdict.text).toMatch(/leaves it at least 1,8\d\d m\/s to go, about 25 hours of burning/);
     // where the passes may do, the caution stays: the Earth-observation satellite on a rocket that burns once
     expect(verdictFor('longmarch2d', 'jiuquan', 'sso', 'earthObs', 650).verdict).toMatchObject({ level: 'warn', text: tFor('en', 'setup.verdict.ownEngine') });
     // with 14 t it brings the comsat there itself

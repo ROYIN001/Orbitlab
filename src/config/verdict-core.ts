@@ -384,7 +384,7 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // What the payload's own engine is left with, held against what the burn sequencer lets it do.
   const finish = capability && i.plan && i.insertion ? ownEngineFinish(i, i.plan, i.insertion, capability) : null;
   if (finish?.weak && i.plan && i.insertion) {
-    const hours = num(finish.way.burning / 3600, 1);
+    const burning = finish.way.burning / 3600, hours = num(burning, burning < 10 ? 1 : 0);
     return say('fail', 'weakEngine', capability!.relights
       ? message('setup.verdict.weakEngineRest', { dv: num(Math.floor(finish.dv)), hours })
       : message('setup.verdict.weakEngine', {
