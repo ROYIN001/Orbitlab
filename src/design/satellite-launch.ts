@@ -178,12 +178,13 @@ export function designLaunch(design: SatelliteDesign): DesignLaunch {
 /**
  * The rocket that launched the real satellite the design starts from, as its
  * launcher names it, and the app's vehicle for it, or null where the app does
- * not have that rocket (THEOS-2's Vega; the app has the Vega-C). Null for a
- * design from a template that never flew.
+ * not have that rocket; then its successor, where the template names one and
+ * the app has it (THEOS-2's Vega: the app has the Vega-C). Null for a design
+ * from a template that never flew.
  */
-export function realRocket(design: Pick<SatelliteDesign, 'template'>): { name: string; vehicle: VehicleSpec | null } | null {
-  const r = satelliteTemplateById(design.template)?.rocket;
-  return r ? { name: r.name, vehicle: VEHICLES.find((v) => v.id === r.vehicle) ?? null } : null;
+export function realRocket(design: Pick<SatelliteDesign, 'template'>): { name: string; vehicle: VehicleSpec | null; successor: VehicleSpec | null } | null {
+  const r = satelliteTemplateById(design.template)?.rocket, find = (id?: string): VehicleSpec | null => VEHICLES.find((v) => v.id === id) ?? null;
+  return r ? { name: r.name, vehicle: find(r.vehicle), successor: r.vehicle ? null : find(r.successor) } : null;
 }
 
 /** What flies the design in Launch. */

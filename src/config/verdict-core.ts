@@ -8,10 +8,11 @@ import { lowestInclinationDeg, type SiteExtra } from '../data/sites';
 import { VehicleModel } from '../physics/vehicle';
 import {
   inclinationCorridor, maxInclinationFor, canBurnAfterAscent, apsisTolerance, perigeeTolerance,
-  ASCENT_MARGIN_REQUIRED, RAAN_TOLERANCE, type MissionPlan,
+  ASCENT_MARGIN_REQUIRED, LONGEST_MISSION, RAAN_TOLERANCE, type MissionPlan,
 } from '../physics/mission';
 import { visViva, wrapPi } from '../physics/orbital';
 import type { InsertionProbe } from '../physics/autotune';
+import { MOST_BURNS, ownEngineWay, type OwnEngineWay } from './own-engine';
 import { SHIP_RETURN_VERIFIED_PAYLOAD } from '../physics/sim/ship-descent';
 import { DEG, MU_EARTH, RAD, R_EARTH } from '../physics/constants';
 import { sunSyncByDrift } from '../astro/tools/drift';
@@ -36,7 +37,7 @@ export type OrbitClass = 'leo' | 'sso' | 'gto';
  * another site, the next window) without parsing the sentence.
  */
 export type VerdictCause = 'noRating' | 'noSunSync' | 'overCapacity' | 'corridor' | 'beyondCapability' | 'noRestart' | 'burnBudget'
-  | 'noInsertion' | 'inclination' | 'siteChanged' | 'margin' | 'ready';
+  | 'noInsertion' | 'weakEngine' | 'inclination' | 'siteChanged' | 'margin' | 'ready';
 
 export interface VerdictAssessment {
   level: 'ok' | 'warn' | 'fail';
@@ -46,6 +47,8 @@ export interface VerdictAssessment {
   offWindow: boolean;
   /** the standard ascent was flown and misses the orbit, on a mission that may still get its own (`VerdictInput.designable`) */
   standardMisses?: boolean;
+  /** a caution that says, from the check flight, that the mission can end beside its orbit */
+  mayMiss?: boolean;
 }
 
 /** Which payload rating this target should be judged against. */
@@ -135,6 +138,11 @@ export interface Capability {
   relights: boolean;
   /** what the spacecraft's own engine adds to it, m/s */
   spacecraftDv: number;
+  /**
+   * What the last stage has for those burns on paper, m/s (0 when it cannot light again): a kick stage's whole Δv, and the
+   * margin of the ascent, counted from the insertion orbit. A probe says it better: see `PAPER_ERROR`.
+   */
+  paperLeft: number;
 }
 
 export function missionCapability(
@@ -149,14 +157,17 @@ export function missionCapability(
   // spacecraft's own engine.
   const relights = plan.weakFinalStage || last.restartable === true;
   const spacecraftDv = new VehicleModel(spec, payloadMass, false, satellite).spacecraftDeltaV();
-  const afterAscent = (relights ? new VehicleModel({ ...spec, stages: [last], fairing: null }, payloadMass).deltaVRemaining() : 0) + spacecraftDv;
+  const lastDv = relights ? new VehicleModel({ ...spec, stages: [last], fairing: null }, payloadMass).deltaVRemaining() : 0;
+  const atPerigee = (low: number, high: number): number => visViva(R_EARTH + low, R_EARTH + (low + high) / 2);
   return {
     ascentShortfall: Math.max(0, ASCENT_MARGIN_REQUIRED - plan.ascentMargin),
     singleShot,
     stranded: singleShot && !onTarget,
-    burnShortfall: Math.max(0, plan.dvEstimateBurns - afterAscent),
+    burnShortfall: Math.max(0, plan.dvEstimateBurns - lastDv - spacecraftDv),
     relights,
     spacecraftDv,
+    paperLeft: relights ? (plan.weakFinalStage ? lastDv : 0) + plan.ascentMargin
+      + atPerigee(plan.target.perigee, plan.target.apogee) - atPerigee(plan.insertionAltitude, plan.insertionApoapsis) : 0,
   };
 }
 
@@ -191,26 +202,30 @@ export interface VerdictInput {
    * the static alternatives). Left null the verdict behaves exactly as it did.
    *
    * `SetupPanel` runs it only when the static budget already says the mission
-   * is marginal — the ascent stages short of the orbit, or the payload at 90 %
+   * is marginal — the ascent stages short of the orbit, or the payload at 80 %
    * of the rating or above — or cannot say it (`marginalMission`), so a
    * comfortable configuration still costs nothing, and a marginal one costs
-   * the 7-95 ms the probe measures at.
+   * the probe's flight (`probeInsertion` has its measure).
    */
   insertion?: InsertionProbe | null;
   /** The mission may still get an ascent designed for it (S20-LV): a standard one that falls short is then no limit of the vehicle. */
   designable?: boolean;
 }
 
+/** The orbit the probe ended on, m: the one the rocket hands its payload over in, where the payload flies the rest, else the best it saw. */
+const orbitLeft = (probe: Pick<InsertionProbe, 'bestPerigee' | 'apoapsis' | 'handover'>): { perigee: number; apogee: number } =>
+  probe.handover ?? { perigee: probe.bestPerigee, apogee: probe.apoapsis };
+
 /**
  * The least Δv, m/s, from the orbit the probe ended on to one the simulation
  * takes for the target's (its bands of height): two impulses, in the plane it
  * is in and with the apsides in line. A flight spends more.
  */
-export function orbitGap(probe: InsertionProbe, target: MissionPlan['target']): number {
+export function orbitGap(probe: Pick<InsertionProbe, 'bestPerigee' | 'apoapsis' | 'handover'>, target: MissionPlan['target']): number {
   const near = (h: number, want: number, band: number): number => R_EARTH + Math.min(Math.max(h, want - band), want + band);
   const speed = (at: number, opposite: number): number => visViva(at, (at + opposite) / 2);
-  const rp = R_EARTH + probe.bestPerigee, ra = R_EARTH + probe.apoapsis;
-  const wp = near(probe.bestPerigee, target.perigee, perigeeTolerance(target)), wa = near(probe.apoapsis, target.apogee, apsisTolerance(target.apogee));
+  const left = orbitLeft(probe), rp = R_EARTH + left.perigee, ra = R_EARTH + left.apogee;
+  const wp = near(left.perigee, target.perigee, perigeeTolerance(target)), wa = near(left.apogee, target.apogee, apsisTolerance(target.apogee));
   const fromApogee = Math.abs(speed(ra, wp) - speed(ra, rp)) + Math.abs(speed(wp, wa) - speed(wp, ra));
   const fromPerigee = Math.abs(speed(rp, wa) - speed(rp, ra)) + Math.abs(speed(wa, wp) - speed(wa, rp));
   return Math.min(fromApogee, fromPerigee);
@@ -238,6 +253,16 @@ const FLOWN_LOSS = 100;
  * but the geostationary one, 171 arrive, long burns and short.
  */
 const LONG_BURN = 0.2;
+
+/**
+ * How far above the burns that the plan asks for the last stage's Δv has to be on paper (`Capability.paperLeft`), m/s, for the
+ * check flight not to be flown, and the share of the rating from which it always is. Held against the check flight on 3,280
+ * missions of inert payloads on the 22 rockets on offer, to every orbit of the menu at 10 to 85 % of the rating: 1,829 had a last
+ * stage that lights again and were neither failed nor tight, and where that stage had too little, or under `FLOWN_LOSS` to spare, the
+ * paper figure was up to 689 m/s above the burns below 80 %, and up to 1,861 from there (Vulcan, whose last stage is slow).
+ */
+const PAPER_ERROR = 800;
+const FLOWN_FROM_SHARE = 0.8;
 
 /**
  * How short, m/s, what the standard ascent leaves for a plane change may be for the verdict to wait for an ascent of the
@@ -356,6 +381,22 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     if (i.designable) return say('warn', 'noInsertion', message('setup.verdict.standardShort', { vehicle: i.spec.name }));
     return say('fail', 'noInsertion', message('setup.verdict.noInsertion', { vehicle: i.spec.name }));
   }
+  // What the payload's own engine is left with, held against what the burn sequencer lets it do.
+  const finish = capability && i.plan && i.insertion ? ownEngineFinish(i, i.plan, i.insertion, capability) : null;
+  if (finish?.weak && i.plan && i.insertion) {
+    const hours = num(finish.way.burning / 3600, 1);
+    return say('fail', 'weakEngine', capability!.relights
+      ? message('setup.verdict.weakEngineRest', { dv: num(Math.floor(finish.dv)), hours })
+      : message('setup.verdict.weakEngine', {
+        pe: num(Math.round(orbitLeft(i.insertion).perigee / 1000)), ap: num(Math.round(orbitLeft(i.insertion).apogee / 1000)),
+        low: num(Math.round(i.plan.target.perigee / 1000)), high: num(Math.round(i.plan.target.apogee / 1000)), hours,
+      }));
+  }
+  // …and the caution where it is the payload's engine that finishes: with the time it takes, where the app's own checks stop first.
+  const tooLong = finish !== null && finish.way.takes > LONGEST_MISSION;
+  const ownEngineNote = finish && tooLong
+    ? message('setup.verdict.ownEngineLong', { burns: num(finish.way.burns), hours: num(Math.round(finish.way.takes / 3600)), max: num(LONGEST_MISSION / 3600) })
+    : message('setup.verdict.ownEngine');
   const reachable = i.plan ? i.plan.inclinationReachable : corridor === 'ok';
   if (!reachable) {
     // The plane is turned on the way, which `orbitGap` leaves out; the plan's burns have it. What the check flight has left for
@@ -369,7 +410,10 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
         dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(i.insertion.dvLeft + capability.spacecraftDv)),
       }), turn);
     }
-    return say('warn', 'inclination', turn);
+    // the payload turns the plane, or part of it: in passes, between which the sequencer may find it no nearer and give up
+    const own = i.satellite.propulsion && capability && i.plan && i.insertion && !i.insertion.onTarget
+      && (!capability.relights || i.insertion.dvLeft < i.plan.dvEstimateBurns + FLOWN_LOSS);
+    return own ? { ...say('warn', 'inclination', turn, ownEngineNote), mayMiss: true } : say('warn', 'inclination', turn);
   }
   if (i.siteReassigned) {
     return say('warn', 'siteChanged', message('setup.verdict.siteChanged', { site: siteName(i.site) }));
@@ -379,18 +423,21 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // way there, with no burn to come, or with a payload whose own engine has to
   // finish. Where Launch looks for the mission's own ascent it is only the
   // standard one that falls short.
-  let standardMisses = false;
+  let standardMisses = false, mayMiss = false;
   if (capability && i.plan && i.insertion && !i.insertion.onTarget) {
     const own = capability.relights ? i.insertion.dvLeft : 0, left = own + capability.spacecraftDv;
     const need = orbitGap(i.insertion, i.plan.target), enough = need > 0 ? need + FLOWN_LOSS : 0;
     const short = !capability.singleShot && left < (i.satellite.propulsion ? need : enough), beside = capability.singleShot || i.insertion.onTarget === false;
     if (short || beside) {
       standardMisses = i.designable === true && (beside || left < need);
+      mayMiss = !standardMisses;
       notes.push(standardMisses ? message('setup.verdict.standardBeside', { vehicle: i.spec.name })
         : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : message('setup.verdict.insertedOff'));
+      if (mayMiss && tooLong) notes.push(ownEngineNote);
     } else if (own < enough && i.satellite.propulsion) {
-      const burn = need * i.payloadMass / i.satellite.propulsion.thrust, a = R_EARTH + (i.insertion.bestPerigee + i.insertion.apoapsis) / 2;
-      if (capability.relights || burn > LONG_BURN * 2 * Math.PI * Math.sqrt(a ** 3 / MU_EARTH)) notes.push(message('setup.verdict.ownEngine'));
+      const burn = need * i.payloadMass / i.satellite.propulsion.thrust, from = orbitLeft(i.insertion), a = R_EARTH + (from.perigee + from.apogee) / 2;
+      mayMiss = capability.relights || left < enough || burn > LONG_BURN * 2 * Math.PI * Math.sqrt(a ** 3 / MU_EARTH);
+      if (mayMiss) notes.push(ownEngineNote);
     }
   }
   // Short on paper, but something above the ascent can make it up — which is
@@ -422,14 +469,31 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   const dogleg = i.plan && i.plan.doglegDeg > 0
     ? message('setup.verdict.dogleg', { site: siteName(i.site), deg: i.plan.doglegDeg.toFixed(1) }) : null;
   if (armed !== null || notes.length > 0) {
-    return { ...say('warn', notes.length > 0 ? 'margin' : 'ready', ...notes, dogleg), ...(standardMisses ? { standardMisses } : {}) };
+    return { ...say('warn', notes.length > 0 ? 'margin' : 'ready', ...notes, dogleg), ...(standardMisses ? { standardMisses } : {}), ...(mayMiss ? { mayMiss } : {}) };
   }
   return say('ok', 'ready', message('setup.verdict.readyMargin', { mass: num(i.payloadMass), cap: num(cap), class: className }), dogleg);
 }
 
 /**
+ * What the payload's own engine has to do after the check flight, at the least, and whether the burn sequencer lets it
+ * (`ownEngineWay`, src/config/own-engine.ts). It has to do everything where nothing in the rocket lights again, and then its
+ * first burn may be one that is made whole or not at all (`Handover.trim`); else what the last stage is short of.
+ * The least, so that no mission is failed for it that can arrive: `orbitGap` leaves out the turn of the plane and a flight's losses.
+ */
+function ownEngineFinish(i: VerdictInput, plan: MissionPlan, probe: InsertionProbe, capability: Capability): { dv: number; way: OwnEngineWay; weak: boolean } | null {
+  const engine = i.satellite.propulsion;
+  if (!engine || probe.onTarget) return null;
+  // where Launch looks for the mission's own ascent, that one may leave the rocket a little more
+  const own = capability.relights ? probe.dvLeft + (i.designable ? DESIGN_MAKES_UP : 0) : 0;
+  const dv = Math.max(0, orbitGap(probe, plan.target) - own);
+  const way = ownEngineWay(orbitLeft(probe), plan.target, dv, i.payloadMass, engine);
+  const trim = probe.handover?.trim, before = capability.relights || trim ? 1 : 0;
+  return { dv, way, weak: (!!trim && trim.lasts > trim.longest) || way.burns > MOST_BURNS - before };
+}
+
+/**
  * Whether the static budget already calls a mission marginal — the ascent
- * stages short of the orbit, or the payload at 90 % of the rating or above —
+ * stages short of the orbit, or the payload at 80 % of the rating or above —
  * which is when the verdict flies the insertion probe (see
  * `SetupPanel.refreshInsertionProbe`).
  *
@@ -445,10 +509,17 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
  * the ascent at 0.15 to 0.5 g, for up to seven minutes, and runs dry with 7.1 t to 500 km at +800 m/s, with 6.2 t to 800 km over the
  * poles at +960 and, full, with 5.4 t to 2 001 km. And so is a kick stage that has the end of the ascent to fly before its own burns
  * (`MissionPlan.ascentMakeUp`): Proton-M falls back with 8.5 t to 3 000 km, 37 % of its rating, which the sum called ready.
+ *
+ * So is one whose payload may have to finish with its own engine, or cannot: nothing in the rocket lights again, or its last stage
+ * is not clearly left with the Δv for the burns after the ascent (`PAPER_ERROR`). Called ready, THEOS-2 was left by Soyuz-2.1a at
+ * 199 × 627 km, 423 km short of its orbit, and a payload of half Falcon 9's rating ended at 160 × 16,329 km on its way to 20,180 km.
  */
 export function marginalMission(spec: VehicleSpec, satellite: SatelliteSpec, payloadMass: number, plan: MissionPlan, orbit: OrbitSpec): boolean {
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
   const slowEnd = spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
-  return capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined || slowEnd;
+  const ownEngineFinishes = !capability.relights && !capability.singleShot;
+  const lastStageShort = capability.relights && plan.dvEstimateBurns > 0 && capability.paperLeft < plan.dvEstimateBurns + PAPER_ERROR;
+  return capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * FLOWN_FROM_SHARE) || spec.stages[0].throttleWithBoosters !== undefined || slowEnd
+    || ownEngineFinishes || lastStageShort;
 }

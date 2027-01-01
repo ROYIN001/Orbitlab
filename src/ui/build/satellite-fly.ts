@@ -5,10 +5,11 @@
  * section with the design as the mission's own satellite
  * (src/design/satellite-launch.ts), to the design's own orbit, on the vehicle
  * the student picks. Until one is picked the menu begins with the rocket that
- * really launched the satellite the design starts from, where the app has it
- * (`realRocket`; said under the menu, and so is which rocket stands in where
- * the app has not got it, and that another must be chosen where this one
- * cannot fly the satellite), else with the Launch section's own.
+ * really launched the satellite the design starts from, where the app has it,
+ * or with its successor (`realRocket`; said under the menu, and so is which
+ * rocket stands in where the app has neither, and that another should be chosen
+ * where this one cannot fly the satellite or may miss), else with the Launch
+ * section's own.
  *
  * Before the button it says, in words, what will fly: the vehicle and its
  * site, the target (a preset's name, or the custom orbit's apsides and
@@ -26,14 +27,16 @@
  * src/design/satellite-verdict.ts), in the panel's own words and states —
  * a designed NAPA-2 on the default Soyuz-2.1a is "Not flyable as set"
  * before the student flies, not after. When it is, the rockets offered here
- * that the same verdict lets fly it are offered as buttons. The picked
+ * that the same verdict lets fly it are offered as buttons, those that are
+ * ready and, apart from them, those with a caution. The picked
  * vehicle's verdict is worked out once the typing pauses (while the
  * figures are stale the last one is shown faded), and the fleet's a vehicle
  * at a time between frames, each kept, since a marginal mission flies the
- * insertion probe (up to half a second for a GTO). A rocket the student did
+ * insertion probe (up to 0.7 s for a GTO). A rocket the student did
  * not choose is not a failure of theirs: until one is picked, a verdict that
  * fails is shown as a neutral "choose a rocket" over those that can fly it,
- * and in red only once none here can. Fly it stays open on a
+ * and in red only once none here can. So is one that may miss
+ * (`Feasibility.mayMiss`) on a rocket that only stands in. Fly it stays open on a
  * failing verdict, as Launch itself still launches a mission it calls
  * infeasible: seeing it fail is a lesson too.
  *
@@ -51,7 +54,7 @@ import { satelliteDesignProblems } from '../../config/satellite-design';
 import {
   LAUNCH_ISP, designLaunch, designMissionDocument, designMissionIssues, designSite, designTargetOrbit, realRocket, type DesignFlight, type DesignLaunch,
 } from '../../design/satellite-launch';
-import { designRockets, designVerdict } from '../../design/satellite-verdict';
+import { designRockets, designVerdict, type DesignRocket } from '../../design/satellite-verdict';
 import type { SatelliteDesign } from '../../design/satellite-spec';
 import { button, el, hhmm, num } from '../orbit/dom';
 import { localized, siteName } from '../names';
@@ -79,6 +82,11 @@ export interface SatelliteFlyHost {
 /** The Launch section's own vehicle, as its mission names it. */
 const ownVehicle = (m: LaunchMissionNow): VehicleSpec => (m.vehicleSpec?.id === m.vehicleId ? m.vehicleSpec : vehicleById(m.vehicleId));
 
+/** What is wrong with the rocket that the student did not pick, where another here does better. */
+type Stands = 'cannot' | 'mayMiss';
+/** Whether a verdict on another rocket is better than `v`, which fails or may miss; one that is still to be worked out may be. */
+const better = (v: Feasibility, other: Feasibility | undefined): boolean => !other || (other.level !== 'fail' && (v.level === 'fail' || !other.mayMiss));
+
 /** A verdict's state in the setup panel's own words (its `VERDICT_LIGHT`, src/ui/panel.ts). */
 const LIGHT: Record<Feasibility['level'], string> = { ok: 'setup.light.ok', warn: 'setup.light.warn', fail: 'setup.light.fail' };
 
@@ -97,21 +105,22 @@ export class SatelliteFly {
   private message: string | null = null;
   /** the verdicts worked out, by `verdictKey` */
   private readonly verdicts = new Map<string, Feasibility>();
-  /** the verdict last shown, kept on screen (faded) while the typing goes on; `change` when it fails and another rocket here may do better */
-  private shown: { light: () => HTMLElement; alts: HTMLElement; change: boolean } | null = null;
+  /** the verdict last shown, kept on screen (faded) while the typing goes on; `change` when another rocket here may do better, and why */
+  private shown: { light: () => HTMLElement; alts: HTMLElement; change: Stands | null } | null = null;
   /** the fleet's search under way: what it was started for, and the box on screen it will fill */
   private scan: { key: string; timer: ReturnType<typeof setTimeout> | null; box: HTMLElement } | null = null;
   private lastRefused = false;
 
   constructor(private readonly ws: SatelliteWorkspace, private readonly host: SatelliteFlyHost, private readonly prefix: string) {}
 
-  /** The vehicle picked, else the rocket that really launched the satellite where the app has it, else the Launch section's own. */
+  /** The vehicle picked, else the rocket that really launched the satellite where the app has it, else its successor, else the Launch section's own. */
   private flight(): { flight: DesignFlight; own: VehicleSpec; mission: LaunchMissionNow; picked: boolean } {
     const mission = this.host.launchMission();
     const own = ownVehicle(mission);
     const find = (id: string | null | undefined): VehicleSpec | undefined => (id === own.id ? own : VEHICLES.find((v) => v.id === id));
     const picked = find(this.ws.flyVehicle);
-    return { flight: flightOn(picked ?? find(realRocket(this.ws.design)?.vehicle?.id) ?? own, own, mission), own, mission, picked: !!picked };
+    const real = realRocket(this.ws.design);
+    return { flight: flightOn(picked ?? find((real?.vehicle ?? real?.successor)?.id) ?? own, own, mission), own, mission, picked: !!picked };
   }
 
   /** Every vehicle the menu offers, as "Fly it" would fly the design on it: the Launch section's own first, then the fleet. */
@@ -211,10 +220,10 @@ export class SatelliteFly {
     // under the menu, now that the verdict below is known: where the rocket that stands in cannot fly it, the note says so too
     const real = realRocket(d);
     if (real) {
-      const values = { name: real.name, vehicle: (real.vehicle ?? own).name };
-      const change = !cannot && flight.vehicle === own && !!this.shown?.change;
-      parts.splice(under, 0, this.note(t(!real.vehicle ? (change ? 'build.sat.fly.real.cannot' : 'build.sat.fly.real.none')
-        : real.name === real.vehicle.name ? 'build.sat.fly.real.same' : 'build.sat.fly.real.first', values), 'small'));
+      const values = { name: real.name, vehicle: (real.vehicle ?? real.successor ?? own).name };
+      const change = !cannot && flight.vehicle === own ? this.shown?.change : null;
+      parts.splice(under, 0, this.note(t(`build.sat.fly.real.${real.vehicle ? (real.name === real.vehicle.name ? 'same' : 'first')
+        : real.successor ? 'successor' : change ?? 'none'}`, values), 'small'));
     }
     if (cannot) this.stopScan();
     const go = button('watch-btn primary bx-fly-btn', `${t('build.ex.fly')} ›`, () => this.fly());
@@ -237,8 +246,10 @@ export class SatelliteFly {
    * The setup panel's light and sentence for the mission (`designVerdict`),
    * and when it fails, the rockets offered here that the same verdict lets
    * fly it. Before the student has `picked` a rocket a failing one is put as
-   * a choice to make, unless no rocket here can. Worked out only once the
-   * figures are the design on screen's; until then the last stays, faded.
+   * a choice to make, unless no rocket here can; so is the Launch section's
+   * own where it only stands in and may miss, unless none here does better.
+   * Worked out only once the figures are the design on screen's; until then
+   * the last stays, faded.
    */
   private verdictBox(d: SatelliteDesign, flight: DesignFlight, own: VehicleSpec, mission: LaunchMissionNow, picked: boolean): HTMLElement[] {
     const stale = this.ws.worked().stale;
@@ -253,24 +264,25 @@ export class SatelliteFly {
       return [last, this.shown.alts];
     }
     const alts = el('div', 'bsat-fly-alts');
-    let change = false;
-    if (v.level === 'fail') {
+    const real = realRocket(d), standsIn = !picked && flight.vehicle === own && (real?.vehicle ?? real?.successor)?.id !== own.id;
+    let change: Stands | null = null;
+    if (v.level === 'fail' || (v.mayMiss && standsIn)) {
       const others = this.offered(own, mission).filter((f) => f.vehicle.id !== flight.vehicle.id);
-      change = others.some((f) => (this.kept(d, f)?.level ?? 'ok') !== 'fail');
-      this.paintAlts(alts, d, others);
-      if (others.some((f) => !this.kept(d, f))) this.startScan(d, flight, others, alts, change);
+      if (others.some((f) => better(v, this.kept(d, f)))) change = v.level === 'fail' ? 'cannot' : 'mayMiss';
+      if (v.level === 'fail' || change) this.paintAlts(alts, d, others);
+      if (others.some((f) => !this.kept(d, f))) this.startScan(d, flight, others, alts, change ? v : null);
       else this.stopScan();
     } else this.stopScan();
-    this.shown = { light: () => (change && !picked ? this.choice(flight.vehicle) : this.light(v)), alts, change };
+    this.shown = { light: () => (change && !picked ? this.choice(flight.vehicle, change) : this.light(v)), alts, change };
     return [this.shown.light(), alts];
   }
 
-  /** In place of a failing verdict on a rocket the student did not pick: choose one that can. */
-  private choice(vehicle: VehicleSpec): HTMLElement {
+  /** In place of the verdict on a rocket the student did not pick, which cannot fly the satellite or may miss: choose another. */
+  private choice(vehicle: VehicleSpec, why: Stands): HTMLElement {
     const note = el('p', 'status-note choose bsat-fly-verdict');
     note.dataset.verdict = 'choose';
     const body = el('span', 'status-body');
-    body.append(el('strong', 'status-title', t('build.sat.fly.choose')), el('span', 'status-text', keepUnits(t('build.sat.fly.choose.text', { vehicle: vehicle.name }))));
+    body.append(el('strong', 'status-title', t('build.sat.fly.choose')), el('span', 'status-text', keepUnits(t(why === 'cannot' ? 'build.sat.fly.choose.text' : 'build.sat.fly.choose.mayMiss', { vehicle: vehicle.name }))));
     note.append(el('span', 'status-dot'), body);
     return note;
   }
@@ -286,7 +298,7 @@ export class SatelliteFly {
     return note;
   }
 
-  /** The rockets that can fly it, once each offered one's verdict is kept; until then, that they are being looked for. */
+  /** The rockets that are ready to fly it and those with a caution, once each offered one's verdict is kept; until then, that they are being looked for. */
   private paintAlts(box: HTMLElement, d: SatelliteDesign, others: DesignFlight[]): void {
     box.classList.remove('stale');
     if (others.some((f) => !this.kept(d, f))) {
@@ -300,8 +312,19 @@ export class SatelliteFly {
       box.replaceChildren(this.note(t('build.sat.fly.alts.none'), 'small'));
       return;
     }
+    const ready = can.filter((r) => r.verdict.level === 'ok');
+    // those that may miss last
+    const caution = can.filter((r) => r.verdict.level === 'warn').sort((a, b) => Number(!!a.verdict.mayMiss) - Number(!!b.verdict.mayMiss));
+    const parts: HTMLElement[] = [];
+    if (ready.length) parts.push(this.note(t('build.sat.fly.alts.lead'), 'small'), this.altRow(ready));
+    if (caution.length) parts.push(this.note(t(ready.length ? 'build.sat.fly.alts.caution' : 'build.sat.fly.alts.cautionOnly'), 'small'), this.altRow(caution));
+    box.replaceChildren(...parts);
+  }
+
+  /** A button for each of these rockets, which picks it. */
+  private altRow(rockets: DesignRocket[]): HTMLElement {
     const row = el('div', 'bsat-fly-alt-row');
-    for (const r of can) {
+    for (const r of rockets) {
       const id = r.flight.vehicle.id;
       const b = button(`watch-btn bsat-fly-alt ${r.verdict.level}`, r.flight.vehicle.name, () => {
         this.ws.flyVehicle = id;
@@ -316,16 +339,17 @@ export class SatelliteFly {
       b.prepend(el('span', 'status-dot'));
       row.append(b);
     }
-    box.replaceChildren(this.note(t('build.sat.fly.alts.lead'), 'small'), row);
+    return row;
   }
 
   /**
    * Work the offered vehicles' verdicts out a few at a time between frames,
    * then say which can fly it. A search already under way for the same
    * design and vehicle goes on, and fills the box now on screen. Where the
-   * student was told to `change` the rocket and none can, the box is drawn again to say so.
+   * student was told to change the rocket for `verdict` and none does better,
+   * the box is drawn again to say what it is.
    */
-  private startScan(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[], box: HTMLElement, change: boolean): void {
+  private startScan(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[], box: HTMLElement, verdict: Feasibility | null): void {
     const key = this.verdictKey(d, flight);
     if (this.scan?.key === key) { this.scan.box = box; return; }
     this.stopScan();
@@ -338,7 +362,7 @@ export class SatelliteFly {
       while (todo.length && performance.now() < until) this.verdictOf(d, todo.shift()!);
       if (todo.length) { scan.timer = setTimeout(step, 0); return; }
       this.scan = null;
-      if (change && others.every((f) => this.kept(d, f)?.level === 'fail')) this.render(this.lastRefused);
+      if (verdict && !others.some((f) => better(verdict, this.kept(d, f)))) this.render(this.lastRefused);
       else this.paintAlts(scan.box, d, others);
     };
     scan.timer = setTimeout(step, 0);

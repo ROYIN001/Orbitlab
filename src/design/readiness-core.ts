@@ -19,8 +19,9 @@
  *
  * The one place the review departs from the setup panel is the probe. The
  * panel flies it only when the static budget calls the mission marginal —
- * short of the orbit on paper, or at 90 % of the rated payload or more — or the
- * core is held back beside its strap-ons, or a slow last stage has the end of the ascent to fly (`marginalMission`), because for the catalogue the ratings are published
+ * short of the orbit on paper, or at 80 % of the rated payload or more — or the
+ * core is held back beside its strap-ons, or a slow last stage has the end of the ascent to fly, or the payload's own engine has to
+ * finish the way or may have to (`marginalMission`), because for the catalogue the ratings are published
  * figures and a comfortable margin on them is real. A vehicle of one's own has
  * ratings its designer typed (the spec requires them and nothing computes them
  * yet: the Phase 3 map's question 7), and an inflated rating makes every

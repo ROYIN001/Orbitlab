@@ -8,7 +8,7 @@ import type { GuidanceParams, MissionConfig } from '../types';
 import { Simulation } from './simulation';
 import { orbitResiduals, LONGEST_MISSION, insertionFloor, ORBIT_INSERTION_FLOOR } from './mission';
 import type { OrbitMiss } from './mission';
-import { wrapPi } from './orbital';
+import { elementsFromState, wrapPi } from './orbital';
 import { DEG } from './constants';
 import { kickDurationFor, pointMassGuidance } from './defaults';
 import { missionVehicle, payloadVehicle } from '../data/vehicles';
@@ -304,6 +304,25 @@ export interface InsertionProbe {
    * The node is left out: it is the launch time's, and the verdict names it.
    */
   onTarget: boolean | null;
+  /**
+   * Where nothing in the rocket lights again and the payload has an engine of
+   * its own: what the rocket leaves it with. null for any other mission.
+   */
+  handover: Handover | null;
+}
+
+/** The orbit a rocket leaves its payload in when the payload's own engine flies the rest, and that engine's first burn. */
+export interface Handover {
+  /** the orbit's lowest and highest points as the flight judges an orbit (`judgedElements`), m */
+  perigee: number;
+  apogee: number;
+  /**
+   * The first burn, if it is one that the sequencer makes in one piece or gives
+   * the mission up (a trim of the highest point, aimed at the forecast orbit):
+   * how long it lasts at full thrust and how long it may, s. null for a burn
+   * that it takes up again on the next revolution.
+   */
+  trim: { lasts: number; longest: number } | null;
 }
 
 /**
@@ -371,7 +390,7 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
     if (aborted) break;
   }
   const last = sim.events[sim.events.length - 1];
-  return {
+  const probe: InsertionProbe = {
     reachesOrbit: sim.state.status !== 'failed' && !aborted,
     tInsertion,
     bestPerigee: isFinite(best) ? best : -Infinity,
@@ -379,7 +398,33 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
     endedWith: aborted ? 'evt.abort' : sim.state.status === 'failed' && last ? last.key : '',
     dvLeft: sim.vehicle.deltaVRemaining(),
     onTarget: sim.events.some((e) => e.key === 'evt.targetOrbit') || (sim.events.some((e) => e.key === 'evt.offTargetOrbit') ? offByNodeOnly(sim) : null),
+    handover: null,
   };
+  if (tInsertion >= 0 && probe.onTarget === null) probe.handover = handoverOf(sim, horizon);
+  return probe;
+}
+
+/**
+ * `InsertionProbe.handover`: the probe's flight goes on from the insertion until
+ * the payload's first burn is set. A launcher whose last stage can light again
+ * is not waited for.
+ */
+function handoverOf(sim: Simulation, horizon: number): Handover | null {
+  const stages = sim.vehicle.stages, launcher = stages.filter((st) => !st.spec.isSpacecraft);
+  if (launcher.length === stages.length || sim.plan.weakFinalStage || launcher[launcher.length - 1]?.spec.restartable) return null;
+  for (let guard = 0; !sim.done && sim.state.t < horizon && guard < 20000; guard++) {
+    const burn = sim.state.status === 'coast' && sim.vehicle.active?.spec.isSpacecraft ? sim.state.currentBurn : null;
+    if (burn) {
+      const inOnePiece = burn.physicalApoapsis !== undefined || burn.physicalObjective !== undefined;
+      const orbit = sim.burns.judgedElements(elementsFromState(sim.state.r, sim.state.v));
+      return {
+        perigee: orbit.periapsisAlt, apogee: orbit.apoapsisAlt,
+        trim: inOnePiece && burn.maxDuration !== undefined ? { lasts: sim.vehicle.burnTimeFor(burn.dvEstimate, true), longest: burn.maxDuration } : null,
+      };
+    }
+    sim.step(sim.suggestedDt());
+  }
+  return null;
 }
 
 /**

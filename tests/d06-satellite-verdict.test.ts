@@ -48,6 +48,12 @@
  *   and the ones the fleet has can fly the design as it starts. Which ones it has
  *   is history again: Falcon 9 for NAPA-2 and Thaicom 8, Soyuz-2.1b for Galileo;
  *   not Vega, Atlas V 541 or Delta II, for which a near relative is not that rocket.
+ * - THE PINS ON SOYUZ-2.1a MOVED ON 2026-10-01's launch time, as measurements
+ *   (S20 Phase 5, plan §7): THEOS-2 (both), Sentinel-2, the Earth observer and the
+ *   science satellite were "ready" and are now a failure, 'weakEngine', and SMAP is
+ *   a caution: each was flown whole, and each misses (tests/verdict-flights.test.ts
+ *   flies four of them). So "Fly it" begins with Vega-C, Vega's successor, for
+ *   THEOS-2 and Sentinel-2, and the page names it as that.
  */
 import { describe, expect, it } from 'vitest';
 import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
@@ -57,6 +63,7 @@ import { siteById } from '../src/data/sites';
 import { planMission, resolveTarget, type MissionPlan } from '../src/physics/mission';
 import { probeInsertion, type InsertionProbe } from '../src/physics/autotune';
 import { RAD } from '../src/physics/constants';
+import { designable } from '../src/config/designed-ascent';
 import { marginalMission, missionVerdict, type Feasibility } from '../src/config/verdict';
 import { parseMissionDocument } from '../src/config/mission-file';
 import { defaultMissionState, missionConfigFromState } from '../src/lessons/config';
@@ -91,7 +98,7 @@ function panelVerdict(flight: DesignFlight, designId: string): Feasibility {
   return missionVerdict({
     spec, site, orbit: s.orbit, satellite, payloadMass: s.payloadMass,
     inclinationDeg: resolveTarget(s.orbit, site, s.launchTime).inclination * RAD,
-    plan, insertion, failureMode: s.failure.mode, siteReassigned: false,
+    plan, insertion, designable: designable(s), failureMode: s.failure.mode, siteReassigned: false,
   });
 }
 
@@ -105,19 +112,19 @@ const ROCKETS: Record<string, DesignFlight> = {
 /** What the probe run read (see the header): level and cause, per template and rocket. */
 const PINNED: Record<string, Record<keyof typeof ROCKETS, `${Feasibility['level']} ${Feasibility['cause']}`>> = {
   'rtaf-napa2': { soyuz21a: 'fail noRestart', electron: 'ok ready', falcon9: 'ok ready' },
-  'gistda-theos2': { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  'gistda-theos2': { soyuz21a: 'fail weakEngine', electron: 'fail overCapacity', falcon9: 'ok ready' },
   thaicom8: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
-  sentinel2: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  sentinel2: { soyuz21a: 'fail weakEngine', electron: 'fail overCapacity', falcon9: 'ok ready' },
   goes16: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   galileo: { soyuz21a: 'fail burnBudget', electron: 'fail overCapacity', falcon9: 'ok ready' },
-  smap: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  smap: { soyuz21a: 'warn margin', electron: 'fail overCapacity', falcon9: 'ok ready' },
   napa2: { soyuz21a: 'fail noRestart', electron: 'ok ready', falcon9: 'ok ready' },
-  theos2: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
-  earthObs: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  theos2: { soyuz21a: 'fail weakEngine', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  earthObs: { soyuz21a: 'fail weakEngine', electron: 'fail overCapacity', falcon9: 'ok ready' },
   comsat: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   weather: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   navigation: { soyuz21a: 'fail burnBudget', electron: 'fail overCapacity', falcon9: 'ok ready' },
-  science: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  science: { soyuz21a: 'fail weakEngine', electron: 'fail overCapacity', falcon9: 'ok ready' },
 };
 
 describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => {
@@ -187,15 +194,18 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
     });
   }, 60_000);
 
-  it('begins with the rocket that launched the real satellite, where the fleet has it and it can', () => {
+  it('begins with the rocket that launched the real satellite, or its successor, where the fleet has it and it can', () => {
     const real = Object.fromEntries(SATELLITE_TEMPLATES.map((tpl) => [tpl.id, realRocket({ template: tpl.id })]));
-    expect(Object.fromEntries(Object.entries(real).map(([id, r]) => [id, `${r?.name}: ${r?.vehicle?.id ?? 'not here'}`]))).toEqual({
-      'rtaf-napa2': 'Falcon 9 Block 5: falcon9', 'gistda-theos2': 'Vega: not here', thaicom8: 'Falcon 9 Full Thrust: falcon9', sentinel2: 'Vega: not here',
+    expect(Object.fromEntries(Object.entries(real).map(([id, r]) => [id, `${r?.name}: ${r?.vehicle?.id ?? `not here${r?.successor ? `, its successor ${r.successor.id}` : ''}`}`]))).toEqual({
+      'rtaf-napa2': 'Falcon 9 Block 5: falcon9', 'gistda-theos2': 'Vega: not here, its successor vegac', thaicom8: 'Falcon 9 Full Thrust: falcon9', sentinel2: 'Vega: not here, its successor vegac',
       goes16: 'Atlas V 541: not here', galileo: 'Soyuz-2.1b: soyuz21b', smap: 'Delta II: not here',
     });
     for (const tpl of SATELLITE_TEMPLATES) {
-      const vehicle = real[tpl.id]?.vehicle;
-      if (vehicle) expect(designVerdict(designFromTemplate(tpl.id, `s-${tpl.id}`, tpl.id), { vehicle, from: FROM }).level, tpl.id).not.toBe('fail');
+      const vehicle = real[tpl.id]?.vehicle ?? real[tpl.id]?.successor;
+      if (!vehicle) continue;
+      const v = designVerdict(designFromTemplate(tpl.id, `s-${tpl.id}`, tpl.id), { vehicle, from: FROM });
+      expect(v.level, tpl.id).not.toBe('fail');
+      expect(v.mayMiss, tpl.id).toBeUndefined();
     }
     for (const tpl of EARLIER_TEMPLATES) expect(realRocket({ template: tpl.id }), tpl.id).toBeNull();
   }, 60_000);

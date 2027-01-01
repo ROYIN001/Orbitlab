@@ -197,7 +197,7 @@ const theosSize = { width: 1.2, height: 1.8, depth: 1.2 };
 const gistdaTheos2: SatelliteTemplate = {
   id: 'gistda-theos2', group: 'thai', derivedFrom: null, kind: 'earthObs', typicalOrbit: 'sso',
   // src/data/thai-satellites.ts: flight VV23, 9 October 2023. The app has only the later Vega-C
-  rocket: { name: 'Vega' },
+  rocket: { name: 'Vega', successor: 'vegac' },
   orbit: { perigee: 621e3, apogee: 621e3, inclination: 97.9, sso: true, ltan: 22.25 },
   design: {
     lifeYears: 10,
@@ -250,7 +250,7 @@ const s2Load = `${S2_ESA}, p. 65: 1.4 kW in its working mode. An array of 1,700 
 const sentinel2: SatelliteTemplate = {
   id: 'sentinel2', group: 'world', derivedFrom: null, kind: 'earthObs', typicalOrbit: 'sso',
   // ESA (https://www.esa.int/Newsroom/Press_Releases/Second_Copernicus_environmental_satellite_safely_in_orbit), 23 June 2015. The app has only the later Vega-C
-  rocket: { name: 'Vega' },
+  rocket: { name: 'Vega', successor: 'vegac' },
   orbit: { perigee: 786e3, apogee: 786e3, inclination: 98.62, sso: true, ltan: 22.5 },
   design: {
     lifeYears: 7.25,
@@ -301,7 +301,8 @@ const sentinel2: SatelliteTemplate = {
 const goesLoad = `${GOES}, Figure 11-2, read off its bars: the instruments about 930 W, all the rest about 2,800 W. P. 19-4 prints the whole: 3,535 W in June, and 4,410 W in the eclipse, at the end of life. One load stands here for the day and the shadow, so the battery is drained a little less on this page than in the book`;
 const goes16: SatelliteTemplate = {
   id: 'goes16', group: 'world', derivedFrom: null, kind: 'weather', typicalOrbit: 'geo',
-  // ULA (https://ulalaunch.com/about/news/2016/11/19/united-launch-alliance-successfully-launches-goes-r-satellite-for-nasa-and-noaa). The app has only the Atlas V 551, one solid booster more
+  // ULA (https://ulalaunch.com/about/news/2016/11/19/united-launch-alliance-successfully-launches-goes-r-satellite-for-nasa-and-noaa). The app has only the Atlas V 551, one solid booster more,
+  // and there the flight ends on 33,810 × 35,695 km at 4.1° (tests/verdict-flights.test.ts), so the page does not begin with it
   rocket: { name: 'Atlas V 541' },
   design: {
     lifeYears: 15,
@@ -472,7 +473,7 @@ const smapLoad = 'JPL (https://hdl.handle.net/2014/42974), p. 7: 1,023 W for the
 const SMAP_ACROSS = 'Not published in what was read. Chosen as twice the 470 kg·m² measured about the axis it spins on, since the reflector stands on a boom far from the body';
 const smap: SatelliteTemplate = {
   id: 'smap', group: 'world', derivedFrom: null, kind: 'science', typicalOrbit: 'sso',
-  // JPL (https://www.jpl.nasa.gov/news/nasas-smap-earth-mission-launches/), 31 January 2015
+  // JPL (https://www.jpl.nasa.gov/news/nasas-smap-earth-mission-launches/), 31 January 2015. The app has no rocket near it
   rocket: { name: 'Delta II' },
   orbit: { perigee: 671e3, apogee: 687.8e3, inclination: 98.122, sso: true, ltan: 18 },
   design: {

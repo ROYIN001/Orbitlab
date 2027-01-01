@@ -25,10 +25,13 @@
  * designer offers, and keeps those the verdict does not fail: the rockets
  * that can fly it, from the same verdict and no new physics.
  *
- * Cost, measured in node on the shared 4-core machine for the seven
- * templates on the 21 vehicles the fleet had then: a verdict is under 2 ms
- * unless the mission is marginal and the probe flies, 30–565 ms (a GTO
- * probe); the whole fleet 0.1–1.1 s for one design. So the page works the
+ * Cost, measured in node on the shared 4-core machine on 2027-01-01 for the
+ * fourteen templates on the 22 vehicles on offer (median of three rounds,
+ * warm): a verdict is under 2 ms unless the mission is marginal and the probe
+ * flies, 40 to 730 ms (half of them under 210); the whole fleet 1.3 to 5.6 s
+ * for one design. The probe flies for 163 of the 308 pairs since the
+ * satellite's own engine is judged too, for 103 before, when the fleet took
+ * 1.4 to 4.3 s on the same machine and day. So the page works the
  * picked vehicle's verdict out once the typing pauses, and the fleet's a
  * vehicle at a time between frames, keeping each (src/ui/build/satellite-fly.ts).
  *
@@ -43,6 +46,7 @@ import { RAD } from '../physics/constants';
 import { siteById } from '../data/sites';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, openTopVehicle } from '../data/vehicles';
+import { designable } from '../config/designed-ascent';
 import { marginalMission, missionVerdict, type Feasibility } from '../config/verdict';
 import { missionConfigFromState } from '../lessons/config';
 import { designMission, type DesignFlight } from './satellite-launch';
@@ -66,7 +70,7 @@ export function designVerdict(design: SatelliteDesign, f: DesignFlight): Feasibi
   return missionVerdict({
     spec, site, orbit: s.orbit, satellite, payloadMass: s.payloadMass,
     inclinationDeg: resolveTarget(s.orbit, site, s.launchTime).inclination * RAD,
-    plan, insertion, failureMode: s.failure.mode, siteReassigned: false,
+    plan, insertion, designable: designable(s), failureMode: s.failure.mode, siteReassigned: false,
   });
 }
 

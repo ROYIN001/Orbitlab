@@ -218,9 +218,11 @@ export interface SatelliteTemplate {
   /**
    * The rocket that launched the real satellite, as its launcher names it,
    * and the app's own vehicle (src/data/vehicles.ts) where the app has that
-   * rocket and it lifts the satellite: "Fly it" begins with it.
+   * rocket and it lifts the satellite: "Fly it" begins with it. Where the app
+   * has only its successor and the satellite arrives on that one, `successor`
+   * names it, and the page says that it is one.
    */
-  rocket?: { name: string; vehicle?: string };
+  rocket?: { name: string; vehicle?: string; successor?: string };
 }
 
 /**
