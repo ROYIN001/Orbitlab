@@ -79,15 +79,19 @@ const ROCKETS: Record<string, DesignFlight> = {
   falcon9: { vehicle: vehicleById('falcon9'), from: FROM },
 };
 
-/** What the probe run read (see the header): level and cause, per template and rocket. */
+/**
+ * What the probe run read (see the header): level and cause, per template and rocket. Soyuz-2.1a was "ok ready" for `theos2`, `earthObs`
+ * and `science` until 2026-12-31. It cannot burn again, and their own engines of 4 and 22 N have two to four revolutions of burning to do
+ * for the way: flown, all three miss, with the lowest point still at 199 km of 600 to 800.
+ */
 const PINNED: Record<string, Record<keyof typeof ROCKETS, `${Feasibility['level']} ${Feasibility['cause']}`>> = {
   napa2: { soyuz21a: 'fail noRestart', electron: 'ok ready', falcon9: 'ok ready' },
-  theos2: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
-  earthObs: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  theos2: { soyuz21a: 'warn margin', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  earthObs: { soyuz21a: 'warn margin', electron: 'fail overCapacity', falcon9: 'ok ready' },
   comsat: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   weather: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   navigation: { soyuz21a: 'fail burnBudget', electron: 'fail overCapacity', falcon9: 'ok ready' },
-  science: { soyuz21a: 'ok ready', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  science: { soyuz21a: 'warn margin', electron: 'fail overCapacity', falcon9: 'ok ready' },
 };
 
 describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => {

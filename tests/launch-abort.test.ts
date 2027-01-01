@@ -4,16 +4,18 @@
  * and an in-flight abort flown to the crew at rest, against Soyuz T-10-1.
  * The in-flight historical aborts (MS-10, 18a) are in tests/heavy.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { Simulation } from '../src/physics/simulation';
 import { payloadVehicle, vehicleById } from '../src/data/vehicles';
 import { satelliteById } from '../src/data/satellites';
 import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
 import { failureAvailable, validateConfigInput } from '../src/config/validation';
+import { LoadMeter } from '../src/physics/crew-limits';
 import { ESCAPE, EscapeFlight, capsuleConfiguration, motorImpulse } from '../src/physics/rigid/escape';
 import { captureFrame, interpolateFrames, stackLayout } from '../src/physics/frame';
 import { G0, R_EARTH, OMEGA_EARTH } from '../src/physics/constants';
+import { ORBIT_INSERTION_FLOOR } from '../src/physics/mission';
 import { addScaled, cross, norm, v3 } from '../src/physics/vec3';
 import { enuFrame, julianDate } from '../src/physics/orbital';
 import { groundPositionEci } from './fixtures/astro/wl/legacy/orbital';
@@ -99,7 +101,7 @@ describe('a fire on the pad (Soyuz T-10-1)', () => {
     expect(abort?.params?.mode, log(sim)).toBe('tower');
     expect(abort!.t).toBeCloseTo(-5, 6);
     // the sequence, in order
-    const order = ['evt.escapeBurnout', 'evt.escapeFins', 'evt.escapeCapsule', 'evt.escapeMainLow', 'evt.escapeHeatShield', 'evt.escapeSoftLanding', 'evt.escapeLanded', 'evt.abortCrewSafe'];
+    const order = ['evt.escapeBurnout', 'evt.escapeFins', 'evt.escapeCapsule', 'evt.escapeMainLow', 'evt.escapeHeatShield', 'evt.escapeSoftLanding', 'evt.escapeLanded', 'evt.crewLoad', 'evt.abortCrewSafe'];
     const at = order.map((k) => keys(sim).indexOf(k));
     expect(at.every((i) => i >= 0), log(sim)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -114,6 +116,8 @@ describe('a fire on the pad (Soyuz T-10-1)', () => {
     expect(peak.maxG).toBeGreaterThan(13);
     expect(peak.maxG).toBeLessThan(17);
     expect(peak.maxGT).toBeLessThan(-5 + 2.5);
+    // for under two seconds: inside the limit for a crew on a normal flight (tests/crew-limits.test.ts)
+    expect(sim.events.find((e) => e.key === 'evt.crewLoad')).toMatchObject({ severity: 'info', params: { crewLoad: 'nominal' } });
     expect(apogee).toBeGreaterThan(1200);
     expect(apogee).toBeLessThan(2200);
     expect(sim.state.downrange).toBeGreaterThan(110); // the design requirement: 110 m aside
@@ -146,6 +150,8 @@ describe('aborts in flight', () => {
   });
 
   it('flies a commanded abort from a point-mass flight too, the escape still a rigid body', { timeout: 60_000 }, () => {
+    const metered = vi.spyOn(LoadMeter.prototype, 'add');
+    onTestFinished(() => metered.mockRestore());
     const sim = crewedSoyuz('launchAbort', 60, 'pointMass');
     const { bodies } = flyAbort(sim);
     expect(keys(sim)).toContain('evt.abortCommand');
@@ -156,6 +162,40 @@ describe('aborts in flight', () => {
     expect(keys(sim)).toContain('evt.escapeDrogue');
     expect(keys(sim)).toContain('evt.escapeMain');
     expect(sim.state.status).toBe('landed');
+    // near max q the head section swings side-on as the motor burns out, and the peak comes across the crew's axis
+    expect(sim.events.find((e) => e.key === 'evt.crewLoad')).toMatchObject({ severity: 'warn', params: { crewLoad: 'across' } });
+    // each axis held to its own limit: the motor's 12 g from back to chest, and the 17 g of the swing square to it
+    const loads = metered.mock.calls.map(([, along, across]) => [along, across!]);
+    expect(Math.max(...loads.map(([along, across]) => Math.hypot(along, across)))).toBeCloseTo(sim.state.abort!.maxG, 6);
+    expect(Math.max(...loads.map(([along]) => along))).toBeLessThan(13);
+    expect(Math.max(...loads.map(([, across]) => across))).toBeGreaterThan(17);
+  });
+
+  it('is over once the ship is in orbit, on the way to the one it was sent to', { timeout: 60_000 }, () => {
+    const site = 'plesetsk', orbit = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 200e3, inclination: 62.8, raanMode: 'free' as const };
+    const sim = new Simulation({ vehicleId: 'soyuz21a', satelliteId: 'crew', siteId: site, orbit, launchTime: ABORT_LAUNCH, payloadMassOverride: 7000,
+      guidance: guidanceForVehicle(vehicleById('soyuz21a'), undefined, 'pointMass', 7000), guidanceResolved: true,
+      failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true, equations: false });
+    while (sim.state.status !== 'coast' && sim.state.t < 900) sim.step(sim.suggestedDt());
+    // cut off on 172 x 200 km: a capsule that left the rocket here stayed in orbit, and the flight never ended
+    expect(sim.state.elements.periapsisAlt).toBeGreaterThan(ORBIT_INSERTION_FLOOR);
+    expect(sim.commandAbort()).toBe(false);
+    while (!sim.done && sim.state.t < 10000) sim.step(sim.suggestedDt());
+    expect(keys(sim)).toContain('evt.targetOrbit');
+  });
+
+  it('is over as well in the last second of the ascent, once the path stays up above the air', { timeout: 60_000 }, () => {
+    // a capsule that left the rocket here went round on 104 x 160 to 155 x 208 km, for more than a day
+    const orbit = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 242e3, inclination: 51.6, raanMode: 'free' as const };
+    const sim = new Simulation({ vehicleId: 'soyuz21a', satelliteId: 'crew', siteId: 'baikonur', orbit, launchTime: new Date(1784548800000), payloadMassOverride: 7150,
+      guidance: guidanceForVehicle(vehicleById('soyuz21a'), undefined, 'pointMass', 7150), guidanceResolved: true,
+      failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true, equations: false });
+    while (sim.state.status !== 'ascent' || sim.state.elements.periapsisAlt < 50e3) sim.step(sim.suggestedDt());
+    expect(sim.escape.available).toBe(true);
+    while (sim.state.elements.periapsisAlt < 105e3) sim.step(sim.suggestedDt());
+    expect(sim.state.status).toBe('ascent');
+    expect(sim.state.elements.periapsisAlt).toBeLessThan(ORBIT_INSERTION_FLOOR);
+    expect(sim.commandAbort()).toBe(false);
   });
 
   it('leaves an uncrewed rocket\'s failures as they were', { timeout: 60_000 }, () => {

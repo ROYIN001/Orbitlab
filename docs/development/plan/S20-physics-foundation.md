@@ -228,7 +228,7 @@ Phase 4 starts after W-L, so nothing is tuned twice. The brief is [S20-LV](S20-L
 
 ### 5.6 Phase 5 — the remaining add-ons
 
-Listed in §4. Planned at the gate after Phase 3, from what the first phases teach.
+Listed in §4. Planned at the gate after Phase 3, from what the first phases teach. The plan is [S20-phase5](S20-phase5.md); the owner chose all of its seven topics on 2026-12-29.
 
 ## 6. Order, gates and the rule for the other launchers
 

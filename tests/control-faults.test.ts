@@ -5,7 +5,7 @@ import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
 import { DEG } from '../src/physics/constants';
 import { v3, type Vec3 } from '../src/physics/vec3';
-import { ControlFaults, FDIR, GARBAGE_ATTITUDE, ISO_AXIS } from '../src/physics/rigid/faults';
+import { BREAKUP_Q_ALPHA_KPA_DEG, breakupLimit, ControlFaults, FDIR, GARBAGE_ATTITUDE, ISO_AXIS } from '../src/physics/rigid/faults';
 import { CONTROL_FAULT_KINDS, CONTROL_FAULT_PRESETS, FAULT_FIELDS, controlFaultProblems, controlFaultsProblems, resolveControlFaults } from '../src/physics/rigid/fault-config';
 import type { EngineActuatorSpec, EngineActuatorState, RcsThrusterSpec } from '../src/physics/rigid/actuators';
 import { buildRigidVehicle } from '../src/physics/rigid/mass';
@@ -279,15 +279,74 @@ describe('accidents re-created (roadmap G08)', () => {
     const p = CONTROL_FAULT_PRESETS[key];
     return flyTo(new Simulation(mission(p.vehicleId, { faults: [...p.faults], fdir }), { headless: true }), until);
   };
-  it('Ariane 501: every IMU fails at T+36.7 s and the vehicle breaks up about two seconds later, FDIR or not', () => {
-    for (const fdir of [false, true]) {
-      const sim = fly('ariane501', fdir, 60);
-      const breakup = sim.events.find((e) => e.key === 'evt.aeroBreakup');
-      expect(breakup, `fdir ${fdir}`).toBeDefined();
-      expect(breakup!.t).toBeGreaterThan(37.5);
-      expect(breakup!.t).toBeLessThan(43);
-      expect(sim.events.some((e) => e.key === 'evt.fdirImuLost')).toBe(fdir);
+  /** How far the first nozzle of a stage or strap-on stands off its axis, rad. */
+  const swing = (sim: Simulation, owner: string) => Math.hypot(...sim.state.rigid!.engineDeflections[`${owner}.engine.0`]);
+  it('Ariane 501: every IMU of the first Ariane 5 fails at H0+36.7 s, T+29.2 s, its nozzles go to their stops, and it breaks up within a second and 0.1 km of the real one\'s', () => {
+    // H0 is the main engine's ignition; the boosters lit, and it lifted off, at H0+7.5 s (ESA, 6 June 1996)
+    expect(CONTROL_FAULT_PRESETS.ariane501).toEqual({ vehicleId: 'ariane5g', faults: [{ kind: 'imuFailure', time: 29.2, units: 'all' }] });
+    const withFour = (fdir: boolean) => flyTo(new Simulation({ ...mission('ariane5g', { faults: [...CONTROL_FAULT_PRESETS.ariane501.faults], fdir }),
+      payloadMassOverride: 4700 }, { headless: true }), 60);
+    // as it was flown, with nothing to vote the units out: the inquiry board has it breaking up at H0+39 s, 3.7 to 4 km up.
+    // Ariane 501 had only a switch to the stand-by unit, which had already failed the same way, and it flew on the failed unit's words.
+    // The load that breaks it is the board's angle, "more than 20 degrees"; where and when are the model's.
+    for (const sim of [fly('ariane501', false, 60), withFour(false)]) {
+      const breakup = sim.events.find((e) => e.key === 'evt.aeroBreakup')!;
+      expect(breakup.t, `T+${breakup.t}`).toBeGreaterThan(39 - 7.5 - 1);
+      expect(breakup.t).toBeLessThan(39 - 7.5);
+      expect(swing(sim, 'eap.0') / DEG).toBeCloseTo(7.3, 1);
+      expect(swing(sim, 'eap.1') / DEG).toBeCloseTo(7.3, 1);
+      expect(swing(sim, 'epc') / DEG).toBeCloseTo(6, 1);
+      expect(sim.state.altitude / 1e3).toBeGreaterThan(3.7 - 0.1);
+      expect(sim.state.altitude / 1e3).toBeLessThan(4 + 0.1);
+      expect(sim.events.some((e) => e.key === 'evt.fdirImuLost')).toBe(false);
     }
+    // the FDIR opens the loop: it lasts some four seconds longer, and is lost all the same
+    const sim = withFour(true), breakup = sim.events.find((e) => e.key === 'evt.aeroBreakup')!;
+    expect(sim.events.some((e) => e.key === 'evt.fdirImuLost')).toBe(true);
+    expect(breakup.t).toBeGreaterThan(33);
+    expect(breakup.t).toBeLessThan(40);
+    expect(swing(sim, 'eap.0')).toBeLessThan(0.1 * DEG);
+  }, 60000);
+
+  it('Ariane 501, the shared load left out: the nozzles alone turn it more than 20 degrees across the air before the board\'s second', () => {
+    const sim = new Simulation({ ...mission('ariane5g', { faults: [...CONTROL_FAULT_PRESETS.ariane501.faults], fdir: false }), payloadMassOverride: 4700 }, { headless: true });
+    (sim as unknown as { checkAeroBreakup: () => boolean }).checkAeroBreakup = () => false;
+    const across = () => { const r = sim.state.rigid!; return Math.acos(Math.cos(r.angleOfAttack) * Math.cos(r.sideslip)) / DEG; };
+    flyTo(sim, 29.2);
+    expect(across()).toBeLessThan(2);
+    while (across() < 20 && sim.state.t < 35) sim.step(sim.suggestedDt());
+    // H0+39 s, "because of high aerodynamic loads due to an angle of attack of more than 20 degrees"
+    expect(sim.state.t).toBeGreaterThan(30);
+    expect(sim.state.t).toBeLessThan(39 - 7.5);
+    // the load there is the limit it is flown with, nearly twice the one that every other vehicle shares
+    expect(sim.state.q / 1e3 * across() / breakupLimit('ariane5g')).toBeCloseTo(1, 1);
+    expect(breakupLimit('ariane5g')).toBeGreaterThan(1.5 * BREAKUP_Q_ALPHA_KPA_DEG);
+    for (const other of ['ariane64', 'falcon9', 'custom']) expect(breakupLimit(other)).toBe(BREAKUP_Q_ALPHA_KPA_DEG);
+  }, 60000);
+
+  it('only the vehicle whose nozzles went to their stops steers without the shared limits, on its boosters and by its own computer', () => {
+    const lost: ControlFaultSpec[] = [{ kind: 'imuFailure', time: 20, units: 'all' }];
+    const limits = (sim: Simulation) => { const g = sim.state.rigid!.attitudeLoop!.gains; return [g.maxRate.y / DEG, g.maxAngularAcceleration.y / DEG]; };
+    const own = flyTo(new Simulation(mission('ariane5g', { faults: lost, fdir: false }), { headless: true }), 21);
+    expect(limits(own)[0]).toBeGreaterThan(200);
+    expect(swing(own, 'eap.0') / DEG).toBeCloseTo(7.3, 1);
+    // a limit that the mission sets is flown as set, and the nozzles stay well inside their travel
+    const set = flyTo(new Simulation(mission('ariane5g', { faults: lost, fdir: false }, { control: { pitchYaw: { maxRateDegS: 4, maxAccelerationDegS2: 2 }, roll: { maxRateDegS: 4, maxAccelerationDegS2: 2 } } }), { headless: true }), 21);
+    expect(limits(set)[0]).toBeCloseTo(4, 9);
+    expect(limits(set)[1]).toBeLessThanOrEqual(2 + 1e-9);
+    expect(swing(set, 'eap.0') / DEG).toBeLessThan(2);
+    // and so is one that equals the default: the mission's word counts, not its size
+    const same = flyTo(new Simulation(mission('ariane5g', { faults: lost, fdir: false }, { control: { pitchYaw: { maxRateDegS: 5, maxAccelerationDegS2: 3 } } }), { headless: true }), 21);
+    expect(limits(same)[0]).toBeCloseTo(5, 9);
+    expect(limits(same)[1]).toBeLessThanOrEqual(3 + 1e-9);
+    expect(swing(same, 'eap.0') / DEG).toBeLessThan(3);
+    // a gain alone is not a limit
+    const gain = flyTo(new Simulation(mission('ariane5g', { faults: lost, fdir: false }, { control: { pitchYaw: { attitudeGain: 1.4 } } }), { headless: true }), 21);
+    expect(limits(gain)[0]).toBeGreaterThan(200);
+    // the later Ariane, with the same failure, keeps the shared ones
+    const later = flyTo(new Simulation(mission('ariane64', { faults: lost, fdir: false }), { headless: true }), 21);
+    expect(limits(later)[0]).toBeCloseTo(5, 9);
+    expect(limits(later)[1]).toBeLessThanOrEqual(3 + 1e-9);
   }, 60000);
 
   it('Proton-M 2013: yaw rate read backwards from lift-off; the vehicle is lost within twenty seconds', () => {
@@ -344,6 +403,8 @@ describe('failure settings', () => {
     expect(controlFaultProblems({ kind: 'gyroBias', time: 0, engine: 1 })).toEqual([{ field: 'setup.faults.title', value: 'engine' }]);
     expect(controlFaultsProblems({ faults: Array(9).fill({ kind: 'gainSign', time: 0 }) })[0].field).toBe('setup.faults.title');
     expect(controlFaultsProblems({ faults: [], preset: 'titanic' })).toEqual([{ field: 'setup.faults.preset', value: 'titanic' }]);
+    // a name every object answers to is no preset either: the panel would look up a vehicle for it
+    expect(controlFaultsProblems({ faults: [], preset: 'toString' })).toEqual([{ field: 'setup.faults.preset', value: 'toString' }]);
   });
 
   it('checks the failures with the rest of the mission, and needs navigation for the navigation\'s sensors', () => {

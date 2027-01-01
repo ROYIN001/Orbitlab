@@ -19,6 +19,7 @@
  * is never interrupted and the keyboard stays where it was.
  */
 import { t } from '../../i18n';
+import { solidPeak } from '../../physics/vehicle';
 import type { VehicleSpec } from '../../types';
 import { SITES, siteById } from '../../data/sites';
 import { PART_LIMITS } from '../../config/vehicle-spec';
@@ -433,7 +434,8 @@ export class StandPanel {
     if (this.air === 'pad' && !run.result.refused) notes.push(t('build.eng.stand.note.pad'));
     if (e.solid) {
       notes.push(t('build.eng.stand.note.solidMean'));
-      notes.push(t('build.eng.stand.note.solidPeak', { f: num(e.peakFactor ?? 1.2, 2) }));
+      // a motor with its own thrust history does not start at its highest and fall
+      if (!e.thrustCurve) notes.push(t('build.eng.stand.note.solidPeak', { f: num(solidPeak(e), 2) }));
       if (this.air !== 'vacuum') notes.push(t('build.eng.stand.note.peakVacuum'));
     } else if (run.level < 1 && !run.result.refused) notes.push(t('build.eng.stand.note.throttled', { p: num(run.level * 100) }));
     if (this.air === 'seaLevel' && !e.vacuumOnly && !run.result.refused) notes.push(t('build.eng.stand.note.ispSL'));

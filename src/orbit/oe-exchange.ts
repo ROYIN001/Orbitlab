@@ -174,9 +174,10 @@ export async function exchange(p: Request): Promise<Reply> {
       { station: 'N/A', within_m: r.within, radius_m: r.radius, screened: 'loaded catalogue' }) };
   let events: Fields[];
   if (p.action === 'near') {
-    events = p.result.list.map(({ other, approach: a }) => ({ ...identification(el), other: other.el.name || '',
+    // one that flies along may be listed from farther off: the file holds what comes within its limit
+    events = p.result.list.filter((c) => c.approach.miss <= p.result.within).map(({ other, approach: a, along }) => ({ ...identification(el), other: other.el.name || '',
       other_norad: other.el.satnum, other_group: other.source, other_elements_utc: elements(other.el),
-      closest_utc: utc(a.tca), miss_distance_m: a.miss, relative_speed_m_s: a.speed }));
+      closest_utc: utc(a.tca), miss_distance_m: a.miss, relative_speed_m_s: a.speed, flies_along: along }));
   } else if (p.action === 'over') {
     events = p.result.list.map(f => ({ ...identification(f.object.el), ...pass(f.pass), off_nadir_deg: deg(f.offNadir),
       ground_range_m: f.groundRange, daylight: f.daylight, solar_time_h: f.solarTime, northbound: f.northbound,
@@ -184,7 +185,7 @@ export async function exchange(p: Request): Promise<Reply> {
   } else events = p.result.list.map(x => ({ ...identification(el), ...pass(x) }));
   if (!events.length) return failure('empty-segment');
   const keys = Object.keys(events[0]);
-  const cols = p.action === 'near' ? ['other', 'closest_utc', 'miss_distance_m', 'relative_speed_m_s']
+  const cols = p.action === 'near' ? ['other', 'closest_utc', 'miss_distance_m', 'relative_speed_m_s', 'flies_along']
     : ['object', 'peak_utc', 'peak_elevation_deg', 'peak_range_m'];
   const details = 'station' in r ? r.station + ' · ' + deg(r.lat).toFixed(4) + '°, ' + deg(r.lon).toFixed(4) + '° · ≥ ' + deg(r.minEl).toFixed(2) + '°' : '≤ ' + r.within / 1000 + ' km';
   return { first, last, total: events.length, source, details: details + ' · UTC',

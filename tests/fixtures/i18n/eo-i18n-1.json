@@ -1,33 +1,33 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "cce2aa9bfd5662bf8186dd5a48c10ec43fa0d24a",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that rates an element set's error by the object's own history (S20 Phase 5, topic 7; 2026-12-29). 22 keys differ between the dumps, in all three languages: 18 new (classroom.data.set-scatter, conj.near, conj.odds, conj.oddsRange, conj.range, conj.slow, conj.week, data.set.setScatter, data.summary.setScatter, unc.check.debris, unc.check.low, unc.check.navigation, unc.growth.elsewhere, unc.growth.inclined, unc.growth.own, unc.growth.usual, unc.lead.navigation, unc.sources), 3 reworded (conj.lead, conj.pcTiny, unc.lead), 1 gone (conj.pc). Every other key reads as on the base."
+    "base": "a9fd398964984c2e8745c7696e894fe3ec69d160",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request of Phase 5's fix set (S20-phase5, topic 1; 2027-01-01). 21 keys differ between the dumps, 20 of them in all three languages: 14 new (abort.load.across, abort.load.emergency, abort.load.nominal, abort.load.over, conj.along, conj.noneElse, evt.crewLoad, mc.assumed, setup.control.unlimited, tel.burn.lowerApoapsis, vehicle.ariane5g.notes, watch.end.crewLoad, watch.say.burnLower, watch.say.coastLower), 6 reworded (evt.abortCrewSafe, evt.abortUnavailable, setup.faults.presetNote.ariane501, watch.beat.crewSafe, watch.end.crewSafeTitle, watch.say.crewSafe) and hud.abort.landed in Thai only. Every other key reads as on the base."
   },
-  "unionKeys": 5257,
+  "unionKeys": 5271,
   "languages": {
     "en": {
-      "keys": 5257,
-      "ownKeys": 5257,
-      "raw": "83d2a48e7f7780abb7671225f790ee21668cafaeafa05d146382e1413c54ba07",
-      "resolved": "356a93deaa65589e1b668b3827eb3b1d9689d66fe9d09232dbcd9134f13d91e7"
+      "keys": 5271,
+      "ownKeys": 5271,
+      "raw": "47ea767be5c34e0e5f186ecadca144f65473a01fbbd9b6d448f5b433081d8f13",
+      "resolved": "7dc90b7187a33fbddcf026fc5b4fd15d16e4b227e63db591b5223fdc331e8ccb"
     },
     "th": {
-      "keys": 5257,
-      "ownKeys": 5257,
-      "raw": "ce6dd9bf1229ddfc7bdf9cecfec235484b806c3a0b6bb9fd17080bc39bfcd91a",
-      "resolved": "92a9e28feb9fb9ddc77d83656a35235b782bab0492604e0466b4845b0c77b460"
+      "keys": 5271,
+      "ownKeys": 5271,
+      "raw": "7778af0848c855e34ae846ca7d21f1f6ee51d239205d3e6dc283874243ac111a",
+      "resolved": "ec238669cf0ab1ec48f4100acd3c088cc82db51cc6c9db88055859a8f6851a19"
     },
     "ru": {
-      "keys": 5257,
-      "ownKeys": 5257,
-      "raw": "ecbd5c6413e35698f32f30b28c6b2902bba860d03f94d84b2c9b0134253e4163",
-      "resolved": "6391c0578128d5199428e9f55312ba73681f0a821336f1c4640e86cab01d0a54"
+      "keys": 5271,
+      "ownKeys": 5271,
+      "raw": "be6ad3f6cd3612f44e32b2006844119dee8fa5e81213a5dcbcdcfb23ee686d38",
+      "resolved": "e4983dc199bbd871f0eef172f4a7ebb2565ac4919561fd57d1b109345496df38"
     }
   },
   "segments": {
     "a11y": "d3788d959291ff76396ea5933caa18bee11bc8cfa343ac463afa6648702fad08",
-    "abort": "38927a31465bb3080cb993523d52f0f4906de932ba931d23e7181a197ef2b2b7",
+    "abort": "bef514f1fee836cf5b18ed9268e055f04e6e5d459e5724bbdb72557bab0c55de",
     "about": "d62f69fa4d076a4d591fcac3fdf7261c5bddbc53ffac6d0a16d52c50072ca05f",
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
@@ -40,7 +40,7 @@
     "classroom": "0ce3dc90377918ff9e858a23b749003130807671c92c930a7a84704e2568b5e2",
     "clock": "955b5085bd9ec3047dedaa9b785074a68b797db2d3b7bb1c39bbb40372b69c8c",
     "cmp": "ad37cfc89b5b6b736d50217468385a2c8dde60bec4469722a6892ffe0fecdb67",
-    "conj": "71c50912220e2559c837689ad0ae9e8269c87140ec1c4b33c84500f625c70c5c",
+    "conj": "1d8d07d6137a17093fc27b753cfee9ef0ffa3c7e5d47e25dbdf87a7936e350c5",
     "control": "bc41e561d8ad82576d4be8edcc60e2fea9cdfdd61e4cecf2c8a7ce40f68035b0",
     "ctl": "61e394fb73cd222e381ae7353f3c635b9ebe0b785bc69d41206e39a2ad75aeb1",
     "ctx": "915d22587d681fa5178ae1f8d19c56a187733ea3ac5700de08cb5d1f221afd44",
@@ -49,7 +49,7 @@
     "dlg": "7770effa77539c1346935c669af4f7e45cbce8a42bcb56272ad822102f008dfa",
     "dock": "32ab987d75ccdccbbb1bdc43f3aaa64dfc934fa3eb64d09d7e7e97f4e9ec66d7",
     "eq": "3491f874473a0f661266fa06e6af1bb309afa74e19ff6660bd64de9f0cfe46d0",
-    "evt": "049b4d2269da02ec3eb9d4ee2f85152957217c8f413a5c13c15f7d709d1b59c4",
+    "evt": "14ba9f67a45d15851d4a9e558ad417a5bb2302aac938a42bf5ca7d234a3a6f81",
     "exp": "39da5837a11e0d51887713d93d9fce1d3bbccb16bcceddd97084f1da15b07b63",
     "fault": "c678fef32509d4fa62058db1ee5786e68df2d94796db59443a43856f98669d47",
     "flown": "f396355111a1e01ddf104e8800e27b8ea62e9ffd891d97937db82d05eabc1cbd",
@@ -59,12 +59,12 @@
     "guide": "88eede5bf63ead015bf18a8c29e2151280383870e9b35635132b91efe33ad82e",
     "handoff": "b0132ea4afe2d440b512d4d8a52e96b499b99b7280ecc7ef53463a962b57015f",
     "home": "4f496da2f20b1fee9cf9b0868d48e9771805d29c1cd3cc106039369f5edcad0e",
-    "hud": "b1c189ccc1a0a78a9839f7925e58965f13560577b2eff06395fbce440a052911",
+    "hud": "bb2d007583a686c732e69d51cc6566e255af91a360d7609bcdafe2566d78890a",
     "lesson": "b2930e4fa8e37c29742652855a259cbef68221aea11e2af8a8ddc000fba8ba6a",
     "life": "638d14b934298dc38ffa27f647e07dba8f047179e58ecf9bbcaa67e3b81a0835",
     "loop": "379900238c4d9c045682599215b1b9b4d4a29e2b926a6e3600af9764127a9922",
     "map": "fb3aa4ea613b287298cb53ac6aa400c3ae00c9bf8bebc518b42d50ff775192b6",
-    "mc": "8e4c73700872f7b78515b3c0ed8382e82f7841fbc4c4420bae2ce95868370736",
+    "mc": "a42b3b0534955fd1b006b33f877287b08dd08d9b35e1369095af94f9e6feb33f",
     "misc": "8ed2078f28fffd5f3673cbfc267baa121b590e5a8f23a81cab3cc237fb70b7c8",
     "mode": "85be367f33db0d5ddc0fe5600c3fef7dc2044c12565fbd4daf459e02befcacae",
     "mv": "8f11742f5ef1cfb1efc982b2902107f5acb57a2511aa809f79426b2880872502",
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "4e93a056305136c49214f220d0efb1fc090aaf7f609421c74d93ff6bf3714953",
+    "setup": "f6cf671c498885a28f63baffe45ada3670bed17ab479daf54741631b23f31b4e",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",
@@ -100,7 +100,7 @@
     "stage": "468789ddc7a6c4b8a2d460cbc6aa5ebb9a6f8240cd2ea1f61dd776719f57ab3d",
     "startup": "a0ee4035e8d50ab5c8c699148db3db26f40d45f7725277a5c33ca30fd71fe114",
     "step": "23755c89146ce9a485fbb57d48d083b742fed06c5337ad3d0a8848f47f5cf6ad",
-    "tel": "8cfca0956e4716d1083468beb8ff2a51f7d35b33d0a99f0650a47cf8b640adda",
+    "tel": "04565cfef44b59fa02b90e6cea00c9453f8f0ddfe5e14447ae70cb9cd7a429ab",
     "thai": "c9220076c4e7ddfd5d40ea03c98bb193911408b4c16faee828c22eec5ee9f2d6",
     "tl": "46a7be9dab34216c9946e387477cd011c844fd34112887f7ea5b070bcacac86d",
     "toru": "be4ac2598396c98327e65d5cc9876a0e76670b0ddec37af5de5b9e40bc29eeee",
@@ -110,9 +110,9 @@
     "unc": "cb96a4112a478aea1dcee0e44869ad2e668fc795245bcbc064178cdd4fa7b5ad",
     "use": "689339d2582afb2b34b2c5833f207a6f6af9c26feb1efd2fcd1971612d146c81",
     "validation": "fdf3bbd52b3c2d27efcd8a047c52894abd4249b6d768b58ae221d973a8499810",
-    "vehicle": "ae757ccf01c027ce5e2673d02588ee366d3c4d74ef0c25a4ab69ade528fb24b6",
+    "vehicle": "5cf6542e16fe39889d44f47caf7fa7b54c361334dcf6e5055a6d339c883ad2ce",
     "wall": "41fe28194a93c611e04beda05b0da07b4bfa607e17ce0781a7b4757c279d7251",
-    "watch": "48fbb6661d41df4eb913bffdea0ef0b67c402feeb22d5c8da157ddaf3bdf045b",
+    "watch": "9c867c95983c4f1834eeb869459850ed93815f0f7f771a5db99964dd8c0dcd1a",
     "work": "4a71fb42d769172a13837d63ee42825d82c0b545c7bd824e02ffb8979a7ee5c6",
     "ws": "2012a8db699a363f366c2208e4659d27011996598bff59013965e2bda93426c7",
     "wsc": "6c0da57dc50d708c7fc58d5b504e05211d0f65929fa1385526e9fae54c656558",

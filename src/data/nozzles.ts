@@ -132,6 +132,10 @@ export const NOZZLES: Readonly<Record<string, NozzleRecord>> = {
   'Zefiro 40': { family: 'solid', expansionRatio: 25 },
   'Zefiro 9': { family: 'solid', expansionRatio: 58 },
   'AVUM+ (RD-869)': { family: 'hypergolic', expansionRatio: 60, chamberPressure: 2.04 * MPa },
+  // --- Ariane 5G (historical)
+  'Vulcain': { family: 'hydrolox', expansionRatio: 45.1, chamberPressure: 10 * MPa },
+  'P230': { family: 'solid', expansionRatio: 11, exitDiameter: { value: 2.99, nozzles: 1 } },
+  'Aestus': { family: 'hypergolic', expansionRatio: 84, chamberPressure: 1.1 * MPa },
   // --- Long March
   'YF-77': { family: 'hydrolox', expansionRatio: 49, chamberPressure: 10.1 * MPa },
   'YF-100': { family: 'kerolox', expansionRatio: 35, chamberPressure: 18 * MPa },
@@ -301,6 +305,20 @@ export const NOZZLE_SOURCES: Readonly<Record<string, NozzleProvenance>> = {
   'AVUM+ (RD-869)': {
     expansionRatio: { estimate: 'nothing published: a small vacuum engine of this class, ε in the tens (not in the RD-843’s published figures, searched 2026-10-17)' },
     chamberPressure: { source: 'https://en.wikipedia.org/wiki/RD-843 (infobox, 2.04 MPa; the AVUM+ flies the RD-843, which uses the RD-869’s chamber: src/data/parts.ts). The infobox’s own citation was not checked: the page could not be opened from this session' },
+  },
+  // --- Ariane 5G (historical)
+  'Vulcain': {
+    expansionRatio: { source: 'https://en.wikipedia.org/wiki/Vulcain_(rocket_engine) (Vulcain 1)' },
+    chamberPressure: { source: 'https://en.wikipedia.org/wiki/Vulcain_(rocket_engine) (Vulcain 1)' },
+  },
+  'P230': {
+    expansionRatio: { source: 'B. T. C. Zandbergen (TU Delft), Some typical solid propellant rocket motors, M-712 version 2.0 (2013), §2: throat 0.900 m, exit 2.99 m, “11,0:1 expansion ratio”' },
+    exitDiameter: { source: 'ESA Bulletin 104 (November 2000), p. 63, Fig. 2: “2.99 m”, “for flight 501, extended from flight 502”, https://esamultimedia.esa.int/multimedia/publications/ESA-Bulletin-104/' },
+    note: 'the sea-level air on that exit takes 0.71 MN; M-712’s 6.0 MN in vacuum and 5.4 MN at sea level, both rounded, leave 0.6',
+  },
+  'Aestus': {
+    expansionRatio: { source: 'https://en.wikipedia.org/wiki/Aestus' },
+    chamberPressure: { source: 'https://en.wikipedia.org/wiki/Aestus' },
   },
   // --- Long March
   'YF-77': {

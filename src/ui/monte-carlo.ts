@@ -182,6 +182,7 @@ export class MonteCarloWindow implements McpMonteCarloHost {
   private statusEl = el('span', 'mc-status');
   private closeBtn = el('button', 'dialog-close mc-close');
   private intro = el('p', 'mc-intro');
+  private assumed = el('p', 'mc-note');
   private mission = el('p', 'mc-mission');
   private form = el('fieldset', 'mc-form');
   private runsInput = el('input');
@@ -244,7 +245,7 @@ export class MonteCarloWindow implements McpMonteCarloHost {
     const actions = el('div', 'mc-actions'); actions.append(this.csvBtn);
     this.pointBar.setAttribute('role', 'group');
     this.results.append(this.pointBar, this.pointNote, this.summaryTable, grid, sensBox, this.lost, actions);
-    this.el.append(this.head, this.intro, this.mission, this.form, this.formError, controls, this.empty, this.results, this.tooltip);
+    this.el.append(this.head, this.intro, this.mission, this.form, this.assumed, this.formError, controls, this.empty, this.results, this.tooltip);
     this.el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); this.close(); } });
     this.head.addEventListener('pointerdown', (e) => this.startDrag(e));
     this.head.addEventListener('pointermove', (e) => this.moveDrag(e));
@@ -425,7 +426,7 @@ export class MonteCarloWindow implements McpMonteCarloHost {
     this.titleEl.textContent = t('mc.title');
     this.head.title = t('loop.drag');
     this.closeBtn.title = t('misc.close'); this.closeBtn.setAttribute('aria-label', t('misc.close'));
-    this.intro.textContent = t('mc.intro');
+    this.intro.textContent = t('mc.intro'); this.assumed.textContent = t('mc.assumed');
     (this.form.querySelector('legend') as HTMLLegendElement).textContent = t('mc.settings');
     const labels = this.form.querySelectorAll('.mc-field > span');
     labels[0].textContent = t('mc.runs'); labels[1].textContent = t('mc.seed');

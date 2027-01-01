@@ -136,6 +136,13 @@
  * 57e6127e64ad1832, `falconheavy/leo/50` c6d9b3c5d8000a35. The others are unchanged.
  * Falcon Heavy's core at 50 % beside its side boosters, 55 before, and 16° of pitch, 15 before
  * (2026-12-31, docs/VALIDATION.md §10), move `falconheavy/leo/50` alone. Before: 5fdda560774f0693.
+ *
+ * A correction of the orbit is timed on the stage that will fly it, also while the spent stage
+ * under it has still to go (2027-01-01, docs/VALIDATION.md §10, the fix set). Electron's second
+ * stage was still attached when its kick stage's burn was planned, and the burn was timed on
+ * both: 2.2 s for a burn of 241. It was lit at the apoapsis, not half its length before, and took
+ * three burns and until T+13 683 s to reach the orbit it now reaches with one, at T+3 258 s. The
+ * other 28 rows are unchanged. Before: `electron/leo/50` 767cf76cda9981bb.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -159,7 +166,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'longmarch5/leo/50': '0e369d6771902c03',
   'h3/leo/50': 'd1ef50272728218a',
   'pslvxl/leo/50': '3d1dd54eafc4cc1c',
-  'electron/leo/50': '767cf76cda9981bb',
+  'electron/leo/50': '70b11c15b958205b',
   'starship/leo/50': 'dc28e381039f531c',
   'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
   'vostok8k72k/leo/50': '68395d757f3220d4',

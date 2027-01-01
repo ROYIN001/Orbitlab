@@ -464,6 +464,9 @@ export class WatchView {
       card.append(el('p', undefined, t('watch.end.crewSafeText', {
         km: num(frame.downrange / 1000), g: num(frame.abort?.maxG ?? 0), time: fmtClock(since).replace(/^T\+/, ''),
       })));
+      // which published limit the loads kept within (a flight recorded before the app judged them has none)
+      const load = this.lastEvents.find((e) => e.key === 'evt.crewLoad')?.params?.crewLoad;
+      if (load) card.append(el('p', undefined, t('watch.end.crewLoad', { load: t(`abort.load.${load}`) })));
     } else if (ending === 'docked') {
       // G07: at the station
       const rv = frame.rendezvous!;

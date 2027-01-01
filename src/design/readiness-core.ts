@@ -19,8 +19,8 @@
  *
  * The one place the review departs from the setup panel is the probe. The
  * panel flies it only when the static budget calls the mission marginal —
- * short of the orbit on paper, or at 90 % of the rated payload or more — or the
- * core is held back beside its strap-ons, or a slow last stage has the end of the ascent to fly (`marginalMission`), because for the catalogue the ratings are published
+ * short of the orbit on paper or with little to spare, or at 85 % of the rated payload or more — or the
+ * core is held back beside its strap-ons, a slow last stage has the end of the ascent to fly or no burn follows it (`marginalMission`), because for the catalogue the ratings are published
  * figures and a comfortable margin on them is real. A vehicle of one's own has
  * ratings its designer typed (the spec requires them and nothing computes them
  * yet: the Phase 3 map's question 7), and an inflated rating makes every
@@ -35,7 +35,7 @@
  * is for the reader; an `info` is a notice.
  *
  * Cost: one plan (a millisecond or two) and, for a vehicle of one's own, one
- * probe flight (7–95 ms across the fleet, `probeInsertion`); worth debouncing
+ * probe flight (0.2 to 1 s of a computer's processor with the spent stages, `probeInsertion`); worth debouncing
  * in a builder that reviews on every edit.
  *
  * Language-free and DOM-free: the UI localizes the verdict after computation. SI units.

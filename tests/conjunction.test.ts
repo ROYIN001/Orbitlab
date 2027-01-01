@@ -14,7 +14,7 @@ import {
   closeApproaches, collisionProbability, inertialVelocity, rtnAxes, rtnToFrame, type Ephemeris, type Mat3, type PosVel,
 } from '../src/orbit/conjunction';
 import { v3, type Vec3 } from '../src/physics/vec3';
-import { bandsOverlap, candidates, ephemerisOf, screen, screenInSlices, screenPair } from '../src/orbit/screening';
+import { ALONG_ANGLE, bandsOverlap, candidates, ephemerisOf, screen, screenInSlices, screenPair } from '../src/orbit/screening';
 import { skyFacts, skyObjects } from '../src/orbit/real-sky';
 import { elementsFromRecord } from '../src/orbit/omm';
 import { parseSnapshot } from '../src/provider/data-provider';
@@ -214,7 +214,8 @@ describe('screening the catalogue (M01)', () => {
 
   it('gives each approach an estimated probability from both sets\' uncertainty, larger for a larger pair', () => {
     const self = byNum(25544);
-    const found = screen(self, all, jd0, jd0 + 2, 50e3, 10);
+    // (without the craft docked at the station, which fly with it: the next test)
+    const found = screen(self, all, jd0, jd0 + 2, 50e3, 10).filter((c) => !c.along);
     expect(found.length).toBeGreaterThan(0);
     for (const c of found) {
       expect(c.approach.miss).toBeLessThan(50e3);
@@ -226,6 +227,82 @@ describe('screening the catalogue (M01)', () => {
     // nearest first
     for (let k = 1; k < found.length; k++) expect(found[k].approach.miss).toBeGreaterThanOrEqual(found[k - 1].approach.miss);
   }, 60_000);
+
+  it('tells the craft docked at a station from the objects that pass it, and gives them no probability', () => {
+    // on 26 September 2026 the five ships at the ISS and the two at Tiangong had element sets of their own, 8 to 9
+    // hours older than the stations': 35 and 54 "approaches" within 10 km in three days, all of them the sets' error.
+    // Two modules of each have the station's own set, 0 m from it throughout, and are named too
+    for (const [station, docked] of [[25544, 7], [48274, 4]] as const) {
+      const found = screen(byNum(station), all, jd0, jd0 + 3, 10e3, 10);
+      const along = found.filter((c) => c.along);
+      expect(new Set(along.map((c) => c.other.el.satnum)).size, String(station)).toBe(docked);
+      for (const c of along) {
+        expect(c.other.source, c.other.el.name ?? '').toBe('stations');
+        expect(c.probability).toBeNull();
+      }
+      for (const c of found) if (!c.along) expect(c.probability, c.other.el.name ?? '').not.toBeNull();
+    }
+    // the sets part as they age: a window that opens later is told the same (at 27 September, 08:00 to 10:00 UTC, the
+    // ships at the ISS come within 25 km only on revolutions that take them 0.21 to 0.22 degrees from it)
+    for (const day of [0.85, 0.9]) {
+      const late = screen(byNum(25544), all.filter((o) => o.source === 'stations'), jd0 + day, jd0 + day + 3, 25e3, 10);
+      expect(late.length).toBeGreaterThan(0);
+      expect(late.filter((c) => !c.along)).toEqual([]);
+    }
+    // two satellites that fly in formation, and two in one geostationary slot
+    const near = (a: number, b: number, km: number) => screenPair(byNum(a), byNum(b), jd0, jd0 + 3, km * 1e3, 10);
+    expect(near(31698, 36605, 5).map((c) => c.along)).not.toContain(false);
+    expect(near(40267, 41836, 25).map((c) => c.along)).not.toContain(false);
+  }, 60_000);
+
+  it('counts a slow pass as a pass: two satellites on nearly one orbit that drift by each other (SkySat-C8 and -C10)', () => {
+    const name = (n: string) => all.find((o) => o.el.name === n)!;
+    const found = screenPair(name('SKYSAT-C10'), name('SKYSAT-C8'), jd0, jd0 + 7, 25e3, 10);
+    expect(found.length).toBeGreaterThan(0);
+    for (const c of found) {
+      expect(c.approach.speed).toBeLessThan(50); // slow: the speed alone would not tell them from a docked craft
+      expect(c.along).toBe(false);
+    }
+  });
+
+  it('counts an overtaking as a pass, however close and slow (CYGNSS 5 and 1)', () => {
+    // 2,000 km apart where their sets were fitted, five days later 2.5 km apart at 8 m/s, and 0.12 degrees at most over that
+    // whole revolution; a day and a half on, 600 km apart again
+    const name = (n: string) => all.find((o) => o.el.name === n)!;
+    const found = screenPair(name('CYGFM05'), name('CYGFM01'), jd0, jd0 + 7, 10e3, 10);
+    expect(found).toHaveLength(1);
+    expect(found[0].approach.miss).toBeLessThan(5e3);
+    expect(found[0].along).toBe(false);
+    expect(found[0].probability).not.toBeNull();
+  });
+
+  it('names a companion at any limit: one set shared, or two that have parted', () => {
+    const iss = byNum(25544), [twin] = skyObjects([{ ...iss.el, satnum: 90001 }], 'imported');
+    const [c, ...more] = screenPair(iss, twin, jd0, jd0 + 3, 5e3, 10);
+    expect(more).toEqual([]);
+    expect([c.along, c.approach.miss, c.probability]).toEqual([true, 0, null]);
+    // opened when the snapshot was fetched, with the page's own 5 km and 3 days, and three months later
+    for (const from of [Date.parse('2026-09-26T21:44:27Z') / 86400000 + 2440587.5, jd0 + 94]) {
+      const along = screen(iss, all, from, from + 3, 5e3, 10).filter((x) => x.along).map((x) => x.other.el.satnum);
+      expect(along).toHaveLength(7);
+    }
+    expect(screenPair(byNum(40267), byNum(41836), jd0, jd0 + 3, 1e3, 10).map((x) => x.along)).toEqual([true]);
+  });
+
+  it('draws the line at the angle it states, over the whole revolution', () => {
+    // the ISS's own set, moved along its orbit: together all the way round, at any distance under the limit
+    const iss = byNum(25544);
+    const moved = (deg: number) => {
+      const el = { ...iss.el, satnum: 90001, mo: iss.el.mo + deg * Math.PI / 180, bstar: 0 };
+      return skyObjects([el], 'imported')[0];
+    };
+    const base = skyObjects([{ ...iss.el, bstar: 0 }], 'imported')[0];
+    const at = (deg: number) => screenPair(base, moved(deg), jd0, jd0 + 0.2, 60e3, 10).map((c) => c.along);
+    expect(at(ALONG_ANGLE * 0.9).length).toBeGreaterThan(0);
+    expect(at(ALONG_ANGLE * 0.9)).not.toContain(false);
+    expect(at(ALONG_ANGLE * 1.1).length).toBeGreaterThan(0);
+    expect(at(ALONG_ANGLE * 1.1)).not.toContain(true);
+  });
 
   it('can be stopped between slices', async () => {
     const self = all.find((o) => o.source === 'weather' && Math.abs(skyFacts(o).perigeeAlt - 850e3) < 60e3)!;
