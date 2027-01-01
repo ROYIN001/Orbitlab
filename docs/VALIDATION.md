@@ -5507,7 +5507,7 @@ to the last bit. No count in the tables and the text above moved, V5's one miss 
 
 *Cost*, on the merged tree, in Node on the shared 4-core machine, warm, median of three rounds (the quieter of two runs), 14 templates on 22 rockets: a verdict takes under 2 ms, and 99 to
 636 ms where the check flight is flown. The rule asks for that flight on 163 of the 308 pairs (103 before). On 94 of them the mission is refused before the flight is read, for no rating, a payload over it, a plane outside the corridor
-or burns that nothing can make, and since the last reading the page leaves it out there, with the same verdict. So it flies for 69 pairs, and looking the whole fleet through for one design takes
+or burns that nothing can make, and since the last reading the page and the Launch section leave it out there, with the same verdict. So it flies for 69 pairs, and looking the whole fleet through for one design takes
 0.7 to 2.4 s (1.3 to 5.2 with all 163, the same day); the page does that a rocket at a time between frames.
 
 ### A turn of the plane, flown before it is spoken of (S20 Phase 5, 2027-01-01)
