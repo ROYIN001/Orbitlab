@@ -160,7 +160,8 @@ export class SatelliteFly {
         c = designCheck(d, f);
         if (missionVerdict(c.input).ahead) c.ahead = missionAhead(c.cfg);
       } catch { return null; }
-      if (this.checks.size >= KEPT_VERDICTS) this.checks.clear();
+      // the oldest goes, not all of them: a list in the making would lose its first rockets and never be done
+      if (this.checks.size >= KEPT_VERDICTS) this.checks.delete(this.checks.keys().next().value!);
       this.checks.set(key, c);
     }
     return this.kept(d, f) ?? null;

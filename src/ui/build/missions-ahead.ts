@@ -1,7 +1,8 @@
 /**
  * Missions flown ahead to their ends (src/config/mission-ahead.ts) off the main thread, for the verdicts that turn on them: the
  * setup panel's and "Fly it"'s of the satellite designer. One worker, one flight at a time; what is wanted now goes before what
- * was wanted before, and a flight under way is flown out and kept, for it takes a second or two.
+ * was wanted before, and a flight under way is flown out and kept, for it takes a second or two. The page's list, asked for again
+ * at each result, is no new wish: a mission that the setup panel has wanted since goes before the rest of it.
  *
  * What a mission came to is kept by what its flight depends on, for the page's life, so a mission that the satellite designer has
  * flown ahead is known when it opens in the Launch section.
@@ -38,6 +39,8 @@ export class MissionsAhead {
   /** undefined until first asked for; null where none can be made or it cannot run */
   private worker: AheadWorker | null | undefined;
   private flying: { id: number; key: string } | null = null;
+  /** those who wanted a result are being told of it */
+  private telling = false;
   private seq = 0;
 
   constructor(private readonly make: () => AheadWorker = () => new Worker(new URL('./readiness.worker.ts', import.meta.url), { type: 'module' })) {}
@@ -47,16 +50,17 @@ export class MissionsAhead {
     return this.worker === null ? this.ends.get(m.key) ?? null : this.ends.get(m.key);
   }
 
-  /** The missions `who` wants flown, the first first, in place of those it wanted before; `done` is called at each that is in. */
+  /** The missions `who` wants flown, the first first, in place of those it wanted before; `done` is called at each that is in, and who asks again from there keeps its turn. */
   want(who: object, missions: readonly MissionAhead[], done: () => void = () => undefined): void {
-    this.wants.delete(who);
     const open = missions.filter((m) => this.end(m) === undefined);
-    if (open.length) this.wants.set(who, { missions: open, done });
+    // while results are told an empty wish stands too, for its turn: `settle` clears it away
+    if (!this.telling) this.wants.delete(who);
+    if (open.length || this.telling) this.wants.set(who, { missions: open, done });
     this.next();
   }
 
   private next(): void {
-    if (this.flying || !this.wants.size) return;
+    if (this.flying || this.telling || !this.wants.size) return;
     const worker = this.ready();
     if (!worker) return;
     const m = [...this.wants.values()].at(-1)!.missions[0];
@@ -66,16 +70,18 @@ export class MissionsAhead {
 
   /** `key` is known: those who wanted it are told, once what they still want stands without it. */
   private settle(key: string, end: MissionEnd | null): void {
-    if (this.ends.size >= KEPT) this.ends.clear();
+    if (this.ends.size >= KEPT) this.ends.delete(this.ends.keys().next().value!);
     this.ends.set(key, end);
     const told: (() => void)[] = [];
-    for (const [who, w] of [...this.wants]) {
+    for (const w of this.wants.values()) {
       const rest = w.missions.filter((m) => m.key !== key);
       if (rest.length === w.missions.length) continue;
-      if (rest.length) w.missions = rest; else this.wants.delete(who);
+      w.missions = rest;
       told.push(w.done);
     }
-    for (const done of told) done();
+    this.telling = true;
+    try { for (const done of told) done(); } finally { this.telling = false; }
+    for (const [who, w] of [...this.wants]) if (!w.missions.length) this.wants.delete(who);
   }
 
   private ready(): AheadWorker | null {
