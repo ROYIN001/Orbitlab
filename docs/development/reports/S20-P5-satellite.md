@@ -1,6 +1,6 @@
 # S20 Phase 5, topic 5: the satellite designer on real satellites
 
-**2026-12-31.** Brief, with the bounds written before the code: [S20-P5-satellite.md](../plan/S20-P5-satellite.md). Base main `cce2aa9b`; main `cd888b03` (#380), `b120c4ae` (#379) and `9cdcb33c` (#383) taken in on 2026-12-31, and `a9fd3989` (#381) on 2027-01-01; Phase 5's fix set (#378, head `1c947c81`) joined on the same day, ahead of its landing. Branch `claude/project-thread-thtlfn`. Registry rows it touches: M-ORBIT-046 (one satellite model, and its known misses), M-ORBIT-047 (which starting satellites close), M-PHYSICS-028 (the node's convention: the notes on the Sun's direction only).
+**2026-12-31.** Brief, with the bounds written before the code: [S20-P5-satellite.md](../plan/S20-P5-satellite.md). Base main `cce2aa9b`; main `cd888b03` (#380), `b120c4ae` (#379) and `9cdcb33c` (#383) taken in on 2026-12-31, and `a9fd3989` (#381) on 2027-01-01; Phase 5's fix set (#378, head `1c947c81`) joined on the same day, ahead of its landing, and main `13d102dd`, which has it since, taken in after: its tree is that head's but for one line of #378's own change note. Branch `claude/project-thread-thtlfn`. Registry rows it touches: M-ORBIT-046 (one satellite model, and its known misses), M-ORBIT-047 (which starting satellites close), M-PHYSICS-028 (the node's convention: the notes on the Sun's direction only).
 
 ## สรุปสำหรับเจ้าของ
 
