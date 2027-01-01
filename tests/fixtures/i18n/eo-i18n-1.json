@@ -2,7 +2,7 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "9cdcb33c14acd9c6abf4ba0ac8927aad87dd529e",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on main b120c4ae, whose src/ is the base's own, and on the pull request of the satellite designer on real satellites (S20 Phase 5, topic 5; 2026-12-31, after the owner's \"go on mending\"). Between the six dumps: in all three languages alike 100 keys more, 2 fewer (build.sat.tpl.group.class, build.sat.bench.sources) and 34 reworded; 1 more reworded in English and Thai (build.sat.tpl.navigation.about) and 2 in Russian (build.sat.origin.sourced, build.sat.u.years). Every one is under build.sat., build.req. or sat.why.; all others in order."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on main b120c4ae, whose src/ is the base's own, and on the pull request of the satellite designer on real satellites (S20 Phase 5, topic 5; 2026-12-31, after the owner's \"go on mending\", and 2027-01-01 with the verdict on a satellite's own engine). Between the six dumps: in all three languages alike 108 keys more, 2 fewer (build.sat.tpl.group.class, build.sat.bench.sources) and 35 reworded; 1 more reworded in English and Thai (build.sat.tpl.navigation.about) and 2 in Russian (build.sat.origin.sourced, build.sat.u.years). Every one is under build.sat., build.req. or sat.why., but for the verdict's three new ones, setup.verdict.weakEngine, setup.verdict.weakEngineRest and setup.verdict.ownEngineLong; all others in order."
   },
   "unionKeys": 5363,
   "languages": {
