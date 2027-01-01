@@ -512,7 +512,7 @@ function ownEngineFinish(i: VerdictInput, plan: MissionPlan, probe: InsertionPro
  *
  * So is one whose payload may have to finish with its own engine, or cannot: nothing in the rocket lights again, or its last stage
  * is not clearly left with the Δv for the burns after the ascent (`PAPER_ERROR`). Called ready, THEOS-2 was left by Soyuz-2.1a at
- * 199 × 627 km, 423 km short of its orbit, and a payload of half Falcon 9's rating ended at 160 × 16,329 km on its way to 20,180 km.
+ * 199 × 627 km, 423 km short of its orbit, and a payload of half Falcon 9's rating ended at 160 × 16,181 km on its way to 20,180 km.
  */
 export function marginalMission(spec: VehicleSpec, satellite: SatelliteSpec, payloadMass: number, plan: MissionPlan, orbit: OrbitSpec): boolean {
   const capability = missionCapability(spec, satellite, payloadMass, plan);

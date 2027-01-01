@@ -28,10 +28,10 @@
  * Cost, measured in node on the shared 4-core machine on 2027-01-01 for the
  * fourteen templates on the 22 vehicles on offer (median of three rounds,
  * warm): a verdict is under 2 ms unless the mission is marginal and the probe
- * flies, 40 to 730 ms (half of them under 210); the whole fleet 1.3 to 5.6 s
+ * flies, 33 to 676 ms (half of them under 190); the whole fleet 1.2 to 5.4 s
  * for one design. The probe flies for 163 of the 308 pairs since the
  * satellite's own engine is judged too, for 103 before, when the fleet took
- * 1.4 to 4.3 s on the same machine and day. So the page works the
+ * 1.2 to 3.8 s on the same machine and day. So the page works the
  * picked vehicle's verdict out once the typing pauses, and the fleet's a
  * vehicle at a time between frames, keeping each (src/ui/build/satellite-fly.ts).
  *

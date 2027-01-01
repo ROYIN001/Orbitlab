@@ -5468,7 +5468,7 @@ The one is 76 kg for 678 × 953 km on Long March 2D: 349 m/s aboard for a way of
 launch window of their plane, which is another matter.
 
 *Payloads with no engine* gain too. On 615 missions at 25, 50 and 75 % of the rating, to every orbit of the menu, 39 of the 297 called ready missed, among them
-half of Falcon 9's rating to GPS, which ends at 160 × 16,329 km. Each of the 39 has a caution now, and so do two of the 258 that arrive.
+half of Falcon 9's rating to GPS, which ends at 160 × 16,181 km. Each of the 39 has a caution now, and so do two of the 258 that arrive.
 
 *What the verdict still does not say.* A caution that names only the turn of the plane can still be a miss: GOES-16 on Atlas V 551 ends
 at 33,810 × 35,695 km. And of the cautions "can miss it", 21 of 35 on the 521 pairs do, and 14 arrive.
@@ -5490,7 +5490,7 @@ end on other figures and none changes from arriving to missing or back. No fligh
 
 A turn of the plane to the equator costs the flight more than the plan has for it. On 57 missions of payloads with no engine to geostationary orbit,
 12 rockets at 15 to 75 % of their transfer rating, 35 arrive, and their last stages spend 104 to 221 m/s over the plan with a Briz-M, 236 to 246 from Kourou and 824 to
-1,164 on the others. The verdict adds "can miss it" to that caution only where the last stage has under 100 m/s to spare over the plan, and only for a payload with an engine:
+1,165 on the others. The verdict adds "can miss it" to that caution only where the last stage has under 100 m/s to spare over the plan, and only for a payload with an engine:
 GOES-16 on Atlas V 551 has 148, and the 22 that miss here have 19 to 1,070 and a caution that names only the turn.
 
 All of these flights are on the standard ascent. On seven rockets the Launch section looks for an ascent of the mission's own first, and 90 missions
@@ -5498,9 +5498,15 @@ were flown on the ones it finds, in Node: all 62 called ready arrive, and so do 
 GOES-16 on Falcon 9 and the science satellite on Vega-C. That flights did not change was looked at again on 155 pairs, 34 of the 521 and 121 at the edges of the rule:
 orbit, time, mass and number of events are those of `8e4f9968` on all of them.
 
-*Cost*, in Node on the shared 4-core machine, warm, median of three rounds, 14 templates on 22 rockets: a verdict takes under 2 ms, and 38 to
-725 ms where the check flight is flown, which is now for 163 of the 308 pairs (103 before, 38 to 741 ms). Looking the whole fleet through for one design takes
-1.3 to 5.6 s (1.4 to 4.3 before); the page does that a rocket at a time between frames.
+*Main with [#381](https://github.com/ROYIN001/Orbitlab/pull/381) under it* (2027-01-01). #381 gives Falcon 9 and Falcon Heavy the propellant that the FAA prints. Every set of this section that flies one of the two was
+flown again on the merged tree with the same scripts, and the figures above are the merged tree's. Of the 521 pairs 40 end on other figures, 20 on each of the two rockets, and none changes between
+arriving and missing; the other 481 are the same to the last bit. On the page's first rocket NAPA-2 ends at 517 × 537 km (519 × 535 before) and Thaicom 8 at 35,650 × 35,653 km (35,658 × 35,661).
+V3 and V5 ask what the verdict was before this change, on the same flights: the code of `8e4f9968`, with the same main merged into it, was asked about the merged flights, and it flies all 521 as the merged tree does,
+to the last bit. No count in the tables and the text above moved, V5's one miss included.
+
+*Cost*, on the merged tree, in Node on the shared 4-core machine, warm, median of three rounds (the quieter of two runs), 14 templates on 22 rockets: a verdict takes under 2 ms, and 33 to
+676 ms where the check flight is flown, which is now for 163 of the 308 pairs (103 before, 35 to 665 ms). Looking the whole fleet through for one design takes
+1.2 to 5.4 s (1.2 to 3.8 before); the page does that a rocket at a time between frames.
 
 ### Requirements to an orbit and a satellite (D07)
 
