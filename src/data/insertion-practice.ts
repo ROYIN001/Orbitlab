@@ -1,3 +1,4 @@
+import type { SatelliteKind } from '../types';
 import { LOW_TARGET } from './insertion-heights';
 export { OWN_LOW_INSERTION, parkingCutoff } from './insertion-heights';
 
@@ -11,16 +12,21 @@ export const TWO_BURN_INSERTION: Readonly<Record<string, true>> = { falcon9: tru
 
 /**
  * The launch vehicles whose last stage, with thrust and propellant to spare for a light payload, takes it to a low
- * circular orbit in one long burn, throttled, on a steep climb: no second start to depend on, and a shorter mission. Only while a
+ * circular orbit in one long burn: no second start to depend on, and a shorter mission. The burn is at full thrust to the mission time `from`, s, and
+ * at `share` of it after that, so that the stage still climbs while its speed comes. Falcon 9's webcasts: NAOS (465 km) and CSG-3 (620 km) come down from
+ * full thrust at about T+375 s and T+350 s, to 58 or 59 % of it on the masses worked out here; the share is the lowest SpaceX prints (S20-LV §24). Only while a
  * reserve is left (`ONE_BURN_RESERVE`); a heavier payload takes the two burns above. Webcast and press-kit times, burn by
  * burn: one of 461 to 470 s for SAOCOM 1A and 1B (3.1 t, 620 km) and PACE (1.7 t, 677 km), of 378 s for PAZ (514 km), of 398 s
  * for Formosat-5 (0.5 t, 720 km); two for the RADARSAT Constellation (4.3 t, 600 km) and Iridium NEXT (9.6 t, 625 km), but also for
  * COSMO-SkyMed CSG-2 (2.2 t, 620 km), which no rule of payload and height explains. Not in it: Falcon Heavy, no flight of which
  * went to such an orbit.
  */
-export const ONE_BURN_FIRST: Readonly<Record<string, true>> = { falcon9: true };
-/** What a single burn must leave in the last stage, a share of its load: its own way back down and a flight performance reserve. */
-export const ONE_BURN_RESERVE = 0.01;
+export const ONE_BURN_FIRST: Readonly<Record<string, { share: number; from: number }>> = { falcon9: { share: 0.64, from: 350 } };
+/**
+ * What a single burn must leave in the last stage, a share of its load: its own way back down and a flight performance reserve. SAOCOM 1A, PACE and CSG-3, flown
+ * so, leave 3.1 to 3.8 % in the model; the RADARSAT Constellation and OneWeb 21, which took two burns, would have left 2.2 and 2.1 %.
+ */
+export const ONE_BURN_RESERVE = 0.027;
 /**
  * The heaviest payload taken so, kg: Iridium NEXT 6 with GRACE-FO (about 6.46 t) went to 490 km in one burn, by its webcast telemetry; the 9.6 t of ten
  * Iridium NEXT took two to 625 km with the first stage flown back and with it expended alike (NEXT 7 and NEXT 5).
@@ -32,6 +38,8 @@ export const ONE_BURN_HEAVIEST = 6500;
  * and Globalstar-2R (4 t, 900 km, 52 deg) took two burns.
  */
 export const ONE_BURN_INCLINATION = 80;
+/** The payloads never taken so: a rideshare dispenser. Transporter 12, 14, 16, 17 and 18 all ended their first burn near 160 km and lit again (S20-LV §23). */
+export const ONE_BURN_NOT_WITH: readonly SatelliteKind[] = ['cubesats'];
 
 /**
  * The launch vehicles whose first upper-stage burn, on a flight to a high transfer, ends on a near-circular parking orbit; the
@@ -48,7 +56,7 @@ export const ELLIPSE_IN_ONE_BURN: Readonly<Record<string, true>> = { pslvxl: tru
  * (`altitude`, m, at `t` s), so a light payload does not climb steeper there, as the most mass left in orbit would have it. A flight into a high ellipse
  * has a lower path of its own on PSLV (`transferAltitude`), and one whose booster flies back to the launch site a steeper one on Falcon 9
  * (`returnAltitude`). Electron's flights with 150 kg climb higher than its light ones: `byPayload` is the height, m, by payload, kg. Above 225 kg no flight was
- * read, and the height is a choice (S20-LV §20): lower leaves the kick stage more propellant, and lets the nose fall and rise further at the staging. Not in it: Falcon Heavy, for which no two flights with heights were found.
+ * read, and the height is a choice (S20-LV §25): lower leaves the kick stage more propellant, and lets the nose fall and rise further at the staging. Not in it: Falcon Heavy, for which no two flights with heights were found.
  */
 export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number; byPayload?: Points }>> = {
   falcon9: { t: 117, altitude: 37.7e3, returnAltitude: 43.4e3 },
@@ -77,17 +85,17 @@ type ThrottleRow = { kg: number; points: Points };
 /**
  * The throttle a first stage flies, [s from lift-off, share of its thrust], where its flights show it, for a `light` payload and a `heavy` one (kg) and
  * between them for one between. Falcon 9's is worked out from the speed on the overlay: the thrust the vehicle's published masses need at each second to gain
- * what 42 flights gain. All of them fly the published full thrust, then about three quarters of it through the speed of sound, 94.5 % after it, and 96.5 % from
- * T+110 s. The payload moves only the bucket: it comes later, and is shorter, the heavier the payload is. The overlay's speed is read as 3 s late (S20-LV §18).
+ * what 42 flights gain. All of them fly the published full thrust, then about three quarters of it through the speed of sound, 93.5 % after it, and 95.5 % from
+ * T+110 s (94.5 and 96.5 % on the heavier second stage flown until 2026-12-29). The payload moves only the bucket: it comes later, and is shorter, the heavier the payload is. The overlay's speed is read as 3 s late (S20-LV §18).
  * Electron's is worked out from the speed on its own overlay. It leaves the pad on three quarters of its nine engines' rated thrust. With 150 kg and more it holds 80 % through
  * the speed of sound and cuts off at T+145 s, as Rocket Lab's press kits plan it; light payloads fly one of several programmes, slower on average and longer, and which one
  * no document says beforehand: their row is the middle of them. Both come down to 60 % before the cut-off.
  */
 export const BOOST_THROTTLE: Readonly<Record<string, { points: Points } | { light: ThrottleRow; heavy: ThrottleRow; returning?: Points }>> = {
   falcon9: {
-    light: { kg: 5e3, points: [[45, 1], [47.5, 0.74], [59, 0.74], [62.5, 0.945], [100, 0.95], [110, 0.965]] },
-    heavy: { kg: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.74], [60, 0.945], [100, 0.95], [110, 0.965]] },
-    returning: [[46, 1], [48.5, 0.74], [55.5, 0.75], [60, 0.945], [100, 0.95], [110, 0.965]],
+    light: { kg: 5e3, points: [[45, 1], [47.5, 0.74], [59, 0.74], [62.5, 0.935], [100, 0.94], [110, 0.955]] },
+    heavy: { kg: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.74], [60, 0.935], [100, 0.94], [110, 0.955]] },
+    returning: [[46, 1], [48.5, 0.74], [55.5, 0.75], [60, 0.935], [100, 0.94], [110, 0.955]],
   },
   electron: {
     light: { kg: 100, points: [[0, 0.77], [20, 0.765], [40, 0.755], [60, 0.745], [80, 0.745], [100, 0.74], [110, 0.725], [120, 0.705], [130, 0.665], [140, 0.62], [150, 0.58]] },
@@ -103,6 +111,57 @@ export function boostThrottleFor(vehicleId: string, kg: number, returns: boolean
   const share = Math.min(1, Math.max(0, (kg - row.light.kg) / (row.heavy.kg - row.light.kg)));
   const between = (a: number, b: number, digits: number): number => Math.round((a + share * (b - a)) * digits) / digits;
   return row.light.points.map(([t, level], i) => [between(t, row.heavy.points[i][0], 100), between(level, row.heavy.points[i][1], 1e4)]);
+}
+
+/**
+ * The throttle the second stage flies to its first cut-off, [s from lift-off, share of its thrust], where its flights show it: all of it with a payload of
+ * `light` kg or less, `points` with one of `heavy` kg or more, and between them for one between. Falcon 9's is worked out as `BOOST_THROTTLE` is. On each of
+ * 25 Starlink flights the thrust falls from T+445 s to about 91 % at T+489 s, holds there to T+501 s and falls on to 87 % at T+513 s, seconds before the cut-off; two
+ * Cygnus flights with 10.2 and 10.5 t do the same, and on six with 3.8 to 7 t it stays full to the last seconds (S20-LV §20, §23).
+ */
+export const UPPER_THROTTLE: Readonly<Record<string, { light: number; heavy: number; points: Points }>> = {
+  falcon9: { light: 7e3, heavy: 10.2e3, points: [[445, 1], [489, 0.91], [501, 0.905], [513, 0.87]] },
+};
+/** The second stage's throttle points for a payload of `kg`; none for one that flies at full thrust. */
+export function upperThrottleFor(vehicleId: string, kg: number): Points | undefined {
+  const row = UPPER_THROTTLE[vehicleId];
+  if (!row || kg <= row.light) return undefined;
+  const share = Math.min(1, (kg - row.light) / (row.heavy - row.light));
+  return row.points.map(([t, a]) => [t, Math.round((1 - share * (1 - a)) * 1e4) / 1e4]);
+}
+
+/** How a flight with one kind of payload is flown where its webcasts differ from the vehicle's other flights: each figure takes the place of the table's named beside it. */
+export interface PayloadPractice {
+  /** `BOOST_THROTTLE` */
+  throttle: Points;
+  /** `BOOST_PATH`'s height, m, with no way back to land and, where such flights were seen, with one: a flight back without it keeps the vehicle's own figures */
+  altitude: number;
+  returnAltitude?: number;
+  /** `BOOST_MAX_ACCEL`, m/s² */
+  maxAccel?: number;
+  /** `RECOVERY_LEFT`, and the share left for the way back to land (else the vehicle's `returnReserve`) */
+  shipLeft?: number;
+  returnLeft?: number;
+  /** `UPPER_THROTTLE` */
+  upper?: Points;
+  /** `LOW_INSERTION`: where the first of two burns ends, m */
+  lowInsertion?: number;
+}
+/**
+ * Falcon 9 with a GPS III satellite (`navigation`) throttles down for the speed of sound 6 s longer than with other light payloads, flies 2 km lower and keeps more
+ * for the way back. With Crew Dragon the bucket lasts to T+70 s, the first stage holds 3.2 g and the second gives about 97 % of its thrust. Two flights of the first
+ * kind and three of the second, one of them to a drone ship (S20-LV §23). A crew is left at 190 to 210 km, so on the way to a higher circle it is taken there first.
+ */
+export const PAYLOAD_PRACTICE: Readonly<Record<string, Partial<Record<SatelliteKind, PayloadPractice>>>> = {
+  falcon9: {
+    navigation: { throttle: [[39, 1], [41.5, 0.74], [62, 0.74], [65, 0.935], [100, 0.94], [110, 0.955]], altitude: 35.8e3, shipLeft: 0.087 },
+    crewDragon: { throttle: [[38.5, 1], [41, 0.74], [68, 0.74], [72, 0.935]], altitude: 38e3, returnAltitude: 38.8e3, maxAccel: 31.5, returnLeft: 0.12, upper: [[150, 0.97], [445, 0.97], [490, 0.92], [520, 0.865]], lowInsertion: 200e3 },
+  },
+};
+/** The figures of one kind of payload on a vehicle; `returns`: the booster flies back to land. */
+export function payloadPractice(vehicleId: string, kind: SatelliteKind, returns: boolean): PayloadPractice | undefined {
+  const row = PAYLOAD_PRACTICE[vehicleId]?.[kind];
+  return returns && row?.returnAltitude === undefined ? undefined : row;
 }
 
 /**
@@ -157,7 +216,7 @@ export const INSERTION_SOURCES = {
     electron: 'Rocket Lab, Electron Payload User Guide 7.0, p. 15: a low elliptical orbit, then the kick stage circularizes',
   },
   ONE_BURN_FIRST: {
-    falcon9: 'SpaceX press kits of SAOCOM 1B, PAZ and RADARSAT Constellation; NASA, PACE key milestones (Feb. 2024); Spaceflight101, Formosat-5 (Aug. 2017): direct delivery whenever possible',
+    falcon9: 'SpaceX press kits of SAOCOM 1B, PAZ and RADARSAT Constellation; NASA, PACE key milestones (Feb. 2024); Spaceflight101, Formosat-5 (Aug. 2017): direct delivery whenever possible. Share: SpaceX, Falcon User’s Guide (May 2025), Table 2-1, Merlin Vacuum 220 500 to 140 679 lbf. Time: flightreplay.org, webcast telemetry of CSG-3 and NAOS',
   },
   TRANSFER_PARKING: {
     falcon9: 'webcast telemetry of Es’hail 2: level near 165 km at the local circular speed after the first cut-off (S20-LV §3), 160 km above the equatorial radius the app counts from (§18)',
@@ -184,6 +243,12 @@ export const INSERTION_SOURCES = {
   BOOST_THROTTLE: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay, first stage, once a second)',
     electron: 'Rocket Lab’s webcast overlays of 30 flights of 2020 to 2026, a still every 10 or 20 s (docs/VALIDATION.md §3)',
+  },
+  PAYLOAD_PRACTICE: {
+    falcon9: 'webcast overlays (flightreplay) of GPS III SV09 and SV10, and of Crew-10, Crew-12 and Fram2, 2025 and 2026',
+  },
+  UPPER_THROTTLE: {
+    falcon9: 'webcast overlays of 32 flights of 2025 and 2026 (flightreplay, second stage, once a second)',
   },
   BOOST_MAX_ACCEL: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay): 37 to 38 m/s² from T+132 s to the cut-off, with 2.2 to 17.5 t',

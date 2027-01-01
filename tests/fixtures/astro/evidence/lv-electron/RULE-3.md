@@ -62,3 +62,6 @@ Royin, 31 Dec 2026 00:02Z, asked whether the version of the second exam should b
 | score3.py | fe018857025823b1fc67c6891e4722820806c09f636854af6e5703cf05a0ac97 |
 
 19. **Still to come before the opening**: the readings, the second reading of seven stills a flight, and the sha256 of the joined file, written here.
+
+## The method on a newer main, 1 January 2027 (nothing opened)
+20. **Main a9fd3989 was taken in** (#381, Falcon 9, and #383). `src` changed by it, so the ten missions were flown again, as point 15 asks. Both files come out byte for byte as the frozen ones, with the same sha256: `new-pm.json` 756688104f4e… and `new-6d.json` 9278a7776769…. The exam goes on with the files of point 18.

@@ -615,6 +615,8 @@ export interface AscentDesign {
   parking?: boolean;
   /** the last stage's throttle on the way up, a share of its full thrust: a light payload's one long burn to the target */
   throttle?: number;
+  /** the mission time that burn is throttled from, s, at full thrust before it; absent, throttled throughout */
+  throttleFrom?: number;
   /** once the dynamic pressure has fallen below `belowQ`, Pa, the first stage flies its nose this far above the airflow, deg, and brings it back over its last 6 s, before the cut-off */
   noseUp?: { deg: number; belowQ: number };
   /** the first stage brings a nose that the closed loop holds off the airflow back to it over its last 6 s, as `noseUp` does with its own */
@@ -627,6 +629,8 @@ export interface AscentDesign {
   turnPitch?: readonly (readonly [number, number])[];
   /** the first stage's throttle against mission time, [s, share of full thrust], straight between the points, in place of the vehicle's `maxQThrottle` */
   boostThrottle?: readonly (readonly [number, number])[];
+  /** the second stage's throttle against mission time on the climb to its first cut-off, given as `boostThrottle` is */
+  upperThrottle?: readonly (readonly [number, number])[];
   /** the first stage's thrust per mass at most, m/s², where its flights hold less than the vehicle's `maxAccel` */
   boostMaxAccel?: number;
   /** the share of its load a first stage that comes back is cut off with, in place of the vehicle's `recoveryReserve` or `returnReserve` */

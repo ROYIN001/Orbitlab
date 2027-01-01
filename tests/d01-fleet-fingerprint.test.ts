@@ -131,8 +131,13 @@
  * F22): thrusts, what is left aboard, Proton-M's kick, the Briz-M's tank, the Fregat's load and times. Their four
  * rows moved, the other 25 did not. Before: `protonm/leo/50` acdfa3d56957c0f7, `protonm/gto/50`
  * 52f4d0490e3b5b5c, `soyuz21b/leo/50` 3faaec54c592fff3, `soyuz21b/gto/50` 5b316ca6ae2a6cba.
+ * The propellant the FAA prints for Falcon 9 and Falcon Heavy (2026-12-30, S20-LV §20;
+ * docs/VALIDATION.md §10), and Falcon 9's kick of 3.2°, move their two rows. Before: `falcon9/leo/50`
+ * 57e6127e64ad1832, `falconheavy/leo/50` c6d9b3c5d8000a35. The others are unchanged.
+ * Falcon Heavy's core at 50 % beside its side boosters, 55 before, and 16° of pitch, 15 before
+ * (2026-12-31, docs/VALIDATION.md §10), move `falconheavy/leo/50` alone. Before: 5fdda560774f0693.
  *
- * Electron on what its webcasts show (2026-12-30, S20-LV; docs/VALIDATION.md F7 and
+ * Electron on what its webcasts show (2026-12-30, S20-LV §25; docs/VALIDATION.md F7 and
  * §10): the first stage on its flown throttle, the second at 17.9 kN and then 15.1 kN
  * once its spent batteries are gone, new masses of the three stages, and 311 s as
  * Rutherford's vacuum value. Its one row moved.
@@ -148,8 +153,8 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'soyuz21b/leo/50': 'b392b40bab0191a5',
   'protonm/leo/50': '21663fe64c7cb3ae',
   'angaraa5/leo/50': 'ee9dedea6f70b41b',
-  'falcon9/leo/50': '57e6127e64ad1832',
-  'falconheavy/leo/50': 'c6d9b3c5d8000a35',
+  'falcon9/leo/50': '27bd141b24369936',
+  'falconheavy/leo/50': 'f1e3992c39d7c610',
   'atlasv551/leo/50': '85c59e6582956cd7',
   'vulcan/leo/50': 'c1f4c16f7f0d9098',
   'ariane64/leo/50': 'e7b212f4c6f511c5',

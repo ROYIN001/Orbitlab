@@ -76,7 +76,7 @@ describe('engine start-up and tail-off', () => {
   it('never burns more than the tank holds when the tank runs dry inside a long step', () => {
     // Before the cap in `VehicleModel.withinTank`, a step that ran through the
     // depletion boundary burned its full flow × dt and the tank was clamped
-    // back to empty: 418 kg of free impulse at 0.5 s on the published 410.9 t
+    // back to empty: 418 kg of free impulse at 0.5 s on a full
     // first stage. Sweep the load so the boundary falls anywhere in a step.
     for (let extra = 0; extra < 1400; extra += 97) {
       const spec = structuredClone(vehicleById('falcon9'));

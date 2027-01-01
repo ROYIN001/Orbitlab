@@ -534,6 +534,7 @@ export class AscentGuidance {
     // the programme is of the whole stage's thrust: with engines of it failed, the others make it up as far as they can
     if (inp.isFirstStage && flown) throttle = Math.min(1, throttleAt(flown, inp.t) / (inp.enginesLeft || 1));
     else if (inp.isFirstStage && inp.maxQThrottle && inp.q > inp.maxQThrottle.qStart) throttle = inp.maxQThrottle.throttle;
+    else if (!inp.isFirstStage && p.design?.upperThrottle) throttle = throttleAt(p.design.upperThrottle, inp.t);
     throttle = Math.min(throttle, loadReliefThrottle(inp.q, inp.maxQPlacard));
     // The limit holds the commanded thrust and the thrust tailing off together under `maxAccel`; with none tailing off,
     // it is the commanded thrust alone, as it was.

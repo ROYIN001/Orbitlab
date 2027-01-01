@@ -245,6 +245,7 @@ const RSW = 'https://www.russianspaceweb.com/';
 const KBKHA = 'https://kbkha.ru/deyatel-nost/raketnye-dvigateli-dlya-kosmicheskoy-otrasli/raketnye-dvigateli-ao-kbha/';
 const GCAT_STAGES = 'https://planet4589.org/space/gcat/tsv/tables/stages.tsv';
 /** SpaceX, Falcon User's Guide (2025). */
+const F9_EA = 'propellant: FAA, Final Environmental Assessment for SpaceX Falcon Launches (June 2020), https://www.faa.gov/sites/faa.gov/files/space/environmental/nepa_docs/SpaceX_Falcon_Program_Final_EA_and_FONSI.pdf';
 const F9_GUIDE = 'https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf';
 const F9_PAGE = 'https://www.spacex.com/vehicles/falcon-9/';
 const C01 = 'astronautix.com, the Saturn V Flight Manual SA-503 and the AS-506 launch vehicle flight evaluation report; sea-level Isp = vacuum Isp × sea-level/vacuum thrust';
@@ -697,23 +698,26 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'rd191', count: 1 }, source: ANGARA_EIS },
   { id: 'urm2', stageId: 'urm2', name: 'URM-2', dryMass: 5202, propellantMass: 34819, diameter: 3.6, length: 6.9,
     engine: { part: 'rd0124a', count: 1 }, source: ANGARA_EIS },
-  // Published first-stage masses: 287 400 kg LOX + 123 500 kg RP-1 and a
-  // 22 200 kg empty stage (Espace & Exploration no. 39, May 2017, as cited by
-  // Wikipedia's "Falcon 9 Block 5"). The 395 700 / 25 600 kg flown before cut
-  // the burn ~10 % short of five flights' webcast telemetry (docs/VALIDATION.md,
-  // F1). Falcon Heavy's three cores carry the same load (F11).
-  { id: 's1', stageId: 's1', name: 'First stage (9× Merlin 1D)', dryMass: 22200, propellantMass: 410900, diameter: 3.66, length: 42,
-    engine: { part: 'merlin1d', count: 9 }, source: `masses: Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”; diameter: ${F9_GUIDE} ; length an estimate` },
-  { id: 's2', stageId: 's2', name: 'Second stage (Merlin Vacuum)', dryMass: 4000, propellantMass: 107500, diameter: 3.66, length: 15,
-    engine: { part: 'mvac', count: 1 }, source: `Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”: 4 000 kg empty, 75 200 LOX + 32 300 RP-1; diameter: ${F9_GUIDE} ; length an estimate`, note: 'Falcon 9 and Falcon Heavy' },
+  // The propellant is the FAA's (Table 2-1 and §2.1.1.2 of its environmental
+  // assessment of June 2020): 1 135 925 lb in both stages of Falcon 9 Block 5,
+  // and 168 000 lb LOX + 64 950 lb RP-1 in the second stage of Falcon Heavy,
+  // the same stage, which leaves 409 583 kg for the first. It says that the load
+  // varies with the mission. Until 2026-12-29 both stages carried a magazine's
+  // 410 900 and 107 500 kg, with which the second stage gained speed too slowly
+  // against 37 flights (docs/VALIDATION.md, F1; S20-LV §20). The empty masses, 22 200 and 4 000 kg, are still the magazine's.
+  { id: 's1', stageId: 's1', name: 'First stage (9× Merlin 1D)', dryMass: 22200, propellantMass: 409583, diameter: 3.66, length: 42,
+    engine: { part: 'merlin1d', count: 9 }, source: `${F9_EA} ; empty mass: Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”; diameter: ${F9_GUIDE} ; length an estimate` },
+  { id: 's2', stageId: 's2', name: 'Second stage (Merlin Vacuum)', dryMass: 4000, propellantMass: 105664, diameter: 3.66, length: 15,
+    engine: { part: 'mvac', count: 1 }, source: `${F9_EA} ; empty mass: Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”; diameter: ${F9_GUIDE} ; length an estimate`, note: 'Falcon 9 and Falcon Heavy' },
   // The centre core's real differences from a side booster are its heavier
   // structure and the throttle-down while the sides burn (an installation
-  // field in vehicles.ts); its engines are the same Merlin 1D. Its tanks are a
-  // Falcon 9 first stage's and hold its published 410 900 kg (F11). No empty
+  // field in vehicles.ts); its engines are the same Merlin 1D. It holds
+  // a third of what the FAA prints for the three cores together, 1 898 000 lb
+  // LOX + 807 000 lb RP-1 (F11). No empty
   // mass is published for the reinforced core: the 28 000 kg is an estimate,
   // 5.8 t over the Falcon 9 stage.
-  { id: 'core', stageId: 'core', name: 'Center core', dryMass: 28000, propellantMass: 410900, diameter: 3.66, length: 42,
-    engine: { part: 'merlin1d', count: 9 }, variantOf: 's1', source: 'propellant: as the Falcon 9 first stage (s1); dry mass an estimate (not cited in the data)' },
+  { id: 'core', stageId: 'core', name: 'Center core', dryMass: 28000, propellantMass: 408989, diameter: 3.66, length: 42,
+    engine: { part: 'merlin1d', count: 9 }, variantOf: 's1', source: `${F9_EA} ; dry mass an estimate (not cited in the data)` },
   { id: 'ccb', stageId: 'ccb', name: 'Common Core Booster (RD-180)', dryMass: 21054, propellantMass: 284089, diameter: 3.81, length: 32.5,
     engine: { part: 'rd180', count: 1 }, source: UNCITED },
   { id: 'centaur3', stageId: 'centaur3', name: 'Centaur III (RL10C-1)', dryMass: 2243, propellantMass: 20830, diameter: 3.05, length: 12.7,
@@ -883,9 +887,10 @@ export const BOOSTER_BODIES: readonly BoosterBodyPart[] = [
     engine: { part: 'rd191', count: 1 }, source: `${ANGARA_EIS} ; length: ${W}Universal_Rocket_Module` },
   // A Falcon Heavy side booster is a Falcon 9 first stage ("a Falcon 9 first
   // stage or Falcon Heavy side booster", SpaceX via Wikipedia's "Falcon
-  // Heavy"), so it carries Falcon 9 Block 5's published masses (F11).
-  { id: 'side', stageId: 'side', name: 'Side boosters', dryMass: 22200, propellantMass: 410900, diameter: 3.66, length: 42,
-    engine: { part: 'merlin1d', count: 9 }, source: 'Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”', note: 'Falcon 9 first stages (the stage body s1’s figures), on Falcon 9 Block 5’s published masses since F11' },
+  // Heavy"), so it has Falcon 9 Block 5's empty mass (F11). Its propellant is
+  // a third of what the FAA prints for the three cores.
+  { id: 'side', stageId: 'side', name: 'Side boosters', dryMass: 22200, propellantMass: 408989, diameter: 3.66, length: 42,
+    engine: { part: 'merlin1d', count: 9 }, source: `${F9_EA} ; empty mass: Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”`, note: 'Falcon 9 first stages (the empty mass of the stage body s1), each with a third of the propellant the FAA prints for the three cores' },
   // GEM-63 inert mass 5 100 kg = the 49 300 kg gross minus the 44 200 kg grain
   // quoted on the same page.
   { id: 'gem63', stageId: 'gem63', name: 'GEM-63 solid boosters', dryMass: 5100, propellantMass: 44200, diameter: 1.6, length: 20,

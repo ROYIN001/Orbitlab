@@ -44,7 +44,7 @@ import { MU_EARTH, R_EARTH } from './constants';
 import type { FlightEarth } from './flight-earth';
 import { add, cross, dot, norm, normalize, rotateAxis, scale, slerpLimited, sub, v3, type Vec3 } from './vec3';
 import { elementsFromState } from './orbital';
-import { engineMassFlow, VehicleModel } from './vehicle';
+import { engineMassFlow, type HeldBurn, heldFrom, VehicleModel } from './vehicle';
 
 /**
  * The fastest the target plane turns, rad/s (0.025 deg/s). The plane through the vehicle's position turns by about 0.02 deg/s
@@ -85,10 +85,10 @@ const MAX_TURN = 1.2;
 /**
  * The burn ahead, walking the stages still to fly as `VehicleModel.burnTimeFor`
  * does (the weak final stage left out when the ascent does not fly it): each
- * stage at vacuum thrust (the last at `lastThrottle` of it) from its mass at ignition, capped at `maxAccel`, with
+ * stage at vacuum thrust (the last at the share `last` holds it to) from its mass at ignition, capped at `maxAccel`, with
  * its staging gap, less what of it has been coasted by `t`. Null while strap-ons still burn: the laws take over after them.
  */
-export function burnProfile(vehicle: VehicleModel, t: number, opts: { excludeWeakFinal: boolean; maxAccel: number; lastThrottle?: number }): BurnSegment[] | null {
+export function burnProfile(vehicle: VehicleModel, t: number, opts: { excludeWeakFinal: boolean; maxAccel: number; last?: HeldBurn }): BurnSegment[] | null {
   const act = vehicle.active;
   if (!act) return null;
   if (act.boosters.some((b) => b.attached && b.ignited && !b.burnedOut)) return null;
@@ -106,7 +106,7 @@ export function burnProfile(vehicle: VehicleModel, t: number, opts: { excludeWea
     const below = vehicle.stages[st.index - 1], light = st.spec.ignitionDelay ?? 2, part = st.spec.sepDelay ?? 2;
     if (st !== act) out.push({ kind: 'coast', a0: 0, ve: 0, tb: st.spec.hotStage ? 0 : Math.max(0, part - (below === act && (act.cutoff || act.burnedOut) ? t - act.cutoffTime : 0)) + light });
     else if (!st.ignited) out.push({ kind: 'coast', a0: 0, ve: 0, tb: Math.max(0, light - (below && !below.attached ? t - below.sepTime : 0)) });
-    const e = st.spec.engine, level = e.count * st.engineFraction * (st.index === vehicle.lastLauncherIndex && st.index > 0 ? opts.lastThrottle ?? 1 : 1);
+    const e = st.spec.engine, held = st.index === vehicle.lastLauncherIndex && st.index > 0 ? opts.last : undefined, level = e.count * st.engineFraction * (held && held.from === undefined ? held.share : 1);
     const flow = level * engineMassFlow(e), thrust = level * e.thrustVac;
     // a stage cut off by its clock (`cutoffAt`, which runs at the throttle) leaves the rest of its load in it
     const commanded = st.spec.cutoffAt === undefined ? Infinity : Math.max(0, st.spec.cutoffAt - (st.ignited ? st.commandClock : t + out.reduce((sum, g) => sum + g.tb, 0))) * e.count * st.engineFraction * engineMassFlow(e);
@@ -115,8 +115,9 @@ export function burnProfile(vehicle: VehicleModel, t: number, opts: { excludeWea
       const ve = thrust / flow, cap = opts.maxAccel > 0 ? opts.maxAccel : Infinity;
       let full = mass, left = prop;
       // one stretch at full thrust, or those of the stage's programme (`VehicleModel.settingsAhead`, `burnStretches`)
-      const set = VehicleModel.settingsAhead(st, usable);
-      for (const s of set.length ? set : VehicleModel.burnStretches(st, t, usable, flow, vehicle.throttleUp(st))) {
+      const set = VehicleModel.settingsAhead(st, usable), lit = st.ignited ? t : t + out.reduce((sum, g) => sum + g.tb, 0);
+      const stretches = set.length ? set : VehicleModel.burnStretches(st, t, usable, flow, vehicle.throttleUp(st));
+      for (const s of held?.from !== undefined ? heldFrom(stretches, flow, held.from - lit, held.share) : stretches) {
         const burnt = Math.min(s.propellant, left), rate = flow * s.level, a0 = thrust * s.level / full, tb = burnt / rate;
         if (!(burnt > 0)) { full -= s.drops; continue; }
         if (a0 >= cap) {

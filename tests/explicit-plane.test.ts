@@ -438,9 +438,10 @@ describe('a flight that never comes near is the flight it was', () => {
 
 /**
  * Recorded on main 84db95c0, without this rule (to the last bit), after #367 wrote PEG and the ascents anew: the position, velocity and time at the end of the
- * ascent of falcon9/iss/50, point mass, calm air, on each law.
+ * ascent of falcon9/iss/50, point mass, calm air, on each law. Recorded again on 30 December 2026 with the FAA's propellant and a kick of 3.2° for Falcon 9
+ * (docs/VALIDATION.md §10); the rule never engages on this flight, before or after.
  */
 const F5_END: Record<ExplicitLaw, { r: Vec3; v: Vec3; t: number }> = {
-  peg: { r: v3(3926930.8964454, 3359842.457908191, 4069751.2510188837), v: v3(-6284.975349015317, 2771.1605995397586, 3775.8306115800383), t: 505.63175789906126 },
-  igm: { r: v3(3928489.5892602876, 3359348.0485687116, 4068621.1121789166), v: v3(-6283.866372432393, 2771.6900171914344, 3777.0630527075627), t: 505.7006721052514 },
+  peg: { r: v3(3939251.5376458075, 3354368.2558713453, 4062354.649415046), v: v3(-6273.8621326928105, 2780.567045741859, 3787.1311181370615), t: 499.4500305503193 },
+  igm: { r: v3(3940643.401419957, 3353938.0360224345, 4061323.498103352), v: v3(-6273.303228990795, 2781.192385832562, 3788.4923225198772), t: 499.5295046129843 },
 };

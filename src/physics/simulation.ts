@@ -1064,7 +1064,7 @@ export class Simulation {
       // stored programme and the gravity turn's floors and holds are measured from it; PEG and IGM do not read it
       const plumb = this.earth.vertical(s.t, known.r);
       // a designed ascent's one long burn (`AscentDesign.throttle`)
-      const held = this.cfg.guidance.design?.throttle;
+      const design = this.cfg.guidance.design, held = design?.throttle === undefined ? undefined : { share: design.throttle, from: design.throttleFrom };
       const cmd = this.guidance.update({
         requireDownrangeKick: !!this.rigidRuntime,
         vGround: this.rigidRuntime ? sub(known.v, cross(v3(0, 0, OMEGA_EARTH), known.r)) : undefined,
@@ -1079,7 +1079,7 @@ export class Simulation {
       });
       dirCmd = cmd.dir;
       throttleCmd = cmd.throttle;
-      if (held !== undefined && active && active.index > 0 && active.index === this.vehicle.lastLauncherIndex) throttleCmd = Math.min(throttleCmd, held);
+      if (held !== undefined && active && active.index > 0 && active.index === this.vehicle.lastLauncherIndex) throttleCmd = Math.min(throttleCmd, s.t >= (held.from ?? 0) ? held.share : 1);
       s.ascentPhase = cmd.phase;
       s.pitchCmd = cmd.pitchDeg;
       s.predictedApoapsis = cmd.predictedApoapsis;
@@ -1090,7 +1090,7 @@ export class Simulation {
         const iy = planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
         const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb, nose: this.steered?.dir, swingRate: ASCENT_COMMAND_RATE,
           ready: explicitReady({ closedLoop: cmd.phase === 'closedLoop', burning: s.thrust > 0, activeIndex: active?.index ?? 0, q, altitude: known.height }),
-          profile: () => burnProfile(this.vehicle, s.t, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel, lastThrottle: held }) });
+          profile: () => burnProfile(this.vehicle, s.t, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel, last: held }) });
         for (const e of explicit.takeEvents()) this.event(e.key, e.key === 'evt.guidanceShort' || e.key === 'evt.guidanceDiverged' ? 'warn' : 'info', e.params);
         if (steer) {
           dirCmd = steer;

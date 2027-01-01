@@ -18,6 +18,7 @@
 - **Falcon 9 สอบรอบที่สาม (24 ธ.ค.):** เที่ยวบินจริง 23 เที่ยวของปี 2025 ถึง 2026 ความสูงคลาด 14.6 % ความเร็ว 6.1 % (แบบเดิม 20.5 และ 9.2 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % แต่ไปถึงวงโคจรครบ 23 เที่ยว ขณะที่แบบเดิมถึงเพียง 9 เที่ยว หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 9.1 และ 5.9 % ซึ่งยังไม่นับเป็นผลสอบ แอปจึงยังไม่เปิดวิธีใหม่ให้ Falcon 9 ในรอบนั้น (ส่วนที่ 13)
 - **Falcon 9 สอบรอบที่สี่ (24 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 8.8 % ความเร็ว 4.1 % (แบบเดิม 16.9 และ 11.6 %) ถึงวงโคจร 17 จาก 21 เที่ยว แบบเดิมไม่ถึงเลย หลักฐานนี้ครอบคลุมเฉพาะงานบรรทุกหนักไปวงโคจรต่ำ คุณตัดสินให้ "เปิดใช้เลย" (ส่วนที่ 14)
 - **Falcon 9 สอบรอบที่ห้า (28 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink อีก 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 2.0 % ความเร็ว 2.0 % (แบบเดิม 3.4 และ 3.9 %) เมื่อหักเวลาที่ตัวเลขบนจอถ่ายทอดสดช้ากว่าจริงออกแล้ว ซึ่งการสอบรอบก่อน ๆ ไม่ได้หัก หลังสอบมีการแก้เพิ่มอีกสองจุด หัวจรวดจึงไม่พลิกหลังดับเครื่องท่อนแรก และไม่เสียเที่ยวใดใน 12 เที่ยวที่จำลองแบบสุ่ม แต่สองจุดนี้ไม่ได้ผ่านการสอบ คุณตัดสินให้รับ (29 ธ.ค. ส่วนที่ 18 และ 19)
+- **Falcon 9 ท่อนสอง (30 ธ.ค.):** ท่อนสองในแอปหนักเกินจริง 1.8 ตัน แก้ด้วยมวลจากเอกสาร FAA แล้วสอบกับเที่ยวบิน Starlink ที่ไม่เคยเปิดอีกสามชุด รวม 73 เที่ยว ความเร็วคลาดลดลงราว 0.5 จุดทุกชุด (ชุดสุดท้ายเหลือ 1.2 %) ความสูงคลาดราว 1.9 % เท่าเดิม ทั้งสามชุดมีเกณฑ์ที่ไม่ผ่านอย่างน้อยหนึ่งข้อ ชุดสุดท้ายพลาดข้อเดียว คือท่อนสองดับเร็วกว่าช่วงที่ SpaceX พิมพ์ไว้ครึ่งวินาที (§20 ถึง §22)
 - **Electron ยังแก้ต่อ (29 ธ.ค.):** เทียบกับเที่ยวบินของตัวเองแล้ว ช่วงไต่บนเว็บเร็วเกินไปมาก ฉบับที่แก้แล้ว ([#377](https://github.com/ROYIN001/Orbitlab/pull/377)) ความเร็วยังเกินเกณฑ์ 10 % เล็กน้อย คุณตัดสินว่างานที่ยังมีปัญหาให้แก้ต่อ จึงยังไม่ขึ้นเว็บ ([ผลตรวจเฟส 4](../reports/S20-gate-phase-4.md) ส่วนที่ 3)
 - **Electron แก้แล้วและสอบรอบที่สอง (30 ธ.ค.):** กับเที่ยวบินจริง 19 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 6.7 % ความเร็ว 4.5 % (แบบบนเว็บตอนนั้น 35.1 และ 71.2 %) ผ่านเกณฑ์ 10 % ทั้งคู่ และถึงวงโคจรเป้าหมายครบ โดยท่อนสองพาเข้าวงโคจรแรกได้เองทุกเที่ยว หน้า Build คำนวณได้ 306 กก. ใกล้ 300 กก. ที่ประกาศ **ไม่ผ่านหนึ่งเกณฑ์** คือเวลาดับเครื่อง ตรง 37 จาก 38 จุด ท่อนสองของ F22 เผาจนถึงวินาทีที่ 614 แต่แอปดับที่ 539 เร็วไป 12 % (เกณฑ์ 10 %) ชั้นยังเป็น C เพราะชั้น B ต้องให้ค่าที่อ่านจากจอทุกจุดคลาดไม่เกิน 5 % แต่จุดที่แย่ที่สุดคลาด 39.5 % **สิ่งที่เสียไป:** ท่อนบนสุดมีเชื้อเพลิง 20 กก. จากเดิม 150 กก. บางวงโคจรที่เว็บเคยไปถึงจึงไปไม่ถึงแล้ว เช่น 300 กก. ไป 500 กม., 180 กก. ไป 1,500 กม. และ GPS แม้บรรทุก 10 กก. (ส่วนที่ 20)
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
@@ -229,7 +230,7 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 - **The solids' taper.** 1.2 is the fleet's default and not a figure of these motors. It stands on development flights of two vehicles; the three closed PSLV and one closed Vega-C judge it.
 - **One burn or two on Falcon 9** has no published rule (§3, CSG-2).
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.
-- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17. And on 2026-12-28 of twenty Electron flights, on Rocket Lab's webcasts, in [PR #377](https://github.com/ROYIN001/Orbitlab/pull/377): on the eight kept closed its climb is 8.4 % off in height and 10.9 % in speed, against bounds of 10 % set beforehand, so it is held back and not merged. Mended since, and tried on 19 more on 2026-12-30: §20.)
+- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17. And on 2026-12-28 of twenty Electron flights, on Rocket Lab's webcasts, in [PR #377](https://github.com/ROYIN001/Orbitlab/pull/377): on the eight kept closed its climb is 8.4 % off in height and 10.9 % in speed, against bounds of 10 % set beforehand, so it is held back and not merged. Mended since, and tried on 19 more on 2026-12-30: §25.)
 - A light payload will be less well predicted than a heavy one: planners spend the spare capacity in ways this method cannot know.
 
 ## 9. The closed flights, opened once (24 December 2026)
@@ -680,7 +681,237 @@ A pitch-over set by hand, by the auto-tuner or through WebMCP drops the stored t
 
 **The owner's answer.** On 29 December the owner took this climb, with the sources of #375 and Soyuz-2.1b's plans, for one heavy and fleet run and one merge: "รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ" ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-29"). Electron's climb (#377) goes on being mended.
 
-## 20. Electron on its own webcasts, its second exam and a third round (28 to 31 December 2026)
+## 20. The second stage gained speed too slowly, and the terms of a sixth exam (29 December 2026)
+
+**What was asked.** The owner took what was mended and asked for the rest to be mended further ("รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ", 29 December). The largest error left on Falcon 9 was in the second stage's burn: in its middle the model was 100 to 170 m/s slower than the flights, and level with them again at the cut-off.
+
+**The cause.** The second stage was too heavy. Its 107 500 kg of propellant came from a magazine's data sheet, by way of Wikipedia. The FAA's environmental assessment of June 2020 (PDF p. 31), prints 1 135 925 lb of propellant in both stages of Falcon 9 Block 5, and 168 000 lb of oxygen with 64 950 lb of kerosene in the second stage of Falcon Heavy, the same stage. That is 105 664 kg, 1.8 t less. The flights say the same: worked out from the speed on 37 open flights, the thrust the second stage needs is flat at 970 to 988 kN through the burn with the FAA's mass, where SpaceX prints 981 kN.
+
+| propellant | was | is now | from |
+|---|---|---|---|
+| Falcon 9, first stage | 410 900 kg | 409 583 kg | both stages less the second |
+| Falcon 9 and Falcon Heavy, second stage | 107 500 kg | 105 664 kg | 168 000 + 64 950 lb |
+| Falcon Heavy, each core | 410 900 kg | 408 989 kg | a third of 1 898 000 + 807 000 lb |
+
+The FAA adds that the load varies with the mission, and it names no loading temperature. The empty masses stay as they were.
+
+**The first stage's throttle, read again.** `BOOST_THROTTLE` is worked out from the flights with the vehicle's own masses. The lighter vehicle needs a point less after the speed of sound: 93.5 % and, from T+110 s, 95.5 % (94.5 and 96.5 % before). The bucket stays. This was read on the 42 open flights of §18.
+
+**The open flights.** 65 flights, read by the clocks of §18. They shaped the throttle, so this is no proof.
+
+| | height, before | now | speed, before | now |
+|---|---|---|---|---|
+| 23 of the third exam | 2.97 % | 2.87 % | 3.11 % | 3.24 % |
+| 21 of the fourth, Starlink | 1.78 % | 1.65 % | 1.93 % | 1.40 % |
+| 21 of the fifth, Starlink | 1.94 % | 1.94 % | 2.02 % | 1.32 % |
+
+On the fifth set the second stage is now 19, 28, 39 and 42 m/s slow at T+300, 360, 420 and 450 s, against 66, 93, 134 and 160 m/s before. What gets worse: the heights of the flights of groups 11 and 15 from Vandenberg, by 0.1 to 1.0 points on seven of eight (from 1.5 to 2.1 % on their mean), and the speeds of the third exam's customers' flights, by 0.1 point, where the model is now 20 to 50 m/s fast.
+
+**What a flight can carry.** The largest payload that reaches its orbit, to 0.1 t:
+
+| | before | now | published |
+|---|---|---|---|
+| Falcon 9 to 200 km, expended, designed | 25.4 t | 25.4 t | 22.8 t |
+| Falcon 9 to 285 km at 53°, drone ship, designed | 18.6 t | 18.4 t | about 17.5 t (Starlink) |
+| Falcon 9 to a transfer orbit, expended, own guidance | 9.3 t | 9.2 t | 8.3 t |
+| Falcon 9 to a transfer orbit, drone ship, designed | 7.3 t | 7.2 t | |
+| Falcon Heavy to 200 km, expended | 61.0 t | 60.3 t | 63.8 t |
+| Falcon Heavy to a transfer orbit, expended | 24.9 t | 24.5 t | 26.7 t |
+
+So Falcon 9 comes nearer to its published loads and Falcon Heavy goes 1 to 2 % further below them.
+
+**What the open light flights show.** They are not mended by this. The two GPS flights leave the first stage 100 m/s slower than the model, and CSG-3, which goes to 620 km in one burn, flies its second stage at full thrust to T+340 s and then at about 45 %, where the app's design flies 85 % throughout. One flight is too little to set a rule by.
+
+**Left out.** Over the last 60 to 70 s of its first burn the real second stage throttles down to about 90 %. A ramp like that put the cut-off right but hardly moved the errors, and was wrong for light payloads, so it was not in what this exam judged (§21 has it since). No source prints it.
+
+**The terms of the sixth exam, written before its set is opened.**
+
+- The set is drawn by the reference seat (`exam6/set6/RULE.md`): 26 Starlink flights that no exam has used, at most four from a pair of group and pad, eight pairs. The missions file has sha256 `73706f65…`, the sha256 of the closed file is in the exam's folder. Their masses are estimates and none is light, so a pass speaks for heavy payloads to low circles alone.
+- The draw also found six new flights of other kinds, light ones among them (TRACERS, O3b mPOWER 9-10, GPS III SV08, CRS-32, two of Amazon). They stay closed: this change is not about light payloads, and the next mending, which is, will need them.
+- The method is frozen at `de611073` (D-64 hash `ab0b1029…`). Its flights, those of main `cce2aa9b` ("before") and those of Falcon 9's own guidance there are flown before the opening.
+- Main reading: speed 3 s late, height 5.4 s late. Second reading: each pair of group and pad has one vote. Both must hold in T1 to T3 and T5. Rows and heights as in §18.
+- T1: height at most 2.5 % and speed at most 1.8 % off on the mean. The bound of the fifth exam was 3 % for both; the app before this stands at 1.8 to 1.9 % and 1.9 to 2.0 % on the like flights that are open.
+- T2: speed nearer than before on 7 flights of 10, and height not more than 0.3 points farther on the mean.
+- T3: nearer than Falcon 9's own guidance on 7 flights of 10, in height and in speed.
+- T4: no orbit lost that the app before this reached.
+- T5: at most 10 % on the clock as it stands.
+- T6: the first stage's cut-off within 2 s on the mean, read 3 s late (3 s in the fifth exam).
+- T7: the second stage's speed within 50 m/s of the overlay's on the mean, at each of T+300, 360, 420 and 450 s, read 3 s late. This is the term that asks about the cause.
+- The orbits aimed at are those of the fourth and fifth exams by group; group 12 has group 6's, and 13-1 goes to 43°, by Ed Kyle's list.
+- The set is opened once, and scored by two readers who write their scorers apart. A mending after it is not proven by it.
+
+**The result: one term fails.** The set was opened once, on 29 December at 12:20Z. Two scorers written apart agree within 0.01 points.
+
+| 26 flights | height | speed |
+|---|---|---|
+| now, by flight | 2.38 % | 1.08 % |
+| now, by group and pad | **2.62 %** | 1.12 % |
+| before | 2.40 and 2.65 % | 1.64 and 1.55 % |
+| Falcon 9's own guidance | 3.48 and 3.78 % | 5.93 and 5.85 % |
+
+- T1 fails: height by group and pad is 2.62 %, over the 2.5 % that was set. T2 to T7 hold: speed is nearer than before on 20 of 26 and height 0.02 to 0.03 points nearer on the mean; nearer than its own guidance on 24 and 26 of 26; no orbit lost; the first cut-off 0.91 s off; the second stage 5, 13, 24 and 26 m/s slow at the four times, where it was 53, 79, 118 and 144.
+- So the cause is confirmed on flights nobody had read, and the height is not better for it. What is left in the height is mostly between flights of one group: 15-8 of June 2025 and 15-15 of 2026, with like payloads to like orbits, are 6 km apart at T+270 s, and at T+30 s the overlay's step of 0.1 km is a twentieth of the height. A nose held a degree higher was tried and helps one half of the flights as much as it harms the other.
+
+## 21. The second stage's throttle, and the terms of a seventh exam (30 December 2026)
+
+With the FAA's masses the second stage's thrust can be read from the overlay to its last seconds. On each of 26 open flights with 13.5 to 16.7 t it falls from full at T+445 s to 92 % at about T+490 s and stays there (0.95 to 1.00 of full on the mean of T+450 to 480 s, 0.90 to 0.93 after T+486 s). On six flights with 3.8 to 7 t to a drone ship it stays full to the last seconds. The design now flies that (`UPPER_THROTTLE`, `AscentDesign.upperThrottle`), and between 7 and 13.5 t a share of it. No document says why the stage does it.
+
+With it the first cut-off of the second stage comes at T+519 to 521 s on the open Starlink flights, where SpaceX's press kits print 519 to 530 s; without it, at T+514 to 517 s. The errors hardly move (speed on the sixth set 1.05 %, on the fifth 1.30 %, on the fourth 1.37 %; heights as they were), and no light flight changes.
+
+**17.5 t to a sun-synchronous orbit.** Starlink 17-10 and 17-12 were the two flights the app could not take to orbit. Their listed mass is an estimate, and it is wrong: the acceleration of their second stage is that of the 14.4 t of the group's other flights. Flown with 14 375 kg both reach their orbit, and their speeds are 0.9 and 1.2 % off instead of 7.0 and 6.3 %.
+
+**The terms of the seventh exam, written before its set is opened.** The set is drawn as the sixth was, from the Starlink flights left (`exam7/set7/RULE.md`). Every bound of the sixth stands as it was, T1's 2.5 % for height included, though it failed there and nothing here moves the height; "before" is main `cce2aa9b`. Two are added:
+
+- T7 is asked at T+480 s too, where the stage is throttled down.
+- T8: the median of the model's second cut-off, over the set, lies within the 519 to 530 s that SpaceX's press kits print. The overlay's own second cut-off is still not judged.
+- The six flights of other kinds stay closed.
+- The set came as 29 flights in eight pairs of group and pad (missions `2422f829…`, closed file `0deebc34…`, both sha256). Groups 10 and 6 fly to the orbits they had in the sixth, all others to 285 by 293 km.
+- Starlink 17-6 and 17-8 are listed at 17.5 t. They are judged as listed, as every flight is; neither this change nor main takes them to orbit. They are also flown at 14 375 kg, told beside the result and outside every term.
+- The method is frozen at `03e733cf`.
+
+**Result (30 December 2026).** Frozen at `03e733cf`, opened once at 11:17Z, scored by two readers who agree on every verdict. Before is main.
+
+| 29 closed Starlink flights | before | now | its own guidance |
+|---|---|---|---|
+| height, by flight and by group and pad | 3.70, 3.76 % | **3.46, 3.49 %** | 4.77, 4.85 % |
+| speed | 2.24, 2.18 % | **1.65, 1.63 %** | 5.95, 5.93 % |
+| second stage's speed at T+300, 360, 420, 450, 480 s | -61, -94, -143, -175, -197 m/s | -13, -28, -48, -57, -69 m/s | -154 to -289 m/s |
+
+T2 to T6 hold. **T1 fails** on height, **T7 fails** at T+450 and 480 s, and **T8 fails** by half a second (median 518.5 s, from 517 to 523). So the set does not prove this change. T7's failure is 17-6 and 17-8 at their listed 17.5 t; at 14 375 kg, outside the terms, they are 1.0 and 1.2 % off in speed and the set is 1, 14, 30, 37 and 45 m/s slow.
+
+## 22. The overlay's clock changed twice in 2025, and the terms of an eighth exam (30 December 2026)
+
+**Found after the seventh set was opened.** Its height error is on the flights of January to June 2025. All of them read higher than the flights after them, by 0.5 to 1 km at T+60 s and 2.5 km at T+150 s, with the same speeds and the same final heights. That is what a different delay of the height would do.
+
+§18 measured that delay without the model: on the first stage's coast above the air its energy is kept only if the height is read later than the speed. It did so on 52 flights, 51 of them after 12 July 2025. Done on 77 more flights to a drone ship, one reading a second (Fram2's are too poor to use), it gives three steps with nothing between them:
+
+| Flights | height later than speed | so height is late by |
+|---|---|---|
+| to 24 May 2025 (23 flights) | -0.3 s (-0.4 to -0.2) | 2.7 s |
+| 28 May to 1 July 2025 (10) | 1.4 s (1.3 to 1.4) | 4.4 s |
+| from 13 July 2025 (95) | 2.4 s (2.3 to 2.5) | 5.4 s |
+
+The speed's own delay did not move: the first cut-off stands where it did against the model on all three. What the app flies was read from flights of the last step alone, one apart, so no number in it changes.
+
+**The two sets with each flight on the clock of its date.** Told after both were opened, so it proves nothing by itself:
+
+| | height, before | now | speed, before | now |
+|---|---|---|---|---|
+| sixth set (26) | 1.89, 1.89 % | 1.87, 1.85 % | 1.64, 1.55 % | 1.05, 1.08 % |
+| seventh set (29) | 2.04, 2.07 % | 1.94, 1.94 % | 2.24, 2.18 % | 1.65, 1.63 % |
+
+So the height was right to about 1.9 % before this change and is now, and what this change mends is the speed.
+
+**The terms of the eighth exam, written before its set is drawn.** The method stays `03e733cf`; only the reading of the clock is new. Every bound stands as it was. "Before" is main `cce2aa9b`.
+
+- The set is drawn from the 100 Starlink flights no set has used, by group and pad as before, at least a third of it from before 27 May 2025 if there are that many.
+- The clock of the main and second readings: speed 3 s late; height 2.7 s late to 26 May 2025, 4.4 s to 6 July 2025, 5.4 s after. T5 keeps the clock as it stands.
+- A flight of group 17 listed at 17.5 t is flown at 14 375 kg, in all three methods. The four such flights that are open all show it. As listed is told beside the result.
+- T1 to T8 as in §21, T7 with T+480 s.
+- It is opened once and scored by two readers. Whatever it gives is told, and no further Starlink set is drawn for this change.
+
+**Result (30 December 2026).** The set came as 18 flights (missions `c65f2676…`, closed file `87be6b57…`), 8 of them from before 27 May 2025. Opened once at 11:37Z, scored by two readers who agree on every verdict.
+
+| 18 closed Starlink flights | before | now | its own guidance |
+|---|---|---|---|
+| height, by flight and by group and pad | 1.80, 1.77 % | **1.88, 1.83 %** | 2.77, 2.76 % |
+| speed | 1.66, 1.62 % | **1.16, 1.21 %** | 5.53, 5.49 % |
+
+T1 to T7 hold: speed is nearer than before on 13 flights of 18, no orbit is lost, and the second stage is 5 m/s fast to 20 m/s slow at T+300 to 480 s. **T8 fails**: the median second cut-off is 518.5 s where SpaceX prints 519 to 530 s. It is not mended here; the model ends the burn 0.5 s early at the least, and the overlay does not show when the real one ends.
+
+What to keep in mind:
+
+- The height is no nearer than before (1.9 against 1.8 %). What this change mends is the speed, by about 0.5 points on each of the three sets.
+- The delay follows the coast above the air plus the speed's 3 s. Up there the overlay counts in whole kilometres, so the steps between dates are sure and each delay by itself is good to a few tenths of a second. Read on the climb at T+18 to 30 s the delay comes out about 1 s smaller, with the same steps.
+- No light payload is in any of the three sets.
+- Falcon 9's own kick went from 3.0 to 3.2° after the exam, for flights with a light payload in six-DOF (docs/VALIDATION.md §10). The design chooses its own kick: three of the exam's flights were flown again and are the same to the bit.
+
+## 23. Light payloads, a crew and rideshares, and the terms of a ninth exam (31 December 2026)
+
+**What was asked.** Shown the table of §20 to §22, the owner answered on 31 December "ยังไม่ใช้ แก้ต่อก่อน": not to be used yet, mend further first. Three things were open: flights with a light payload, the second cut-off half a second early, and the height, still 1.9 % off.
+
+**What was found, on 30 open flights that are not Starlink and the 73 Starlink flights of the spent sets.**
+
+| Flights | What their webcasts show | What the design did | Now |
+|---|---|---|---|
+| GPS III SV09, SV10 | throttled down for the speed of sound to T+62 s, not 58; 35.8 km at T+117 s, not 37.7; more left for the way back | 84 to 170 m/s too fast | within 45 m/s and 3 km |
+| Crew-10, Crew-12, Fram2 | throttled down to T+68 s; 3.2 g and not 3.8; second stage at about 97 %; about 12 % of the load left for the way back to land (read by the Phase 5 thread from Crew-12's burns), not 15 | no design at all: the vehicle's own guidance, second cut-off at T+510 to 514 s | cut-off at T+532 s, as Crew-12's |
+| Transporter 12, 14, 16, 17, 18 | a first cut-off near 160 km, then a second burn | one long burn, up to 310 km too high | within 10 km |
+| 25 Starlink flights, a reading a second | the second stage throttles down again, from 91 to 87 % between T+501 and 513 s | held 92 % to the cut-off | median cut-off 519.8 to 520.6 s on the three spent sets, where SpaceX prints 519 to 530 |
+
+- The design reads the kind of payload (`PAYLOAD_PRACTICE`, src/data/insertion-practice.ts). A Crew Dragon on Falcon 9 is now designed for, except on its way to a docking; to a circle above 260 km it is left at 200 km first. A GPS satellite with the booster back on land flies as any other payload: no such flight was seen.
+- With each flight on the clock of its date (§22) the model flew 2 to 3 % low from T+150 to 270 s on all three spent sets. The nose is now held 5° above the airflow in thin air, not 4. Height on the sixth, seventh and eighth sets goes from 1.86, 2.04 and 1.88 % to 1.75, 2.01 and 1.67 %. What is left differs from flight to flight. These sets are spent, so this is told, not proven.
+- Not mended: a cargo Dragon back to land climbs harder than the other flights that return (CRS-34 is 7 % faster than the model); a flight to the Moon or beyond, for which no design is found and the vehicle's own guidance flies (Blue Ghost, 14 % in height); a rideshare's mass, which no source gives, so its speed late in the burn is a guess.
+
+**The terms, written before the opening.** The set is what §21 and §22 kept closed: the six flights of the sixth set that are not Starlink (TRACERS, O3b mPOWER 9-10, GPS III SV08, CRS-32, Amazon KF-01 and KF-02) and the closed half of the reference seat's eighth draw (Amazon LF-04, CRS-33, Transporter 13 and 15, Axiom 4, Crew-11, NAOS, SXM-10, IMAP, SpainSat NG I). IM-2 stays out: its mass is not known. The method is the commit of this section. "Before" is main `cce2aa9b`, where a crew flies the vehicle's own guidance. All 32 flights were flown before the opening. Orbits and masses the set does not give are from launchreport.neocities.org; Axiom 4 and Crew-11 are flown at 12,200 kg as Crew-10 and Crew-12 were, Transporter 13 at 3 t and 15 at 5 t as the open ones back to land and to a ship were, and LF-04 as KF-01.
+
+The clock is §22's: speed 3 s late, height 2.7, 4.4 or 5.4 s late by date. Rows are read as in §6.
+
+- L1: over GPS III SV08, Axiom 4 and Crew-11 the mean error is at most 3.5 % in height and 3.5 % in speed.
+- L2: on each of those three the speed is nearer than before, and the height is on their mean.
+- L3: over Transporter 13 and 15 the mean height error is at most 5 %. Their speed is told only.
+- L4: over the other eleven, neither height nor speed is more than 0.3 points farther on the mean than before.
+- L5: over the five flights of L1 and L3 the first cut-off is within 3 s on the mean.
+- L6: no orbit that "before" reaches is lost.
+- It is opened once and scored by two readers. No number is changed after it for the flights in it.
+
+**Result (31 December 2026).** The method was `96e0b791`. Both files were opened once at 00:36Z and scored by two readers, who agree within 0.02 points.
+
+| Closed flights | height, before | now | speed, before | now |
+|---|---|---|---|---|
+| GPS III SV08, Axiom 4, Crew-11 | 8.28 % | **2.38 %** | 7.25 % | **2.93 %** |
+| Transporter 13 and 15 | 74.6 % | **2.50 %** | 18.9 % | 3.82 % |
+| the other eleven | 8.54 % | 9.08 % | 6.20 % | 6.23 % |
+
+L1, L2, L3, L5 and L6 hold: the first stage's cut-off is within 0.7 s on the mean, and no orbit is lost. **L4 fails**: the other eleven are 0.53 points farther in height, nine of them farther each. TRACERS and NAOS carry most of it; without them it is 0.24.
+
+L5's wording was open to two readings. The second reader first took "first cut-off" as the second stage's, and scored it as the first stage's, which my scorer had been written for before the opening, afterwards.
+
+**Changed after the opening, and so not proven by it.** The nose goes back from 5° to 4° above the airflow, the value of the sixth, seventh and eighth exams. The better heights of the spent Starlink sets did not carry over to flights not seen. With 4° the eleven are 0.21 points farther than before, the five new kinds are at 2.23 and 1.98 % in height, and the 30 open flights at 3.40 %. **So the height of a Starlink flight stays at 1.9 %.** The second stage's last throttle-down stays: with it the median second cut-off on the three spent sets is 520.6, 519.8 and 519.7 s (518.5 s on the seventh and eighth before), on sets that are spent.
+
+**Seen in the closed flights, and left as it is.**
+
+- TRACERS (0.9 t) cut off low, near 160 km, and lit again, where the design climbs in one burn: 54 % in height, before and now. It carried other satellites to two orbits, as a rideshare does, and the app flies it right if its payload is the rideshare dispenser.
+- NAOS (1.4 t to 590 km) did climb in one burn, but gently: the design is up to 100 km above it. CSG-3 is alike (S20-LV §14).
+- CRS-32 climbs harder than the model, as CRS-34 did: about 260 m/s. The app has no cargo Dragon.
+- SpainSat NG I, with its booster expended, flew up to 19 km lower than the model from T+210 to 330 s.
+
+**Falcon Heavy, found by the heavy run (31 December 2026).** With the FAA's propellant (§20) its six-DOF flight with 24.0 t to a transfer orbit ran dry some 25 m/s short, the one case of 493 that failed. Its core now throttles to 50 % beside the side boosters, 55 before, and its nose may rise to 16°. Figures, what was tried first and what it costs: [VALIDATION.md](../../VALIDATION.md) §10.
+
+## 24. One long burn, the Moon, and what §23 had left as it was (31 December 2026)
+
+**What was asked.** Asked for a second full run, the owner answered on 31 December "แก้ต่อ": mend further. The 46 flights whose webcasts are open were flown again, second by second. All of them were open before this section, so **nothing here is proven on a flight not seen**: two flights gave the one-burn figures, and the same two are what they are measured on.
+
+**One long burn.** The thrust of the second stage, worked out from height and speed, is full to about T+350 s on CSG-3 (2.2 t to 620 km) and T+375 s on NAOS (1.4 t), and 58 to 59 % after that. The design held one share, 0.7 to 1, all the way. With so little thrust early the only way up was a steep one.
+
+- The burn is now at full thrust to T+350 s and at 64 % after it (`ONE_BURN_FIRST`). 64 % is the lowest SpaceX prints for the Merlin Vacuum; the 58 % rest on a mass worked out here, and the two fit about as well.
+- It also leaves more: 10.4 t in the orbit with CSG-3, 9.0 before. So one burn would now carry 4.7 t to 600 km, which Falcon 9 takes up in two. The reserve a single burn must leave goes from 1 to 2.7 %: SAOCOM 1A, PACE and CSG-3, flown in one burn, leave 3.1, 3.5 and 3.8 % in the model, and the RADARSAT Constellation and OneWeb 21, flown in two, would leave 2.2 and 2.1 %.
+- The burn lasts 445 s with SAOCOM 1A, where the press kit has 461, and 444 s with PACE, where NASA has 470. CSG-3's ends some 45 s before the real one.
+
+**NAOS was aimed at the wrong orbit in §23.** It was flown to 590 km. Its operator gives 450 km, and its webcast still climbs through 458 km at 6.5 km/s: it is flown to 465 km here. **TRACERS** is flown as a rideshare here, which it was. Both are readings of the flights, not changes of the app; "before" below has them too.
+
+**To the Moon and beyond.** The search did find an ascent for Blue Ghost, and then dropped it: from a parking orbit cut off at 160 km the perigee ends 20 km under the target's, no burn at such an apogee mends it, and the vehicle's own guidance flew instead. Where that happens the parking orbit is now a circle at the target's perigee.
+
+| Mean error, height and speed | before | now |
+|---|---|---|
+| CSG-3 | 2.1 %, 10.2 % | 2.5 %, **2.2 %** |
+| NAOS, to 465 km | 2.9 %, 8.2 % | 2.7 %, **3.1 %** |
+| Blue Ghost | 16.6 %, 6.6 % | **12.6 %**, **2.3 %** |
+| IMAP | 3.6 %, 3.2 % | 5.5 %, 6.7 % |
+| the other 42 | the same to the last digit | |
+| all 46 | 3.22 %, 3.30 % | 3.18 %, 3.00 % |
+
+IMAP is farther than before. Its first stage's cut-off is nearer, T+148.6 s for 150 (143.1 before), but it was slower than the flights whose path the design flies, by 150 m/s at T+120 s. Why is not known.
+
+**What was looked at and left as it is.**
+
+- A heavy ship under a fairing with the booster back on land (Cygnus NG-23 to NG-25) cuts off at T+133.8 s in the model and at 133 to 134 s in the webcasts. Crew Dragon, at 144 to 149 s, is the exception.
+- A cargo Dragon climbs up to 260 m/s faster than the model on two flights and slower on a third. The app has none.
+- 17.5 t to 300 km at 53° on the vehicle's own guidance, in six-DOF, with the booster on a ship, end 16 m/s short. A pitch-over of 3.4° in place of 3.2 mends it, and would move every six-DOF flight of Falcon 9 on its own guidance; the searched ascent arrives.
+- SpainSat NG I is still the only open flight with its booster expended, and Fram2 the only crew to a polar orbit. One flight each is not enough to fit a path to.
+
+
+## 25. Electron on its own webcasts, its second exam and a third round (28 to 31 December 2026)
 
 Electron flew nine engines at full thrust from the pad and a second stage at full thrust, as its guide's figures allow and no flight of it does. Rocket Lab's webcasts show speed, height and a clock. Two sets were read, each with a rule written first ([VALIDATION](../../VALIDATION.md) §3, "Electron against its webcasts"; the rules, readings and scorers are in `tests/fixtures/astro/evidence/lv-electron/`).
 
@@ -721,3 +952,5 @@ All are mended. All 50 flights were flown again: up to the second cut-off, which
 - *The guidance.* Of 120 flown on an earlier version of this round one was lost, 285 kg to 180 × 500 km: its second stage just lacked the orbit, and the plan of the ascent, which knows no air, took a line that dived to the ground and rose again. A stack that still climbs passes over such a line now, whatever the vehicle. And where the burn that ends an insertion fallen short comes a few seconds past the apoapsis of an orbit wholly below 200 km, it is made at once and does not wait a revolution: 294 to 295.5 kg to 180 × 500 km had no ascent for that. Both rules were too wide at first and were narrowed twice each, on what CI and readers found (VALIDATION §10). As they stand none of the fleet's 228 cases moves by them. Of 2,262 flights with an engine out four of H3's do, one in orbit 7 s later and three lost before and after, and of 976 flights to low orbits by fourteen vehicles 12, all Electron's near its limit and in orbit after 10 to 15 minutes, not 96 to 102.
 
 **The third exam.** Its rule was written before a reserve flight was read: `RULE-3.md` in the evidence folder. The method is frozen for it at `02621817`. Ten flights, nine graded, with a bound of its own for the height at the second cut-off. They have to be read off recordings first, most of them in a browser with a person's own access, since that site refuses automated reading.
+
+**Main taken in (1 January 2027).** Falcon 9's climb (#381) and this work changed the same four files of the search and the guidance. Together they fly as each did alone: the ten missions of the third exam come out byte for byte as frozen, in both models, and ten more of Electron, 20 to 300 kg, to the last bit in the point mass. Of ten missions of Falcon 9 nine are main's to the last bit, and so are one each of Ariane 64, Vega-C, H-IIA, H3 and PSLV-XL. The tenth, a navigation satellite to 1200 × 20 200 km, differs by 1 m and 1 m/s from the second stage's last burn on, which is steered along its path now. In six-DOF three Falcon 9 missions (Starlink, 4 t to 620 km with a landing on the coast, Crew Dragon) are main's to the last bit, and the navigation satellite reaches its orbit within 0.01 s of main's.

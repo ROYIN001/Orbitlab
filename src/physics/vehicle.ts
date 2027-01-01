@@ -157,6 +157,20 @@ const finalHold = (f: FinalThrustSpec, e: EngineSpec): number => engineTailoffS(
 /** A stretch of a burn at one level of the engines' thrust: what it burns, and the empty tank let go at its end, kg. */
 export interface BurnStretch { level: number; propellant: number; drops: number }
 
+/** A last stage held to a share of its thrust, all the way or from the mission time `from` on (`AscentDesign.throttle`). */
+export interface HeldBurn { share: number; from?: number }
+
+/** `stretches` of a burn whose engines, giving `flow` kg/s at full thrust, are held to `share` of it after its first `wait` seconds. */
+export function heldFrom(stretches: readonly BurnStretch[], flow: number, wait: number, share: number): BurnStretch[] {
+  let left = Math.max(0, wait);
+  return stretches.flatMap((s): BurnStretch[] => {
+    const full = Math.min(s.propellant, left * flow * s.level), low = Math.min(s.level, share);
+    left -= full / (flow * s.level);
+    if (full >= s.propellant) return [s];
+    return [...(full > 0 ? [{ ...s, propellant: full, drops: 0 }] : []), { level: low, propellant: s.propellant - full, drops: s.drops }];
+  });
+}
+
 /** The last `usable` kg of a burn as `finalLevel` has it, for the walks that plan ahead: full thrust, the ramp at its mean level, the final thrust stage; `flow` is the engines' at full thrust, kg/s. */
 export function finalStretches(f: FinalThrustSpec | undefined, e: EngineSpec, usable: number, flow: number): BurnStretch[] {
   if (!f) return [{ level: 1, propellant: usable, drops: 0 }];

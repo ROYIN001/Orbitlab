@@ -440,7 +440,9 @@ export const VEHICLES: VehicleSpec[] = [
     // stage still flies back to the launch site on its reserve: from 4.5° it came down 0.7 to 11 km short of the landing
     // zone (docs/PHYSICS.md §5.2). Both models fly it. As a rigid body it flew a pair of its own, 3.5° and 0.3°/s, fitted
     // to three flights' webcast telemetry for the law before the plan (docs/VALIDATION.md, F5).
-    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.6, pitchMax: 35 },
+    // 3° until 30 December 2026: on the FAA's propellant that left the nose of a light payload's stack sinking as the first stage
+    // let go, by 7 to 8° with 0.5 to 1.3 t in six-DOF, and 3.2° leaves 1.5 to 3.6°.
+    guidanceDefaults: { kickAngle: 3.2, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Partially reusable; enabling booster recovery reserves propellant for the boost-back/landing burns.',
   },
   {
@@ -455,7 +457,9 @@ export const VEHICLES: VehicleSpec[] = [
       // engine that the data did not carry.
       stageSpec('core', {
         color: '#f2f2f2', accentColor: '#1a1a1a', gridFins: true, legs: true,
-        throttleWithBoosters: 0.55,
+        // Not published. NASA's cut-off times of four flights fit a core at 35 to 46 % (docs/VALIDATION.md §10); at 40 % the
+        // side boosters no longer reach their landing zones with 28 t and more, at 50 % they do.
+        throttleWithBoosters: 0.5,
         boosters: [boosterSpec('side', 2, { sepDelay: 2, color: '#f2f2f2' })],
       }),
       f9Stage2(),
@@ -473,9 +477,9 @@ export const VEHICLES: VehicleSpec[] = [
     // 38 to 41 t, and its landing burn starts with 9.4 t (docs/PHYSICS.md §13.5).
     recoverable: true, recoveryReserve: 0.12, returnReserve: 0.15,
     // Chosen as Falcon 9's (docs/PHYSICS.md §5.2): from 5° the side boosters come down short of their landing zones, and
-    // with more than 15° of pitch a light payload's core goes higher and its drone ship stands farther out still
-    // (Arabsat-6A's 1,159 km, 1,253 with 20°; 967 flown).
-    guidanceDefaults: { kickAngle: 4.5, maxTurnRate: 0.6, pitchMax: 15 },
+    // with more pitch a light payload's core goes higher and its drone ship stands farther out still (Arabsat-6A's 1,193 km,
+    // 1,235 with 18°; 967 flown). 15° until 31 December 2026: with the core at 50 % that left 27 t and more short of 500 km when all three come home.
+    guidanceDefaults: { kickAngle: 4.5, maxTurnRate: 0.6, pitchMax: 16 },
     notes: 'Three Falcon 9 cores; the center core throttles down until side-booster separation.',
   },
   {

@@ -698,7 +698,7 @@ section below the three levels says what those estimates mean.
   where there are strap-ons, and into "from the tank it drops" and "after that" for the Briz-M of Angara-A5 and Proton-M, which sheds an empty tank), its burn time, its thrust-to-weight at ignition, its structural
   ratio ε and its propellant fraction. It is worked at half the rated low-orbit payload, with
   vacuum Isp and no gravity or drag losses, from the catalogue's rounded figures: estimates. Under Falcon
-  Heavy's and Angara-A5's a note says that their cores throttle to 55 % and 30 % beside their strap-ons, and
+  Heavy's and Angara-A5's a note says that their cores throttle to 50 % and 30 % beside their strap-ons, and
   that the figures count it: it is why those cores still burn alone for a minute or two. On a phone
   each stage is a card.
 - **Inside, in 3-D** (Soyuz-2.1a and Soyuz-2.1b only), at the end of the view buttons, opens

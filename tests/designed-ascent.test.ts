@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, designSetByHand, designSettings } from '../src/config/designed-ascent';
+import { clearGuidance, designedLaunchTime, DESIGNED_CREW, DESIGNED_VEHICLES, designable, designSetByHand, designSettings } from '../src/config/designed-ascent';
 import { validateConfigInput, type ConfigInput } from '../src/config/validation';
-import { TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import { PAYLOAD_PRACTICE, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
 import { missionVehicle, vehicleById } from '../src/data/vehicles';
@@ -37,6 +37,10 @@ describe('S20-LV: which missions fly an ascent designed for them', () => {
       'a flight that comes back down': { orbit: { ...orbitById('sso'), suborbital: true } },
     })) expect(designable(mission(more)), why).toBe(false);
     for (const [vehicleId, siteId] of [['h2a202', 'tanegashima'], ['pslvxl', 'sriharikota'], ['falcon9', 'cape']]) expect(designable(mission({ vehicleId, siteId, orbit: { ...orbitById('gto') } }))).toBe(true);
+    // Crew Dragon on Falcon 9 is the one crew whose flights the search knows
+    const dragon = { satelliteId: 'crewDragon', siteId: 'ksc39a', orbit: { ...orbitById('iss') } };
+    expect([designable(mission({ ...dragon, vehicleId: 'falcon9' })), designable(mission({ ...dragon, vehicleId: 'h2a202' }))]).toEqual([true, false]);
+    for (const [id, kind] of Object.entries(DESIGNED_CREW)) expect(PAYLOAD_PRACTICE[id][kind], id).toBeDefined();
   });
 
   it('opens its launch windows as much earlier as its late turn takes the plane east', () => {

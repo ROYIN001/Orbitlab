@@ -22,17 +22,17 @@
             {
               "id": "c2",
               "state": "fail",
-              "value": 11.366764821598434
+              "value": 16.130278335438977
             },
             {
               "id": "c3",
               "state": "pass",
-              "value": 91.48634018215222,
-              "expected": 91.48634018215222
+              "value": 91.17614854988105,
+              "expected": 91.17614854988105
             }
           ],
           "answers": {
-            "c3": 91.48634018215222
+            "c3": 91.17614854988105
           },
           "hintsShown": 0,
           "mission": {
@@ -57,7 +57,7 @@
               "payloadMass": 24000,
               "guidanceOverrides": {
                 "pitchOverAltitude": 200,
-                "kickAngle": 3,
+                "kickAngle": 3.2,
                 "kickDuration": 8,
                 "gravityTurnEnd": 65000,
                 "parkingAltitude": 0,
@@ -82,8 +82,8 @@
               }
             }
           },
-          "t": 589.512210592317,
-          "clock": 576.6353448363261,
+          "t": 583.1395249421302,
+          "clock": 572.2582159409735,
           "actions": [],
           "app": "0.1.0+fixture"
         },
@@ -99,17 +99,17 @@
             {
               "id": "c2",
               "state": "pass",
-              "value": 2193.620634137064
+              "value": 2185.7647114749666
             },
             {
               "id": "c3",
               "state": "pass",
-              "value": 95.20808476903431,
-              "expected": 94.70848476903431
+              "value": 95.20519317334205,
+              "expected": 94.70559317334205
             }
           ],
           "answers": {
-            "c3": 95.20808476903431
+            "c3": 95.20519317334205
           },
           "hintsShown": 0,
           "mission": {
@@ -134,7 +134,7 @@
               "payloadMass": 10000,
               "guidanceOverrides": {
                 "pitchOverAltitude": 200,
-                "kickAngle": 3,
+                "kickAngle": 3.2,
                 "kickDuration": 8,
                 "gravityTurnEnd": 65000,
                 "parkingAltitude": 0,
@@ -159,8 +159,8 @@
               }
             }
           },
-          "t": 3268.3170702109774,
-          "clock": 3254.612429307088,
+          "t": 3261.8084079650557,
+          "clock": 3250.3292354317423,
           "actions": [],
           "app": "0.1.0+fixture"
         }
@@ -1081,5 +1081,5 @@
     },
     "assessments": []
   },
-  "checksum": "5906e474f96e58dd1d9a182be6fe10425eaa0807453bb4d2fb954a026edcf9df"
+  "checksum": "fd6fa5d043952567107be4fd2fb2be7870c496aadc5c148ed6ef3b298df5d5a7"
 }
