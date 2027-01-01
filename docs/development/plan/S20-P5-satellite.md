@@ -450,6 +450,17 @@ Written on commit `06276443`, before the merge, before any code of this subsecti
 
 **An addition to the notes, 2027-01-01, by an independent reader (an AI review), written before its code.** `insertedOff` says that the stack ends in an orbit beside this one "and no burn follows to correct it". Where no burn is planned and the rocket cannot light again, the check flight goes on through the correction that the satellite's own engine makes, so there a burn did follow, and the sentence is not true. Of 1,700 missions that the reader drew, 586 of them ready, it stood so on three, all on rockets that burn once, whose satellite flew both of its corrections of some 1,060 to 1,080 s and ended 10 to 12 km over the highest point. It says `ownEngine` there (or the sentence with the hours), once: the satellite's engine has to finish the way, and can miss it. `insertedOff` stays where no engine lit. No text is new, and nothing else may change: of every mission asked before and after, the level, the cause, `mayMiss` and `standardMisses` are the same, and the sentence is another only where the check flight has noted the satellite's first burn (`InsertionProbe.handover`) and still ends beside the orbit.
 
+**A second addition, 2027-01-01, by the same reader, written before its code.** The table has the check flight go "through the correction where no burn is planned". The code asks for burns to come at the moment of the insertion. Where the cut-off leaves the orbit far enough off, the flight has planned new burns by then, and the check flight stops there, before the correction, though the mission's plan had none. Of 60 missions at the weakest engine that is called ready one is ready for that reason and misses: 769 kg with 4 N on Soyuz-2.1a from Plesetsk to 235 km at 65.6°, which ends with its highest point at 254.9 km. #378's head and this branch alone called it ready too.
+
+So "planned" is read from the plan as the verdict has it, before the launch: a mission with no burn in it is flown through whatever corrects its orbit, with the rocket's engine or the satellite's, for 16,200 s after the insertion at the most. Nothing else of the rule moves. Every one of the app's own missions and of the designs on the page has a burn in its plan, since a plan without one is for an orbit that the ascent is cut off in, with its lowest point at 300 km or under; so J1 to J6 stand as they were measured. Its bounds, on the reader's 1,700 missions and its missions at the edges, and on 400 that are drawn for it after this is committed (seed 20270718, no burn in the plan, every rocket, with no engine or with one of 1 to 300 mm/s²):
+
+- none of them that is called ready misses;
+- no mission that arrives is newly refused;
+- of those that were ready and arrive at most 5 % turn to a caution;
+- no verdict moves of a mission whose plan has a burn.
+
+Told with them: how long these check flights take beside before. If a bound is missed it is said, and the code goes back to what it was.
+
 **The caution past 110 hours** is this branch's alone. It stays, and counts the passes at 0.12 of a revolution as before.
 
 **The mission flown ahead (7.4)** keeps its rule. It is the app's own flight, so it flies 378's corrections and hand-overs without a change of its own. What is not flown ahead stays so: a turn for which the check flight shows that the burns cannot be paid is refused first.
