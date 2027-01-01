@@ -124,7 +124,7 @@ describe('Angara-A5 without an upper stage', () => {
       plan, insertion: probeForVerdict(cfg), failureMode: 'none', siteReassigned: false });
     expect(verdict.level, verdict.text).toBe(level);
     expect(reaches(cfg), verdict.text).toBe(arrives);
-    if (kg === 23700) expect(verdict.text).toContain('reaches this orbit with 3 m/s left');
+    if (kg === 23700) expect(verdict.text).toContain('reaches this orbit with 1 m/s left');
     if (kg === 300) expect(verdict.text).toContain('ends in an orbit beside this one');
   });
 
@@ -133,10 +133,10 @@ describe('Angara-A5 without an upper stage', () => {
     ['comsat', 5500, 500, 'ok', 'Ready', true],
     // 22 N on 2.2 t: more than two hours, in passes, and the flight ends on 418 × 498 km
     ['earthObs', 2200, 500, 'warn', 'the payload’s own engine has to finish the way, and can miss it', false],
-    // the three stages do it out of their reserve, with nothing for the engine on top to make up
-    ['comsat', 23700, 200, 'warn', 'reaches this orbit with 3 m/s left', true],
-    // a little less, and the engine's tail-off carries it 12 km past the circle, with no burn to come
-    ['comsat', 23640, 200, 'warn', 'ends in an orbit beside this one', false],
+    // the three stages do it out of their reserve, with nothing for the engine on top to make up; what they have left goes in the tail-off
+    ['comsat', 23700, 200, 'warn', 'reaches this orbit with 0 m/s left', true],
+    // a little less, and the tail-off carries it 12 km past the circle: the engine on top takes that back half a revolution later
+    ['comsat', 23640, 200, 'warn', 'reaches this orbit with 0 m/s left', true],
     // a hundred kilograms more and the engine on top has to
     ['comsat', 23800, 200, 'warn', 'the payload’s own engine has to make up the difference', true],
   ] as const)('says of a payload with an engine, %s with %i kg to %i km, what is left to it: %s, %s', (id, kg, km, level, says, arrives) => {

@@ -191,7 +191,7 @@ describe('readiness review · a vehicle of one’s own', () => {
 
   /**
    * Falcon 9 with a second-stage engine half as strong, under the rating of the
-   * real one. At 70 % of it and with 1.4 km/s to spare on paper the panel's
+   * real one. At 60 % of it and with 1.8 km/s to spare on paper the panel's
    * gate would not fly the probe, and the verdict would be "Ready"; the stage
    * sinks back into the air. The review flies it anyway. (Falcon 9 and then
    * Vulcan stood here with more than they can lift, under a rating typed half as
@@ -203,7 +203,7 @@ describe('readiness review · a vehicle of one’s own', () => {
       top.engine = { ...top.engine, thrustVac: top.engine.thrustVac / 2, thrustSL: top.engine.thrustSL / 2 };
       return copy;
     };
-    const spec = weak(), mass = 0.7 * spec.payloadLEO;
+    const spec = weak(), mass = 0.6 * spec.payloadLEO;
     const mission = missionFor(spec, 'cape', 'leo', 'cubesats', mass);
     const site = siteById('cape'), satellite = satelliteById('cubesats');
     const plan = planMission({ ...mission, vehicleId: spec.id, vehicleSpec: spec }, site, spec);
