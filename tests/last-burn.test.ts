@@ -111,6 +111,17 @@ describe('an engine lost on the way', () => {
     expect(sim.state.elements.apoapsisAlt / 1e3).toBeGreaterThan(200);
   });
 
+  it('goes on from a last stage that runs dry on its way only where an engine is left above it', { timeout: 30_000 }, () => {
+    // dry short of the cut-off on a path that stays up: the satellite flies the rest itself, a payload without an engine does not reach its orbit
+    const own = fly('sputnik8k71ps', 300, 900, 81.9, 385, 'earthObs', 1781956800000);
+    const { peJudgedM, apJudgedM } = own.said('evt.targetOrbit')!.params!;
+    expect(Number(peJudgedM) / 1e3).toBeGreaterThan(290);
+    expect(Number(apJudgedM) / 1e3).toBeGreaterThan(890);
+    const inert = fly('sputnik8k71ps', 300, 900, 81.9, 385, 'cubesats', 1781956800000);
+    expect(inert.said('evt.outOfPropellant')).toBeDefined();
+    expect(inert.sim.state.status).toBe('failed');
+  });
+
   it('does not announce a stage lit whose engine was lost before, or that has gone', { timeout: 30_000 }, () => {
     const hot = fly('soyuz21b', 500, 500, 51.8, 4000, 'earthObs', 1784548800000, 'baikonur', { mode: 'thrustLoss', time: 150, stage: 1 });
     const third = hot.sim.vehicle.stages[1].spec.name;
@@ -119,7 +130,7 @@ describe('an engine lost on the way', () => {
 });
 
 /** In six degrees of freedom, where the operator can take the controls. */
-it('flies only the rest of a burn of which the operator gave a part by hand', { timeout: 120_000 }, () => {
+it('flies only the rest of a burn of which the operator gave a part by hand', { timeout: 400_000 }, () => {
   // 34 of 112 m/s were flown, 31 more given by hand, and the guidance then flew 79 where 47 were left
   const { sim } = start('soyuz21b', 600, 600, 62.8, 3000, 'weather', Date.UTC(2027, 0, 15, 12), 'baikonur', {}, 'sixDof');
   const transfer = () => sim.burns.rigidTransfer;

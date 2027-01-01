@@ -203,7 +203,9 @@ export class Staging {
         nearApo = shortfall < (aNext < 0.9 * gEff ? 700 : 400);
       }
       if (isLast) {
-        if (el.periapsisAlt > STAYS_UP && el.e < 1) {
+        // dry short of the cut-off's apogee, it is the orbit's end only where an engine is left above to go on
+        const goesOn = this.sim.vehicle.stages.some((x) => x.index > st.index && x.engineFraction > 0 && !x.burnedOut);
+        if (el.periapsisAlt > STAYS_UP && el.e < 1 && (goesOn || el.apoapsisAlt >= hIns - 3e3)) {
           this.cutoffAscentStage(st);
           this.sim.event('evt.lowPerigee', 'warn', { pe: Math.round(el.periapsisAlt / 1000) });
           this.sim.ascent.finishAscent(el);

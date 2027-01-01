@@ -185,7 +185,7 @@ describe('aborts in flight', () => {
   });
 
   it('is over as well in the last second of the ascent, once the path stays up above the air', { timeout: 60_000 }, () => {
-    // a capsule that left the rocket here went round on 104 x 160 to 155 x 208 km, and the flight never ended
+    // a capsule that left the rocket here went round on 104 x 160 to 155 x 208 km, for more than a day
     const orbit = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 242e3, inclination: 51.6, raanMode: 'free' as const };
     const sim = new Simulation({ vehicleId: 'soyuz21a', satelliteId: 'crew', siteId: 'baikonur', orbit, launchTime: new Date(1784548800000), payloadMassOverride: 7150,
       guidance: guidanceForVehicle(vehicleById('soyuz21a'), undefined, 'pointMass', 7150), guidanceResolved: true,
