@@ -5810,6 +5810,31 @@ Why the masses were wrong, and how the ascent that Launch designs stands beside 
 - **The placement test** asks for two readings of its recorded Falcon 9 flight: max-Q 22.78 kPa (22.61 before) and the first cut-off at T+158.5 s (158.4). Its bank is revision 5 for that, so a test
   taken before keeps its score. Its texts follow the flight: max-Q at T+55 s, the fairing at T+192 s, the second cut-off at T+492 s.
 
+### The gas that turns Electron's kick stage (2027-01-01)
+
+Curie's nozzle is fixed, so cold gas alone turns Electron's kick stage and holds it in a burn. The real stage has six thrusters in two pods (Electron Payload User Guide 8.0, p. 18); the model flies twelve in opposed pairs, as on every
+stage, with 3 kg of gas, an estimate. In six-DOF that gas ran out on missions near the payload limit with a long satellite. With 282 kg of the science satellite to the station's orbit the nose swung by 7 to 10° either side, some 50 s a
+swing, through the first two burns, and at T+766 s the gas was gone. The stage drifted over the half revolution, and the last burn waited in vain for its attitude (`burnAlignmentTimeout`), with the perigee at 183 km.
+
+- *Why.* The pitch and yaw pairs stood 0.3 m apart across the 0.5 m stage and gave 1.5 N·m. The controller counted each nozzle's arm to the centre of mass, 2.4 to 3 m with such a satellite, and the roll nozzles' as well, and planned on
+  some 50 N·m in pitch and 25 in yaw. So it turned the stage faster than the pairs could stop it, and every swing cost gas.
+- *Now* the pairs fire along the stage from opposite sides of its 1.2 m rim, and the controller counts on what a pair gives, 6 N·m (`StageRcs.rim`, `src/physics/rigid/vehicle-data.ts`; `jetMoment`, `runtime.ts`). A flat upper stage put
+  together in Build has them there too: one with two Curies and 282 kg turned right over on a 20° turn and emptied its gas.
+- *69 flights in six-DOF*: 25 of 275 to 308 kg to low orbits, near the limits, with a communications, a science and an observation satellite, and 44 of 124 to 218 kg to 715 to 1371 km with nine kinds of payload. 66 arrive. Of the 63
+  flown before and after, 57 arrive both times, four more do now, and two miss both times: 175 kg to 1291 km at 96.7°, which is over the limit there (173 kg arrive), and 286 kg of the science satellite to the station. That one's kick
+  stage runs dry 130 s into its last burn, and the satellite's own engine flies the burn on and overshoots by some 70 km; an observation satellite of the same mass does the same. No flight that arrived is lost.
+- *The gas.* Where the kick stage finishes by itself, 0.3 to 0.8 kg of its 3 are spent near the limits to low orbits, and 0.2 to 1.9 kg on the high ones, which take up to 2.8 hours.
+- *Dispersed*, twelve draws each in six-DOF: 300 kg of CubeSats to 180 × 500 km and 285 kg to 500 km at 39.3° arrive eight times of twelve, in the same draws as before. The science satellite, not flown this way before, arrives on all
+  twelve with 285 kg to 180 × 500 km and with 264 kg to 500 km in a crosswind.
+- *The nose at this stage's own separation* is the same to 0.1° on eleven payloads of 189 to 208 kg to 800 to 1100 km, 9.4° at the most.
+- *A thruster lost.* The roll nozzles are the only ones left that push sideways. One without its opposite had nothing to balance its push, so it was not fired, and the loop spun the stage up to 8 °/s and could not stop it. When the
+  flight computer has closed a nozzle off, the push of the one left over is let through now, and the stage stops a roll of 2 °/s with one roll nozzle silent or stuck open.
+- *Not touched*: the ten missions of Electron's third exam fly as frozen to the last digit up to the kick stage's separation in six-DOF, and whole in the point mass, which has no thrusters. No other vehicle of the catalogue has its
+  thrusters moved. Vega-C's AVUM+, Soyuz-2.1b's Fregat, PSLV's fourth stage and the Briz-M have the same fault, less of it ([SIXDOF-VEHICLE-DATA](SIXDOF-VEHICLE-DATA.md), "Thrusters").
+
+`tests/electron-kick-thrusters.test.ts` holds the pairs, what the controller plans on, a 20° turn with 282 kg (without the change it goes 12.8° past and spends 2.84 kg of gas), a roll with one nozzle out, and the stages from Build.
+No recorded figure moves: Electron's six-DOF fingerprint covers the first 160 s, and its nine cases of the six-DOF fleet matrix and its heavy test (`tests/heavy/electron-remainder.test.ts`) pass as they stand.
+
 ### Falcon 9 with a GPS satellite, a crew or a rideshare (2026-12-31)
 
 The ascent Launch designs for Falcon 9 reads the kind of payload now. No vehicle's data and no vehicle's own guidance moves, so no recorded flight does. [S20-LV](development/plan/S20-LV.md) §23 has the findings, the terms written before sixteen closed flights were opened, and the one term that failed.

@@ -5,7 +5,7 @@ import { dispersedWind, type AirDispersion } from '../dispersion';
 import { DEG, G0, OMEGA_EARTH } from '../constants';
 import { AIR_TOP, MSIS_FROM, type FlightEarth } from '../flight-earth';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
-import { allocateEngineGimbals, allocateRcs, createEngineStates, engineWrench, stepEngineActuators, stepRcs, type EngineActuatorSpec, type EngineActuatorState } from './actuators';
+import { allocateEngineGimbals, allocateRcs, createEngineStates, engineWrench, stepEngineActuators, stepRcs, type EngineActuatorSpec, type EngineActuatorState, type RcsThrusterSpec } from './actuators';
 import { aerodynamicWrench, staticAeroMoment, windVelocityECI, type WindScenario } from './aero';
 import { attitudeControl, rateControl, type ControlDemand, type ControlGains, type ControlTrace } from './control';
 import { encodeLoopLimits, type AttitudeLoopTelemetry } from './loop';
@@ -83,6 +83,11 @@ export function pointExitFlowMoment(inertiaRate: Mat3, omega: Vec3,
     moment = sub(moment, scale(cross(exit.positionRelativeCg, cross(omega, exit.positionRelativeCg)), exit.massFlowKgS));
   }
   return moment;
+}
+/** What a jet at full thrust turns the vehicle with about its centre of mass, as the controller counts it: a jet of a named couple about that couple's axis alone. */
+function jetMoment(jet: RcsThrusterSpec, cg: Vec3): Vec3 {
+  const moment = scale(cross(sub(jet.positionBody, cg), normalize(jet.directionBody)), jet.maxThrust);
+  return jet.couple ? v3(jet.couple === 'x' ? moment.x : 0, jet.couple === 'y' ? moment.y : 0, jet.couple === 'z' ? moment.z : 0) : moment;
 }
 /**
  * G02: the jets' rate deadband, in multiples of the 1σ white noise of the rate the navigation reads.
@@ -283,7 +288,7 @@ export class RigidRuntime {
     for (const jet of snapshot.rcsThrusters) {
       const reservoir = snapshot.rcs.find(r => r.stageId === jet.stageId);
       if (!reservoir || reservoir.initialPropellantKg <= (this.consumed[jet.stageId] ?? 0)) continue;
-      const moment = scale(cross(sub(jet.positionBody, snapshot.cg), normalize(jet.directionBody)), jet.maxThrust);
+      const moment = jetMoment(jet, snapshot.cg);
       for (const axis of ['x', 'y', 'z'] as const) { positive[axis] += Math.max(0, moment[axis]); negative[axis] += Math.max(0, -moment[axis]); }
     }
     for (const axis of ['x', 'y', 'z'] as const) radius[axis] += Math.min(positive[axis], negative[axis]);
@@ -322,7 +327,7 @@ export class RigidRuntime {
     if (!jets.length || !reservoir || reservoir.initialPropellantKg <= (this.consumed[reservoir.stageId] ?? 0)) return Infinity;
     const positive = v3(), negative = v3();
     for (const jet of jets) {
-      const moment = scale(cross(sub(jet.positionBody, snapshot.cg), normalize(jet.directionBody)), jet.maxThrust);
+      const moment = jetMoment(jet, snapshot.cg);
       for (const axis of ['y', 'z'] as const) { positive[axis] += Math.max(0, moment[axis]); negative[axis] += Math.max(0, -moment[axis]); }
     }
     let rate = Infinity;
@@ -572,7 +577,10 @@ export class RigidRuntime {
     }
     // G08: the jets the FDIR has not closed off; the duty each jet really fires at.
     const usableJets = faults ? faults.usableJets(jets) : jets;
-    const rcsAllocation = allocateRcs(usableJets, residual, start.cg, Math.max(1, start.aero.referenceLength));
+    // On a stage with its pairs at the rim only the roll nozzles push sideways, so one left without its opposite has nothing to
+    // balance it: its push is let through then, or the stage could not stop a roll that way and the loop would spin it up the other.
+    const lone = usableJets.length < jets.length && !!jets[0].couple;
+    const rcsAllocation = allocateRcs(usableJets, residual, start.cg, Math.max(1, start.aero.referenceLength), lone ? 0 : 1);
     const duties = faults ? faults.jetDuties(jets, usableJets, rcsAllocation.duties) : undefined;
     const rcs = stepRcs(jets, duties ? duties.actual : rcsAllocation.duties, gas, dt, start.cg);
     const snapshots = new Map<number, RigidVehicleSnapshot>([[0, start]]);
