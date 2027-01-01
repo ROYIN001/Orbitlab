@@ -461,6 +461,13 @@ So "planned" is read from the plan as the verdict has it, before the launch: a m
 
 Told with them: how long these check flights take beside before. If a bound is missed it is said, and the code goes back to what it was.
 
+**A third addition, 2027-01-01, by the same reader, after the second was measured and before its own code.** A test of #378's side (`tests/angara-a5-three-stages.test.ts`) found a sentence that the second addition takes along. Angara-A5 without an upper stage leaves 23,800 kg bound for 200 km at 63° in an orbit of 161 × 200 km, the payload's own engine lifts it from there, and it arrives. Followed to that end it is told that the stack reaches this orbit with 0 m/s left. Before, it was told that the rocket is 20 m/s short and the payload's own engine has to make up the difference. Both are cautions, but the new one gives the rocket what the satellite does.
+
+So the old sentence stays there: where a rocket that burns once is short on paper and the check flight ended on the orbit, `ascentShortOwn` stands if the lowest point was under its band when the satellite was let go (`InsertionProbe.handover`). A satellite that was let go with its lowest point in the band, and only came down from over the highest, keeps `thinReserve`, as that test has it for 23,640 kg. No text is new. Bounds, on the 1,700 missions, on the 400 and on that rocket from 23.5 to 24.05 t by 10 kg with both engines of that test, and nothing is moved after the count:
+
+1. no level, no cause and no mark is another than with the second addition alone;
+2. no mission that said `ascentShortOwn` before the second addition says `thinReserve` with the third.
+
 **The caution past 110 hours** is this branch's alone. It stays, and counts the passes at 0.12 of a revolution as before.
 
 **The mission flown ahead (7.4)** keeps its rule. It is the app's own flight, so it flies 378's corrections and hand-overs without a change of its own. What is not flown ahead stays so: a turn for which the check flight shows that the burns cannot be paid is refused first.
