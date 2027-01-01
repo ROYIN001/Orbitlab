@@ -469,4 +469,5 @@ Told with them, whatever it is: how many check flights the joined gate asks for 
 
 A bound that is missed is said to be missed, with its cause, and is not moved. No number of the rule is moved after a result is seen.
 
-**Result, 2027-01-01.** J1 to J6 are met, and no number of the rule was moved ([VALIDATION §9](../../VALIDATION.md), "The two verdicts joined"). The missions of the other sets of 7.3 and 7.4 were not flown again on the joined tree, and T4 was not timed again.
+**Result, 2027-01-01.** J1 to J6 are met, and no number of the rule was moved ([VALIDATION §9](../../VALIDATION.md), "The two verdicts joined"). Another seat then measured them again with a harness of its own, all 3,207 missions flown, and every bound came out the same. It flew the sets that the rule had not seen on the joined tree too: on them nothing that is refused as too weak arrives, every sentence on a turn of the plane is right, and of 1,803 missions called ready 6 miss, all of the one kind that the other author had found,
+in a burn that the flight does not end and that no check flight sees. They are no mission of J1 to J6, and the rule was not changed for them. T4 was not timed again in Chromium.

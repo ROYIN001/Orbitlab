@@ -5431,12 +5431,15 @@ before **Fly it**. A mission file is version 3 only when it carries such a satel
   through its own parser. The states below were read from a probe (launch 2026-10-01 12:00 UTC)
   before the test was written; they are a record, not a tolerance (the earlier templates'; the test
   now pins the seven satellites that flew as well). The Soyuz-2.1a column of THEOS-2, Earth observation
-  and science read "ready" until 2027-01-01, and the flights miss (the next section):
+  and science read "ready" until 2027-01-01, and the flights miss (the next section). Since #378 was joined the first two
+  are a caution there, and on #378's flight, which trims the highest point up to three times, Earth observation arrives and THEOS-2 ends on 556 × 606 km of 621
+  ([The two verdicts joined](#the-two-verdicts-joined-s20-phase-5-2027-01-01)):
 
   | template | Soyuz-2.1a | Electron | Falcon 9 |
   | --- | --- | --- | --- |
   | NAPA-2 | fails: no restart (from Plesetsk) | ready | ready |
-  | THEOS-2 class, Earth observation, science | fails: its own engine too weak | fails: over capacity | ready |
+  | THEOS-2 class, Earth observation | caution: its own engine has to finish and can miss | fails: over capacity | ready |
+  | science | fails: its own engine too weak | fails: over capacity | ready |
   | communications, weather | fails: no rating | fails: no rating | caution: inclination |
   | navigation | fails: burn budget | fails: over capacity | ready |
 
@@ -5611,13 +5614,57 @@ which ends on 542 × 556 km.
 
 *What moved against the subsections above.* THEOS-2 on Soyuz-2.1a was refused, because its first burn, 717 s of trim, was over what one burn may last and the mission ended there. With three trims it reaches 594 × 620 km of 621 with its propellant gone, so it is a caution that says it can miss, and so are the two Earth-observation satellites
 of the teaching designs and the catalogue, which arrive there. Sentinel-2 on it stays refused: its twelve hours of burning do not fit into the burns that a flight gives it, and it ends on 215 × 796 km. Without a turn of the plane 19 of the 521 pairs "can miss it" now: 13 arrive, 5 miss and 1 is not over after 110 hours.
-The end of a burn that ran the tank dry, which the other author found above, is mended by #378 (`tests/last-burn.test.ts`); that author's 829 missions and the 76 kg satellite were not flown again here.
+The burn that ran the tank dry, which the other author found above, is mended by #378 in two cases of three (`tests/last-burn.test.ts`; flown again below).
 
 *Satellites that the joined rule had not seen*, made up for it, 2 to 600 mm/s² on the five rockets that cannot light again (seed 20270102): of 224 missions 57 are ready and arrive, 54 are refused as too weak and miss, and of 113 cautions 100 arrive.
 Drawn again at the weak end, 2 to 30 mm/s² (seed 20270103): of 338 missions 162 are refused as too weak and miss, none is ready, and of 176 cautions 130 arrive.
 
 *The check flights.* On the 521 pairs the joined rule asks for 128, #378's alone for 207 and this branch's alone for 104; on the app's own missions for 1,149, where #378's asks for 1,275. The gate itself holds on 317 and 1,673. The rest are left out because nothing that they can show would change a word:
 they were flown all the same, and no verdict changed. All verdicts of the 3,207 took 338 s in Node, 356 s with #378's rule; one with its check flight takes 0.27 s (a median) and about 1 s at the most. None of this was timed in a browser.
+
+*Measured a second time* (2027-01-01, on `69922d92`, whose code is the merge's, with a harness written anew from the texts of this section and of §10). Every rocket, each of its own pads, the eleven preset orbits and the satellites of the catalogue that the rocket may carry, inside the rating for the orbit,
+give 3,207 missions again, and #378's head calls 1,482 of them ready, 595 a caution and 1,130 refused, as it says. All 3,207 were flown to their end on the joined tree, those that are refused or carry a caution too:
+
+| verdict | before: arrive | before: miss | joined: arrive | joined: miss |
+| --- | --- | --- | --- | --- |
+| Ready to fly | 1,482 | 0 | 1,484 | 0 |
+| With a caution | 406 | 189 | 404 | 145 |
+| Not flyable as set | 570 | 560 | 570 | 604 |
+
+The 570 that are refused and would arrive lie outside the corridor of their pad, all of them. None of the 22 whose engine is called too weak arrives. Of the 262 whose plane is turned, and which the app flies ahead, 197 are said to arrive and do and 65 are said to miss and do; no level moved. "Can miss it" without a turn stands over 145, and 57 of them miss.
+No caution is silent about a miss: each of the 145 that miss says that it can, that it does, or that the standard ascent ends beside this orbit or in none. J1, J2, J3, J4 and J6 came out as in the table above, J2 and J4 on 541 pairs as well, with Ariane 5G's 20 among them.
+
+*Whose flights these are.* 160 of the app's own missions and 54 of the pairs, every twentieth and every tenth, were flown on #378's head too: the state, the time and the events are the same to the last bit on all 214. Against this branch alone (`06276443`) 462 of the 521 pairs are the same to the last bit and 59 end on other figures, 50 of them by more than 1 km.
+
+*The sets that the earlier rule had not seen*, flown again:
+
+| set | ready, before the join: miss | ready, joined: miss |
+| --- | --- | --- |
+| the 521 pairs, launched from 2027-03-20 | 0 of 130 | 0 of 130 |
+| 148 made-up satellites of 2 to 600 mm/s² on the five rockets that cannot light again | 1 of 45 | 0 of 45 |
+| made-up satellites of 20 and 200 mm/s², 615 missions each | 0 of 542 | 0 of 542 |
+| payloads with no engine, 615 missions at 25, 50 and 75 % of the rating | 0 of 256 | 0 of 256 |
+| the other author's: a rocket whose last stage lights again | 0 of 262 | 0 of 261 |
+| highest and lowest point within 100 km, on one of the three rockets on offer that cannot | 0 of 209 | 0 of 210 |
+| 100 to 500 km between them, on the same three | 18 of 358 | **6 of 359** |
+
+Of the missions of these sets that are refused as too weak 135 were flown, and none arrives. The cautions for a turn of the plane are right on all 160 of the two other sets of T1 and T2, 86 that arrive and 74 that miss, 11 of them not over after 110 hours. Of the two draws for the joined rule (seeds 20270102 and 20270103) 168 and 252 missions were drawn and flown again: no ready one misses and no refused one arrives.
+The 76 kg satellite on Long March 2D arrives, on 650 × 947 km. Not flown again on the joined tree are the 347 missions of the third reader and that reader's 80 on PSLV-XL, the 90 on ascents that Launch looks for, and the six flown as a rigid body too.
+
+*What is left of the burn that runs dry.* Six missions are still called ready and miss, on the figures they had before the join: one of 227 kg and two of 300 and 800 kg on Soyuz-2.1a, one of 300 kg on Long March 2D and two of 800 kg on Angara-A5 for low orbit, to orbits 180 to 500 km out of round, with engines of 88 to 264 mm/s². Each runs its tank dry in the burn that lifts the lowest point and ends with the highest 30 to 59 km low.
+#378 ends such a burn once its Δv to go has risen by a tenth and 0.5 m/s over the least since ignition. In five of these it passes a least of 31 to 37 m/s, rises by 0.1 to 1.7 m/s, where 3.6 to 4.2 are asked, and falls again while the burn takes the highest point down; in the sixth it never rises. The time that the sequencer gives the burn, 11 to 12 minutes here,
+is only asked for above 40 m/s to go (`checkBurn`), and the burn is under that after 4 to 10 minutes, so it goes on for 21 to 47. That is flight code, which this join does not touch, and no check flight sees it, because the check flight stops before the satellite's own burn. None of the app's own missions, of the 521 pairs or of the default missions is of that kind.
+
+*What it costs in Node*, one process alone on the 4-core machine, each mission's median of three warm rounds after a first that is not counted (one round for the default missions), each tree asked two or three times; the range is that of the runs. The one run of the joined tree beside which other work ran, 29.1 s in place of the 21.8 and 22.8, is left out:
+
+| asked | #378's rule | this branch alone | joined |
+| --- | --- | --- | --- |
+| the page's 14 designs on 22 rockets, 308 pairs | 121 check flights, 28.7 to 31.8 s | 69, 19.3 to 20.0 s | 87, 21.8 to 22.8 s |
+| GOES-16's list, 22 rockets | 11, 3.6 to 4.1 s | 7, 1.9 to 2.0 s | 9, 2.4 to 2.5 s |
+| one design, the whole fleet | 1.5 to 4.2 s | 0.7 to 2.7 s | 0.9 to 2.6 s |
+| the Launch panel's 344 default missions | 172, 47.0 to 52.8 s | 58, 16.6 to 18.4 s | 68, 21.4 to 21.8 s |
+
+A verdict takes under 2 ms, and 0.1 to 0.8 s where the check flight is flown (a median of 0.2 to 0.3); the panel's opening mission, which has it on all three, 0.2 to 0.3 s. In Chromium none of this was timed on the joined tree: its steps are the same check flights, 9 for GOES-16's list where this branch alone has 7.
 
 ### Requirements to an orbit and a satellite (D07)
 
@@ -6286,6 +6333,7 @@ The 60 of now are payloads over the published rating for the sun-synchronous orb
 
 *The cost.* On the app's own missions the panel flies 1,274 of 3,207 where it flew 974. On the low circles it flies nearly all, 2,821 of 2,891 where it was 1,364. One check takes 0.1 to 0.3 s of a processor here (0.5 for Vulcan), like that of the app's default mission, which was checked before this too;
 in a browser slowed four and six times, on a machine shared with other work, 1.6 to 3.6 and 2.3 to 5.8 s at best, and up to 7 s the first time. A payload's own engine that flies on for hours takes up to 1 s.
+Since 2027-01-01 the satellite designer's verdict and this one are one rule ([§9](#the-two-verdicts-joined-s20-phase-5-2027-01-01)). The check flight is flown from 80 % of the rating now, and left out where nothing that it can show would change a word: on the app's own missions 1,149 are flown, and 1,484 are ready, which all arrive. (Counted again on the head of this work it is 1,275 and not 1,274.)
 
 *In six degrees of freedom*, which the app sets for every rocket unless told otherwise, the check still flies the point mass: one in six would take half a minute. Of 111 of these circles and ellipses, chosen where the check is narrowest, 103 were ready and 3 of them missed. One came to its orbit with 1 m/s left in the point mass (Soyuz-2.1b with 6,503 kg to 300 km at 82.7°, 270 × 300 km in six): a flight that arrives with under 100 m/s is a caution now, because six spends up to 70 m/s more.
 One ended with its perigee in the air and a full second stage (Long March 5 with 6,250 kg to 180 km at 19.5°), for want of a burn at once there, which both models fly now. The third is left: Long March 2D burns once, and with 875 kg, a quarter of its rating, it pulls 10 g at the cut-off, comes there 2.6 km higher in six, and ends on 195 × 233 km of 200 where the point mass has 197 × 209.

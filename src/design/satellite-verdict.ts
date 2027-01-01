@@ -32,9 +32,9 @@
  * that can fly it, from the same verdict and no new physics.
  *
  * Cost, in node on the shared 4-core machine on 2027-01-01 for the fourteen
- * templates on the 22 vehicles on offer (one round, each pair asked once): a
- * verdict is about 1 ms unless the probe flies, then 107 to 1,016 ms (half of
- * them under 270); the whole fleet 1.2 to 2.9 s for one design. The probe flies
+ * templates on the 22 vehicles on offer (the median of three warm rounds): a
+ * verdict is under 2 ms unless the probe flies, then 105 to 730 ms (half of
+ * them under 220); the whole fleet 0.9 to 2.6 s for one design. The probe flies
  * for 87 of the 308 pairs. Another 90 are marginal too, but nothing that their
  * flight can show would change a word (`wantsCheckFlight`). So the page works the
  * picked vehicle's verdict out once the typing pauses, and the fleet's a

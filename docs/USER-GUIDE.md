@@ -957,9 +957,10 @@ checks accept the design.
   ahead in the background, a second or two for a rocket, and the caution says that it arrives, or by how
   much it misses; the rockets on which it misses stand last, under a line of their own. GOES-16 arrives on
   Ariane 64, and on Atlas V 551 it ends about 2,000 km low on one side and 4° off the equator. NAPA-2 on Soyuz-2.1a, for one, is not flyable as set:
-  Soyuz-2.1a has no upper stage that can light again to finish its orbit. THEOS-2 has an engine of
-  its own and is not flyable on it either: Soyuz-2.1a leaves it at about 200 × 644 km, its orbit is 621 km
-  high, and its 4 N would have to push for 3.6 hours in all, which the burns of a flight do not give it. Before you have picked a
+  Soyuz-2.1a has no upper stage that can light again to finish its orbit. A satellite with an engine of
+  its own has to finish it then. Sentinel-2 cannot: Soyuz-2.1a leaves it at about 200 × 811 km, its orbit is 786 km
+  high, and its 4 N would have to push for about 12 hours in all, which the burns of a flight do not give it. THEOS-2 comes close on that
+  rocket, and there the box warns that it can miss: flown, it ends at 594 × 620 km of 621 with its propellant gone. Before you have picked a
   rocket the box says **Choose a rocket** instead, above the same list, where the one that stands in cannot
   fly the satellite or may miss. While you type a number
   the verdict fades until it is worked out again. **Fly it** stays available on a failing verdict,
