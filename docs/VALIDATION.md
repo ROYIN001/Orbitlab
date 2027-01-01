@@ -5491,6 +5491,11 @@ A turn of the plane to the equator costs the flight more than the plan has for i
 1,164 on the others. The verdict adds "can miss it" to that caution only where the last stage has under 100 m/s to spare over the plan, and only for a payload with an engine:
 GOES-16 on Atlas V 551 has 148, and the 22 that miss here have 19 to 1,070 and a caution that names only the turn.
 
+All of these flights are on the standard ascent. On seven rockets the Launch section looks for an ascent of the mission's own first, and 90 missions
+were flown on the ones it finds, in Node: all 62 called ready arrive, and so do six with a caution that miss on the standard ascent, among them
+GOES-16 on Falcon 9 and the science satellite on Vega-C. That flights did not change was looked at again on 155 pairs, 34 of the 521 and 121 at the edges of the rule:
+orbit, time, mass and number of events are those of `8e4f9968` on all of them.
+
 *Cost*, in Node on the shared 4-core machine, warm, median of three rounds, 14 templates on 22 rockets: a verdict takes under 2 ms, and 38 to
 725 ms where the check flight is flown, which is now for 163 of the 308 pairs (103 before, 38 to 741 ms). Looking the whole fleet through for one design takes
 1.3 to 5.6 s (1.4 to 4.3 before); the page does that a rocket at a time between frames.

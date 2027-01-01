@@ -749,7 +749,7 @@ end at a gate; PROGRESS's register holds each package's state.
   - A crew-kind satellite of one's own flies a rendezvous with the Soyuz MS's engine and inertia, not its own.
   - An electric engine flies in Launch without its engine, its propellant still in the mass; Send to Orbit keeps the engine.
   - Fly it offers other rockets only when the verdict fails, or when the rocket that stands in for the real one may miss, not on any other caution. One insertion probe can hold the page for 0.7 s, and it flies for more of the rockets since S20 Phase 5.
-  - A rocket whose own stage turns most of the plane can still end beside a geostationary orbit under a caution that names only the turn: GOES-16 on Atlas V 551 ends at 33,810 × 35,695 km.
+  - A rocket whose own stage turns most of the plane can still end beside a geostationary orbit under a caution that names only the turn: GOES-16 on Atlas V 551 ends at 33,810 × 35,695 km, and so do 22 of 57 missions of payloads with no engine (VALIDATION §9). An ascent that Launch looks for itself may arrive where the standard one misses, as GOES-16's on Falcon 9 does.
   - "Ready to fly" can still miss on an orbit 100 km or more out of round, on a rocket whose last stage cannot light again (Soyuz-2.1a, Long March 2D, Angara-A5 for low orbit): 18 of 358 made-up satellites ran dry in a burn that the point mass does not end (VALIDATION §9).
   - The fairing fit is a note, not part of the verdict; NAPA-2's template lays its 0.34 m side across, so it reads 0.39 × 0.10 m.
   - On a phone the current rocket's entry in Fly it's rocket menu can be cut, as the font allows: with DejaVu Sans in English and Russian at 360 px and Russian at 375 px; an earlier walk saw it in Thai.
