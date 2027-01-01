@@ -86,13 +86,16 @@ function byHand(d: SatelliteDesign, f: DesignFlight) {
   };
 }
 
+/** The two orbits, km, and the hours in the sentence of a refusal. */
+const told = (text: string): number[] => /leaves it at (\d+) × (\d+) km, this orbit is (\d+) × (\d+) km, .* about ([\d.]+) hours in all/.exec(text)!.slice(1).map(Number);
+const inKm = (...metres: number[]): number[] => metres.map((m) => Math.round(m / 1e3));
+
 describe('too weak to finish', () => {
   it('THEOS-2 on Soyuz-2.1a: refused with the two orbits and the hours that a hand count gives, and the flight misses', () => {
     const d = design('gistda-theos2'), f = on('soyuz21a'), v = designVerdict(d, f), hand = byHand(d, f);
     expect(v).toMatchObject({ level: 'fail', cause: 'weakEngine' });
-    const [pe, ap, low, high, hours] = /leaves it at (\d+) × (\d+) km, this orbit is (\d+) × (\d+) km, .* about ([\d.]+) hours in all/.exec(v.text)!.slice(1).map(Number);
-    expect([pe, ap]).toEqual([Math.round(hand.left.pe / 1e3), Math.round(hand.left.ap / 1e3)]);
-    expect([low, high]).toEqual([621, 621]);
+    const [pe, ap, low, high, hours] = told(v.text);
+    expect([pe, ap, low, high]).toEqual([...inKm(hand.left.pe, hand.left.ap), 621, 621]);
     // the least of it, to the edge of the bands: a tenth under the whole way at the most
     expect(hours).toBeLessThanOrEqual(hand.hours + 0.05);
     expect(hours).toBeGreaterThan(0.9 * hand.hours);
@@ -113,7 +116,10 @@ describe('too weak to finish', () => {
     const d = design('sentinel2'), f = on('longmarch2d'), hand = byHand(d, f);
     expect(hand.trimEdge, 'the trim is not what refuses it').toBeLessThan(d.propulsion!.thrust);
     expect(hand.passEdge).toBeGreaterThan(d.propulsion!.thrust);
-    expect(designVerdict(d, f)).toMatchObject({ level: 'fail', cause: 'weakEngine' });
+    const v = designVerdict(d, f);
+    expect(v).toMatchObject({ level: 'fail', cause: 'weakEngine' });
+    // the orbit in which it is let go, 200 × 790 km, not the one at the instant that the check flight first finds itself in one, 199 × 670 km
+    expect(told(v.text).slice(0, 4)).toEqual([...inKm(hand.left.pe, hand.left.ap), 786, 786]);
     expect(arrives(d, f)).toBe(false);
     const under = withValue(d, 'propulsion.thrust', 0.93 * hand.passEdge), over = withValue(d, 'propulsion.thrust', 1.07 * hand.passEdge);
     expect(designVerdict(under, f)).toMatchObject({ level: 'fail', cause: 'weakEngine' });
@@ -210,7 +216,8 @@ describe('the page and the Launch panel, on the pairs that the rule changed', ()
       for (const vehicle of vehicles) {
         const v = designVerdict(d, on(vehicle));
         expect(v, vehicle).toEqual(panelSays(d, on(vehicle)));
-        expect(v.level === 'fail' ? v.cause : v.level, vehicle).toMatch(/^(weakEngine|warn)$/);
+        // what the change is: refused, or a caution that says it can miss; or, where Launch looks for the mission's own ascent, that the standard one does
+        expect(v.level === 'fail' ? v.cause === 'weakEngine' : v.level === 'warn' && (v.mayMiss === true || v.standardMisses === true), vehicle).toBe(true);
       }
     }, 30_000);
   }
