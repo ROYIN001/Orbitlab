@@ -92,9 +92,9 @@ export class LaunchEscape {
   get available(): boolean {
     const s = this.sim.state;
     if (!this.fitted || this.flight || s.payloadSeparated || s.destroyed) return false;
-    if (s.status === 'prelaunch' || s.status === 'ascent') return true;
-    // in orbit already, on the way to another one: a capsule that left the rocket there would stay up
-    return (s.status === 'burn' || s.status === 'coast') && !(s.elements.e < 1 && s.elements.periapsisAlt >= ORBIT_INSERTION_FLOOR);
+    if (s.status === 'prelaunch') return true;
+    // in orbit already, on the way to another one or at the very end of the ascent: a capsule that left the rocket there would stay up
+    return (s.status === 'ascent' || s.status === 'burn' || s.status === 'coast') && !(s.elements.e < 1 && s.elements.periapsisAlt >= ORBIT_INSERTION_FLOOR);
   }
 
   /** Which way out the time of the abort gives. */

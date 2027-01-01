@@ -321,9 +321,9 @@ export class BurnSequencer {
   /**
    * The stage that was flying an aimed burn has run dry or gone: the one that goes on has the rest of it to fly, not the whole again.
    * (Ariane 5G with the crew ship to 7,000 km had 139 m/s to go when the payload's own engine took over and flew 1,019: the top ended
-   * 3,300 km too high.) Its engine lights once it points the way.
+   * 3,300 km too high.) So has a stage that the operator gives back after steering it by hand. Its engine lights once it points the way.
    */
-  private handOver(burn: BurnPlan): void {
+  handOver(burn: BurnPlan): void {
     if (this.rigidAim?.burn === burn && this.rigidTransfer?.burn === burn) {
       this.rigidAim = { ...this.rigidAim, requiredDv: Math.max(0, this.rigidAim.requiredDv - this.rigidTransfer.deliveredDv) };
     }
@@ -775,20 +775,33 @@ export class BurnSequencer {
   }
 
   /**
-   * An engine is lost. If it is the one that was to fly the next burn, or is flying it, the burn is planned again with what is left:
-   * the next stage or the satellite's own engine takes it over, and with neither the orbit as it is ends the mission. Without this the
-   * point mass waited for the burn, flew it with no thrust to its time limit, and only then gave up.
+   * An engine is lost, or a stage with it. If it is the one that was to fly the next burn, or is flying it, or is to go on with it, the
+   * rest is planned again with what is left: the next stage or the satellite's own engine takes it over, and with neither the orbit as
+   * it is ends the mission. Without this a dead engine was lit and "burned" to its time limit, ten minutes or more.
    */
   engineLost(): void {
-    const s = this.sim.state, flies = s.status === 'burn' && !this.parting() ? this.sim.vehicle.active : this.burnStage;
-    if ((s.status !== 'coast' && s.status !== 'burn') || !s.currentBurn || !flies || flies.engineFraction > 0) return;
+    const s = this.sim.state, active = this.sim.vehicle.active;
+    const flies = s.status === 'coast' ? this.burnStage : active && (this.parting() || active.burnedOut) ? this.sim.vehicle.stages[active.index + 1] : active;
+    if ((s.status !== 'coast' && s.status !== 'burn') || !s.currentBurn || !flies || (flies.engineFraction > 0 && !flies.burnedOut)) return;
     this.sim.pending = this.sim.pending.filter((action) => action.label !== 'burnStart');
     if (s.status === 'burn' && this.sim.vehicle.active) this.sim.vehicle.cutoffStage(this.sim.vehicle.active, s.t);
     s.currentBurn = null; s.nextBurnTime = -1; s.burnDvRemaining = 0; s.burnPlaneNormal = null;
     s.status = 'coast'; s.note = 'coast';
     this.burnStage = null;
     if (this.parting()) this.planAfterParting();
-    else this.scheduleNextBurn(elementsFromState(s.r, s.v));
+    else this.planAnew(elementsFromState(s.r, s.v));
+  }
+
+  /**
+   * Plan what is left from the orbit as it is, with every allowance back: what flies it has changed, and the burns as they were planned
+   * hold aims that were worked out for another engine (Soyuz-2.1b's Fregat lost on the way to 600 km: the weather satellite was left at
+   * 200 km, its tanks full, because the height aimed at for Fregat has no solution on an engine of 200 N).
+   */
+  private planAnew(el: OrbitalElements): void {
+    this.replans = 0; this.stalledReplans = 0; this.lastResidual = Infinity;
+    this.finalCorrections = 0; this.outOfRound = false; this.rigidApexCorrections = 0; this.apexAdrift = this.planeToNode = false;
+    this.replanRemainingBurns(el);
+    this.scheduleNextBurn(el);
   }
 
   /** A stage has still to let go. */
@@ -802,7 +815,7 @@ export class BurnSequencer {
       const s = this.sim.state;
       if (s.status !== 'coast' || this.sim.isFailed()) return;
       if (this.parting()) this.planAfterParting();
-      else this.scheduleNextBurn(elementsFromState(s.r, s.v));
+      else this.planAnew(elementsFromState(s.r, s.v));
     });
   }
 
@@ -819,10 +832,7 @@ export class BurnSequencer {
       // A changed operator command/body/engine is a new planning context, not
       // a failed automatic burn. Do not consume stall or correction allowances
       // merely by switching modes while the engines remain off.
-      this.replans = 0; this.stalledReplans = 0; this.lastResidual = Infinity;
-      this.finalCorrections = 0; this.outOfRound = false; this.rigidApexCorrections = 0; this.apexAdrift = this.planeToNode = false;
-      this.replanRemainingBurns(el);
-      this.scheduleNextBurn(el);
+      this.planAnew(el);
     }
   }
 

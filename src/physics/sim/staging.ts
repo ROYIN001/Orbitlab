@@ -164,6 +164,11 @@ export class Staging {
         this.sim.burns.finishBurnIncomplete();
         return;
       }
+      if (next.engineFraction <= 0) {
+        // the one that should go on with it has lost its engine
+        this.sim.burns.engineLost();
+        return;
+      }
       if (isLast && this.sim.vehicle.hasSpacecraftStage) {
         this.separatePayload(true);
         return;
@@ -263,9 +268,10 @@ export class Staging {
       this.sim.failures.onStageSeparation(prev.index);
       if (igniteNext) {
         this.sim.schedule(this.sim.state.t + ignDelay, 'ignition', () => {
+          this.stagingInProgress = false;
+          if (next.engineFraction <= 0) return; // lost since: it does not light
           this.sim.vehicle.igniteStage(next, this.sim.state.t);
           this.sim.event('evt.ignition', 'major', { stage: next.spec.name });
-          this.stagingInProgress = false;
         });
       } else {
         this.stagingInProgress = false;
@@ -401,6 +407,7 @@ export class Staging {
       const sc = this.sim.vehicle.active;
       if (sc && sc.spec.isSpacecraft) {
         this.sim.schedule(s.t + (sc.spec.ignitionDelay ?? 5), 'ignition', () => {
+          if (sc.engineFraction <= 0) return;
           this.sim.vehicle.igniteStage(sc, this.sim.state.t);
           this.sim.event('evt.ignition', 'major', this.sim.stageParams(sc));
         });

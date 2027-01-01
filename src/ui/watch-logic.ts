@@ -505,8 +505,10 @@ function beatWarp(frame: VisualFrame, beat: WatchBeat, events: readonly SimEvent
       return frame.t - Math.max(0, frame.liftoffT ?? 0) < 100 ? 1 : 2;
     case 'upperStage':
     case 'burn':
+    case 'burnLower':
       return 5;
-    case 'coast': {
+    case 'coast':
+    case 'coastLower': {
       const tgo = frame.nextBurnTime - frame.t;
       return frame.nextBurnTime > 0 && tgo < 60 ? 5 : 50;
     }

@@ -1285,7 +1285,7 @@ burns without the payload's own engine, and where no burn follows the
 insertion, as to a circle of up to 300 km, the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
 whatever the budget says; an orbit that is not the one asked for, with too little left to
-correct it, or barely enough, or no burn to come that would, or with the rest of the way left to the payload's own engine, is amber, and so is the one asked for when under 100 m/s is left there. (A circle of up to 300 km
+correct it, or barely enough, or no burn to come that would, or with the rest of the way left to the payload's own engine, is amber, and so is the one asked for when the rocket has under 100 m/s left there, or when a kick stage as weak as Electron's had to finish the ascent. (A circle of up to 300 km
 ends with its lowest point 10 to 23 km too low on many rockets. Where the last stage can light again it corrects that by itself, mostly at once, some after most of a revolution; Long March 2D and the first R-7s burn once and cannot, unless the payload has an engine of its own.) The check takes a fraction of a second, on a phone from one to several seconds (an estimate). Where the plane has to be
 turned on the way, a payload that leaves the stage less than those burns cost is refused as well (3.4 t to geostationary orbit on Proton-M), but amber where little is missing and Launch looks for an ascent of the mission's own first. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from

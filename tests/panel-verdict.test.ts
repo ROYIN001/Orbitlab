@@ -571,6 +571,24 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     // a light satellite on 22 N whose whole tank is 25 m/s more than the way the rocket leaves it
     const way: OrbitSpec = { ...circleAt(697, 62.2), apogee: 2476e3 };
     expect(verdictFor('soyuz21a', 'baikonur', way, 'earthObs', 88).verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
+    // Fregat dry at the orbit, under a satellite that has an engine: in six degrees of freedom that engine needs 11 hours to finish the way
+    const dry = verdictFor('soyuz21b', 'plesetsk', { ...circleAt(287, 89.7), apogee: 306e3 }, 'earthObs', 6368);
+    expect(dry.insertion).toMatchObject({ onTarget: true, dvLeft: 0 });
+    expect(dry.verdict).toMatchObject({ level: 'warn', text: t('setup.verdict.ownEngine') });
+  });
+
+  /**
+   * Ready, by the sum and by a check flight that arrives, and in six degrees of freedom they sink back: Electron's kick stage has 300 to
+   * 500 m/s of the ascent to fly at 0.03 g, 11 to 20 minutes of it.
+   */
+  it('warns where the kick stage had to finish the ascent', () => {
+    for (const kg of [190, 213]) {
+      const { insertion, verdict } = verdictFor('electron', 'mahia', { ...circleAt(1443, 55), apogee: 2720e3 }, 'science', kg);
+      expect(insertion!.reachesOrbit).toBe(true);
+      expect(verdict).toMatchObject({ level: 'warn', cause: 'margin' });
+      expect(verdict.text).toContain(t('setup.verdict.ascentShort', { dv: '@' }).split('@')[1]);
+    }
+    expect(verdictFor('electron', 'mahia', { ...circleAt(1443, 55), apogee: 2720e3 }, 'science', 120).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
   });
 
   /** Every mission of the fleet matrix, and one for each branch of the gate that it does not reach. */

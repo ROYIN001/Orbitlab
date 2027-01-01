@@ -112,7 +112,9 @@ export class FailureInjector {
         victim.cutoffTime = s.t;
         if (this.sim.escape.available) { this.sim.escape.begin('evt.prematureSep', true); break; }
         for (const b of victim.boosters) if (b.attached) { b.burnedOut = true; this.sim.staging.detachBooster(b); }
-        this.sim.staging.onCoreBurnout(victim, s.r, s.v);
+        // on a coast nothing burns out: the burn that it was to fly is another's now
+        if (s.status === 'coast') this.sim.burns.engineLost();
+        else this.sim.staging.onCoreBurnout(victim, s.r, s.v);
         break;
       }
       case 'launchAbort':

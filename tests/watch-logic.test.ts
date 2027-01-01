@@ -77,6 +77,8 @@ describe('launch viewer beats', () => {
     expect(autoWarp(nearBurn, beat(nearBurn))).toBe(5);
     const upper = frame({ t: 300, altitude: 150e3, activeStageIndex: 1 });
     expect(autoWarp(upper, beat(upper))).toBe(5);
+    // the same pace when the burn to come, or the one being flown, brings the top of the orbit down
+    expect([autoWarp(coast, 'coastLower'), autoWarp(nearBurn, 'coastLower'), autoWarp(upper, 'burnLower')]).toEqual([50, 5, autoWarp(upper, 'burn')]);
     expect(autoWarp(null, 'countdown')).toBe(1);
     // every automatic speed is a preset of the workspace's warp selector
     for (const f of [early, late, coast, nearBurn, upper]) expect(presets).toContain(autoWarp(f, beat(f)));

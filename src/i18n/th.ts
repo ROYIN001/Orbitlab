@@ -537,7 +537,7 @@ export const th: Record<string, string> = /* @__PURE__ */ (() => ({
   'abort.mode.fairing': 'มอเตอร์บนแฟริ่งดึงลูกเรือออกไป',
   'abort.mode.separation': 'ยานแยกตัวออกจากจรวด',
   'evt.abortCommand': 'สั่งยกเลิกการปล่อย',
-  'evt.abortUnavailable': 'สั่งยกเลิกการปล่อย แต่เที่ยวบินนี้ไม่มีระบบหนีภัย',
+  'evt.abortUnavailable': 'สั่งยกเลิกการปล่อย แต่ตอนนี้ไม่มีระบบหนีภัยให้ใช้',
   'evt.escapeBurnout': 'มอเตอร์หนีภัยเผาไหม้หมดที่ {alt} ม. {speed} ม./วินาที',
   'evt.escapeFins': 'ครีบตาข่ายกางออกที่ {alt} ม.',
   'evt.escapeCapsule': 'แคปซูลลงจอดแยกตัวที่ {alt} ม.',

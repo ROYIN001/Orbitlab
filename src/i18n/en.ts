@@ -549,7 +549,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'abort.mode.fairing': 'the fairing motors pull the crew away',
   'abort.mode.separation': 'the spacecraft separates from the rocket',
   'evt.abortCommand': 'Abort commanded',
-  'evt.abortUnavailable': 'Abort commanded, but this flight has no escape system',
+  'evt.abortUnavailable': 'Abort commanded, but no escape system is available now',
   'evt.escapeBurnout': 'Escape motors burned out at {alt} m, {speed} m/s',
   'evt.escapeFins': 'Grid fins open at {alt} m',
   'evt.escapeCapsule': 'Descent module separated at {alt} m',

@@ -419,12 +419,20 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // So it is where the sum had the reserve and the flight comes to the orbit all but dry: the check is flown as a point mass, and the
   // same mission in six degrees of freedom spends up to some 70 m/s more (Soyuz-2.1b with 6.5 t to 300 km at 82.7° has 1 m/s left in
   // the one and ends on 270 × 300 km in the other).
+  // A kick stage under `SINKING_KICK_STAGE` that had to finish the ascent in the check flight is short of it too, whatever the sum.
   if (capability && notes.length === 0) {
     const arrived = i.insertion?.onTarget && !i.orbit.suborbital ? i.insertion : null;
+    const sinks = i.plan?.weakFinalStage && i.insertion && lastStageLightsUnder(SINKING_KICK_STAGE, i.spec, i.payloadMass);
+    const finishedBy = sinks ? capability.afterAscent - capability.spacecraftDv - i.insertion!.dvLeft : 0;
     if (capability.ascentShortfall > 0 && (capability.relights || !arrived)) {
       notes.push(message(capability.relights ? 'setup.verdict.ascentShort' : 'setup.verdict.ascentShortOwn', { dv: num(Math.round(capability.ascentShortfall)) }));
+    } else if (finishedBy > FLOWN_LOSS) {
+      notes.push(message('setup.verdict.ascentShort', { dv: num(Math.round(finishedBy)) }));
     } else if (arrived && ((capability.ascentShortfall > 0 && arrived.dvLeft < ASCENT_MARGIN_REQUIRED) || arrived.dvLeft + capability.spacecraftDv < FLOWN_LOSS)) {
       notes.push(message('setup.verdict.thinReserve', { left: num(Math.round(arrived.dvLeft)) }));
+    } else if (arrived && capability.relights && arrived.dvLeft < FLOWN_LOSS) {
+      // dry too, under a payload with an engine of its own to make the rest up (a rocket that burns once has let it go by then: its figure is 0)
+      notes.push(message('setup.verdict.ownEngine'));
     }
   }
   // At or above 90 % of the rating. Inclusive: the fleet matrix's own 90 % rows
@@ -483,6 +491,20 @@ const SLOW_STAGE_LOSS_SPREAD = 2300;
 const SLOW_LAST_STAGE = 0.32;
 
 /**
+ * The thrust, in g, under which a kick stage that has more than `FLOWN_LOSS` of the ascent to fly sinks back where the stages under it
+ * bring it a little less far than in the check flight, which is a point mass. It is for Electron's, at 0.03 to 0.06 g: of eight such
+ * missions in six degrees of freedom seven fell back or ended off their orbit. Briz-M, from 0.068 g, and the first Ariane 5's stage
+ * have as much of it to fly, up to 1.4 km/s, and arrive in every one flown there (docs/VALIDATION.md, §10).
+ */
+const SINKING_KICK_STAGE = 0.065;
+
+/** Whether the last stage lights under `g` with the payload on it. */
+function lastStageLightsUnder(g: number, spec: VehicleSpec, payloadMass: number): boolean {
+  const last = spec.stages[spec.stages.length - 1];
+  return last.engine.count * last.engine.thrustVac < g * G0 * (last.dryMass + last.propellantMass + payloadMass);
+}
+
+/**
  * Whether the ascent's stages have so little to spare for the burns that follow that a flight with more losses than the sum's would
  * run dry. `ascentMargin` is measured against the mission's own orbit, whose speed is less the higher it is, and not against the low
  * ellipse the ascent is cut off in; so 10.4 t to the GPS orbit on Atlas V were "ready" with 1.9 km/s for burns of 3.0. What the
@@ -497,9 +519,8 @@ function thinAfterAscent(spec: VehicleSpec, payloadMass: number, plan: MissionPl
   const speed = (pe: number, ap: number): number => visViva(R_EARTH + pe, R_EARTH + (pe + ap) / 2);
   const kept = plan.ascentMargin + speed(plan.target.perigee, plan.target.apogee) - speed(plan.insertionAltitude, plan.insertionApoapsis);
   if (plan.weakFinalStage) return kept < ASCENT_LOSS_SPREAD || capability.afterAscent - capability.spacecraftDv < plan.dvEstimateBurns + FLOWN_LOSS;
-  const last = spec.stages[spec.stages.length - 1];
-  const slow = last.engine.count * last.engine.thrustVac < SLOW_LAST_STAGE * G0 * (last.dryMass + last.propellantMass + payloadMass);
-  return kept < (capability.relights ? plan.dvEstimateBurns : 0) + (slow ? SLOW_STAGE_LOSS_SPREAD : ASCENT_LOSS_SPREAD);
+  return kept < (capability.relights ? plan.dvEstimateBurns : 0)
+    + (lastStageLightsUnder(SLOW_LAST_STAGE, spec, payloadMass) ? SLOW_STAGE_LOSS_SPREAD : ASCENT_LOSS_SPREAD);
 }
 
 /**

@@ -408,8 +408,9 @@ export class Simulation {
       && previous.rates.x === accepted.rates.x && previous.rates.y === accepted.rates.y && previous.rates.z === accepted.rates.z) return;
     this.actions.push({ t: this.state.t, kind: 'setRigidCommand', command: { mode: accepted.mode, rates: { ...accepted.rates }, throttle: accepted.throttle } });
     this.burns.rigidBurnForecast = null;
-    this.burns.rigidTransfer = null;
-    if (this.state.currentBurn && (this.state.currentBurn.physicalApoapsis !== undefined || this.state.currentBurn.physicalObjective !== undefined)) this.burns.burnIgnited = false;
+    const burn = this.state.currentBurn;
+    if (burn && (burn.physicalApoapsis !== undefined || burn.physicalObjective !== undefined)) this.burns.handOver(burn);
+    else this.burns.rigidTransfer = null;
     if (this.state.status === 'coast') this.burns.rigidCoastIntervened = true;
     if (this.state.rigid) {
       this.state.rigid.controlMode = accepted.mode;

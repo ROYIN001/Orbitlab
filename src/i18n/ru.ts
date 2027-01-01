@@ -537,7 +537,7 @@ export const ru: Record<string, string> = /* @__PURE__ */ (() => ({
   'abort.mode.fairing': 'двигатели на обтекателе уводят экипаж',
   'abort.mode.separation': 'корабль отделяется от ракеты',
   'evt.abortCommand': 'Команда «Авария»',
-  'evt.abortUnavailable': 'Команда «Авария», но у этого полёта нет САС',
+  'evt.abortUnavailable': 'Команда «Авария», но САС сейчас недоступна',
   'evt.escapeBurnout': 'Двигатели САС отработали: {alt} м, {speed} м/с',
   'evt.escapeFins': 'Решётчатые стабилизаторы раскрыты на высоте {alt} м',
   'evt.escapeCapsule': 'Спускаемый аппарат отделился на высоте {alt} м',

@@ -180,6 +180,10 @@ describe('aborts in flight', () => {
     // cut off on 172 x 200 km: a capsule that left the rocket here stayed in orbit, and the flight never ended
     expect(sim.state.elements.periapsisAlt).toBeGreaterThan(ORBIT_INSERTION_FLOOR);
     expect(sim.commandAbort()).toBe(false);
+    // nor in the last second before the cut-off, when the path stays up already
+    sim.state.status = 'ascent';
+    expect(sim.escape.available).toBe(false);
+    sim.state.status = 'coast';
     while (!sim.done && sim.state.t < 10000) sim.step(sim.suggestedDt());
     expect(keys(sim)).toContain('evt.targetOrbit');
   });

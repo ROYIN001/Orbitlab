@@ -68,10 +68,10 @@ export class AscentMonitor {
   canReigniteAfterCutoff(): boolean {
     const act = this.sim.vehicle.active;
     if (!act) return false;
-    if (act.spec.restartable && this.sim.vehicle.usablePropellant(act) > 0) return true;
+    if (act.spec.restartable && act.engineFraction > 0 && this.sim.vehicle.usablePropellant(act) > 0) return true;
     for (let i = act.index + 1; i < this.sim.vehicle.stages.length; i++) {
       const st = this.sim.vehicle.stages[i];
-      if (st.attached && this.sim.vehicle.usablePropellant(st) > 0) return true;
+      if (st.attached && st.engineFraction > 0 && this.sim.vehicle.usablePropellant(st) > 0) return true;
     }
     return false;
   }
@@ -192,7 +192,13 @@ export class AscentMonitor {
       this.checkSuborbitalAscent(el, alt, vz);
       return;
     }
-    const s = this.sim.state;
+    const s = this.sim.state, lost = this.sim.vehicle.active;
+    // The engine is lost when the path stays up already: the ascent ends here, and what is left above it flies on from this orbit. (It
+    // was waited for without end: Falcon 9, its engine lost at T+482 s, went round on 132 × 231 km "in ascent".)
+    if (lost && lost.engineFraction <= 0 && !this.sim.staging.stagingInProgress && el.e < 1 && el.periapsisAlt > 100e3) {
+      this.commandCutoff(el);
+      return;
+    }
     if (this.overrun) {
       this.continueOverrun(el);
       if (this.overrun) this.rangeSafety(vz);
@@ -483,7 +489,7 @@ export class AscentMonitor {
       s.status = 'coast';
       s.note = 'coast';
       this.sim.burns.scheduleNextBurn(el);
-    } else if (this.canReigniteAfterCutoff() && (this.sim.vehicle.active?.engineFraction ?? 0) > 0) {
+    } else if (this.canReigniteAfterCutoff()) {
       // The conic of the cut-off's instant is the target's and the orbit the mission is judged on is not: the correction that a
       // last burn gets (`finalPhysicalCorrection`) is flown for this cut-off too, by every rocket with an engine left to light.
       // Falcon 9 with 12 t to 220 km ended on 208 x 220 km, with 1.9 km/s in its second stage (VALIDATION, F22).
