@@ -26,8 +26,9 @@
  *   last stage that came there dry.
  * - THE ORDER of the sentences.
  * - THE READINESS REVIEW flies its check for a mission refused on paper too.
- * - THE ADDITION of 2027-01-01: no sentence says that no burn follows where the
- *   satellite's own engine flew the correction.
+ * - THE TWO ADDITIONS of 2027-01-01: no sentence says that no burn follows where
+ *   the satellite's own engine flew the correction; and a mission with no burn in
+ *   its plan is flown through the burns that the flight plans at the cut-off.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MissionState } from '../src/config/mission-file';
@@ -228,6 +229,18 @@ describe('where the check flight stops', () => {
     expect(at).toBeLessThan(probe.tInsertion + 16200);
   });
 
+  // the cut-off leaves it at 234 × 264 km, far enough off for the flight to plan a burn of its own there, which is none of the mission's plan
+  it('through the burns that the flight plans at the cut-off too, where the mission’s plan has none: Soyuz-2.1a to 235 km', () => {
+    const at = (thrust: number): Asked => ask(mission('soyuz21a', 'plesetsk', orbit(235, 235, 65.6), 769, { thrust, isp: 280, propellantFraction: 0.131 })), weak = at(4.008), strong = at(7.88);
+    expect(weak.plan.burns).toEqual([]);
+    expect(flown(weak)).toMatchObject({ reachesOrbit: true, onTarget: false });
+    expect(judged(weak)).toMatchObject({ level: 'warn', mayMiss: true, text: t('setup.verdict.ownEngine') });
+    expect(arrives(weak), 'it ends 20 km high').toBe(false);
+    expect(flown(strong).onTarget).toBe(true);
+    expect(judged(strong)).toMatchObject({ level: 'ok', cause: 'ready' });
+    expect(arrives(strong)).toBe(true);
+  });
+
   it('16,200 s after the insertion at the most', () => {
     // a flight that is never over: the sequencer is let go on, and the clock is what ends it
     const over = vi.spyOn(Simulation.prototype, 'done', 'get').mockReturnValue(false);
@@ -266,6 +279,13 @@ describe('a correction that the satellite’s own engine has to make', () => {
     expect(v, v.text).toMatchObject({ level: 'warn', cause: 'margin', mayMiss: true });
     expect(keys({ ...m.input, insertion: probe }).filter((k) => k !== 'setup.verdict.tight')).toEqual(['setup.verdict.ownEngine']);
     expect(arrives(m)).toBe(false);
+  });
+
+  it('nor after a last stage that ran dry on the way, where it is the satellite that burns three times: Soyuz-2.1b', () => {
+    const m = ask(mission('soyuz21b', 'baikonur', orbit(279, 279, 51.6), 7368, { thrust: 1.3, isp: 262, propellantFraction: 0.53 })), probe = flown(m);
+    expect(probe).toMatchObject({ reachesOrbit: true, onTarget: false, dvLeft: 0, handover: null });
+    expect(judged(m)).toMatchObject({ level: 'warn', cause: 'margin', mayMiss: true });
+    expect(keys({ ...m.input, insertion: probe }).filter((k) => k !== 'setup.verdict.tight')).toEqual(['setup.verdict.ownEngine']);
   });
 
   it('is told so where nothing flew one: Long March 2D with an inert payload', () => {

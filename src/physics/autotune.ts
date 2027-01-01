@@ -383,6 +383,9 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
   let guard = 0, seen = 0, aborted = false;
   const stepBudget = cfg.dynamics?.model === 'sixDof' ? Math.ceil((horizon + 10) / 0.01) + 1000 : 200000;
   const finishes = payloadFinishes(sim);
+  // By the plan as it is before the launch. Where the cut-off leaves a mission without a burn far enough off, the flight has planned
+  // new ones by the insertion, and whether they bring it to its orbit is what the check is asked.
+  const planned = sim.plan.burns.length > 0;
   let burnsFollow = false, handover: Handover | null = null;
   while (!sim.done && sim.state.t < (tInsertion < 0 ? horizon : tInsertion + CORRECTION_HORIZON) && guard++ < stepBudget) {
     sim.step(sim.suggestedDt());
@@ -408,7 +411,7 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
       // The answer is yes, and nothing later can change it. Where the plan has no burn after the cut-off, the correction
       // that `Simulation.finishAscent` flies then says whether the mission's orbit comes of it. And where the payload's own
       // engine flies the burns, the orbit that it starts from is the one it is left in, a little later.
-      burnsFollow = sim.plan.burns.some((b) => !b.done);
+      burnsFollow = planned && sim.plan.burns.some((b) => !b.done);
       if (finishes) handover = handoverNow(sim);
       if (burnsFollow && (!finishes || handover)) break;
     }

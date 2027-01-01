@@ -455,8 +455,9 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     if (short || beside) {
       standardMisses = i.designable === true && (beside || left < need);
       mayMiss = !standardMisses;
-      // with no burn planned the check flight goes on through the correction, and where the payload's own engine made it a burn did follow
-      const corrected = !standardMisses && !short && !!i.insertion.handover;
+      // with no burn planned the check flight goes on through the correction, and where the payload's own engine made it a burn did follow:
+      // after a rocket that burns once (`handover`), and after a last stage that had too little left for it
+      const corrected = !standardMisses && !short && (!!i.insertion.handover || (capability.relights && i.satellite.propulsion !== undefined && stageDv < enough));
       notes.push(standardMisses ? message('setup.verdict.standardBeside', { vehicle: i.spec.name })
         : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : corrected ? ownEngineNote : message('setup.verdict.insertedOff'));
       if (mayMiss && tooLong && !corrected) notes.push(ownEngineNote);
@@ -487,7 +488,9 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     const arrived = i.insertion?.onTarget && !i.orbit.suborbital ? i.insertion : null;
     const sinks = i.plan?.weakFinalStage && i.insertion && lastStageLightsUnder(SINKING_KICK_STAGE, i.spec, i.payloadMass);
     const finishedBy = sinks ? capability.afterAscent - capability.spacecraftDv - i.insertion!.dvLeft : 0;
-    if (capability.ascentShortfall > 0 && (capability.relights || !arrived)) {
+    // let go under the orbit and there by the payload's own engine: the rocket was short of it, and it is not its reserve that was spent
+    const lifted = i.plan && arrived?.handover && arrived.handover.perigee < i.plan.target.perigee - perigeeTolerance(i.plan.target);
+    if (capability.ascentShortfall > 0 && (capability.relights || !arrived || lifted)) {
       notes.push(message(capability.relights ? 'setup.verdict.ascentShort' : 'setup.verdict.ascentShortOwn', { dv: num(Math.round(capability.ascentShortfall)) }));
     } else if (finishedBy > FLOWN_LOSS) {
       notes.push(message('setup.verdict.ascentShort', { dv: num(Math.round(finishedBy)) }));
