@@ -37,6 +37,7 @@ import type { MissionConfig, OrbitSpec, GuidanceParams, FailureConfig, FailureMo
 import { ALL_VEHICLES, HISTORICAL_VEHICLES, RATING_ORBITS, VEHICLES, payloadVehicle, missionLoads, missionVehicle, openTopVehicle, vehicleById, vehicleDataId } from '../data/vehicles';
 import { SATELLITES, missionSatellite, satelliteById } from '../data/satellites';
 import { fairingFitText } from './fairing-fit';
+import { missionAhead, missionsAhead, type MissionAhead } from './build/missions-ahead';
 import { SITES, lowestInclinationDeg, siteById, type SiteExtra } from '../data/sites';
 import { ORBIT_PRESETS, orbitById } from '../data/orbits';
 import { DEFAULT_FAILURE, guidanceForVehicle, withKickAngle, withOverrides } from '../physics/defaults';
@@ -257,6 +258,8 @@ export class SetupPanel {
   private probeCache: InsertionProbe | null = null;
   /** what `probeCache` was measured for, so a slider drag flies it once per value */
   private probedFor = '';
+  /** the wait before a mission is flown ahead (`flyAhead`) */
+  private aheadTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(root: HTMLElement, cb: SetupCallbacks) {
     this.root = root;
@@ -2440,10 +2443,28 @@ export class SetupPanel {
     try { this.probeCache = probeForVerdict(this.getConfig()); } catch { this.probeCache = null; }
   }
 
+  /** The mission to fly ahead for the verdict, where the plan has to turn the plane (src/config/mission-ahead.ts). */
+  private missionAhead(): MissionAhead | null {
+    return this.planCache && !this.planCache.inclinationReachable && this.isValid() ? missionAhead(this.getConfig()) : null;
+  }
+
+  /**
+   * Have the mission flown ahead where the verdict turns on it, a third of a second after the last edit, and say whether it is
+   * on its way. Not while a flight is on screen: its worker has the machine.
+   */
+  private flyAhead(v: Feasibility): boolean {
+    clearTimeout(this.aheadTimer);
+    const m = v.ahead === 'open' && !this.running ? this.missionAhead() : null;
+    if (!m || missionsAhead.end(m) !== undefined) { missionsAhead.want(this, []); return false; }
+    this.aheadTimer = setTimeout(() => missionsAhead.want(this, [m], () => { if (this.noteEl?.isConnected && this.isValid()) this.updateVerdict(true); }), 300);
+    return true;
+  }
+
   /** The current mission's verdict; see `missionVerdict`. */
   feasibility(): Feasibility {
     const s = this.state;
     const site = siteById(s.siteId);
+    const ahead = this.missionAhead();
     return missionVerdict({
       spec: openTopVehicle(missionVehicle(s), missionSatellite(s), s),
       site,
@@ -2459,21 +2480,24 @@ export class SetupPanel {
       // the mission was worth flying (see `refreshInsertionProbe`).
       insertion: this.probeCache,
       designable: this.canDesign(),
+      ahead: ahead && missionsAhead.end(ahead),
+      rigid: s.dynamics?.model === 'sixDof',
       failureMode: s.failure.mode,
       siteReassigned: this.siteReassigned,
     });
   }
 
-  private updateVerdict(): void {
+  /** `ahead`: only what the mission flown ahead came to is new, which leaves the fixes as they are, and the keyboard on them. */
+  private updateVerdict(ahead = false): void {
     const note = this.noteEl;
     if (!note) return;
     const v = this.feasibility();
     note.className = `status-note ${v.level}`;
     const text = note.querySelector<HTMLElement>('.status-text');
-    if (text) text.textContent = v.text;
+    if (text) text.textContent = this.flyAhead(v) ? `${v.text} ${t('setup.verdict.flying')}` : v.text;
     const title = note.querySelector('.status-title');
     if (title) title.textContent = t(VERDICT_LIGHT[v.level]);
-    this.updateFixes(v);
+    if (!ahead) this.updateFixes(v);
     this.updateDesign(v);
   }
 

@@ -21,6 +21,12 @@
  * tests/d06-satellite-verdict.test.ts checks it against the verdict of the
  * mission the Launch section reads back from the document.
  *
+ * A caution for a turn of the plane is only settled by the mission flown to its end
+ * (src/config/mission-ahead.ts). `designCheck` is the verdict's input and the
+ * mission's configuration, so that the page can have it flown in a worker and
+ * read the verdict again with what it came to (`designVerdict`'s third argument),
+ * as the panel does, without a second plan or check flight.
+ *
  * `designRockets` asks the same question of each vehicle the satellite
  * designer offers, and keeps those the verdict does not fail: the rockets
  * that can fly it, from the same verdict and no new physics.
@@ -42,18 +48,23 @@
 import type { MissionPlan } from '../physics/mission';
 import { planMission, resolveTarget } from '../physics/mission';
 import { probeForVerdict, type InsertionProbe } from '../physics/autotune';
+import type { MissionConfig } from '../types';
+import type { MissionEnd } from '../config/mission-ahead';
 import { RAD } from '../physics/constants';
 import { siteById } from '../data/sites';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, openTopVehicle } from '../data/vehicles';
 import { designable } from '../config/designed-ascent';
-import { marginalMission, missionVerdict, type Feasibility } from '../config/verdict';
+import { marginalMission, missionVerdict, type Feasibility, type VerdictInput } from '../config/verdict';
 import { missionConfigFromState } from '../lessons/config';
 import { designMission, type DesignFlight } from './satellite-launch';
 import type { SatelliteDesign } from './satellite-spec';
 
-/** The setup panel's verdict on the mission "Fly it" would hand over (see the module's note). */
-export function designVerdict(design: SatelliteDesign, f: DesignFlight): Feasibility {
+/** What the verdict on a flight is made from, and the mission it is about. */
+export interface DesignCheck { input: VerdictInput; cfg: MissionConfig }
+
+/** The plan, the check flight where one is due, and the rest that the setup panel would judge "Fly it"'s mission by (see the module's note). */
+export function designCheck(design: SatelliteDesign, f: DesignFlight): DesignCheck {
   const s = designMission(design, f);
   const cfg = missionConfigFromState(s);
   const satellite = missionSatellite(s);
@@ -67,12 +78,16 @@ export function designVerdict(design: SatelliteDesign, f: DesignFlight): Feasibi
       insertion = probeForVerdict(cfg);
     } catch { insertion = null; }
   }
-  return missionVerdict({
+  return { cfg, input: {
     spec, site, orbit: s.orbit, satellite, payloadMass: s.payloadMass,
     inclinationDeg: resolveTarget(s.orbit, site, s.launchTime).inclination * RAD,
-    plan, insertion, designable: designable(s), failureMode: s.failure.mode, siteReassigned: false,
-  });
+    plan, insertion, designable: designable(s), rigid: s.dynamics?.model === 'sixDof', failureMode: s.failure.mode, siteReassigned: false,
+  } };
 }
+
+/** The setup panel's verdict on the mission "Fly it" would hand over (see the module's note); `ahead` as the panel has it once the mission is flown ahead. */
+export const designVerdict = (design: SatelliteDesign, f: DesignFlight, ahead?: MissionEnd | null): Feasibility =>
+  missionVerdict({ ...designCheck(design, f).input, ahead });
 
 /** A vehicle the designer offers, and the verdict on flying the design with it. */
 export interface DesignRocket {
@@ -88,7 +103,20 @@ export interface DesignRocket {
  * since it works the fleet out a vehicle at a time between frames.
  */
 export function designRockets(
-  design: SatelliteDesign, flights: readonly DesignFlight[], verdictOf: (design: SatelliteDesign, f: DesignFlight) => Feasibility = designVerdict,
+  design: SatelliteDesign, flights: readonly DesignFlight[], verdictOf: (design: SatelliteDesign, f: DesignFlight) => Feasibility = (d, f) => designVerdict(d, f),
 ): DesignRocket[] {
   return flights.map((flight) => ({ flight, verdict: verdictOf(design, flight) })).filter((r) => r.verdict.level !== 'fail');
+}
+
+/** Where a caution stands among the cautions: one that is no matter of arriving, or that the mission flown ahead has cleared; one not flown yet; one that may miss. */
+export const cautionRank = (v: Feasibility): number => (v.mayMiss ? 2 : v.ahead === 'open' ? 1 : 0);
+
+/** The rockets that can fly it in the order they are listed: ready, with a caution, and last those on which the mission flown ahead misses. */
+export function rocketGroups(can: readonly DesignRocket[]): { ready: DesignRocket[]; caution: DesignRocket[]; misses: DesignRocket[] } {
+  const warned = can.filter((r) => r.verdict.level === 'warn');
+  return {
+    ready: can.filter((r) => r.verdict.level === 'ok'),
+    caution: warned.filter((r) => r.verdict.ahead !== 'misses').sort((a, b) => cautionRank(a.verdict) - cautionRank(b.verdict)),
+    misses: warned.filter((r) => r.verdict.ahead === 'misses'),
+  };
 }

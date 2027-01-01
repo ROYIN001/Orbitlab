@@ -441,7 +441,7 @@ export function probeForVerdict(cfg: MissionConfig, whole = false): InsertionPro
 }
 
 /** `cfg` flown as a point mass, on the point mass's guidance (`pointMassGuidance`). */
-function asPointMass(cfg: MissionConfig): MissionConfig {
+export function asPointMass(cfg: MissionConfig): MissionConfig {
   const satellite = missionSatellite(cfg);
   const guidance = cfg.dynamics?.model !== 'sixDof' || !cfg.guidanceResolved ? cfg.guidance
     : pointMassGuidance(cfg.guidance, payloadVehicle(missionVehicle(cfg), satellite), cfg.payloadMassOverride ?? satellite.mass);

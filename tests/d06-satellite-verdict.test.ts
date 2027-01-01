@@ -54,6 +54,10 @@
  *   a caution: each was flown whole, and each misses (tests/verdict-flights.test.ts
  *   flies four of them). So "Fly it" begins with Vega-C, Vega's successor, for
  *   THEOS-2 and Sentinel-2, and the page names it as that.
+ * - Where the plane has to be turned the page and the panel both read the verdict
+ *   again with the mission flown ahead (plan §7.4, 2027-01-01). The panel's is the
+ *   mission it read back from the document, flown by itself here, and the two
+ *   verdicts are equal on it too. No pin moved: the level and the cause stay.
  */
 import { describe, expect, it } from 'vitest';
 import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
@@ -64,12 +68,13 @@ import { planMission, resolveTarget, type MissionPlan } from '../src/physics/mis
 import { probeInsertion, type InsertionProbe } from '../src/physics/autotune';
 import { RAD } from '../src/physics/constants';
 import { designable } from '../src/config/designed-ascent';
+import { flyMissionAhead, missionToFlyAhead } from '../src/config/mission-ahead';
 import { marginalMission, missionVerdict, type Feasibility } from '../src/config/verdict';
 import { parseMissionDocument } from '../src/config/mission-file';
 import { defaultMissionState, missionConfigFromState } from '../src/lessons/config';
 import { designFromTemplate } from '../src/design/satellite-model';
 import { designMissionDocument, designMissionIssues, designSite, realRocket, type DesignFlight } from '../src/design/satellite-launch';
-import { designRockets, designVerdict } from '../src/design/satellite-verdict';
+import { designCheck, designRockets, designVerdict } from '../src/design/satellite-verdict';
 import { t } from '../src/i18n';
 
 /** The satellites the designer starts from, and the ones it started from before. */
@@ -78,8 +83,8 @@ const FROM = new Date(Date.UTC(2026, 9, 1, 12));
 /** The Launch section's default mission: Soyuz-2.1a from Baikonur (`defaultMissionState`). */
 const DEFAULT = defaultMissionState();
 
-/** `SetupPanel.feasibility()` on the mission the Launch section reads back from the document. */
-function panelVerdict(flight: DesignFlight, designId: string): Feasibility {
+/** `SetupPanel.feasibility()` on the mission the Launch section reads back from the document; `ahead`: once that mission has been flown ahead. */
+function panelVerdict(flight: DesignFlight, designId: string, ahead = false): Feasibility {
   const design = designFromTemplate(designId, `s-${designId}`, `My ${designId}`);
   const doc = designMissionDocument(design, flight);
   const parsed = parseMissionDocument(JSON.parse(JSON.stringify(doc)), defaultMissionState());
@@ -99,6 +104,7 @@ function panelVerdict(flight: DesignFlight, designId: string): Feasibility {
     spec, site, orbit: s.orbit, satellite, payloadMass: s.payloadMass,
     inclinationDeg: resolveTarget(s.orbit, site, s.launchTime).inclination * RAD,
     plan, insertion, designable: designable(s), failureMode: s.failure.mode, siteReassigned: false,
+    rigid: s.dynamics?.model === 'sixDof', ahead: ahead ? flyMissionAhead(missionToFlyAhead(cfg)) : undefined,
   });
 }
 
@@ -150,6 +156,14 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
         expect(v, where).toEqual(panelVerdict(flight, tpl.id));
         expect(`${v.level} ${v.cause}`, where).toBe(PINNED[tpl.id][rocket as keyof typeof ROCKETS]);
         expect(v.text.length, where).toBeGreaterThan(0);
+        // a caution for a turn of the plane is open until the mission is flown ahead; then both say what it came to
+        expect(v.ahead, where).toBe(v.cause === 'inclination' ? 'open' : undefined);
+        if (v.ahead) {
+          const known = designVerdict(design, flight, flyMissionAhead(missionToFlyAhead(designCheck(design, flight).cfg)));
+          expect(known, where).toEqual(panelVerdict(flight, tpl.id, true));
+          expect(`${known.level} ${known.cause}`, where).toBe(`${v.level} ${v.cause}`);
+          expect(['arrives', 'misses'], where).toContain(known.ahead);
+        }
       }
     }, 30_000); // up to 3.1 s on CI
   }

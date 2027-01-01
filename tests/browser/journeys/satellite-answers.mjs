@@ -22,6 +22,9 @@
  *   shows as chosen; and where the box says that this one cannot fly the
  *   satellite (GOES-16 on Soyuz-2.1a), so does that note, until the student
  *   chooses one that can.
+ * - A TURN OF THE PLANE is flown ahead (plan §7.4): the rockets on which GOES-16
+ *   misses stand after those on which it arrives, Atlas V 551's sentence says by
+ *   how much, and the Launch section has the same words at once.
  */
 import { EXPLORE, FLOWN, dictionary, pick, satTools, toLevel } from '../satellite-page.mjs';
 
@@ -267,6 +270,31 @@ export default async function satelliteAnswers(t) {
   await question(t, phone, 'sx:template', () => phone.page.selectOption(at('sx:template'), 'smap'), 'on a phone');
   phone.checkErrors();
   await phone.context.close();
+  await turn(t, en);
+}
+
+/**
+ * A turn of the plane, flown ahead (S20-P5 plan §7.4): the rockets on which GOES-16 misses stand after those on which it
+ * arrives, and one of them says by how much, in the Launch section in the same words and at once.
+ */
+async function turn(t, en) {
+  const app = await t.open({ hash: '#/build/explore', viewport: { width: 1440, height: 900 } }), { page } = app;
+  if (!await toLevel(t, app, 'explore') || !await pick(t, app, 'goes16')) return;
+  const listed = () => page.$$eval(`${EXPLORE} [data-k^="sx:flyOn:"]`, (all) => all.map((b) => ({ id: b.dataset.k.split(':').pop(), ahead: b.dataset.ahead })));
+  const all = await t.until(async () => { const l = await listed(); return l.length && l.every((r) => r.ahead !== 'open') ? l : null; }, { timeoutMs: 180_000 }) || await listed();
+  const order = all.map((r) => r.ahead), last = order.lastIndexOf('arrives'), first = order.indexOf('misses');
+  t.check(last >= 0 && first > last && order.every((a) => a === 'arrives' || a === 'misses'), `GOES-16: the rockets that arrive do not stand before those that miss: ${all.map((r) => `${r.id} ${r.ahead}`).join(', ')}`);
+  if (!t.check(all.some((r) => r.id === 'atlasv551' && r.ahead === 'misses'), 'GOES-16 is not said to miss on Atlas V 551')) return;
+  await page.click(`${EXPLORE} [data-k="sx:flyOn:atlasv551"]`);
+  const words = (s) => (s ?? '').replace(/\u2060/g, '').replace(/\s+/g, ' ').trim();
+  const said = words(await t.until(() => page.$eval(`${EXPLORE} .bsat-fly-verdict[data-ahead="misses"] .status-text`, (e) => e.textContent).catch(() => null), { timeoutMs: 30_000 }));
+  const by = filled(en['setup.verdict.aheadMisses'], said.slice(said.indexOf(en['setup.verdict.aheadFlight'])));
+  t.check(by && by.low === '35,786' && Number(by.inc) > 1, `GOES-16 on Atlas V 551 does not say by how much it misses: "${said}"`);
+  await page.click(`${EXPLORE} [data-k="sx:fly"]`);
+  const panel = words(await t.until(() => page.$eval('#mission-note .status-text', (e) => e.textContent).catch(() => null), { timeoutMs: 30_000 }));
+  t.check(panel === said, `the Launch section says "${panel}" of the mission of which Fly it said "${said}"`);
+  app.checkErrors();
+  await app.context.close();
 }
 
 /** Another satellite over a changed design: the question answered "without saving". */

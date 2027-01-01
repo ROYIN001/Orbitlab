@@ -40,12 +40,20 @@
  * failing verdict, as Launch itself still launches a mission it calls
  * infeasible: seeing it fail is a lesson too.
  *
+ * A TURN OF THE PLANE, FLOWN AHEAD (docs/development/plan/S20-P5-satellite.md
+ * §7.4): where the site cannot reach the orbit's plane the verdict turns on a
+ * flight to the end of the mission, a second or two, which a worker makes
+ * (./missions-ahead.ts): the picked rocket's first, then those of the list. The
+ * box says that it is under way, then what it came to, in place, so that an open
+ * menu stays open. Rockets on which the mission misses are listed last, apart,
+ * and one that is picked and misses gets the list as one that fails does.
+ *
  * The thin DOM part: every decision is satellite-launch.ts's and
  * satellite-verdict.ts's.
  */
-import { getLang, t } from '../../i18n';
+import { t } from '../../i18n';
 import type { VehicleSpec } from '../../types';
-import type { Feasibility } from '../../config/verdict';
+import { missionVerdict, type Feasibility } from '../../config/verdict';
 import { VEHICLES, vehicleById } from '../../data/vehicles';
 import { siteById } from '../../data/sites';
 import { B_RANGE } from '../../orbit/ballistic-range';
@@ -54,11 +62,12 @@ import { satelliteDesignProblems } from '../../config/satellite-design';
 import {
   LAUNCH_ISP, designLaunch, designMissionDocument, designMissionIssues, designSite, designTargetOrbit, realRocket, type DesignFlight, type DesignLaunch,
 } from '../../design/satellite-launch';
-import { designRockets, designVerdict, type DesignRocket } from '../../design/satellite-verdict';
+import { cautionRank, designCheck, designRockets, rocketGroups, type DesignCheck, type DesignRocket } from '../../design/satellite-verdict';
 import type { SatelliteDesign } from '../../design/satellite-spec';
 import { button, el, hhmm, num } from '../orbit/dom';
 import { localized, siteName } from '../names';
 import { fairingFitText } from '../fairing-fit';
+import { missionAhead, missionsAhead, type MissionAhead } from './missions-ahead';
 import { field, select } from './explore-level';
 import { ballisticDigits, keepUnits, sayFig, typeset } from './satellite-text';
 import { unbroken } from './figures';
@@ -103,10 +112,12 @@ function flightOn(vehicle: VehicleSpec, own: VehicleSpec, mission: LaunchMission
 export class SatelliteFly {
   readonly root = el('div', 'bsat-fly');
   private message: string | null = null;
-  /** the verdicts worked out, by `verdictKey` */
-  private readonly verdicts = new Map<string, Feasibility>();
+  /** what each verdict worked out is made from, by `verdictKey`, and the mission to fly ahead where it turns on that */
+  private readonly checks = new Map<string, DesignCheck & { ahead?: MissionAhead }>();
   /** the verdict last shown, kept on screen (faded) while the typing goes on; `change` when another rocket here may do better, and why */
   private shown: { light: () => HTMLElement; alts: HTMLElement; change: Stands | null } | null = null;
+  /** the verdict's light and the note under the menu as they stand on the page, to be changed in place */
+  private onPage: { light: HTMLElement | null; real: HTMLElement | null } = { light: null, real: null };
   /** the fleet's search under way: what it was started for, and the box on screen it will fill */
   private scan: { key: string; timer: ReturnType<typeof setTimeout> | null; box: HTMLElement } | null = null;
   private lastRefused = false;
@@ -128,27 +139,44 @@ export class SatelliteFly {
     return [own, ...VEHICLES.filter((v) => v.id !== own.id)].map((v) => flightOn(v, own, mission));
   }
 
-  /** What a verdict depends on: the language it is said in, the vehicle, its site and time, and the design (its name aside). */
+  /** What a verdict depends on: the vehicle, its site and time, and the design (its name aside). */
   private verdictKey(d: SatelliteDesign, f: DesignFlight): string {
     const vehicle = VEHICLES.includes(f.vehicle) ? f.vehicle.id : JSON.stringify(f.vehicle);
-    return `${getLang()}|${vehicle}|${f.siteId ?? ''}|${f.from.getTime()}|${JSON.stringify({ ...d, name: '' })}`;
+    return `${vehicle}|${f.siteId ?? ''}|${f.from.getTime()}|${JSON.stringify({ ...d, name: '' })}`;
   }
 
-  /** The verdict kept for this flight, if it has been worked out. */
+  /** The verdict for this flight, if it has been worked out, with what the mission flown ahead came to, if it has been. */
   private kept(d: SatelliteDesign, f: DesignFlight): Feasibility | undefined {
-    return this.verdicts.get(this.verdictKey(d, f));
+    const c = this.checks.get(this.verdictKey(d, f));
+    return c && missionVerdict(c.ahead ? { ...c.input, ahead: missionsAhead.end(c.ahead) } : c.input);
   }
 
   /** The verdict for this flight, worked out now if it is not kept (null if the planner or the probe throws, which none is known to). */
   private verdictOf(d: SatelliteDesign, f: DesignFlight): Feasibility | null {
     const key = this.verdictKey(d, f);
-    const kept = this.verdicts.get(key);
-    if (kept) return kept;
-    let v: Feasibility;
-    try { v = designVerdict(d, f); } catch { return null; }
-    if (this.verdicts.size >= KEPT_VERDICTS) this.verdicts.clear();
-    this.verdicts.set(key, v);
-    return v;
+    if (!this.checks.has(key)) {
+      let c: DesignCheck & { ahead?: MissionAhead };
+      try {
+        c = designCheck(d, f);
+        if (missionVerdict(c.input).ahead) c.ahead = missionAhead(c.cfg);
+      } catch { return null; }
+      if (this.checks.size >= KEPT_VERDICTS) this.checks.clear();
+      this.checks.set(key, c);
+    }
+    return this.kept(d, f) ?? null;
+  }
+
+  /** Have the missions flown ahead whose verdicts wait for it, the picked rocket's first and then the list's in the order it stands in; in place of those asked for before. */
+  private flyAhead(d: SatelliteDesign, flight: DesignFlight, others: DesignFlight[]): void {
+    const listed = others.filter((f) => this.waits(d, f)).sort((a, b) => cautionRank(this.kept(d, a)!) - cautionRank(this.kept(d, b)!));
+    const missions = [flight, ...listed].flatMap((f) => this.checks.get(this.verdictKey(d, f))?.ahead ?? []);
+    missionsAhead.want(this, missions, () => { if (this.onPage.light?.isConnected) this.repaint(d); });
+  }
+
+  /** The mission flown ahead for this flight is on its way: its verdict is still to change. */
+  private waits(d: SatelliteDesign, f: DesignFlight): boolean {
+    const m = this.checks.get(this.verdictKey(d, f))?.ahead;
+    return !!m && missionsAhead.end(m) === undefined;
   }
 
   /**
@@ -217,15 +245,9 @@ export class SatelliteFly {
         parts.push(this.note(t('build.sat.fly.after'), 'small'));
       }
     }
-    // under the menu, now that the verdict below is known: where the rocket that stands in cannot fly it, the note says so too
-    const real = realRocket(d);
-    if (real) {
-      const values = { name: real.name, vehicle: (real.vehicle ?? real.successor ?? own).name };
-      const change = !cannot && flight.vehicle === own ? this.shown?.change : null;
-      parts.splice(under, 0, this.note(t(real.vehicle ? (real.name === real.vehicle.name ? 'build.sat.fly.real.same' : 'build.sat.fly.real.first')
-        : real.successor ? 'build.sat.fly.real.successor'
-          : change === 'cannot' ? 'build.sat.fly.real.cannot' : change === 'mayMiss' ? 'build.sat.fly.real.mayMiss' : 'build.sat.fly.real.none', values), 'small'));
-    }
+    // under the menu, now that the verdict below is known
+    this.onPage.real = this.realNote(d, flight, own, cannot);
+    if (this.onPage.real) parts.splice(under, 0, this.onPage.real);
     if (cannot) this.stopScan();
     const go = button('watch-btn primary bx-fly-btn', `${t('build.ex.fly')} ›`, () => this.fly());
     go.dataset.k = `${this.prefix}fly`;
@@ -236,11 +258,40 @@ export class SatelliteFly {
       p.setAttribute('role', 'status');
       parts.push(p);
     }
-    // a redraw replaces the menu: the keyboard stays where it was
+    this.keepingFocus(() => this.root.replaceChildren(...parts));
+  }
+
+  /** A redraw replaces the menu or the list: the keyboard stays where it was. */
+  private keepingFocus(draw: () => void): void {
     const active = document.activeElement as HTMLElement | null;
     const key = active && this.root.contains(active) ? active.dataset.k : undefined;
-    this.root.replaceChildren(...parts);
-    if (key) this.root.querySelector<HTMLElement>(`[data-k="${CSS.escape(key)}"]`)?.focus();
+    draw();
+    if (key && !this.root.contains(document.activeElement)) this.root.querySelector<HTMLElement>(`[data-k="${CSS.escape(key)}"]`)?.focus();
+  }
+
+  /** Which rocket launched the real satellite, and which is chosen for it here; where the one that stands in cannot fly it, or may miss, that too. */
+  private realNote(d: SatelliteDesign, flight: DesignFlight, own: VehicleSpec, cannot: boolean): HTMLElement | null {
+    const real = realRocket(d);
+    if (!real) return null;
+    const values = { name: real.name, vehicle: (real.vehicle ?? real.successor ?? own).name };
+    const change = !cannot && flight.vehicle === own ? this.shown?.change : null;
+    return this.note(t(real.vehicle ? (real.name === real.vehicle.name ? 'build.sat.fly.real.same' : 'build.sat.fly.real.first')
+      : real.successor ? 'build.sat.fly.real.successor'
+        : change === 'cannot' ? 'build.sat.fly.real.cannot' : change === 'mayMiss' ? 'build.sat.fly.real.mayMiss' : 'build.sat.fly.real.none', values), 'small');
+  }
+
+  /** A mission flown ahead is in: the verdict, the rockets under it and the note over it are drawn again where they stand, and the rest of the box is left alone. */
+  private repaint(d: SatelliteDesign): void {
+    const { light, real } = this.onPage, alts = this.shown?.alts, { flight, own, mission, picked } = this.flight();
+    if (!light || !alts) return;
+    this.keepingFocus(() => {
+      const [newLight, newAlts] = this.verdictBox(d, flight, own, mission, picked);
+      if (!newLight) return;
+      light.replaceWith(newLight);
+      alts.replaceWith(newAlts);
+      const note = real && this.realNote(d, flight, own, false);
+      if (real && note) { real.replaceWith(note); this.onPage.real = note; }
+    });
   }
 
   /**
@@ -257,6 +308,7 @@ export class SatelliteFly {
     const v = stale ? this.kept(d, flight) ?? null : this.verdictOf(d, flight);
     if (!v) {
       this.stopScan();
+      this.onPage.light = null;
       if (!this.shown) return [];
       // the last one, faded, until the typing pauses
       const last = this.shown.light();
@@ -266,16 +318,20 @@ export class SatelliteFly {
     }
     const alts = el('div', 'bsat-fly-alts');
     const real = realRocket(d), standsIn = !picked && flight.vehicle === own && (real?.vehicle ?? real?.successor)?.id !== own.id;
-    let change: Stands | null = null;
-    if (v.level === 'fail' || (v.mayMiss && standsIn)) {
-      const others = this.offered(own, mission).filter((f) => f.vehicle.id !== flight.vehicle.id);
-      if (others.some((f) => better(v, this.kept(d, f)))) change = v.level === 'fail' ? 'cannot' : 'mayMiss';
-      if (v.level === 'fail' || change) this.paintAlts(alts, d, others);
+    let change: Stands | null = null, others: DesignFlight[] = [];
+    if (v.level === 'fail' || v.ahead === 'misses' || (v.mayMiss && standsIn)) {
+      others = this.offered(own, mission).filter((f) => f.vehicle.id !== flight.vehicle.id);
+      if ((v.level === 'fail' || standsIn) && others.some((f) => better(v, this.kept(d, f)))) change = v.level === 'fail' ? 'cannot' : 'mayMiss';
+      if (v.level === 'fail' || v.ahead === 'misses' || change) this.paintAlts(alts, d, others);
       if (others.some((f) => !this.kept(d, f))) this.startScan(d, flight, others, alts, change ? v : null);
       else this.stopScan();
     } else this.stopScan();
-    this.shown = { light: () => (change && !picked ? this.choice(flight.vehicle, change) : this.light(v)), alts, change };
-    return [this.shown.light(), alts];
+    // once every rocket of the list has its verdict, the missions of those with a caution are flown ahead too
+    this.flyAhead(d, flight, this.scan ? [] : others);
+    const light = (): HTMLElement => (change && !picked ? this.choice(flight.vehicle, change) : this.light(this.kept(d, flight) ?? v, this.waits(d, flight)));
+    this.shown = { light, alts, change };
+    this.onPage.light = light();
+    return [this.onPage.light, alts];
   }
 
   /** In place of the verdict on a rocket the student did not pick, which cannot fly the satellite or may miss: choose another. */
@@ -288,18 +344,20 @@ export class SatelliteFly {
     return note;
   }
 
-  /** The verdict as the setup panel shows it: its light, its state's words and its sentence. */
-  private light(v: Feasibility): HTMLElement {
+  /** The verdict as the setup panel shows it: its light, its state's words and its sentence, and that the mission is being flown ahead where it is. */
+  private light(v: Feasibility, waits: boolean): HTMLElement {
     const note = el('p', `status-note ${v.level} bsat-fly-verdict`);
     note.dataset.verdict = v.level;
     note.dataset.cause = v.cause;
+    if (v.ahead) note.dataset.ahead = v.ahead;
     const body = el('span', 'status-body');
-    body.append(el('strong', 'status-title', t('build.sat.fly.verdict', { state: t(LIGHT[v.level]) })), el('span', 'status-text', keepUnits(v.text)));
+    const text = `${v.text}${waits ? ` ${t('setup.verdict.flying')}` : ''}${v.standardMisses ? ` ${t('build.sat.fly.ownAscent')}` : ''}`;
+    body.append(el('strong', 'status-title', t('build.sat.fly.verdict', { state: t(LIGHT[v.level]) })), el('span', 'status-text', keepUnits(text)));
     note.append(el('span', 'status-dot'), body);
     return note;
   }
 
-  /** The rockets that are ready to fly it and those with a caution, once each offered one's verdict is kept; until then, that they are being looked for. */
+  /** The rockets that are ready to fly it, those with a caution and those on which the mission flown ahead misses, once each offered one's verdict is kept; until then, that they are being looked for. */
   private paintAlts(box: HTMLElement, d: SatelliteDesign, others: DesignFlight[]): void {
     box.classList.remove('stale');
     if (others.some((f) => !this.kept(d, f))) {
@@ -313,12 +371,13 @@ export class SatelliteFly {
       box.replaceChildren(this.note(t('build.sat.fly.alts.none'), 'small'));
       return;
     }
-    const ready = can.filter((r) => r.verdict.level === 'ok');
-    // those that may miss last
-    const caution = can.filter((r) => r.verdict.level === 'warn').sort((a, b) => Number(!!a.verdict.mayMiss) - Number(!!b.verdict.mayMiss));
+    const { ready, caution, misses } = rocketGroups(can);
+    const turns = can.filter((r) => r.verdict.ahead), waiting = turns.filter((r) => this.waits(d, r.flight)).length;
     const parts: HTMLElement[] = [];
     if (ready.length) parts.push(this.note(t('build.sat.fly.alts.lead'), 'small'), this.altRow(ready));
     if (caution.length) parts.push(this.note(t(ready.length ? 'build.sat.fly.alts.caution' : 'build.sat.fly.alts.cautionOnly'), 'small'), this.altRow(caution));
+    if (misses.length) parts.push(this.note(t('build.sat.fly.alts.misses'), 'small'), this.altRow(misses));
+    if (waiting) parts.push(this.note(t('build.sat.fly.alts.flying', { n: turns.length - waiting, total: turns.length }), 'small'));
     box.replaceChildren(...parts);
   }
 
@@ -335,8 +394,9 @@ export class SatelliteFly {
       });
       b.dataset.k = `${this.prefix}flyOn:${id}`;
       b.dataset.verdict = r.verdict.level;
+      if (r.verdict.ahead) b.dataset.ahead = r.verdict.ahead;
       b.title = r.verdict.text;
-      b.setAttribute('aria-label', t('build.sat.fly.alts.pick', { name: r.flight.vehicle.name, state: t(LIGHT[r.verdict.level]) }));
+      b.setAttribute('aria-label', t('build.sat.fly.alts.pick', { name: r.flight.vehicle.name, state: t(r.verdict.ahead === 'misses' ? 'build.sat.fly.alts.missed' : LIGHT[r.verdict.level]) }));
       b.prepend(el('span', 'status-dot'));
       row.append(b);
     }
@@ -363,15 +423,18 @@ export class SatelliteFly {
       while (todo.length && performance.now() < until) this.verdictOf(d, todo.shift()!);
       if (todo.length) { scan.timer = setTimeout(step, 0); return; }
       this.scan = null;
-      if (verdict && !others.some((f) => better(verdict, this.kept(d, f)))) this.render(this.lastRefused);
-      else this.paintAlts(scan.box, d, others);
+      if (verdict && !others.some((f) => better(verdict, this.kept(d, f)))) { this.render(this.lastRefused); return; }
+      this.paintAlts(scan.box, d, others);
+      this.flyAhead(d, flight, others);
     };
     scan.timer = setTimeout(step, 0);
   }
 
+  /** Neither the search nor a mission flown ahead is waited for any more. */
   private stopScan(): void {
     if (this.scan?.timer != null) clearTimeout(this.scan.timer);
     this.scan = null;
+    missionsAhead.want(this, []);
   }
 
   private note(text: string, cls = ''): HTMLParagraphElement {

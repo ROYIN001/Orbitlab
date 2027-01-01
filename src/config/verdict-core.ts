@@ -12,6 +12,7 @@ import {
 } from '../physics/mission';
 import { visViva, wrapPi } from '../physics/orbital';
 import type { InsertionProbe } from '../physics/autotune';
+import type { MissionEnd } from './mission-ahead';
 import { MOST_BURNS, ownEngineWay, type OwnEngineWay } from './own-engine';
 import { SHIP_RETURN_VERIFIED_PAYLOAD } from '../physics/sim/ship-descent';
 import { DEG, MU_EARTH, RAD, R_EARTH } from '../physics/constants';
@@ -47,8 +48,13 @@ export interface VerdictAssessment {
   offWindow: boolean;
   /** the standard ascent was flown and misses the orbit, on a mission that may still get its own (`VerdictInput.designable`) */
   standardMisses?: boolean;
-  /** a caution that says, from the check flight, that the mission can end beside its orbit */
+  /** a caution that says, from the check flight, that the mission can end beside its orbit, or from the mission flown ahead that it does */
   mayMiss?: boolean;
+  /**
+   * A caution for a turn of the plane, which only the mission flown to its end can settle (`VerdictInput.ahead`): not flown yet,
+   * or what it came to. Absent for any other verdict, and with a fault armed, whose flight is not the mission's.
+   */
+  ahead?: 'open' | 'arrives' | 'misses';
 }
 
 /** Which payload rating this target should be judged against. */
@@ -210,6 +216,13 @@ export interface VerdictInput {
   insertion?: InsertionProbe | null;
   /** The mission may still get an ascent designed for it (S20-LV): a standard one that falls short is then no limit of the vehicle. */
   designable?: boolean;
+  /**
+   * The mission flown ahead to its end (src/config/mission-ahead.ts), read only where the plane has to be turned and the
+   * mission is not refused (`VerdictAssessment.ahead`). null or left out: not flown, and the caution says that it can miss.
+   */
+  ahead?: MissionEnd | null;
+  /** The mission flies as a rigid body, so that the one flown ahead, a point mass, is said to be that. */
+  rigid?: boolean;
 }
 
 /** The orbit the probe ended on, m: the one the rocket hands its payload over in, where the payload flies the rest, else the best it saw. */
@@ -304,6 +317,11 @@ const DESIGN_MAKES_UP = 100;
  * exception is `VerdictInput.insertion`, which asks only whether the stack
  * reaches an orbit at all — the question stopping at the parking orbit
  * answers — and is supplied by the caller rather than run here.
+ *
+ * Since 2027-01-01 a second one is supplied in the same way, `ahead`: where the
+ * plane has to be turned, the mission flown to its end in a worker, because no
+ * margin tells which of those arrive. It changes what the caution says and never
+ * the verdict's level or cause (docs/development/plan/S20-P5-satellite.md §7.4).
  */
 export function assessMission(i: VerdictInput): VerdictAssessment {
   const cls = orbitClassOf(i.orbit);
@@ -404,16 +422,26 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     // Launch looks for the mission's own ascent a little too little is the standard one's (H-IIA with 9.35 t to 28 degrees).
     const turn = message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) });
     const short = capability?.relights && i.plan && i.insertion ? i.plan.dvEstimateBurns - i.insertion.dvLeft - capability.spacecraftDv : 0;
-    if (short > 0 && capability && i.plan && i.insertion) {
-      if (i.designable && short <= DESIGN_MAKES_UP) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true };
+    const standardShort = short > 0 && i.designable === true && short <= DESIGN_MAKES_UP;
+    if (short > 0 && !standardShort && capability && i.plan && i.insertion) {
       return say('fail', 'burnBudget', message('setup.verdict.burnBudget', {
         dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(i.insertion.dvLeft + capability.spacecraftDv)),
       }), turn);
     }
+    // A flight spends up to 1,165 m/s more on the turn than the plan has for it, and no margin tells which arrive: the mission
+    // flown to its end says so itself (src/config/mission-ahead.ts).
+    const open = i.plan && !armed ? { ahead: 'open' as const } : {};
+    if (i.ahead && i.plan && !armed) {
+      const ends = say('warn', 'inclination', turn, aheadClause(i, i.plan.target, i.ahead));
+      return i.ahead.arrives ? { ...ends, ahead: 'arrives' }
+        : { ...ends, ahead: 'misses', mayMiss: true, ...(i.designable ? { standardMisses: true } : {}) };
+    }
+    if (standardShort) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true, ...open };
     // the payload turns the plane, or part of it: in passes, between which the sequencer may find it no nearer and give up
     const own = i.satellite.propulsion && capability && i.plan && i.insertion && !i.insertion.onTarget
       && (!capability.relights || i.insertion.dvLeft < i.plan.dvEstimateBurns + FLOWN_LOSS);
-    return own ? { ...say('warn', 'inclination', turn, ownEngineNote), mayMiss: true } : say('warn', 'inclination', turn);
+    return own ? { ...say('warn', 'inclination', turn, ownEngineNote), mayMiss: true, ...open }
+      : { ...say('warn', 'inclination', turn, message('setup.verdict.turnCanMiss')), ...open };
   }
   if (i.siteReassigned) {
     return say('warn', 'siteChanged', message('setup.verdict.siteChanged', { site: siteName(i.site) }));
@@ -472,6 +500,19 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     return { ...say('warn', notes.length > 0 ? 'margin' : 'ready', ...notes, dogleg), ...(standardMisses ? { standardMisses } : {}), ...(mayMiss ? { mayMiss } : {}) };
   }
   return say('ok', 'ready', message('setup.verdict.readyMargin', { mass: num(i.payloadMass), cap: num(cap), class: className }), dogleg);
+}
+
+/** What the mission flown ahead came to, and for which flight that speaks: the ascent, where Launch looks for another first, and the model. */
+function aheadClause(i: VerdictInput, target: MissionPlan['target'], end: MissionEnd): VerdictMessage {
+  const flight = message(i.designable ? (i.rigid ? 'setup.verdict.aheadStandardPointMass' : 'setup.verdict.aheadStandard') : i.rigid ? 'setup.verdict.aheadPointMass' : 'setup.verdict.aheadFlight');
+  const km = (h: number): { number: number; digits: number } => num(Math.round(h / 1000));
+  if (end.arrives) return message('setup.verdict.aheadArrives', { flight });
+  if (!end.orbit) return message('setup.verdict.aheadLost', { flight });
+  if (end.over && end.misses.length === 1 && end.misses[0] === 'raan') return message('setup.verdict.aheadNode', { flight, error: num(Math.abs(end.nodeOff) * RAD, 1) });
+  return message(end.over ? 'setup.verdict.aheadMisses' : 'setup.verdict.aheadLong', {
+    flight, max: num(LONGEST_MISSION / 3600), pe: km(end.orbit.perigee), ap: km(end.orbit.apogee), inc: num(end.orbit.inclination * RAD, 1),
+    low: km(target.perigee), high: km(target.apogee), want: num(target.inclination * RAD, 1),
+  });
 }
 
 /**

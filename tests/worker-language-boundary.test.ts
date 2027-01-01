@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { vehicleById } from '../src/data/vehicles';
 import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
-import type { ReadinessReply, ReadinessRequest } from '../src/ui/build/readiness-job';
+import type { AheadReply, AheadRequest, ReadinessReply, ReadinessRequest } from '../src/ui/build/readiness-job';
 
 // Fail at module evaluation if either worker acquires any runtime i18n import,
 // including one several modules away from the worker entry point.
@@ -46,5 +46,32 @@ describe('language-free compute workers', () => {
     expect(result.result.verdict?.cause).toBe('ready');
     expect(result.result.verdict?.messages.length).toBeGreaterThan(0);
     expect(result.result.verdict).not.toHaveProperty('text');
+  });
+
+  it('flies a mission ahead to its end in the same worker and sends what it came to, without dictionaries', async () => {
+    const replies: AheadReply[] = [];
+    const worker: {
+      onmessage: ((event: MessageEvent<AheadRequest>) => void) | null;
+      postMessage(reply: AheadReply): void;
+    } = { onmessage: null, postMessage: (reply) => replies.push(structuredClone(reply)) };
+    vi.stubGlobal('self', worker);
+    vi.resetModules();
+    await import('../src/ui/build/readiness.worker');
+    const spec = vehicleById('falcon9');
+    worker.onmessage!({ data: structuredClone({
+      id: 9, ahead: {
+        vehicleId: spec.id, satelliteId: 'cubesats', siteId: 'cape', orbit: orbitById('leo'),
+        launchTime: new Date('2026-10-02T12:00:00Z'),
+        guidance: guidanceForVehicle(spec), guidanceResolved: true,
+        failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: 1000,
+        dynamics: { model: 'pointMass', wind: 'calm', seed: 1 },
+      },
+    }) } as MessageEvent<AheadRequest>);
+    expect(replies).toHaveLength(1);
+    const reply = replies[0];
+    if (reply.type !== 'ahead') throw new Error(reply.message);
+    expect(reply.id).toBe(9);
+    expect(reply.end).toMatchObject({ arrives: true, over: true, misses: [] });
+    expect(reply.end.orbit!.perigee).toBeGreaterThan(480e3);
   });
 });

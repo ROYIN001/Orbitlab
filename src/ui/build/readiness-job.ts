@@ -17,7 +17,8 @@
  * The worker returns language-free message descriptions. This runner localizes
  * them in the reader's current language, without repeating the review.
  */
-import type { VehicleSpec } from '../../types';
+import type { MissionConfig, VehicleSpec } from '../../types';
+import type { MissionEnd } from '../../config/mission-ahead';
 import { readiness, localizeReadiness, type Readiness, type ReadinessMission } from '../../design/readiness';
 import type { ReadinessAssessment } from '../../design/readiness-core';
 import { isCatalogueEntry } from '../../design/warnings';
@@ -28,6 +29,12 @@ export interface ReadinessRequest {
   spec?: VehicleSpec;
   mission: ReadinessMission;
 }
+
+/** A mission flown ahead to its end (src/ui/build/missions-ahead.ts), the other question this worker answers before a launch. */
+export interface AheadRequest { id: number; ahead: MissionConfig }
+export type AheadReply =
+  | { id: number; type: 'ahead'; end: MissionEnd }
+  | { id: number; type: 'error'; message: string };
 
 export type ReadinessReply =
   | { id: number; type: 'result'; result: ReadinessAssessment }
