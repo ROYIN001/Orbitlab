@@ -5666,6 +5666,38 @@ is only asked for above 40 m/s to go (`checkBurn`), and the burn is under that a
 
 A verdict takes under 2 ms, and 0.1 to 0.8 s where the check flight is flown (a median of 0.2 to 0.3); the panel's opening mission, which has it on all three, 0.2 to 0.3 s. In Chromium none of this was timed on the joined tree: its steps are the same check flights, 9 for GOES-16's list where this branch alone has 7.
 
+*Read by an independent reader (an AI review)*, 2027-01-01, on `6140c156`, with a harness and a draw of its own (seed 20270717): 640 satellites designed on the page, 220 of them with engines of 0.3 to 50 mm/s² on the rockets that cannot light again, and 1,060 missions of the Launch section, circles of 160 to 300 km, 80 to 100 % of the rating, kick stages, the historical rockets, orbits under the pad's latitude, and transfer and high orbits. Each was judged by #378's head, by this branch alone and by the joined tree, and flown to its end on the joined tree:
+
+| verdict | #378: arrive | #378: miss | joined: arrive | joined: miss |
+| --- | --- | --- | --- | --- |
+| Ready to fly | 580 | 0 | 586 | 0 |
+| With a caution | 360 | 235 | 354 | 128 |
+| Not flyable as set | 34 | 491 | 34 | 598 |
+
+The 34 that are refused and arrive are refused for the corridor. For each of the 640 satellites the Launch section's own code, from the document that Fly it hands over, gave the page's verdict, word for word.
+
+*At the edges*, found by halving the payload or the thrust: the heaviest payload that is ready, with and without a check flight, 258 missions, and all arrive; the strongest engine that is refused as too weak, and nine tenths of it, 340 missions, and none arrives; the weakest engine that is ready, and a stronger one, 120 missions, and **one missed**; the lightest payload that is refused where the plane is turned, and 4 % more, 180 missions, and **one arrives**.
+
+*The one that missed* is 769 kg with 4 N on Soyuz-2.1a from Plesetsk to 235 km at 65.6°. It ended at 234 × 255 km, called ready on all three trees. The plan of a mission to such an orbit has no burn, and the check flight was to go on through the correction. But where the cut-off leaves the orbit far enough off, the flight plans new burns at once, and the check flight took those for burns of the plan and stopped. It reads the plan as it is before the launch now (brief §7.6, the second addition, with its bounds and committed before the code). Held against those bounds, on the 1,700 missions, 598 of those at the edges and 400 more without a burn in their plan that were drawn after them (seed 20270718):
+
+| bound | result |
+| --- | --- |
+| none that is called ready misses | met: 0 of 1,298 (2 before, the one above and 48 kg on Sputnik's 8K71PS to 273 km) |
+| none that arrives is newly refused | met: 0 |
+| of those that were ready and arrive at most 5 % turn to a caution | met: 0 of 1,295 |
+| no verdict moves of a mission whose plan has a burn | met: 0 of 1,601 |
+
+Three cautions became ready, and the three arrive. Of the 146 missions of the two draws whose check flight used to stop there, 114 are followed to the end of their correction now, and 32 as far as 16,200 s after the insertion, as before. The check flight of such a mission took 0.3 to 0.4 s in place of 0.1 to 0.3 (medians of the two draws, with other runs on the machine), and 2 s at the most. None of the app's own missions and none of the page's 14 designs on a rocket has a plan without a burn, so the tables above stand.
+
+*The one that arrives* is Saturn V with 59.9 t to 9,966 km at 28.2°, refused for 1 m/s. Of 40 more orbits, 0.3 to 3° under the lowest inclination of the pad, one has such a mission too, Vulcan with 12.6 t to 11,003 km at 51.7°, up to 9 m/s short. The plan's burns go to the middle of the bands, and the flight is over at their edge. So a refusal of a turn for its burns can be wrong within some 10 m/s, under half a percent of the payload. #378's head has a caution there. The rule was not changed for it.
+
+*Two faults older than the join*, the same on all three trees and left as they are. The check flight stops 2,400 s after the launch where it holds no orbit by then. 48 missions of the draw and of a search made for it (1,729 more, on rockets whose last stage ends the ascent slowly) were of that kind and not refused. Two of them, Angara-A5 from Vostochny with 7,317 kg to 397 × 8,341 km and with 7,190 kg to 168 km at 51.7°, have a caution that the upper stage has to make up the difference, with no word that it can miss, and fall back within five minutes of that. Every other caution on a mission that misses says that it can, or that it is not over in 110 hours. Flown to 4,800 s in place of 2,400 the check flight refuses both, and the verdict on the other 46 stays what it was.
+And "ends in an orbit beside this one" stood over five missions of Proton-M and Angara-A5 to circles of 182 to 235 km that end with their lowest point 71 to 90 km high, which is no orbit.
+
+*One sentence mended* (brief §7.6, the first addition): on three of the 1,700 missions the caution said that no burn follows where the satellite's own engine had flown both of its corrections. And one kept (the third addition): Angara-A5 without an upper stage with 23.8 t to 200 km is followed to its end now, and would have been told that the stack reaches the orbit with 0 m/s left, where the satellite's engine lifts it from 161 × 200 km. A test of #378's side noticed it. It is told as before that the rocket is 20 m/s short and the payload's own engine has to make up the difference; so are 19 more of the 112 missions from 23.5 to 24.05 t there, and no level, cause or mark moves.
+
+The places where the two rules met have tests that were written from the brief (`tests/verdict-joined-rule.test.ts`, 25 tests). Twelve breaks of the joined rule were also put to eight test files of the two sides, and eight of them went unnoticed there: 85 % for 80 %; the caution from paper, and the one of a last stage that came there dry, without their mark; the Δv of a dropped stage counted for the satellite's engine; three corrections allowed where the flight makes two, and any number of them; and a turn of the plane or a change of site said before an engine that is too weak. The new file notices all eight.
+
 ### Requirements to an orbit and a satellite (D07)
 
 `src/orbit/coverage.ts` (revisit and contact), `src/orbit/lifetime-altitude.ts` (the lowest
