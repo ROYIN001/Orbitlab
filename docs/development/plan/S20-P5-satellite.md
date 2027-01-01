@@ -416,3 +416,55 @@ Written on commit `be848b8a`, before any code of this subsection.
 T1 and T2 are asked of the 521 pairs, of the 57 missions of the reader, and of a draw that nobody has looked at: satellites with and without an engine from seed 20270101, 100 missions that the verdict does not refuse and whose plane has to be turned, half of them to geostationary orbit and half to round or elliptic orbits between 400 and 36,000 km at an inclination 2° to 25° below the lowest of the site, on every rocket with a rating for them, launched from 2027-05-14 06:00 UTC on. The flight that the words are held against is flown by the harness with the options of the Launch section's own flight, not by the code that makes the words.
 
 If T4 cannot be met, nothing is flown ahead and the sentence alone is changed to say that such a flight can miss. If T1 or T2 is broken by one mission, the cause is found and written down, and the sentence is not used where it holds.
+
+### 7.6 The verdict joined with the fix set's
+
+Written on commit `06276443`, before the merge, before any code of this subsection and before anything was flown or asked on the joined tree. What it rests on was read from the code and the records of both sides.
+
+**Why.** PR 378, "the fix set" (head `1c947c81`), changes flight code and the same verdict (`src/config/verdict-core.ts`), and is expected on main before this branch. Each side measured its rule on its own flights. 378's bound is that of the app's own 3,207 missions every one that is called ready arrives (1,482 there); this branch's are V1 to V5 and T1 to T5. Here is one rule for both, for each place where the two meet.
+
+**What 378 changes in the flight that this section's rule was built on** (`src/physics/sim/burns.ts`, `ascent.ts`, read at `1c947c81`):
+
+- A burn aimed at a height in the field, the trim of the highest point of class A among them, no longer ends the mission when its time is up. The engine stops, the orbit is judged as it is, and the plan goes on. The trim ahead of another burn is made three times at the most (`rigidApexCorrections`), each time as long as one burn may last; a fourth ends the mission.
+- A correction with nothing to follow it is made twice at the most (`MAX_FINAL_CORRECTIONS`), and each may last a fifth of a revolution where it needs it (`AIMED_ARC`).
+- The passes that lift the lowest point keep their limits: 0.12 of a revolution each, and `MAX_REPLANS`.
+- After a cut-off with no burn to follow, every engine that can still light corrects the orbit: that of the rocket, or that of the satellite after a rocket that burns once.
+
+**The joined rule, place by place.**
+
+| Where they meet | 378 | 382 | Joined, and why |
+|---|---|---|---|
+| The share of the rating from which the check flight is always flown | 85 % | 80 % | **80 %.** The one that flies more. 378 measured its allowances up to 85 %, so they hold below it too; what the five points cost is counted and said |
+| The last stage of a rocket that lights again has little to spare over the burns on paper | under 1,100 m/s, 2,300 where it lights under 0.32 g, and not asked where the plane has to be turned | under 800 m/s, a turned plane included | **378's two lines, a turned plane included.** Both measure the same figure, the margin of the ascent counted from the orbit it is cut off in. 378's are the larger and were measured over the whole corridor of each pad. 378 left a turned plane out because its verdict said nothing of it; here the check flight says whether the burns can be paid for at all, and who pays them. `PAPER_ERROR` and `paperLeft` go |
+| The same under a kick stage | the stages under it under 1,100 m/s, or the full kick stage under 100 m/s over the burns | both together under 800 m/s | **378's.** Whatever passes its two lines has 1,200 m/s together, so 382's asks for no flight that 378's does not |
+| A rocket that cannot burn again, under a satellite with an engine | flown only where the cut-off is the orbit itself, else a caution from paper for a long burn | always flown | **Always flown.** The refusal of a weak engine needs the orbit that the rocket really leaves it in. What this costs is counted and said. The caution from paper stays for a mission whose check flight could not be made |
+| A rocket that cannot burn again, with nothing above it, and a cut-off that is the mission's orbit (`endsAtCutoff`, under 1,100 m/s) | flown | not asked | **Flown**, as 378 has it |
+| How far the check flight goes | to the insertion where burns follow; else on through the correction, 16,200 s at the most | to the insertion, and where the satellite finishes on to the moment when its first burn is set | **One flight that stops where its question is answered.** At the insertion where the rocket has burns to come; when the satellite's first burn is set where the satellite flies them; and through the correction where no burn is planned. The orbit that the rocket leaves its satellite in is noted on the way in the last case too, since the flight goes on past it. Both of the latter stop after 16,200 s |
+| What counts as Δv left for the burns | the smaller of what the check flight shows and the full last stage (`stageDv`), because what a stage under the kick stage still holds goes with it | what the check flight shows | **`stageDv`, everywhere**: for a turned plane, for the way left over, and for what the last stage leaves the satellite's engine to do |
+| The three refusals on paper (beyond its capability, no restart, burns that nothing can pay) | lifted by a check flight that ends on the mission's own orbit | read no check flight but the first | **Lifted, as 378 has it.** So the check flight has to be flown for them where it can end there. "Beyond its capability" always asks for it. The other two ask where the plan itself cuts off on the mission's orbit (`endsAtCutoff`), or where the mission is aimed at another orbit than it is judged on (`MissionPlan.aim`, Vostok-1). Anywhere else the plan cuts off outside the mission's bands and a burn has to follow, so no such flight ends on it. `wantsCheckFlight` leaves those out, and with them no rating, over the rating and outside the corridor, which no flight lifts |
+| The trim of the highest point, too long for one burn | the flight goes on | refused | **Refused only past what the sequencer gives it**: three burns of the longest length for a trim ahead of another burn, two for a correction with nothing to follow. What the engine must take off is counted to the edge of the band, not to its middle, so that nothing is refused that can arrive |
+| The passes | as they were | refused over 17, or over 16 after a burn of another kind | **As 382 has it.** The Δv that is counted for them starts from the orbit as it is after the trim |
+| What may miss | the satellite's engine has under 100 m/s to spare, burns for over a fifth of a revolution, or finishes for a last stage that fell short or came there dry | the same, but for the last | **All of them, and each sets `mayMiss`**, also the caution from paper and the one of a last stage that came there dry, because the sentence is the same one: it can miss |
+
+**The order.** First what no flight changes: no sun-synchronous orbit there, no rating, over the rating, outside the corridor. Then the three refusals on paper, unless the check flight ended on the orbit. Then a check flight that reaches no orbit. Then the engine that is too weak. A refusal stands before every caution, so `burnsShort`, `insertedOff` or `ownEngine` never stands where the engine cannot do it at all. Then the turn of the plane, with what the mission flown ahead came to. Then the change of site. Then the notes: first what the check flight says of the way left over (`standardBeside`, `burnsShort`, `insertedOff`, or `ownEngine`, with the hours in its place where they pass 110), and only where none of these stands the ascent's shortfall, the kick stage that had to finish the ascent, `thinReserve`, or the last stage that came there dry. Then the 90 % of the rating, and the ship that comes home.
+
+**The caution past 110 hours** is this branch's alone. It stays, and counts the passes at 0.12 of a revolution as before.
+
+**The mission flown ahead (7.4)** keeps its rule. It is the app's own flight, so it flies 378's corrections and hand-overs without a change of its own. What is not flown ahead stays so: a turn for which the check flight shows that the burns cannot be paid is refused first.
+
+**The flight readiness review** keeps the gate of the check flight itself (`marginalMission`) and not `wantsCheckFlight`: it reports the flight, also of a mission that is refused.
+
+**What does not change.** No flight code beyond what either side has. No text is new: each sentence of the two sides says what the joined rule means by it. Ariane 5G is one of the historical rockets, and the satellite page offers none of those.
+
+**The bounds of the join.** "Before" is the verdict of 378's head, which is what main says once it has landed.
+
+- **J1.** 378's own: of the app's own missions (every rocket, pad, preset orbit and catalogue satellite with its own mass inside the rating; 3,207 on 378's head) none that is called ready misses.
+- **J2.** V1 to V4 of 7.3 on the 521 pairs, flown again on the joined flight code. For V3 "before" is as above.
+- **J3.** V5 as it is written, told against the verdicts of 378's head.
+- **J4.** T1, T2, T3 and T5 of 7.4 on the same 521 pairs.
+- **J5.** The page and the Launch panel say the same of the same mission.
+- **J6.** A mission that 378 calls ready and that arrives is not refused, and at most 5 % of those turn to a caution.
+
+Told with them, whatever it is: how many check flights the joined gate asks for on both sets beside either side alone, and what they take; and that the check flights which `wantsCheckFlight` leaves out would have changed no verdict, by flying them all the same.
+
+A bound that is missed is said to be missed, with its cause, and is not moved. No number of the rule is moved after a result is seen.
