@@ -165,7 +165,7 @@ export default async function satelliteAnswers(t) {
   const real = /\b(really|real|actual|actually|flew|flown|launched (it|this|by|on))\b/i;
   /** The note on a real rocket that the app does not have: which sentence it is, and the rocket it names. */
   const standIn = (said) => {
-    for (const key of ['none', 'cannot']) for (const note of said.notes) {
+    for (const key of ['none', 'cannot', 'successor', 'mayMiss']) for (const note of said.notes) {
       const f = filled(en[`build.sat.fly.real.${key}`] ?? '', note);
       if (f) return { key, note, ...f };
     }
@@ -179,13 +179,17 @@ export default async function satelliteAnswers(t) {
       t.check(said.vehicle === 'falcon9', `${id}: Fly it begins with ${said.vehicle}, and it flew on Falcon 9`);
       t.check(real.test(said.text), `${id}: Fly it does not say that Falcon 9 is the rocket that launched it: "${said.text.slice(0, 200)}"`);
     }
-    // Vega, Atlas V 541 and Delta II are not in the app: Vega-C and Atlas V 551 are others
+    // Vega, Atlas V 541 and Delta II are not in the app. Vega-C succeeds Vega and brings both there; Atlas V 551 is another, which misses with
+    // GOES-16; and the Launch section's own Soyuz-2.1a cannot fly GOES-16 and may miss with SMAP
     if (['gistda-theos2', 'goes16', 'smap'].includes(id)) t.check(!real.test(said.option), `${id}: Fly it calls ${said.vehicle} the rocket that launched it: "${said.option}"`);
     if (['gistda-theos2', 'sentinel2', 'smap', 'goes16'].includes(id)) {
-      const note = standIn(said), chosen = filled(en['build.sat.fly.current'], said.option)?.name ?? said.option;
+      const note = standIn(said), chosen = filled(en['build.sat.fly.current'], said.option)?.name ?? said.option.replace(/\s*\([A-Z/]+\)$/, '');
+      const says = { 'gistda-theos2': 'successor', sentinel2: 'successor', goes16: 'cannot', smap: 'mayMiss' }[id];
       if (!t.check(note, `${id}: Fly it does not say which rocket stands in for the real one: ${said.notes.slice(0, 2).join(' | ').slice(0, 300)}`)) continue;
       t.check(chosen.length > 3 && note.vehicle === chosen, `${id}: Fly it puts "${note.vehicle}" in the real rocket's place, and the menu shows "${chosen}"`);
-      t.check(note.key === (said.cannot ? 'cannot' : 'none'), `${id}: the box says that ${chosen} ${said.cannot ? 'cannot' : 'can'} fly it, and the note on the real rocket says "${note.note}"`);
+      t.check(note.key === says, `${id}: the note on the real rocket is not the one for ${says}: "${note.note}"`);
+      t.check(said.cannot === (says !== 'successor'), `${id}: the box ${said.cannot ? 'asks for another rocket than' : 'is content with'} ${chosen}, and the note on the real rocket says "${note.note}"`);
+      if (says === 'successor') t.check(said.vehicle === 'vegac', `${id}: Fly it begins with ${said.vehicle}, not with Vega's successor`);
       if (id === 'goes16') {
         t.check(said.cannot, 'GOES-16 on Soyuz-2.1a is not told to choose another rocket: the note for that case is not tried here');
         // the student chooses one that can: the note no longer asks for it

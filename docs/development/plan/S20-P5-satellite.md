@@ -360,7 +360,7 @@ The page offers THEOS-2 and Sentinel-2 a Soyuz-2.1a and says "Ready to fly"; the
 | E. Not over after 110 hours | 1 (1 ok) | Galileo on Starship: the last stage runs dry on the way, and 4 N finishes in one burn of an hour at most each 14-hour revolution |
 | Other | 1 (1 ok) | SMAP on Soyuz-2.1a: nine passes of its 18 N engine, and the last re-plans on a nearly round orbit leave the apogee 17 km high |
 
-The verdict missed them because it flies its check (`probeForVerdict`) only where the budget on paper is tight, and then asks whether the Δv is enough, not whether the engine may burn for as long as it needs. On paper there is no shortage in any of these.
+The verdict missed them because it flies its check (`probeForVerdict`) only where the budget on paper is tight, and then asks whether the Δv is enough, not whether the engine may burn for as long as it needs. On paper none of the 18 called "ok" is short. (Corrected with the code: this said that none of the 43 is; two with a caution are, in the ascent.)
 
 ### 7.2 The rule
 

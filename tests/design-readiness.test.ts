@@ -21,7 +21,9 @@ import { orbitById } from '../src/data/orbits';
 import { planMission, resolveTarget, launchWindows } from '../src/physics/mission';
 import { probeInsertion } from '../src/physics/autotune';
 import { guidanceForVehicle, DEFAULT_FAILURE } from '../src/physics/defaults';
-import { RAD } from '../src/physics/constants';
+import { RAD, R_EARTH } from '../src/physics/constants';
+import { visViva } from '../src/physics/orbital';
+import { VehicleModel } from '../src/physics/vehicle';
 import { allCases, caseKey, LAUNCH_TIME } from './fleet-harness';
 import { copyOf } from './custom-vehicle-harness';
 import type { MissionConfig, VehicleSpec } from '../src/types';
@@ -42,8 +44,13 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
   const plan = planMission(cfg, site, spec);
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined
-    || spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
+  const last = spec.stages[spec.stages.length - 1], lightsAgain = plan.weakFinalStage || last.restartable === true;
+  const speed = (low: number, high: number): number => visViva(R_EARTH + low, R_EARTH + (low + high) / 2);
+  const onPaper = (plan.weakFinalStage ? new VehicleModel({ ...spec, stages: [last], fairing: null }, payloadMass).deltaVRemaining() : 0) + plan.ascentMargin
+    + speed(plan.target.perigee, plan.target.apogee) - speed(plan.insertionAltitude, plan.insertionApoapsis);
+  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.8) || spec.stages[0].throttleWithBoosters !== undefined
+    || spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0)
+    || (lightsAgain ? plan.dvEstimateBurns > 0 && onPaper < plan.dvEstimateBurns + 800 : !!satellite.propulsion);
   const insertion = marginal ? probeInsertion(cfg) : null;
   return {
     plan,
@@ -196,9 +203,11 @@ describe('readiness review · a vehicle of one’s own', () => {
   /**
    * Falcon 9 at 90 % of its real LEO rating, which it cannot fly (the fleet
    * matrix files `falcon9/leo/90` as beyond capability: out of propellant),
-   * typed with a rating half as big again. At 60 % of the typed rating and
-   * with no ascent shortfall on paper, the panel's gate would not fly the
-   * probe, and the verdict would be "Ready". The review flies it anyway.
+   * typed with a rating half as big again. At 73 % of the typed rating and
+   * with no ascent shortfall on paper, the verdict without the probe would be
+   * "Ready". The review flies it whatever the rating says. (So does the
+   * panel's gate since S20 Phase 5: on paper the second stage is left with
+   * less than 800 m/s over the burns to come.)
    */
   it('catches an inflated rating with the probe it always flies', () => {
     const real = vehicleById('falcon9').payloadLEO;
@@ -209,7 +218,7 @@ describe('readiness review · a vehicle of one’s own', () => {
     const site = siteById('cape'), satellite = satelliteById('cubesats');
     const plan = planMission({ ...mission, vehicleId: spec.id, vehicleSpec: spec }, site, spec);
     expect(missionCapability(spec, satellite, mass, plan).ascentShortfall).toBe(0);
-    expect(marginalMission(spec, satellite, mass, plan, mission.orbit)).toBe(false);
+    expect(marginalMission(spec, satellite, mass, plan, mission.orbit)).toBe(true);
     const gated = missionVerdict({ spec, site, orbit: mission.orbit, satellite, payloadMass: mass,
       inclinationDeg: resolveTarget(mission.orbit, site, mission.launchTime).inclination * RAD, plan, insertion: null, failureMode: 'none', siteReassigned: false });
     expect(gated.level, 'what the panel would say without the probe').toBe('ok');

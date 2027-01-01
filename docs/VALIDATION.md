@@ -5439,7 +5439,7 @@ over it, as before. Of the 43 that were not refused and miss, in 18 nothing in t
 a trim of the highest point, needs longer than the burn sequencer gives one burn (THEOS-2's 4 N: 717 s for 6 m/s, and 556 s allowed);
 in 2 the sequencer's 17 burns run out; 9 are turns of the plane toward the equator, on which it gives up; in 12 the satellite runs out
 of propellant because the last stage had less left than the plan asks; 1 is not over after 110 hours; and 1 (SMAP on Soyuz-2.1a) ends
-17 km high. The budget on paper shows a shortage in none of them, and only such a shortage had the check flight flown.
+17 km high. For none of the 18 called ready did the budget on paper show a shortage, so no check flight was flown for them.
 
 The check flight is now also flown where the payload's own engine has to finish the way or may have to, and the verdict holds what that
 engine has to do against what the sequencer lets it do, with the sequencer's own limits (`src/config/own-engine.ts`). No flight changed:

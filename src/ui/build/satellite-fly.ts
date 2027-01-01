@@ -222,8 +222,9 @@ export class SatelliteFly {
     if (real) {
       const values = { name: real.name, vehicle: (real.vehicle ?? real.successor ?? own).name };
       const change = !cannot && flight.vehicle === own ? this.shown?.change : null;
-      parts.splice(under, 0, this.note(t(`build.sat.fly.real.${real.vehicle ? (real.name === real.vehicle.name ? 'same' : 'first')
-        : real.successor ? 'successor' : change ?? 'none'}`, values), 'small'));
+      parts.splice(under, 0, this.note(t(real.vehicle ? (real.name === real.vehicle.name ? 'build.sat.fly.real.same' : 'build.sat.fly.real.first')
+        : real.successor ? 'build.sat.fly.real.successor'
+          : change === 'cannot' ? 'build.sat.fly.real.cannot' : change === 'mayMiss' ? 'build.sat.fly.real.mayMiss' : 'build.sat.fly.real.none', values), 'small'));
     }
     if (cannot) this.stopScan();
     const go = button('watch-btn primary bx-fly-btn', `${t('build.ex.fly')} ›`, () => this.fly());
