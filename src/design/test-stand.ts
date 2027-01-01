@@ -41,7 +41,7 @@ import type { EngineSpec, VehicleSpec } from '../types';
 import { BOOSTER_BODIES, ENGINE_PARTS, STAGE_BODIES, engineSpec, enginePartOf, type EnginePart } from '../data/parts';
 import { G0, P0 } from '../physics/constants';
 import { atmosphere } from '../physics/atmosphere';
-import { TAILOFF_SPAN, engineIsp, engineMassFlow, engineStartupS, engineTailoffS, engineThrustAt } from '../physics/vehicle';
+import { TAILOFF_SPAN, engineIsp, engineMassFlow, engineStartupS, engineTailoffS, engineThrustAt, solidPeak } from '../physics/vehicle';
 import { nozzleFlow, nozzleModel } from '../physics/nozzle';
 import { staticFire, type StaticFireResult, type StaticFireSample } from './static-fire';
 
@@ -252,7 +252,7 @@ export function standComparison(engine: EngineSpec, count: number, air: StandAir
   rows.push({ figure: fVac, published: vac, stand: thrustStand('vacuum'), difference: diff(thrustStand('vacuum'), vac, solid || fullLevel), unit: 'N' });
   if (air === 'pad') rows.push({ figure: fPad, published: null, stand: thrustStand('pad'), difference: null, unit: 'N' });
   if (solid) {
-    const peak = vac * (engine.peakFactor ?? 1.2);
+    const peak = vac * solidPeak(engine);
     const stand = here('vacuum') ? run.result.peakThrust : null;
     rows.push({ figure: 'peakVac', published: peak, stand, difference: diff(stand, peak), unit: 'N' });
   }

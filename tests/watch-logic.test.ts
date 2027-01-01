@@ -17,7 +17,7 @@ function frame(o: Partial<VisualFrame> = {}): VisualFrame {
     ...o,
   } as VisualFrame;
 }
-const ev = (t: number, key: string): SimEvent => ({ t, key, severity: 'info' });
+const ev = (t: number, key: string, params?: SimEvent['params']): SimEvent => ({ t, key, severity: 'info', ...(params ? { params } : {}) });
 
 describe('launch viewer beats', () => {
   it('names the speed of sound, and a solid booster\'s separation (V03)', () => {
@@ -43,6 +43,11 @@ describe('launch viewer beats', () => {
     expect(watchBeat(frame({ t: 300, altitude: 150e3, activeStageIndex: 1 }), [])).toBe('upperStage');
     expect(watchBeat(frame({ t: 900, status: 'coast' }), [])).toBe('coast');
     expect(watchBeat(frame({ t: 900, status: 'burn' }), [])).toBe('burn');
+    // a burn planned to bring the top of the orbit down is no push upwards
+    const lower = [ev(890, 'evt.burnScheduled', { kind: 'raiseApoapsis', lowering: 1 })], raise = [...lower, ev(950, 'evt.burnScheduled', { kind: 'shapeAtApoapsis' })];
+    expect(watchBeat(frame({ t: 900, status: 'coast' }), lower)).toBe('coastLower');
+    expect(watchBeat(frame({ t: 900, status: 'burn' }), raise)).toBe('burnLower');
+    expect(watchBeat(frame({ t: 960, status: 'burn' }), raise)).toBe('burn');
     expect(watchBeat(frame({ t: 900, status: 'orbit' }), [])).toBe('orbit');
     expect(watchBeat(frame({ t: 900, status: 'orbit', payloadSeparated: true }), [])).toBe('deployed');
     expect(watchBeat(frame({ t: 90, status: 'failed' }), [])).toBe('failed');
@@ -72,6 +77,8 @@ describe('launch viewer beats', () => {
     expect(autoWarp(nearBurn, beat(nearBurn))).toBe(5);
     const upper = frame({ t: 300, altitude: 150e3, activeStageIndex: 1 });
     expect(autoWarp(upper, beat(upper))).toBe(5);
+    // the same pace when the burn to come, or the one being flown, brings the top of the orbit down
+    expect([autoWarp(coast, 'coastLower'), autoWarp(nearBurn, 'coastLower'), autoWarp(upper, 'burnLower')]).toEqual([50, 5, autoWarp(upper, 'burn')]);
     expect(autoWarp(null, 'countdown')).toBe(1);
     // every automatic speed is a preset of the workspace's warp selector
     for (const f of [early, late, coast, nearBurn, upper]) expect(presets).toContain(autoWarp(f, beat(f)));

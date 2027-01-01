@@ -13,22 +13,20 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readiness, type ReadinessMission } from '../src/design/readiness';
-import { marginalMission, missionCapability, missionVerdict, orbitClassOf, ratedPayload, type VerdictInput } from '../src/ui/panel';
+import { marginalMission, missionCapability, missionVerdict, type VerdictInput } from '../src/ui/panel';
 import { siteById } from '../src/data/sites';
 import { missionLoads, vehicleById } from '../src/data/vehicles';
 import { satelliteById } from '../src/data/satellites';
 import { orbitById } from '../src/data/orbits';
-import { planMission, resolveTarget, launchWindows } from '../src/physics/mission';
+import { launchWindows, planMission, resolveTarget } from '../src/physics/mission';
 import { probeInsertion } from '../src/physics/autotune';
 import { guidanceForVehicle, DEFAULT_FAILURE } from '../src/physics/defaults';
-import { RAD, R_EARTH } from '../src/physics/constants';
-import { visViva } from '../src/physics/orbital';
-import { VehicleModel } from '../src/physics/vehicle';
+import { RAD } from '../src/physics/constants';
 import { allCases, caseKey, LAUNCH_TIME } from './fleet-harness';
 import { copyOf } from './custom-vehicle-harness';
 import type { MissionConfig, VehicleSpec } from '../src/types';
 
-/** tests/panel-verdict.test.ts's `verdictFor`, as written there (the panel's probe gate spelled out). */
+/** tests/panel-verdict.test.ts's `verdictFor`, as written there (the gate itself is held there). */
 function verdictFor(vehicleId: string, siteId: string, orbitId: string, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}) {
   const site = siteById(siteId);
   const orbit = orbitById(orbitId);
@@ -42,16 +40,7 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: payloadMass,
   };
   const plan = planMission(cfg, site, spec);
-  const capability = missionCapability(spec, satellite, payloadMass, plan);
-  const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const last = spec.stages[spec.stages.length - 1], lightsAgain = plan.weakFinalStage || last.restartable === true;
-  const speed = (low: number, high: number): number => visViva(R_EARTH + low, R_EARTH + (low + high) / 2);
-  const onPaper = (plan.weakFinalStage ? new VehicleModel({ ...spec, stages: [last], fairing: null }, payloadMass).deltaVRemaining() : 0) + plan.ascentMargin
-    + speed(plan.target.perigee, plan.target.apogee) - speed(plan.insertionAltitude, plan.insertionApoapsis);
-  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.8) || spec.stages[0].throttleWithBoosters !== undefined
-    || spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0)
-    || (lightsAgain ? plan.dvEstimateBurns > 0 && onPaper < plan.dvEstimateBurns + 800 : !!satellite.propulsion);
-  const insertion = marginal ? probeInsertion(cfg) : null;
+  const insertion = marginalMission(spec, satellite, payloadMass, plan, orbit) ? probeInsertion(cfg) : null;
   return {
     plan,
     insertion,
@@ -201,24 +190,25 @@ describe('readiness review · a vehicle of one’s own', () => {
   });
 
   /**
-   * Falcon 9 at 90 % of its real LEO rating, which it cannot fly (the fleet
-   * matrix files `falcon9/leo/90` as beyond capability: out of propellant),
-   * typed with a rating half as big again. At 73 % of the typed rating and
-   * with no ascent shortfall on paper, the verdict without the probe would be
-   * "Ready". The review flies it whatever the rating says. (So does the
-   * panel's gate since S20 Phase 5: on paper the second stage is left with
-   * less than 800 m/s over the burns to come.)
+   * Falcon 9 with a second-stage engine half as strong, under the rating of the
+   * real one. At 60 % of it and with 1.8 km/s to spare on paper the panel's
+   * gate would not fly the probe, and the verdict would be "Ready"; the stage
+   * sinks back into the air. The review flies it anyway. (Falcon 9 and then
+   * Vulcan stood here with more than they can lift, under a rating typed half as
+   * big again: the gate asks for the flight now where as little is left.)
    */
-  it('catches an inflated rating with the probe it always flies', () => {
-    const real = vehicleById('falcon9').payloadLEO;
-    const spec = copyOf('falcon9', { payloadLEO: 1.5 * real });
-    // (90 % of the honest rating until 2026-12-24: planned on the whole burn, the ascent lifts that)
-    const mass = 1.1 * real;
+  it('catches a rating that the vehicle does not reach with the probe it always flies', () => {
+    const weak = (extra: Partial<VehicleSpec> = {}) => {
+      const copy = copyOf('falcon9', extra), top = copy.stages.at(-1)!;
+      top.engine = { ...top.engine, thrustVac: top.engine.thrustVac / 2, thrustSL: top.engine.thrustSL / 2 };
+      return copy;
+    };
+    const spec = weak(), mass = 0.6 * spec.payloadLEO;
     const mission = missionFor(spec, 'cape', 'leo', 'cubesats', mass);
     const site = siteById('cape'), satellite = satelliteById('cubesats');
     const plan = planMission({ ...mission, vehicleId: spec.id, vehicleSpec: spec }, site, spec);
     expect(missionCapability(spec, satellite, mass, plan).ascentShortfall).toBe(0);
-    expect(marginalMission(spec, satellite, mass, plan, mission.orbit)).toBe(true);
+    expect(marginalMission(spec, satellite, mass, plan, mission.orbit)).toBe(false);
     const gated = missionVerdict({ spec, site, orbit: mission.orbit, satellite, payloadMass: mass,
       inclinationDeg: resolveTarget(mission.orbit, site, mission.launchTime).inclination * RAD, plan, insertion: null, failureMode: 'none', siteReassigned: false });
     expect(gated.level, 'what the panel would say without the probe').toBe('ok');
@@ -228,8 +218,9 @@ describe('readiness review · a vehicle of one’s own', () => {
     expect(review.insertion?.reachesOrbit).toBe(false);
     expect(review.items.filter((i) => i.level === 'fail').map((i) => `${i.step}:${i.code}`)).toEqual(['probe:noInsertion', 'verdict:noInsertion']);
     // with its honest rating the panel refuses the same mass by itself
-    expect(readiness(copyOf('falcon9'), missionFor(copyOf('falcon9'), 'cape', 'leo', 'cubesats', mass)).verdict?.cause).toBe('overCapacity');
-  });
+    const honest = weak({ payloadLEO: 12000 });
+    expect(readiness(honest, missionFor(honest, 'cape', 'leo', 'cubesats', mass)).verdict?.cause).toBe('overCapacity');
+  }, 20_000);
 
   /**
    * The mission most callers have to hand is a whole `MissionConfig` (the

@@ -4,7 +4,7 @@
  * (S20 Phase 5, docs/development/plan/S20-P5-satellite.md §7).
  */
 import { describe, expect, it } from 'vitest';
-import { MOST_BURNS, UNSPLIT_DV, ownEngineWay } from '../src/config/own-engine';
+import { MOST_BURNS, MOST_CORRECTIONS, MOST_TRIMS, UNSPLIT_DV, ownEngineWay } from '../src/config/own-engine';
 import { MAX_REPLANS } from '../src/physics/sim/constants';
 import BURNS from '../src/physics/sim/burns.ts?raw';
 
@@ -15,6 +15,9 @@ describe('the payload\'s own engine, by the burn sequencer\'s limits', () => {
     expect(MOST_BURNS).toBe(MAX_REPLANS + 1);
     // the sequencer writes this one out: a shape burn is split only while more than this is left
     expect(BURNS).toContain(`else if (dv > ${UNSPLIT_DV} && s.t - s.burnStartTime > (b.maxDuration ?? this.maxBurnDurationFor(b, el))`);
+    // and how often it makes an aimed burn again (plan §7.6)
+    expect(BURNS).toContain(`if (this.rigidApexCorrections >= ${MOST_TRIMS}) { this.failRigidOrbitPrediction(); return; }`);
+    expect(BURNS).toContain(`const MAX_FINAL_CORRECTIONS = ${MOST_CORRECTIONS};`);
   });
 
   it('counts burns of 0.12 of a revolution, the last of them up to 40 m/s whole', () => {

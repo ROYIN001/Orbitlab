@@ -159,7 +159,10 @@ not directly comparable vehicle-to-vehicle, since the reference orbit differs.
 | Vostok-K (8K72K), 1961 | SU | 2 | Baikonur (Site 1) | 4,730 kg | – | – |
 | Saturn V, 1969 | US | 3 | Kennedy LC-39A | 118,000 kg | – | – |
 
-Lessons 5.3–5.5 use the last three historical vehicles (roadmap C01). Lesson 5.3 compares
+The vehicle list also holds five kept for the flights they really made: the R-7 of Sputnik 1, Vostok-K, the
+Mercury-Redstone, Apollo 11's Saturn V and the first Ariane 5, for the accident of its flight 501.
+
+Lessons 5.3–5.5 use the last three vehicles of the table (roadmap C01). Lesson 5.3 compares
 the simulated Sputnik-1 orbit with the historical 215 × 939 km orbit. The simulation reaches
 it (215 × 937 km). Lessons 5.4 and 5.5 cover Vostok-1's 181 × 327 km orbit and
 Apollo 11's parking orbit and translunar injection (an apogee raise to 370 000 km in the lesson).

@@ -29,9 +29,9 @@
  *   directions when it was tried (see `probeInsertion`). The probe therefore
  *   runs only for a configuration the static budget already calls marginal, or
  *   cannot judge (`marginalMission`), and is cached per configuration. It makes
- *   the verdict worse, but for one case: a stack that burns once and is short
- *   of the reserve on paper is cautioned, not refused, when the flight ended on
- *   the mission's own orbit.
+ *   the verdict worse, but for one case: a stack that burns once and is refused
+ *   on paper, short of the reserve or of a burn that it cannot make, is not
+ *   when the flight ended on the mission's own orbit.
  */
 import type { MissionConfig, OrbitSpec, GuidanceParams, FailureConfig, FailureMode, SatelliteSpec, VehicleSpec, RecoveryMode, RecoveryPlan } from '../types';
 import { ALL_VEHICLES, HISTORICAL_VEHICLES, RATING_ORBITS, VEHICLES, payloadVehicle, missionLoads, missionVehicle, openTopVehicle, vehicleById, vehicleDataId } from '../data/vehicles';
@@ -67,7 +67,7 @@ import type { FlexConfig } from '../types';
 import { FLEX_DEFAULTS } from '../physics/rigid/flex';
 import type { ControlConfig, NavigationConfig } from '../types';
 import { aidingFor, imuFor, IMU_KEYS, NAV_FIELD_KEYS, NAV_GRADES } from '../physics/nav/config';
-import { CONTROL_CHANNEL_KEYS, CONTROL_CHANNELS, CONTROL_DEFAULTS, controlFieldKey, controlValue, type ControlChannelKey } from '../physics/rigid/control-config';
+import { CONTROL_CHANNEL_KEYS, CONTROL_CHANNELS, CONTROL_DEFAULTS, STEERS_TO_THE_STOPS, controlFieldKey, controlValue, type ControlChannelKey } from '../physics/rigid/control-config';
 import { PROFILE_IDS, rendezvousAvailable, type RendezvousProfileId } from '../physics/rendezvous/profiles';
 import { PORT_IDS, type PortId } from '../physics/rendezvous/ports';
 import type { ControlFaultKind, ControlFaultSpec, ControlFaultsConfig } from '../types';
@@ -1712,6 +1712,7 @@ export class SetupPanel {
     if (control) section.open = true;
     section.append(this.el('summary', undefined, t('setup.control.title')));
     section.append(this.el('p', 'field-note', t('setup.control.note')));
+    if (STEERS_TO_THE_STOPS.has(this.state.vehicleId)) section.append(this.el('p', 'field-note', t('setup.control.unlimited')));
     const update = (next: ControlConfig | undefined, rebuild = false): void => {
       const dynamics = this.state.dynamics ?? defaultDynamics(missionVehicle(this.state));
       this.state.dynamics = { ...dynamics, ...(next ? { control: next } : {}) };
@@ -2404,19 +2405,20 @@ export class SetupPanel {
    * static budget is right about the overwhelming majority of configurations
    * and costs nothing, so the probe is only run when that budget already says
    * the mission is marginal — the ascent stages short of the orbit they are
-   * aimed at, or the payload at 80 % of the rating or above — for a rocket
-   * whose core is held back beside its strap-ons or whose slow last stage has the
-   * end of the ascent to fly, and where the payload's own engine has to finish the
-   * way, or may have to (`marginalMission`); and not where the mission is refused
+   * aimed at or with little to spare for the burns after it, or the payload at
+   * 80 % of the rating or above — for a rocket whose core is held back beside
+   * its strap-ons or whose slow last stage has the end of the ascent to fly, for
+   * an insertion that no burn follows, and where the payload's own engine has to
+   * finish the way (`marginalMission`); and not where the mission is refused
    * whatever the flight shows (`wantsCheckFlight`). The second is the
-   * cache: a payload slider fires on every value, and the probe takes
-   * `probeInsertion`'s time, so it is flown once per distinct configuration
-   * rather than once per event.
+   * cache: a payload slider fires on every value, and a probe holds the page for
+   * 0.1 to 0.5 s on a computer, on a phone for one to several seconds (an
+   * estimate), so it is flown once per distinct configuration, not per event.
    *
-   * The signature deliberately leaves out the launch time. Nothing in the
-   * ascent or the insertion depends on it — it sets the RAAN the plane is
-   * reached at, which the verdict judges from the plan — and including it would
-   * re-fly the mission on every tick of the clock control.
+   * The signature has the launch time in it. The node it sets is judged from the
+   * plan, but the end of the ascent moves with it a little too: the perigee of a
+   * low circle by up to 2 km, which decides a mission on the edge of its band
+   * (Falcon 9 with 5.7 t from Kennedy to 200 km).
    */
   private refreshInsertionProbe(): void {
     const s = this.state;

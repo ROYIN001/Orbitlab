@@ -16,6 +16,7 @@ import { SATELLITES } from '../data/satellites';
 import { ORBIT_PRESETS } from '../data/orbits';
 import { DEFAULT_FAILURE } from '../physics/defaults';
 import { defaultDynamics } from '../physics/rigid/config';
+import { CONTROL_FAULT_PRESETS, fliesItsPreset } from '../physics/rigid/fault-config';
 import { GUIDANCE_FIELDS, RETIRED_GUIDANCE, parseUtcDateTime, validateConfigInput, vehicleGuidanceFigureValid, type ConfigInput, type ValidationCode } from './validation';
 
 /** What the file says it is. */
@@ -211,8 +212,13 @@ function overlay(m: Record<string, unknown>, fallback: MissionState, issues: Mis
   if (m.recoveryPlan !== undefined) out.recoveryPlan = clone(m.recoveryPlan) as RecoveryPlan;
   else if (m.boosterRecovery !== undefined) out.recoveryPlan = undefined;
   if (m.dynamics !== undefined) {
-    if (isRecord(m.dynamics)) out.dynamics = clone(m.dynamics) as unknown as DynamicsConfig;
-    else issues.push({ field: 'setup.dynamics.model', code: 'selection' });
+    if (isRecord(m.dynamics)) {
+      out.dynamics = clone(m.dynamics) as unknown as DynamicsConfig;
+      // failures saved under a preset that has since been mended fly as they were saved, as a list of one's own
+      const faults = out.dynamics.controlFaults;
+      if (isRecord(faults) && Array.isArray(faults.faults) && faults.faults.every(isRecord)
+        && Object.hasOwn(CONTROL_FAULT_PRESETS, String(faults.preset)) && !fliesItsPreset(faults)) delete faults.preset;
+    } else issues.push({ field: 'setup.dynamics.model', code: 'selection' });
   }
   // A document that names its mission names these too, or has none.
   if (m.padId !== undefined) {

@@ -31,6 +31,7 @@
  */
 import { atmosphere } from '../atmosphere';
 import { G0, OMEGA_EARTH } from '../constants';
+import { LoadMeter, type CrewLoad } from '../crew-limits';
 import type { FlightEarth } from '../flight-earth';
 import { stagnationHeatFlux } from '../sim/entry-heating';
 import { add, addScaled, clamp, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
@@ -665,6 +666,11 @@ export class EscapeFlight {
   private softAt?: number;
   private readonly events: EscapeEvent[] = [];
   private lastSpecificForce = 0;
+  /** its parts along the body's axis, the way the crew's chests point (or against it), and square to that */
+  private lastAlong = 0;
+  private lastAcross = 0;
+  /** how long the crew was held at each load */
+  private readonly meter = new LoadMeter();
   private quaternionError = 0;
   private alpha = 0;
   private beta = 0;
@@ -1133,10 +1139,12 @@ export class EscapeFlight {
         const torque = iAx * rp.vent.rate * Math.PI / 180 / (rp.cutoff - out);
         moment.x += ax.x * torque; moment.y += ax.y * torque; moment.z += ax.z * torque;
       }
-      this.lastSpecificForce = norm(forceECI) / mass / G0;
+      this.lastAlong = this.lastSpecificForce = norm(forceECI) / mass / G0;
     } else {
       if (retros > 0 && speed > 1e-3) forceECI = addScaled(forceECI, normalize(st.v), -retros * this.capsule.retro!.thrust);
       this.lastSpecificForce = norm(force) / c.mass / G0;
+      this.lastAlong = Math.abs(force.x) / c.mass / G0;
+      this.lastAcross = Math.hypot(force.y, force.z) / c.mass / G0;
     }
     return { mass, inertiaBody: c.inertia, forceECI, momentBody: moment, externalAccelerationECI: this.env.earth.gravity(t, st.r) };
   }
@@ -1165,10 +1173,14 @@ export class EscapeFlight {
       if (s.joint === 'tethered') this.updateTether();
     }
     if (this.lastSpecificForce > s.maxG) { s.maxG = this.lastSpecificForce; s.maxGT = t; }
+    this.meter.add(t, this.lastAlong, this.lastAcross);
   }
 
   /** The specific force on the crew now, g. */
   get gLoad(): number { return this.lastSpecificForce; }
+
+  /** Which published limit the loads on the crew have kept within so far. */
+  get crewLoad(): CrewLoad { return this.meter.load; }
 
   /** The flying body as six-DOF telemetry, so the rest of the app can draw and log it like any rigid body. */
   telemetry(): RigidTelemetry {

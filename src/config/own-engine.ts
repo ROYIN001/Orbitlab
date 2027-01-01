@@ -2,8 +2,8 @@
  * What a payload's own engine can do where it has to finish the way, by the
  * burn sequencer's own limits (src/physics/sim/burns.ts): how long one burn may
  * last on an orbit (`maxBurnDurationFor`) and how often it re-plans before it
- * gives the mission up (`MAX_REPLANS`). A weak engine has the Δv and is still
- * given up on: Sentinel-2 in an orbit of 200 × 786 km has 1,140 kg to lift with
+ * gives the mission up (`MAX_REPLANS`), and how often it makes an aimed burn
+ * again. A weak engine has the Δv and is still given up on: Sentinel-2 in an orbit of 200 × 786 km has 1,140 kg to lift with
  * 4 N, twelve hours of burning in burns of a quarter of an hour at most.
  *
  * Everything here is the least it can take, so that a mission failed for it
@@ -23,6 +23,14 @@ export const UNSPLIT_DV = 40;
 
 /** The most burns a mission is given after the ascent: each but the last ends in a re-plan. */
 export const MOST_BURNS = MAX_REPLANS + 1;
+
+/**
+ * How often the sequencer makes a burn that is aimed at a height again when its time is up before it is done: the trim of the highest
+ * point ahead of another burn, and the correction of an orbit with nothing to follow. These do not count among `MOST_BURNS`. burns.ts
+ * writes both numbers out, and tests/own-engine.test.ts holds them together. Until 2026-12-31 it gave the mission up at the first.
+ */
+export const MOST_TRIMS = 3;
+export const MOST_CORRECTIONS = 2;
 
 export interface OwnEngineWay {
   /** the burns it takes at the least, one a revolution */

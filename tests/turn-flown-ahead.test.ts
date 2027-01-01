@@ -130,7 +130,9 @@ describe('what the caution says is what the flight does', () => {
   for (const [what, d, vehicle, outcome, set] of [
     ['THEOS-2 to 10°, out of the reach of Cape Canaveral', inclined(design('gistda-theos2'), 10), 'falcon9', 'arrives'],
     ['Galileo to 15°', inclined(design('galileo'), 15), 'atlasv551', 'arrives'],
-    ['SMAP to 6.5° with 1 N', inclined(design('smap', { 'bus.dryMass': 476.4, 'propulsion.thrust': 1 }), 6.5), 'starship', 'orbit'],
+    // it missed until the flight code of plan §7.6 was under it: Starship corrects its orbit by itself now, and the 1 N is not asked
+    ['SMAP to 6.5° with 1 N', inclined(design('smap', { 'bus.dryMass': 476.4, 'propulsion.thrust': 1 }), 6.5), 'starship', 'arrives'],
+    ['GOES-16 over the equator, where neither the height nor the plane is right', design('goes16'), 'atlasv551', 'orbit'],
     ['Thaicom 8 to 20,000 × 35,786 km over the equator, where the height is right and the plane is not', design('thaicom8', { 'orbit.perigee': 20_000e3 }), 'falcon9', 'orbit'],
     ['GOES-16 to 3° with its node asked for, where the plane alone is another', design('goes16', { 'orbit.inclination': 3 }), 'longmarch5', 'node', (s: State) => { s.orbit.raanMode = 'fixed'; s.orbit.raan = 120; }],
     ['Thaicom 8, heavier and with 20 N, still on its way after 110 hours', design('thaicom8', { 'bus.dryMass': 1779.5, 'propulsion.thrust': 20 }), 'angaraa5', 'unfinished'],
@@ -245,9 +247,11 @@ describe('the Launch panel', () => {
       expect(panel.feasibility(), where).toEqual(without);
     }
     // one that is flown, for it is refused only for what the flight shows
-    const { panel } = launch(design('gistda-theos2'), 'soyuz21a');
+    const { panel } = launch(design('sentinel2'), 'soyuz21a');
     expect(panel.probeCache).not.toBeNull();
     expect(panel.feasibility()).toMatchObject({ level: 'fail', cause: 'weakEngine' });
+    // THEOS-2 was refused there too, until the flight code made its trim more than once (plan §7.6)
+    expect(launch(design('gistda-theos2'), 'soyuz21a').panel.feasibility()).toMatchObject({ level: 'warn', cause: 'margin', mayMiss: true });
   }, 60_000);
 });
 

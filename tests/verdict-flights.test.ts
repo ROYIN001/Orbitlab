@@ -11,6 +11,12 @@
  *
  * The ends below were read from that run (2026-10-01 12:00 UTC) before this
  * test was written. They are the flights', not a tolerance.
+ *
+ * READ AGAIN on the joined tree (plan §7.6, 2027-01-01), whose flight code makes
+ * the trim of the highest point up to three times where one burn that could not
+ * finish it ended the mission before: THEOS-2 on Soyuz-2.1a ends on 594 × 620 km
+ * (199 × 627 before), so it is a caution and no longer refused; Sentinel-2 there on
+ * 215 × 796 (200 × 804) and THEOS-2 on Long March 2D on 597 × 623 (530 × 622).
  */
 import { describe, expect, it } from 'vitest';
 import { vehicleById } from '../src/data/vehicles';
@@ -35,20 +41,25 @@ function fly(template: string, vehicle: string) {
 const verdict = (template: string, vehicle: string) => designVerdict(designFromTemplate(template, `s-${template}`, template), on(vehicle));
 
 describe('the verdict where the satellite has to finish on its own engine, against the flight', () => {
-  // A. the trim of the highest point is made in one burn or not at all
-  for (const [id, orbit, text] of [
-    ['gistda-theos2', [199, 627], /leaves it at 200 × 644 km, this orbit is 621 × 621 km, .* about 3\.6 hours in all/],
-    ['sentinel2', [200, 804], /leaves it at 200 × 811 km, this orbit is 786 × 786 km, .* about 12 hours in all/],
-  ] as const) {
-    it(`fails ${id} on Soyuz-2.1a, whose flight ends on ${orbit.join(' × ')} km`, () => {
-      const v = verdict(id, 'soyuz21a'), flown = fly(id, 'soyuz21a');
-      expect(flown).toMatchObject({ arrives: false, ended: true, orbit });
-      expect(flown.keys).toContain('evt.burnPredictionUnavailable');
-      expect(v).toMatchObject({ level: 'fail', cause: 'weakEngine' });
-      expect(v.text).toMatch(text);
-    }, 30_000);
+  // A. nothing in the rocket lights again: a trim of the highest point, in three burns at the most, and then the passes
+  it('fails Sentinel-2 on Soyuz-2.1a, whose flight ends on 215 × 796 km', () => {
+    const v = verdict('sentinel2', 'soyuz21a'), flown = fly('sentinel2', 'soyuz21a');
+    expect(flown).toMatchObject({ arrives: false, ended: true, orbit: [215, 796] });
+    expect(v).toMatchObject({ level: 'fail', cause: 'weakEngine' });
+    expect(v.text).toMatch(/leaves it at 200 × 811 km, this orbit is 786 × 786 km, .* about 12 hours in all/);
+  }, 30_000);
 
-    it(`calls it ready on Vega-C, where it arrives`, () => {
+  it('says that THEOS-2 can miss on Soyuz-2.1a, and it does, a few passes short and with its tank empty', () => {
+    const flown = fly('gistda-theos2', 'soyuz21a');
+    expect(verdict('gistda-theos2', 'soyuz21a')).toMatchObject({ level: 'warn', cause: 'margin', mayMiss: true });
+    expect(flown).toMatchObject({ arrives: false, ended: true, orbit: [594, 620] });
+    // the trim that its 4 N cannot make in one burn is made again, and no longer ends the mission
+    expect(flown.keys).not.toContain('evt.burnPredictionUnavailable');
+    expect(flown.keys).toContain('evt.spacecraftPropellantOut');
+  }, 30_000);
+
+  for (const id of ['gistda-theos2', 'sentinel2']) {
+    it(`calls ${id} ready on Vega-C, where it arrives`, () => {
       expect(verdict(id, 'vegac')).toMatchObject({ level: 'ok', cause: 'ready' });
       expect(fly(id, 'vegac').arrives).toBe(true);
     }, 30_000);
@@ -59,7 +70,7 @@ describe('the verdict where the satellite has to finish on its own engine, again
     expect(verdict('sentinel2', 'longmarch2d')).toMatchObject({ level: 'fail', cause: 'weakEngine' });
     expect(fly('sentinel2', 'longmarch2d')).toMatchObject({ arrives: false, orbit: [326, 789] });
     expect(verdict('gistda-theos2', 'longmarch2d')).toMatchObject({ level: 'warn', mayMiss: true });
-    expect(fly('gistda-theos2', 'longmarch2d')).toMatchObject({ arrives: false, orbit: [530, 622] });
+    expect(fly('gistda-theos2', 'longmarch2d')).toMatchObject({ arrives: false, orbit: [597, 623] });
   }, 30_000);
 
   it('says that SMAP can miss on Soyuz-2.1a, and it does, with the apogee 17 km high', () => {

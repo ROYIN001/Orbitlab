@@ -87,6 +87,7 @@ export class FailureInjector {
         const n = target.spec.engine.count;
         target.engineFraction = Math.max(0, (n - 1) / n);
         this.sim.event('evt.engineOut', 'warn', { stage: target.spec.name, n: n - 1, total: n });
+        this.sim.burns.engineLost();
         break;
       }
       case 'thrustLoss':
@@ -94,6 +95,7 @@ export class FailureInjector {
         this.sim.event('evt.thrustLoss', 'fail', { stage: target.spec.name });
         // a crew does not wait for the rocket to fall back
         if (this.sim.escape.available) this.sim.escape.begin('evt.thrustLoss', true);
+        else this.sim.burns.engineLost();
         break;
       case 'prematureSep': {
         // A stage that has not lit yet cannot separate prematurely — it is
@@ -110,7 +112,9 @@ export class FailureInjector {
         victim.cutoffTime = s.t;
         if (this.sim.escape.available) { this.sim.escape.begin('evt.prematureSep', true); break; }
         for (const b of victim.boosters) if (b.attached) { b.burnedOut = true; this.sim.staging.detachBooster(b); }
-        this.sim.staging.onCoreBurnout(victim, s.r, s.v);
+        // nothing has burned out: the burn that it was to fly, or was flying, is another's now, and is planned for that one
+        if (s.status === 'coast' || (s.status === 'burn' && s.currentBurn && victim.index < this.sim.vehicle.stages.length - 1)) this.sim.burns.engineLost(true);
+        else this.sim.staging.onCoreBurnout(victim, s.r, s.v);
         break;
       }
       case 'launchAbort':

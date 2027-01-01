@@ -9,7 +9,8 @@
  *   Launch section's own parser (`parseMissionDocument`), judged the way
  *   `SetupPanel.feasibility` judges it — `getConfig()` of that state
  *   (`missionConfigFromState`), `openTopVehicle`, one `planMission`, the
- *   insertion probe only when `marginalMission` says so, then
+ *   insertion probe wherever `marginalMission` says so (the panel leaves out the
+ *   ones that change no word, `wantsCheckFlight`, and equality holds it to that), then
  *   `missionVerdict` — restated here from src/ui/panel.ts (`refresh`,
  *   `refreshInsertionProbe`, `feasibility`), since the panel needs a
  *   document. Equal exactly: level, cause, the plane-window flag and the
@@ -54,13 +55,21 @@
  *   a caution: each was flown whole, and each misses (tests/verdict-flights.test.ts
  *   flies four of them). So "Fly it" begins with Vega-C, Vega's successor, for
  *   THEOS-2 and Sentinel-2, and the page names it as that.
+ * - THREE OF THOSE FIVE MOVED AGAIN WITH THE FLIGHT CODE, 2027-01-01 (plan §7.6):
+ *   the trim of the highest point is now made up to three times, where one burn that
+ *   could not finish it used to end the mission. Flown on the joined tree, the Earth
+ *   observer arrives on 596 × 604 km, and the two THEOS-2 end on 556 × 606 and
+ *   594 × 620 km, a few burns short. So they are a caution that says it can miss.
+ *   Sentinel-2 (215 × 796 km) and the science satellite (508 × 799 km) need more
+ *   burns than a flight makes, and stay refused.
  * - Where the plane has to be turned the page and the panel both read the verdict
  *   again with the mission flown ahead (plan §7.4, 2027-01-01). The panel's is the
  *   mission it read back from the document, flown by itself here, and the two
  *   verdicts are equal on it too. No pin moved: the level and the cause stay.
- * - The check flight is not flown for a refusal that does not read it (2027-01-01):
+ * - The check flight is not flown for a refusal that no flight changes (2027-01-01):
  *   the five causes below come before it in `missionVerdict`. "Beyond its capability"
- *   does read it and keeps its flight.
+ *   does read it and keeps its flight, and so does a rocket that cannot light again
+ *   where its ascent ends on the mission's own orbit (§7.6).
  */
 import { describe, expect, it } from 'vitest';
 import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
@@ -118,18 +127,22 @@ const ROCKETS: Record<string, DesignFlight> = {
   falcon9: { vehicle: vehicleById('falcon9'), from: FROM },
 };
 
-/** What the probe run read (see the header): level and cause, per template and rocket. */
+/**
+ * What the probe run read (see the header): level and cause, per template and rocket. Soyuz-2.1a was "ok ready" for `theos2`, `earthObs`
+ * and `science` until 2026-12-31. It cannot burn again, and their own engines of 4 and 22 N have two to four revolutions of burning to do
+ * for the way: flown, one of the three arrives.
+ */
 const PINNED: Record<string, Record<keyof typeof ROCKETS, `${Feasibility['level']} ${Feasibility['cause']}`>> = {
   'rtaf-napa2': { soyuz21a: 'fail noRestart', electron: 'ok ready', falcon9: 'ok ready' },
-  'gistda-theos2': { soyuz21a: 'fail weakEngine', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  'gistda-theos2': { soyuz21a: 'warn margin', electron: 'fail overCapacity', falcon9: 'ok ready' },
   thaicom8: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   sentinel2: { soyuz21a: 'fail weakEngine', electron: 'fail overCapacity', falcon9: 'ok ready' },
   goes16: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   galileo: { soyuz21a: 'fail burnBudget', electron: 'fail overCapacity', falcon9: 'ok ready' },
   smap: { soyuz21a: 'warn margin', electron: 'fail overCapacity', falcon9: 'ok ready' },
   napa2: { soyuz21a: 'fail noRestart', electron: 'ok ready', falcon9: 'ok ready' },
-  theos2: { soyuz21a: 'fail weakEngine', electron: 'fail overCapacity', falcon9: 'ok ready' },
-  earthObs: { soyuz21a: 'fail weakEngine', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  theos2: { soyuz21a: 'warn margin', electron: 'fail overCapacity', falcon9: 'ok ready' },
+  earthObs: { soyuz21a: 'warn margin', electron: 'fail overCapacity', falcon9: 'ok ready' },
   comsat: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   weather: { soyuz21a: 'fail noRating', electron: 'fail noRating', falcon9: 'warn inclination' },
   navigation: { soyuz21a: 'fail burnBudget', electron: 'fail overCapacity', falcon9: 'ok ready' },

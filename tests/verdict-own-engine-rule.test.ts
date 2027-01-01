@@ -5,15 +5,19 @@
  * the pairs that the page shows; this file holds where the words change.
  *
  * CRITERIA, each on a real satellite and on a made-up one beside the edge:
- * - TOO WEAK (§7.2, 2): nothing in the rocket lights again, and the trim of the
- *   highest point needs longer than the sequencer's longest burn for it, or the
- *   rest needs more burns than it makes. The edge is worked out here by hand,
- *   not read from the rule: two impulses by vis-viva from the orbit in which the
- *   flight lets the satellite go, the burning time by the rocket equation, and
- *   the sequencer's own limits (`maxBurnDurationFor`: 0.1 of a revolution and
- *   at most 900 s for the trim, 0.12 for a pass; `MAX_REPLANS` and the first
- *   burn; the last 40 m/s, which `checkBurn` does not split). The text names
- *   the two orbits and the hours, and the flight misses.
+ * - TOO WEAK (§7.2, 2, and §7.6): nothing in the rocket lights again, and the trim
+ *   of the highest point needs longer than three of the sequencer's longest burns
+ *   for it, or the rest needs more burns than it makes. The edge is worked out here
+ *   by hand, not read from the rule: two impulses by vis-viva from the orbit in
+ *   which the flight lets the satellite go to the edge of the bands it is judged on,
+ *   the burning time by the rocket equation, and the sequencer's own limits
+ *   (`maxBurnDurationFor`: 0.1 of a revolution and at most 900 s for the trim, 0.12
+ *   for a pass; `rigidApexCorrections`; `MAX_REPLANS` and the first burn, and one
+ *   fewer after a trim; the last 40 m/s, which `checkBurn` does not split). The
+ *   text names the two orbits and the hours, and the flight misses.
+ *   Until 2027-01-01 the trim had one burn, which ended the mission where it could
+ *   not finish, and THEOS-2 on Soyuz-2.1a was refused for it. The flight code it is
+ *   joined with makes it three times, and the edges below are for that.
  * - MAY MISS (§7.2, 3): a fifth of a revolution of burning, or under 100 m/s to
  *   spare, counted the same way.
  * - ARRIVES: what is called ready does.
@@ -27,7 +31,10 @@
  * the trim and the fifth of a revolution, 7 % for the count of passes, whose
  * orbit grows from the first to the last by 6 % in period, and 10 m/s for the
  * 100 m/s: the planner leaves an orbit alone within its bands, which is worth up
- * to 6 m/s at these heights. Each edge is asked on both sides of its bar.
+ * to 6 m/s at these heights. Each edge is asked on both sides of its bar. (The
+ * bars are the ones of before the join; what changed is that the bands are in the
+ * hand count of a refusal now, because three trims are long enough for them to be
+ * half of the trim.)
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { parseMissionDocument } from '../src/config/mission-file';
@@ -40,7 +47,7 @@ import type { SatelliteDesign } from '../src/design/satellite-spec';
 import { designVerdict } from '../src/design/satellite-verdict';
 import { defaultMissionState, missionConfigFromState } from '../src/lessons/config';
 import { G0, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { LONGEST_MISSION, planMission } from '../src/physics/mission';
+import { LONGEST_MISSION, apsisTolerance, perigeeTolerance, planMission } from '../src/physics/mission';
 import { visViva } from '../src/physics/orbital';
 import { physicalApsides } from '../src/physics/rigid/orbit-prediction';
 import { Simulation } from '../src/physics/simulation';
@@ -67,21 +74,25 @@ const within = (lo: number, x: number, hi: number): number => Math.min(hi, Math.
 /**
  * By hand, from the orbit in which the flight lets the satellite go: the trim of
  * its highest point and the lift of its lowest, m/s, and the thrust, N, at which
- * the trim just fits in its one burn, the rest in the passes, and all of it in a
- * fifth of a revolution.
+ * the least of the trim just fits in its three burns, the least of the rest in the
+ * passes, and all of it in a fifth of a revolution.
  */
 function byHand(d: SatelliteDesign, f: DesignFlight) {
   const sim = mission(d, f);
   while (!sim.done && !sim.events.some((e) => e.key === 'evt.payloadSep')) sim.step(sim.suggestedDt());
-  const left = physicalApsides(sim.earth, sim.state, sim.state.t, { forecast: true })!, { perigee, apogee } = sim.plan.target;
+  const left = physicalApsides(sim.earth, sim.state, sim.state.t, { forecast: true })!, { target } = sim.plan, { perigee, apogee } = target;
   const pe = left.periapsisAlt, ap = left.apoapsisAlt, ve = G0 * d.propulsion!.isp, mass = d.bus.dryMass + d.propulsion!.propellant;
   const trim = Math.abs(speed(pe, pe, apogee) - speed(pe, pe, ap)), lift = speed(apogee, perigee, apogee) - speed(apogee, pe, apogee);
   const impulse = (dv: number): number => mass * ve * (1 - Math.exp(-dv / ve));
-  const pass = 0.12 * (period(pe, apogee) + period(perigee, apogee)) / 2, burns = 16 + 1;
+  // to the near edge of the band of each height; a satellite that is let go inside the band of its highest point trims nothing
+  const band = apsisTolerance(apogee), above = ap - apogee, trims = Math.abs(above) > band;
+  const leastTrim = trims ? Math.abs(speed(pe, pe, apogee + Math.sign(above) * band) - speed(pe, pe, ap)) : 0;
+  const leastLift = speed(apogee, perigee - perigeeTolerance(target), apogee) - speed(apogee, pe, apogee);
+  const pass = 0.12 * (period(pe, apogee) + period(perigee, apogee)) / 2, burns = trims ? 16 : 16 + 1;
   return {
     left: { pe, ap }, trim, lift, hours: (impulse(trim) + impulse(lift)) / d.propulsion!.thrust / 3600, tank: ve * Math.log(mass / d.bus.dryMass),
-    trimEdge: impulse(trim) / within(300, 0.1 * period(pe, ap), 900),
-    passEdge: (impulse(lift) - impulse(40)) / ((burns - 1) * within(400, pass, 3600)),
+    trimEdge: impulse(leastTrim) / (3 * within(300, 0.1 * period(pe, ap), 900)),
+    passEdge: (impulse(leastLift) - impulse(40)) / ((burns - 1) * within(400, pass, 3600)),
     fifthEdge: impulse(lift) / (0.2 * period(pe, apogee)),
   };
 }
@@ -91,24 +102,35 @@ const told = (text: string): number[] => /leaves it at (\d+) × (\d+) km, this o
 const inKm = (...metres: number[]): number[] => metres.map((m) => Math.round(m / 1e3));
 
 describe('too weak to finish', () => {
-  it('THEOS-2 on Soyuz-2.1a: refused with the two orbits and the hours that a hand count gives, and the flight misses', () => {
-    const d = design('gistda-theos2'), f = on('soyuz21a'), v = designVerdict(d, f), hand = byHand(d, f);
+  it('Sentinel-2 on Soyuz-2.1a: refused with the two orbits and the hours that a hand count gives, and the flight misses', () => {
+    const d = design('sentinel2'), f = on('soyuz21a'), v = designVerdict(d, f), hand = byHand(d, f);
     expect(v).toMatchObject({ level: 'fail', cause: 'weakEngine' });
     const [pe, ap, low, high, hours] = told(v.text);
-    expect([pe, ap, low, high]).toEqual([...inKm(hand.left.pe, hand.left.ap), 621, 621]);
+    expect([pe, ap, low, high]).toEqual([...inKm(hand.left.pe, hand.left.ap), 786, 786]);
     // the least of it, to the edge of the bands: a tenth under the whole way at the most
     expect(hours).toBeLessThanOrEqual(hand.hours + 0.05);
     expect(hours).toBeGreaterThan(0.9 * hand.hours);
-    expect(hand.trimEdge).toBeGreaterThan(d.propulsion!.thrust);
+    expect(hand.passEdge).toBeGreaterThan(d.propulsion!.thrust);
     expect(arrives(d, f)).toBe(false);
   }, 30_000);
 
-  it('a made-up engine beside the edge of the one burn for the trim', () => {
-    const d = design('gistda-theos2'), f = on('soyuz21a'), edge = byHand(d, f).trimEdge;
-    const under = withValue(d, 'propulsion.thrust', 0.96 * edge), over = withValue(d, 'propulsion.thrust', 1.04 * edge);
+  it('a made-up engine beside the edge of the passes after a trim: THEOS-2 on Soyuz-2.1a, whose own 4 N are over it', () => {
+    const d = design('gistda-theos2'), f = on('soyuz21a'), hand = byHand(d, f);
+    expect(hand.trimEdge, 'the trim is not what refuses it').toBeLessThan(0.93 * hand.passEdge);
+    expect(hand.passEdge).toBeLessThan(d.propulsion!.thrust);
+    const under = withValue(d, 'propulsion.thrust', 0.93 * hand.passEdge), over = withValue(d, 'propulsion.thrust', 1.07 * hand.passEdge);
     expect(designVerdict(under, f)).toMatchObject({ level: 'fail', cause: 'weakEngine' });
     expect(arrives(under, f)).toBe(false);
-    // over it the burn fits, and the rest is still long
+    for (const x of [over, d]) expect(designVerdict(x, f)).toMatchObject({ level: 'warn', cause: 'margin', mayMiss: true });
+  }, 30_000);
+
+  it('a made-up engine beside the edge of the three burns for the trim, where the lift is small: THEOS-2 to 400 km', () => {
+    const d = design('gistda-theos2', { 'orbit.perigee': 400e3, 'orbit.apogee': 400e3 }), f = on('soyuz21a'), { trimEdge, passEdge } = byHand(d, f);
+    expect(passEdge, 'the passes are not what refuses it').toBeLessThan(0.93 * trimEdge);
+    const under = withValue(d, 'propulsion.thrust', 0.96 * trimEdge), over = withValue(d, 'propulsion.thrust', 1.04 * trimEdge);
+    expect(designVerdict(under, f)).toMatchObject({ level: 'fail', cause: 'weakEngine' });
+    expect(arrives(under, f)).toBe(false);
+    // over it the three burns may do, and the rest is still long
     expect(designVerdict(over, f)).toMatchObject({ level: 'warn', cause: 'margin', mayMiss: true });
   }, 30_000);
 

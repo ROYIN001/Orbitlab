@@ -62,7 +62,7 @@ import { EGM2008_20 } from '../astro/base/egm2008-20';
 import { fieldAcceleration } from '../astro/base/gravity';
 import { atmosphere } from '../physics/atmosphere';
 import { guidanceForVehicle } from '../physics/defaults';
-import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustSL, idealDeltaV, liftoffMass, liftoffThrust, solidProfile } from '../physics/vehicle';
+import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustSL, idealDeltaV, liftoffMass, liftoffThrust, solidLevel } from '../physics/vehicle';
 import { separationPressure } from '../physics/nozzle';
 
 /** The standard atmosphere's altitude of pressure `p`, m (0 at or above sea-level pressure). */
@@ -317,8 +317,11 @@ export function designWarnings(spec: VehicleSpec, payloadKg: number, siteId?: st
   // still on only at the first stage's burnout — where the model's Δv walk
   // drops it too (`VehicleModel.deltaVRemaining`). The engines run at their
   // lowest level — the minimum throttle, full thrust for an engine without
-  // one, and for a solid the tail of its regressive profile (`solidProfile(1)`)
-  // — at their vacuum thrust, which a first stage near burnout is close to.
+  // one, and for a solid the tail of its falling ramp (`solidLevel(e, 1)`) — at
+  // their vacuum thrust, which a first stage near burnout is close to. A solid
+  // with a published history (`thrustCurve`) may end at nothing and push hardest
+  // before: each point of the history is asked too, at the share of the grain
+  // (`f`) and of the burn time (`t`) gone by then.
   //
   // A first stage with strap-ons has a second peak, at the end of the parallel
   // phase, when the strap-ons are nearly empty and still pushing: Long March 5
@@ -329,24 +332,35 @@ export function designWarnings(spec: VehicleSpec, payloadKg: number, siteId?: st
   // engine still burning at its lowest level.
   const programme = guidanceForVehicle(spec).maxAccel;
   const limit = programme > 0 ? programme : spec.maxAccel;
-  const lowestThrust = (e: VehicleSpec['stages'][number]['engine']): number =>
-    e.count * e.thrustVac * (e.solid ? solidProfile(1, e.peakFactor) : e.minThrottle ?? 1);
+  type Engine = VehicleSpec['stages'][number]['engine'];
+  const lowestThrust = (e: Engine, f = 1): number =>
+    e.count * e.thrustVac * (e.solid ? solidLevel(e, f) : e.minThrottle ?? 1);
+  const momentsOf = (e: Engine): { f: number; t: number }[] => {
+    const curve = e.solid ? e.thrustCurve : undefined;
+    if (!curve) return [];
+    let area = 0;
+    const areas = curve.map(([t, y], k) => (area += k ? (t - curve[k - 1][0]) * (y + curve[k - 1][1]) / 2 : 0));
+    return curve.map(([t], k) => ({ f: areas[k] / area, t: t / curve[curve.length - 1][0] }));
+  };
   const boosters = stages[0].boosters ?? [];
   if (boosters.length > 0) {
     const core = stages[0].engine;
     const boosterProp = boosters.reduce((n, b) => n + b.propellantMass * b.count, 0);
     const boosterFlow = boosters.reduce((n, b) => n + b.count * b.engine.count * engineMassFlow(b.engine), 0);
-    const coreInPar = Math.min(stages[0].propellantMass, core.count * engineMassFlow(core) * coreTimeBeside(stages[0], 0, boosterProp / boosterFlow));
-    const mass = liftoffMass(spec, payloadKg) - boosterProp - coreInPar;
-    const thrust = boosters.reduce((n, b) => n + b.count * lowestThrust(b.engine), 0)
-      + (coreInPar < stages[0].propellantMass ? lowestThrust(core) : 0);
-    const accel = thrust / mass;
+    const accel = Math.max(...[{ f: 1, t: 1 }, ...boosters.flatMap((b) => momentsOf(b.engine))].map(({ f, t }) => {
+      const coreInPar = Math.min(stages[0].propellantMass, core.count * engineMassFlow(core) * coreTimeBeside(stages[0], 0, t * boosterProp / boosterFlow));
+      const mass = liftoffMass(spec, payloadKg) - f * boosterProp - coreInPar;
+      const thrust = boosters.reduce((n, b) => n + b.count * lowestThrust(b.engine, f), 0)
+        + (coreInPar < stages[0].propellantMass ? lowestThrust(core) : 0);
+      return thrust / mass;
+    }));
     if (accel > limit) add('fixedThrustOverAccel', { accel, limit, strapOnPhase: 1 }, { stage: 0 });
   }
   for (let i = 0; i < stages.length; i++) {
     let mass = payloadKg + stages[i].dryMass + (i === 0 && spec.fairing ? spec.fairing.mass : 0);
     for (let j = i + 1; j < stages.length; j++) mass += stages[j].dryMass + stages[j].propellantMass;
-    const accel = lowestThrust(stages[i].engine) / mass;
+    const accel = Math.max(...[{ f: 1 }, ...momentsOf(stages[i].engine)].map(({ f }) =>
+      lowestThrust(stages[i].engine, f) / (mass + (1 - f) * stages[i].propellantMass)));
     if (accel > limit) add('fixedThrustOverAccel', { accel, limit, strapOnPhase: 0 }, { stage: i });
   }
 

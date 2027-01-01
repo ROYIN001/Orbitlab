@@ -639,7 +639,14 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
   a hundredfold for the same approach, so a small figure does not mean safe. Two objects that meet
   more slowly than 500 m/s get no odds, because such pairs were left out when the odds were checked
   on past approaches; nearly every pair of geostationary satellites is one. Engineer adds the miss
-  split radial, along-track and cross-track, the relative speed and each set's uncertainty. It is
+  split radial, along-track and cross-track, the relative speed and each set's uncertainty. An
+  object that flies together with the satellite, such as a craft docked to a station, a second
+  satellite in the same slot or one that drifts slowly through it, is named under the list and not
+  counted, and gets no probability, because the two do not pass each other quickly. Kilometres are
+  shown only where the element sets bring the two nearer than the limit. For a docked craft they are
+  only the error of two sets fitted apart, and 0 where the catalogue gives both the same set; two
+  satellites that share a slot or fly in formation really are that far apart, give or take that
+  error. The screening is
   what CelesTrak's SOCRATES does with the same data, and it shows traffic, not collisions: the
   page recalls that Iridium 33 and Cosmos 2251 were 152nd on the list the day they collided. The
   screening runs off the page's own thread, so a whole catalogue read from a file (some 30 000
@@ -1320,17 +1327,20 @@ The rocket is prepared for the mission it flies. Soyuz-2.1b's Fregat is loaded w
 
 There are two exceptions. The first exists because of the one thing a static budget cannot see:
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
-marginal — the ascent stages short of the orbit they are aimed at, or the payload at 80 % of
-the rating or above — where the payload's own engine has to finish the way, or the last stage is not
-clearly left with enough for it, and always for Falcon Heavy and Angara-A5, whose centre core is held back
-beside its strap-ons, and where a slow last stage has the end of the ascent to fly (Soyuz-2.1b, Proton-M
-with all but light payloads, Vega-C and Electron with heavy ones), the panel flies the ascent and the insertion headlessly and asks a
+marginal, with the ascent stages short of the orbit they are aimed at or with little to spare for the burns
+after it, as with a heavy payload to a high circle, or with the payload at 80 % of the rating or above; always
+for Falcon Heavy and Angara-A5, whose centre core is held back
+beside its strap-ons; where a slow last stage has the end of the ascent to fly (Soyuz-2.1b, Proton-M
+with all but light payloads, Vega-C and Electron with heavy ones); where the payload's own engine has to finish the way, because the rocket
+cannot light again or a kick stage cannot make the burns alone; and where no burn follows the
+insertion, as to a circle of up to 300 km, the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
 whatever the budget says; an orbit that is not the one asked for, with too little left to
-correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. It is red
-where that engine is too weak: a flight lights it at most 17 times, each time but the last for about an eighth of a revolution
-or an hour at the most, and gives up on a trim of the highest point that one burn cannot finish. The sentence then
-names the orbit the rocket leaves the payload in and how long the engine would have to burn. Where the plane has to be
+correct it, or barely enough, or no burn to come that would, or with the rest of the way left to the payload's own engine, is amber, and so is the one asked for when the rocket has under 100 m/s left there, or when a kick stage as weak as Electron's had to finish the ascent. (A circle of up to 300 km
+ends with its lowest point 10 to 23 km too low on many rockets. Where the last stage can light again it corrects that by itself, mostly at once, some after most of a revolution; Long March 2D and the first R-7s burn once and cannot, unless the payload has an engine of its own.) It is red
+where the payload's own engine is too weak to finish the way: a flight lights it at most 17 times, each time but the last for about an eighth of a revolution
+or an hour at the most, and before that it makes three burns at the most to trim the highest point, two where only a correction is left. The sentence then
+names the orbit the rocket leaves the payload in and how long the engine would have to burn. The check takes a fraction of a second, on a phone from one to several seconds (an estimate). Where the plane has to be
 turned on the way, a payload that leaves the stage less than those burns cost is refused as well (3.4 t to geostationary orbit on Proton-M), but amber where little is missing and Launch looks for an ascent of the mission's own first. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
@@ -1680,9 +1690,10 @@ fires on its own, and it can be fired on purpose: the **Launch abort** failure a
 the red **Abort** button beside the playback controls in the Engineer mode. What happens
 depends on when:
 
-- up to T+114.5 s, the **escape tower** on the fairing's nose pulls the crew's section off the
-  rocket at 14–16 g and away from the pad; the fairing's lattice fins open;
-- from then until the fairing goes at T+157 s, **four motors on the fairing** do the tower's
+- up to T+113.5 s, the **escape tower** on the fairing's nose pulls the crew's section off the
+  rocket at 14–16 g (about 12 g where the air is densest) and away from the pad; the fairing's
+  lattice fins open;
+- from then until the fairing goes at T+153 s, **four motors on the fairing** do the tower's
   job, as on Soyuz MS-10;
 - after that, the **spacecraft separates** from the rocket and its modules part, as on Soyuz 18a.
 
@@ -1691,7 +1702,14 @@ high aborts, a drogue and then the 1 000 m² main parachute, the heat shield dro
 soft-landing motors a metre above the ground. The flight follows the crew — the telemetry,
 the g-load and the camera are theirs — while the rocket left behind falls or breaks up. The
 flight ends with the crew on the ground ("Crew landed after an abort"); the event log gives
-where and the highest g they took. The details and how the three historical aborts compare are
+where, the highest g they took, and which of NASA's published limits for a crew that load kept
+within, by how long it lasted: the one for a normal flight, the one for an emergency, or neither.
+In most aborts on the escape tower (from about T+12 to T+103 s in calm air) the crew's section turns
+at an angle to the air as the motor burns out, near the highest air pressure fully side-on, and part
+of the load comes from the side or along the spine, where the limits are far lower; the flight then
+says that instead.
+The app does not work out injuries, and does not say whether the module came down on land or in
+the sea. The details and how the three historical aborts compare are
 in [PHYSICS.md §8.3](PHYSICS.md).
 
 ## 7. The flexible vehicle (Engineer mode)
@@ -1847,7 +1865,7 @@ attitude-loop inspector (§9) marks the IMU, actuator and control-law blocks tha
 unit's and engine's state; its rate chart shows what the IMUs read against the truth. The event log
 reports every failure and every FDIR action; the CSV adds the failures' columns and
 `read_flight_state` a `controlFaults` summary. A six-DOF launcher that loses control on the ascent
-breaks up when its lateral load q·α passes 300 kPa·° — with or without the failures layer.
+breaks up when its lateral load q·α passes 300 kPa·° (the first Ariane 5: 550) — with or without the failures layer.
 Details in PHYSICS.md §2i.
 
 ## 15. PEG and IGM ascent guidance (Engineer mode)
@@ -1921,7 +1939,9 @@ thrust 1 %, specific impulse 0.3 %, propellant loaded 0.5 %, dry mass 0.5 % (eac
 per strap-on group), air density 5 %, a steady wind of 5 m/s per horizontal axis added to the
 mission's (with a new phase of its gusts), and — when the mission flies the inertial navigation
 (§13) — a fresh realisation of its IMU's errors. Draws are normal, clipped at 3σ. The mission is
-planned on the nominal vehicle; the dispersed one flies.
+planned on the nominal vehicle; the dispersed one flies. These 1σ are round figures assumed alike
+for every rocket, not a maker's data, so the share of runs that are lost is not the real rocket's
+failure rate.
 
 **Running.** *Start* spreads the runs over the computer's cores (all but one, at most 16); a
 six-DOF run takes about a minute (longer for a mission that coasts to a higher orbit), so 200
@@ -1941,8 +1961,9 @@ runs per number drawn). Runs lost — broken up, or short of orbit — are count
 
 WebMCP's `run_monte_carlo` starts (`action: "start"`, with the same settings), reads
 (`"status"`, optionally with the CSV) and stops the same set. Details in PHYSICS.md §2l, with what
-the recorded sets found: Falcon 9 delivered to about a kilometre on every law, but even the
-minimal dispersions lose a few runs to the air's loads, and leave a few in the wrong plane.
+the first recorded sets found. Since 16 December 2026 Falcon 9 reaches its target to about a
+kilometre on every law with no run lost of 40, and Soyuz-2.1b loses one of 30
+([VALIDATION.md](VALIDATION.md#dispersed-flights-g05)).
 
 ### One run on its own (P08)
 
@@ -2229,7 +2250,9 @@ The two R-7s of 1957 and 1961 are in the vehicle list too, after the fleet and m
 (8K72K)** with its small Blok E third stage; each carries its own spacecraft (Sputnik 1, the
 Vostok capsule) and flies from Gagarin's Start. **Mercury-Redstone** is there too, with the
 **Mercury capsule** under its escape tower, from Launch Complex 5 at the Cape. Try them on other
-orbits if you like — they are tested on the flights they made.
+orbits if you like — they are tested on the flights they made. **Ariane 5G**, the first Ariane 5, is
+there for the accident of its first flight: the scenario *Ariane 501* of the control-system failures
+flies it.
 
 **Saturn V** is in the list too, with **Apollo CSM and LM** on top, from LC-39A as it stood in
 1969 — the Mobile Launcher and its red umbilical tower, whose arms swing away as the rocket

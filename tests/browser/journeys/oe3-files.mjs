@@ -70,7 +70,9 @@ export default async function files(t) {
       if (lang === 'en') {
         const [iss] = JSON.parse(await readFile(new URL('../../fixtures/gp/iss.json', import.meta.url), 'utf8'));
         const buffer = Buffer.from(JSON.stringify([iss, { ...iss, NORAD_CAT_ID: 88888, OBJECT_NAME: 'COMPANION',
-          RA_OF_ASC_NODE: iss.RA_OF_ASC_NODE + 0.01 } ]));
+          RA_OF_ASC_NODE: iss.RA_OF_ASC_NODE + 0.01 },
+        // some 12 km along the same orbit: flying with it, and beyond the page's own 5 km
+        { ...iss, NORAD_CAT_ID: 88889, OBJECT_NAME: 'FARTHER', MEAN_ANOMALY: (iss.MEAN_ANOMALY + 0.1) % 360 } ]));
         await page.locator('.pg-sky-import input').setInputFiles({ name: 'local.json', mimeType: 'application/json', buffer });
         await page.waitForFunction(() => document.querySelector('.pg-sky .pg-preset select')?.value === 'imported');
         await trigger.click();
@@ -88,7 +90,15 @@ export default async function files(t) {
         await page.locator('.pg-over-list li').first().waitFor();
         await page.locator('.pg-conj > summary').click();
         await page.locator('.pg-conj > button.watch-btn').click();
-        await page.locator('.pg-conj .pg-result .pg-conj-list li').first().waitFor({ timeout: 60_000 });
+        // the companion shares the station's orbit: named as flying with it, not listed as an approach
+        const along = page.locator('.pg-conj .pg-result .pg-conj-along');
+        await along.waitFor({ timeout: 60_000 });
+        // the one object that comes near is beside it: the status does not say that nothing does
+        const status = await page.locator('.pg-conj .pg-conj-status').textContent();
+        t.check(!/^Nothing comes nearer/.test(status), 'the status says that nothing comes near: ' + status);
+        t.check((await along.textContent()).includes('COMPANION'), 'the companion is not named as flying along');
+        t.check(/COMPANION \([\d.]+ km\)/.test(await along.textContent()) && /FARTHER(?! \()/.test(await along.textContent()), 'a distance only within the limit: ' + await along.textContent());
+        t.check(!(await page.locator('.pg-conj .pg-conj-list').allTextContents()).join().includes('COMPANION'), 'the companion is listed as an approach');
         await trigger.click();
         for (const [option, column] of [['over', 'off_nadir_deg'], ['near', 'miss_distance_m']]) {
           await field('kind').selectOption(option);
@@ -96,6 +106,8 @@ export default async function files(t) {
           await field('include').check();
           const events = (await download(page, save)).buffer.toString();
           t.check(events.includes(column) && events.includes('COMPANION'), 'missing ' + option);
+          if (option === 'near') t.check(/,flies_along\r?\n/.test(events) && /COMPANION.*,true\r?\n/.test(events), 'near: the companion is not marked as flying along');
+          if (option === 'near') t.check(!events.includes('FARTHER'), 'near: the file lists an object beyond its limit');
         }
       }
       app.checkErrors();
