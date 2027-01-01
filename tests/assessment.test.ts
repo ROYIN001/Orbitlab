@@ -149,12 +149,12 @@ describe('the question bank', () => {
     }
   });
 
-  it('checks the numbers the charts are asked about: max-Q at about T+50 s, MECO later with an engine out', () => {
+  it('checks the numbers the charts are asked about: max-Q at about T+55 s, MECO later with an engine out', () => {
     const f9 = FLIGHT_DATA['f9-leo'];
     const q = f9.series.q!;
     const peak = f9.t[q.indexOf(Math.max(...q))];
     expect(peak).toBeGreaterThan(44);
-    expect(peak).toBeLessThan(56);
+    expect(peak).toBeLessThan(57);
     const meco = (d: typeof f9) => d.events.find(([, k]) => k === 'evt.meco')![0];
     expect(meco(FLIGHT_DATA['f9-leo-engine-out']) - meco(f9)).toBeGreaterThan(5);
     const soyuz = FLIGHT_DATA['soyuz-iss'];

@@ -31,7 +31,7 @@ Status on 2026-10-01:
 | vehicle | reference | state |
 | --- | --- | --- |
 | Falcon 9 Block 5 | Webcast telemetry of five flights, 2018–2019 | Compared in both flight models (§2); first-stage masses corrected |
-| Falcon 9's ascent, as Launch designs it | The same data set, and [flightreplay](https://github.com/egnaro9/flight-replay)'s reading of the webcasts of 2023 to 2026: three sets kept closed until the method was frozen | The last, 21 Starlink flights, 2.0 % off in height and 2.0 % in speed, inside every bound; heavy payloads to low circles only ([S20-LV](development/plan/S20-LV.md) §18), 2026-12-28 |
+| Falcon 9's ascent, as Launch designs it | The same data set, and [flightreplay](https://github.com/egnaro9/flight-replay)'s reading of the webcasts of 2023 to 2026: six sets kept closed until the method was frozen | The last, 18 Starlink flights, 1.9 % off in height and 1.2 % in speed; seven of its eight terms hold, and the second stage's cut-off is half a second early. Heavy payloads to low circles only ([S20-LV](development/plan/S20-LV.md) §22), 2026-12-30 |
 | Soyuz-2.1a | Soyuz MS-25 as flown (RussianSpaceWeb, quoting Roskosmos); Arianespace's and Starsem's user's manuals; SoyCOM | Published engines and loads, commanded cut-offs, a stored pitch programme with one fitted scalar for a crew and one for a Progress; held-out checks judged in both flight models (§3), 2026-12-25 |
 | Electron, Ariane 64 | Rocket Lab press kit, Arianespace launch kit (planned timelines) | Compared in both flight models (§3) |
 | Atlas V 551, PSLV-XL, H3, H-IIA 202, Vega-C, Proton-M, Falcon Heavy, Angara-A5 | ULA, ISRO, JAXA, Arianespace, ILS (primary); Spaceflight Now, RussianSpaceWeb (secondary) | Compared in both flight models (§4) |
@@ -150,7 +150,8 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Saturn V (AS-506) | S-II load 439,005 kg, start T+165.72 s | input / derived | FER Table 6-2; the build-up's 593 kg at full flow (Table 20-9, Table 2-2). Its dry mass, 49,179 kg, keeps Table 20-9's gross: the two readings of the S-II (Table 6-2's flowmeter, Table 20-9's mass summary, 2.9 t apart) are a sensitivity (S-IVB cut-off +7 s) | the S-II's cut-off time is by construction too (one flowmeter record) | 2026-10-01 |
 | Saturn V (AS-506) | S-IVB: 1,795 kg of the 107,095 kg load carried as dry mass | estimate | "the two burns use 105.3 t" | the TLI leftover is not yet judged against Table 20-9's 2,559 kg | 2026-09 |
 | Mercury-Redstone | pitch floor, 3° kick falling 0.34 °/s | fitted | both models cut off on the flown arc (PHYSICS.md, C01) | — | 2026-09 |
-| Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 94.5 %, 96.5 % from T+110 s), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18) | 2.0 and 2.0 % on 21 flights kept closed | 2026-12-28 |
+| Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 93.5 %, 95.5 % from T+110 s; the second stage's 91 % from T+489 s and 87 % from T+513 s with a heavy payload), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18, §20, §21) | 1.2 and 1.9 % on 18 flights kept closed | 2026-12-30 |
+| Falcon 9, designed ascent with a GPS satellite, Crew Dragon or a rideshare | a bucket, a path, an acceleration limit and a share left of their own; two burns for a rideshare | fitted | 10 open webcasts ([S20-LV](development/plan/S20-LV.md) §23) | speed and height 2.9 and 2.4 % on GPS III SV08, Axiom 4 and Crew-11, height 2.5 % on Transporter 13 and 15, all kept closed | 2026-12-31 |
 | Falcon 9, designed ascent | Starlink's fairing 21 s after the second stage lights | input | SpaceX's press kits (S20-LV §18) | — | 2026-12-28 |
 | crewed Soyuz | 3.57 s from a strap-on's strike to the loss of the vehicle, the core's thrust gone at the strike | input | Roscosmos's MS-10 timeline: strap-ons separated at 118 s, abort at 121.57 s; the core's tail section torn off (`COLLISION_TO_LOSS`) | abort at T+121.4 s | 2026-10-01 |
 
@@ -389,8 +390,9 @@ first stage's tank capacities and empty mass:
 
 Falcon Heavy's cores took the same figures later (§4, F11). The second stage keeps its own. Its published
 4 000 kg empty and 107 500 kg of propellant are within 7 % and 0.5 % of the model's
-4 300 / 108 000 kg. It was not part of F1, so it was left alone. (Since 2026-12-23 it carries the
-published 4 000 / 107 500 kg.)
+4 300 / 108 000 kg. It was not part of F1, so it was left alone. (Since 2026-12-23 it carried the
+published 4 000 / 107 500 kg. Since 2026-12-29 both stages carry the FAA's propellant, 409 583 and
+105 664 kg: [S20-LV](development/plan/S20-LV.md) §20.)
 
 The values were flown in memory first and then applied. A throttle bucket at 28 kPa and 70 % was
 tried at the same time and made the comparison worse (42 of 66 rows in point mass), so it was not
@@ -1317,9 +1319,9 @@ Soyuz-2.1b was left out too until 2026-12-28, although one of its launch kits, w
 
 The code is in `tests/validation/reference-data.ts`. The pinned disagreements are in
 `tests/validation/timelines.test.ts` (point mass) and `tests/heavy/validation-timelines.test.ts`
-(six-DOF). The point-mass model agrees on 59 of these 87 rows, the six-DOF model on 57 (2026-12-29; 53 and 51 before F21 and F22). Without
-Soyuz-2.1b's sixteen, which came last, that is 45 and 43 of 71, where it was 41 and 39 when F14's fairing rule was made, and 39 and 37 before it.
-The counts are of the two tests as they stand. The tables of Atlas V, PSLV-XL, H3, H-IIA and Falcon Heavy below are older than the model that the tests fly. On the first three some rows agree or miss otherwise now (§10), so that the tables alone would count 58 and 56; on the last two the same rows agree and miss, with times up to 12 s off those below.
+(six-DOF). The point-mass model agrees on 60 of these 87 rows, the six-DOF model on 58 (2026-12-31; 53 and 51 before F21 and F22). Without
+Soyuz-2.1b's sixteen, which came last, that is 46 and 44 of 71, where it was 41 and 39 when F14's fairing rule was made, and 39 and 37 before it.
+The counts are of the two tests as they stand. The tables of Atlas V, PSLV-XL, H3, H-IIA and Falcon Heavy below are older than the model that the tests fly. On the first three some rows agree or miss otherwise now (§10), so that the tables alone would count 58 and 56; on the last two the same rows agree and miss but Falcon Heavy's second-stage ignition, which agrees since 2026-12-31 (§10), with times up to 12 s off those below.
 
 ### Results
 
@@ -1498,7 +1500,7 @@ the same way. It was 18 % (T+122.7 s and T+174 s) before two data changes, appli
 - *Published masses.* The side boosters are Falcon 9 first stages (Wikipedia's "Falcon Heavy":
   "three Falcon 9 derived cores"; SpaceX builds "a Falcon 9 first stage or Falcon Heavy side
   booster" on one line), and the core's tanks are a Falcon 9 first stage's. All three now carry
-  F1's published 410.9 t, and the side boosters its 22.2 t empty mass. The core keeps its 28 t
+  F1's published 410.9 t (409.0 t, the FAA's, since 2026-12-29: S20-LV §20), and the side boosters its 22.2 t empty mass. The core keeps its 28 t
   empty mass as an estimate, since none is published for the reinforced core. The lift-off
   stack comes to 1 420.3 t against the published 1 420 t; it was 1 381.5 t.
 - *Falcon 9's max-Q bucket* (22 kPa, 75 %). The model's Falcon Heavy had none and peaked at
@@ -1511,7 +1513,7 @@ The masses alone moved cut-off by 5 s (T+127.6 s), the bucket another 6 s. The p
 measured too (1.5° to 7°) and moves these times by about a second. What is left is the throttle
 schedule of each core: burning 410.9 t at full thrust takes about 150 s, so a side booster that
 cuts off at 150 s and still flies home, and a core that burns to 211 s and lands on a drone
-ship, must both throttle deeper and longer than the model's (the core to 55 % from T+20 s).
+ship, must both throttle deeper and longer than the model's (the core to 55 % from T+20 s; 50 % since 2026-12-31, §10).
 SpaceX does not publish that schedule, and Arabsat-6A is the only Block 5 Falcon Heavy flight
 here, so it is not fitted. NASA's cut-off times of four other flights give levels for it; tried on 2026-12-25 and not entered, because the heaviest
 payloads lose a landing or their orbit with them (§10). The disagreement list is unchanged, and max Q moved 3 s earlier
@@ -5679,6 +5681,68 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
+### The propellant the FAA prints for Falcon 9 and Falcon Heavy, and a kick of 3.2° (2026-12-30)
+
+Three numbers of the vehicles' data move, and one of Falcon 9's guidance.
+
+| | before | now | from |
+| --- | --- | --- | --- |
+| Falcon 9, first stage's propellant | 410 900 kg | 409 583 kg | FAA, environmental assessment of June 2020 (PDF p. 31): both stages less the second |
+| Falcon 9 and Falcon Heavy, second stage's | 107 500 kg | 105 664 kg | the same page |
+| Falcon Heavy, each core's | 410 900 kg | 408 989 kg | the same page |
+| Falcon 9's own kick | 3.0° | 3.2° | chosen here, below |
+
+Why the masses were wrong, and how the ascent that Launch designs stands beside 73 more webcasts, is in [S20-LV](development/plan/S20-LV.md) §20 to §22.
+
+- **The kick.** On the new masses a six-DOF Falcon 9 with 0.5 to 1.3 t, its first stage flying back to land, swung its nose 7 to 8° after staging (3 to 4° before). At 3.2° it swings 1.5 to 3.6° and the
+  stage still comes down on its landing zone. Falcon 9's kick is its own guidance's; the ascents Launch designs choose theirs, and three of the exam's flights flown again at 3.2° are the same to the bit.
+- **The five webcasts of §2.** Rows that agree, of 66, before and now: point mass 54 and 55 at the thrust of 2018, 52 and 51 at full thrust; six-DOF 56 and 56, 50 and 52.
+- **What they carry.** Falcon 9 on its own guidance to a transfer orbit, expended: 9.3 t before, 9.3 now; Falcon Heavy to 200 km, expended: 61.0 and 60.3 t (S20-LV §20 has the table).
+- **Falcon Heavy with its boosters coming home carries more, not less:** 31 t to 500 km (28 before) and 27 t to the station's plane (24 before); 30 and 26 t since its core flies at 50 % (below). Its boosters leave the second stage low and slow, where it climbs on a
+  thrust little above its weight, and 1.8 t less to lift is worth more there than the propellant it lost. Expended, or with a light payload, it is the other way round.
+- **Records taken again**, each for these four numbers alone: the fleet's fingerprints and the identity of the vehicles' data (D01), the six-DOF and flexible-body fingerprints of the two rockets, the
+  assessment's reference flights, the re-check's fixtures with the two digests of their browser jobs, and the figures of the lessons, the readiness verdicts and the integrator's convergence that fly them.
+- **The placement test** asks for two readings of its recorded Falcon 9 flight: max-Q 22.78 kPa (22.61 before) and the first cut-off at T+158.5 s (158.4). Its bank is revision 5 for that, so a test
+  taken before keeps its score. Its texts follow the flight: max-Q at T+55 s, the fairing at T+192 s, the second cut-off at T+492 s.
+
+### Falcon 9 with a GPS satellite, a crew or a rideshare (2026-12-31)
+
+The ascent Launch designs for Falcon 9 reads the kind of payload now. No vehicle's data and no vehicle's own guidance moves, so no recorded flight does. [S20-LV](development/plan/S20-LV.md) §23 has the findings, the terms written before sixteen closed flights were opened, and the one term that failed.
+
+| Second cut-off, or height | real flight | before | now |
+| --- | --- | --- | --- |
+| Crew-12, back to land: second cut-off | T+532 s | T+510 s (own guidance) | T+532 s |
+| Crew Dragon's first-stage cut-off, back to land | T+144 to 149 s | T+134 s | T+146.5 s |
+| Transporter 14 at T+300 s | 173 km | 128 km higher | 5 km lower |
+| Starlink, median second cut-off on three spent sets | T+519 to 530 s (SpaceX's press kits) | T+518.5 s on two of them | T+519.7 to 520.6 s |
+
+- **Crew Dragon is designed for.** Until now a crew flew the vehicle's own guidance. It still does on the way to a docking, and on every other vehicle. To the 420 km of the station's orbit it is left at 200 km first, as before.
+- **Not mended:** the height of a Starlink flight stays 1.9 % off. One long burn with a light satellite climbs too steeply (NAOS, CSG-3). A cargo Dragon climbs harder than the model (CRS-32, CRS-34).
+
+### Falcon Heavy's core at 50 % beside its side boosters (2026-12-31)
+
+On the FAA's propellant the six-DOF Falcon Heavy no longer took 24.0 t, 90 % of its rating, to a transfer orbit: the second stage ran dry with the apogee 1,340 km low, some 25 m/s short. The point mass got there with 34 m/s left. The
+heavy run 52950208666 on `7f59690a` found it, the one case of 493 that failed. On the magazine's propellant the same flight had 23 m/s to spare.
+
+| Falcon Heavy | before | now |
+| --- | --- | --- |
+| Core's throttle from T+20 s to the side boosters' separation | 55 % | 50 % |
+| Highest pitch above the airflow | 15° | 16° |
+| 24.0 t to a transfer orbit, six-DOF: Δv left | none, off target | 26 m/s |
+| Arabsat-6A, side boosters' and core's cut-off (150 and 211 s planned) | T+134.3, 183.8 s | T+133.5, 189.2 s |
+| Its drone ship (967 km flown), point mass and six-DOF | 1,181 and 1,255 km | 1,193 and 1,267 km |
+| Most to 500 km, 420 km and a transfer orbit, expended | 56.9, 54.9, 24.3 t | 57.4, 55.2, 24.7 t |
+| Most to 500 km with its boosters coming home | 31 t | 30 t |
+
+- **Why the core.** SpaceX prints no level. The cut-off times NASA gives for four flights fit a core at 35 to 46 % (below, 2026-12-25), so 50 % is nearer to them than 55. At 40 % the side boosters miss their landing zones by 6 km with 28 t, and by
+  24 km with 36 t and the core expended.
+- **Why the pitch.** The core at 50 % alone brought what the vehicle takes to 500 km with its boosters home down to 26 t. One degree more gives it back but for a tonne. With 17° nothing is lost there, but Arabsat-6A's ship is past 1,200 km.
+- **What was tried first.** A kick of 5° for six-DOF alone mends the flight too, and in calm air all three cores land. In the app's crosswind a side booster then comes down 2.9 km off with 6.5 t, where 4.5° lands both.
+- **What it costs.** With 45 t to 500 km and the core expended, the side boosters come down 116 and 120 m from their landing zones from SLC-40; with 42.5 t they land. In crosswind with 28 t one of them comes down 490 m off, 19 m before; with 6.5 and
+  15 t the worse of the two is 21 to 24 m off (17 to 33 before) and the core some 100 m off its ship, as before.
+- **Against Arabsat-6A's timeline** (§4) one row more agrees in both models, the second stage's ignition: T+200.2 s, 222 ± 22.2 planned.
+- **Records taken again:** Falcon Heavy's two fingerprints, the identity of the vehicles' data (D01), the stage table's burn of its core alone (59 to 66 s) and the readiness verdicts with its boosters coming home. No other vehicle moves.
+
 ### An element set's error rated by the object's own history (2026-12-29)
 
 No flight changes. The new estimate (§6, R04) changes the figures of **How far off it may be**, the passes' timing at Engineer, the starting figure of growth in **Position uncertainty**, and the odds in
@@ -5938,6 +6002,8 @@ the app flies are the 52 and 50 rows of the column at full thrust. The 54 and 56
 | Point mass | 52 | 54 |
 | Six-DOF | 50 | 56 |
 | Point mass, 2018's profile times the vehicle's throttle-down | | 52 |
+
+Since 2026-12-30, on the FAA's propellant and a kick of 3.2°, the four counts are 51 and 55 (point mass) and 52 and 56 (six-DOF).
 | Point mass, 2018's profile without a throttle-down | | 41 |
 
 In the point mass SSO-A's and Iridium-8's speeds at T+100 s, Iridium-8's max-Q and GPS III SV01's speed at T+140 s come in; SSO-A's height at T+140 s and GPS III SV01's speed at T+60 s
@@ -6139,7 +6205,7 @@ the ship, Super Heavy to its tower.
 
 **The core's reserve stays at 12 %.** Falcon 9's rule would settle near 17 % for it, but between 70 and 25 km there is time to burn 9 to 10 % (PHYSICS.md §13.5); the rest stays aboard.
 
-**The throttle levels, tried and not entered.** The app flies the core at 55 % from T+20 s to the side boosters' separation, and the side boosters at full thrust. NASA's timelines of four flights that
+**The throttle levels, tried and not entered.** The app flew the core at 55 % (50 % since 2026-12-31, above) from T+20 s to the side boosters' separation, and the side boosters at full thrust. NASA's timelines of four flights that
 expended the core give both cut-offs: [Psyche](https://science.nasa.gov/blogs/psyche/2023/10/13/key-milestones-for-todays-psyche-launch) T+2:25 and 3:55,
 [GOES-U](https://science.nasa.gov/?p=483914) 2:25 and 3:56, [Europa Clipper](https://science.nasa.gov/blogs/europa-clipper/2024/10/14/key-milestones-for-todays-europa-clipper-launch-2) 3:03 and 4:02,
 [Roman](https://science.nasa.gov/blogs/roman/2026/08/30/nasa-roman-space-telescope-key-milestones-for-726-a-m-edt-launch/) 2:24 and 3:51. A core on full thrust to T+20 s and again once it is alone empties its 410.9 t by its

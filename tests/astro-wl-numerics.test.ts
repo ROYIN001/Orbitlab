@@ -482,20 +482,21 @@ describe('astro-wl: the air held over a step (Da1, Va1)', () => {
     expect(Math.max(...Object.values(apart))).toBeGreaterThan(1e-6);
   });
 
-  it('a sub-stepped flight asks the air at each stage: pointMassSubsteps 8, falcon9/leo/50 to T+500 s, the vehicle the same bit for bit both ways', { timeout: 120_000 }, () => {
+  it('a sub-stepped flight asks the air at each stage: pointMassSubsteps 8, falcon9/leo/50 to T+490 s, the vehicle the same bit for bit both ways', { timeout: 120_000 }, () => {
     const a = newSim(fleetRow('falcon9/leo/50'), { headless: true, pointMassSubsteps: 8, airEachStage: true });
     const b = newSim(fleetRow('falcon9/leo/50'), { headless: true, pointMassSubsteps: 8 });
+    // to T+500 s until the FAA's propellant (30 December 2026) put the cut-off before it: the coast after it is not sub-stepped
     let steps = 0, above = 0;
-    while (!a.done && a.state.t < 500 - 1e-9 && steps++ < 1_000_000) {
-      a.step(Math.min(a.suggestedDt(), 500 - a.state.t));
-      b.step(Math.min(b.suggestedDt(), 500 - b.state.t));
+    while (!a.done && a.state.t < 490 - 1e-9 && steps++ < 1_000_000) {
+      a.step(Math.min(a.suggestedDt(), 490 - a.state.t));
+      b.step(Math.min(b.suggestedDt(), 490 - b.state.t));
       expect(b.state.t).toBe(a.state.t);
       expect(b.state.r).toEqual(a.state.r);
       expect(b.state.v).toEqual(a.state.v);
       expect(b.state.mass).toBe(a.state.mass);
       if (a.state.altitude >= 86e3) above++;
     }
-    expect(a.state.t).toBeCloseTo(500, 9);
+    expect(a.state.t).toBeCloseTo(490, 9);
     expect(a.state.status, 'still powered or coasting in the air\'s reach, not done').not.toBe('failed');
     expect(above, 'steps flown at or above 86 km').toBeGreaterThan(100);
   });

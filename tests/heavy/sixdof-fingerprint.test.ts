@@ -104,6 +104,11 @@
  * docs/VALIDATION.md F21), and Soyuz-2.1b's third stage and Fregat as they fly
  * (F22): protonm '9de5babcbf5ca27b' and soyuz21b 'c6f416bc17d7a211' before.
  * Neither touches another vehicle.
+ * The propellant the FAA prints for Falcon 9 and Falcon Heavy (2026-12-30, S20-LV §20;
+ * docs/VALIDATION.md §10), and Falcon 9's kick of 3.2°, move falcon9 ('b5ce9a4276171ae3' before) and
+ * falconheavy ('67de88a8fa673962'); the others are unchanged.
+ * Falcon Heavy's core at 50 % and 16° of pitch (2026-12-31, docs/VALIDATION.md §10) move
+ * falconheavy ('6a98d71db151ef21') alone.
  *
  * Heavy suite only (`npm run test:heavy`): 22 six-DOF flights of 160 s.
  */
@@ -135,8 +140,8 @@ const FINGERPRINTS: Readonly<Record<string, string>> = {
   protonm: '72ae0d060941c9f0',
   angaraa5: '47319fdf6cd224db',
   angaraa5leo: 'b47863b87b4cbacd',
-  falcon9: 'b5ce9a4276171ae3',
-  falconheavy: '67de88a8fa673962',
+  falcon9: '535353960e19ca50',
+  falconheavy: '2afdc841d36b6a14',
   atlasv551: '383f90e4b7396f2e',
   vulcan: '12ecee7bd030be23',
   ariane64: '0807e44b435f4ad8',

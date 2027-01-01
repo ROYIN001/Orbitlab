@@ -15,16 +15,18 @@ import { createHash } from 'node:crypto';
 // October flights (T+3240 s and T+560 s) neither of today's is over: its goals are pending and its verdict open.
 // And for Soyuz-2.1a's programme read in its own frame (2026-12-25, VALIDATION.md §10): the peak load the re-check of the
 // abort expects moves by 5e-7 g, and nothing else (a6407617… and 666550b2… before; the requests as they were).
+// And for the propellant the FAA prints for Falcon 9 and its own kick of 3.2° (2026-12-30, VALIDATION.md §10): its two flights move (1359ed7b… and
+// ec4e395c… before; recheck-wl's request, with the results built again, 2ccf4b16…).
 const pins = {
   recheck: {
     input: '16b08d6a2cc4c93bec9b833c7c866003ff762f02aa2996fa8c7af3af6cea2109',
-    output: '1359ed7b9da937ee9a4d25e55d4c7a357f803899430e8fb74de1d050e8c9a151',
+    output: 'faa14d3b846d1869f59e0344977184d75da031cd5eeaf5633945c02978833565',
     states: ['differs', 'differs', 'differs', 'differs', 'differs', 'differs'],
     open: [0, 1],
   },
   'recheck-wl': {
-    input: '2ccf4b165dce4965a36717b7247dd03c30ff716517adc7318f7a929268441f26',
-    output: 'ec4e395c2fc0b1c31214e8a3f5fb2494d4ed99e81484998481bbd4743d7816bd',
+    input: 'cdef616dd8a152511c08621f0e0ef388f61364d89e5d664eb87fe3e166ebeedc',
+    output: '9f633417c88dcb19e8e1540fc97359886c60074387741353440f57ab5eebf1f9',
     states: ['borderline', 'match', 'match', 'differs', 'differs', 'differs'],
   },
 };
