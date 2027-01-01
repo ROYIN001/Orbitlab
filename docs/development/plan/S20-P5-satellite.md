@@ -342,3 +342,45 @@ In the template from its first commit, `89b0e1d6`, and missing from the table un
 **Seats.** The closed set was collected by one agent. Another does the overlap check and writes the grader. Two read the set and one settles. The tests that hold the rule to its sources are written by one more from this brief. The reviewer is none of them, and none of them wrote the rule.
 
 **Size.** One pull request, above the usual 400 lines: the session may push one branch, and the templates, the rule and the words describe one another. The commits are kept apart so that each can be read alone.
+
+## 7. The verdict against the flight
+
+Written on commit `8e4f9968`, before any code of this section.
+
+### 7.1 What was wrong, and why each flight ends as it does
+
+The page offers THEOS-2 and Sentinel-2 a Soyuz-2.1a and says "Ready to fly"; the flights end at 196 × 610 km and 197 × 787 km. An independent reader found it. To find the causes, 521 pairs were flown whole before the rule was written: the seven flown satellites and the seven teaching designs by the page's own "Fly it", and the seven satellites of the catalogue with an engine of their own, each to its own orbit, on the 22 rockets on offer and the 4 historical ones (the cargo ship on its own carrier only), as a point mass, launched from 2026-10-01 12:00 UTC on, to 110 hours. That is `LONGEST_MISSION` (`src/physics/mission.ts`), the app's own limit for a whole mission. Of the 239 that the verdict does not fail, 43 miss: 18 that it calls "ok" and 25 that carry a caution. Their causes, read from the burn sequencer (`src/physics/sim/burns.ts`) and the flights' events:
+
+| Class | Pairs | What ends the flight |
+|---|---|---|
+| A. The trim of the highest point does not fit in one burn | 18 (11 ok) | Nothing in the rocket lights again, so it leaves the satellite at about 200 km × the target's height. The highest point that the sequencer forecasts is some kilometres low, and it asks the satellite for a small burn to lift it. That burn is aimed at the forecast orbit and is made once: when it has lasted a tenth of a revolution (at most 900 s) and is not done, the mission is given up. THEOS-2's 4 N needs longer than that for 6 m/s |
+| B. The passes run out | 2 (2 ok) | The satellite lifts its lowest point in burns of at most 0.12 of a revolution, one each time round, and the sequencer re-plans at most 16 times (`MAX_REPLANS`). THEOS-2 and Sentinel-2 on Long March 2D end at 530 × 622 km and 326 × 789 km |
+| C. A turn of the plane made in passes | 9 (0 ok) | The satellite's engine turns the plane to the equator in several burns. Between them the sum of the errors in height and plane does not fall, and two such re-plans end the mission: GOES-16 and the communications satellites on Falcon 9, Atlas V 551 and Starship |
+| D. The satellite runs out of propellant | 12 (3 ok) | The rocket's last stage has less left than the plan asks of it, or none, and the satellite spends its own tank on the way: on Long March 3B/E, Soyuz-2.1b, Starship, PSLV-XL, Vega-C and Long March 2D |
+| E. Not over after 110 hours | 1 (1 ok) | Galileo on Starship: the last stage runs dry on the way, and 4 N finishes in one burn of an hour at most each 14-hour revolution |
+| Other | 1 (1 ok) | SMAP on Soyuz-2.1a: nine passes of its 18 N engine, and the last re-plans on a nearly round orbit leave the apogee 17 km high |
+
+The verdict missed them because it flies its check (`probeForVerdict`) only where the budget on paper is tight, and then asks whether the Δv is enough, not whether the engine may burn for as long as it needs. On paper there is no shortage in any of these.
+
+### 7.2 The rule
+
+1. **When the check flight is flown.** As now, and also where nothing in the rocket can light again and the satellite's own engine has to finish, and where the last stage can light again but the Δv that the plan leaves it on paper is not clearly more than the burns after the ascent. "Clearly" is measured on 3,280 missions of inert payloads on the rockets on offer, to every orbit of the Launch section's menu at 16 loads from 10 to 85 % of the rating. 1,829 of them have a last stage that lights again and were called neither a failure nor tight. Where such a stage had too little, or under 100 m/s to spare, the paper figure was up to 689 m/s above the burns below 80 % of the rated payload, and up to 1,861 m/s above them from 80 % on, where Vulcan's slow last stage loses most. So the line is 800 m/s, and from 80 % of the rating on the check flight is always flown (until now from 90 %).
+2. **Too weak to finish: a failure.** Where nothing in the rocket lights again, the check flight goes on until the satellite's first burn is set, and the verdict compares it with what the sequencer will allow. It fails the mission if the trim of class A needs longer than the sequencer's longest burn for it, or if the rest needs more burns, each as long as the sequencer lets it be on that orbit, than the sequencer makes. Both use `maxBurnDurationFor` and `MAX_REPLANS` themselves. The text names the two orbits and how long the engine would have to burn. Where the last stage runs dry on the way, the same count is made of the least that is left over for the satellite.
+3. **May miss: the caution that exists.** "The payload's own engine has to finish the way, and can miss it", on its existing measures (a fifth of a revolution of burning, or less than 100 m/s to spare). Where the plane has to be turned as well, the same is added to that caution if the last stage cannot do all of it.
+4. **Longer than the app follows a mission.** If the least number of burns, one a revolution, takes longer than `LONGEST_MISSION`, a caution says so.
+5. **The first offered rocket.** A template may name the nearest rocket that the app has where the real one is missing, and the page says that it is that. A rocket that the student did not pick, and that fails or can miss, is put as a choice to make.
+6. The Launch section and the page keep one verdict (`src/config/verdict-core.ts`). No flight code changes.
+
+### 7.3 The bounds
+
+The measured set is the 521 pairs of §7.1, flown whole.
+
+- **V1.** No pair called "ok" ends off target or unfinished.
+- **V2.** No pair failed by the new rule arrives.
+- **V3.** No pair that arrives and was not failed before is failed now. Of the pairs that arrive and were "ok" (133), at most 5 % turn to "warn".
+- **V4.** The first offered rocket of each of the seven flown satellites arrives, and is "ok" or carries a caution that says what is true. If no rocket can, the page says to choose.
+- **V5.** The Launch section's default missions of every rocket keep their level unless their flight misses. That is its opening mission with each rocket picked, and each satellite of its catalogue to its own orbit on each rocket.
+
+A bound that cannot be met honestly is said to be missed. None is moved.
+
+**What the rule has seen.** The set was flown to find the causes, so passing it is no blind test. Three sets that the rule has not seen are flown after this commit and reported whatever they give, with V1 and V2 asked of them too: the same pairs launched from 2027-03-20 12:00 UTC on; made-up satellites with an engine of 2 to 600 mm/s² on the five rockets whose last stage cannot light again (`angaraa5leo`, `longmarch2d`, `soyuz21a`, `vostok8k72k`, `vostokk`), 40 each from seed 31; and made-up satellites with an engine of 20 and of 200 mm/s² on every rocket on offer, to every orbit of the menu, at 35, 60 and 80 % of its rated payload.
