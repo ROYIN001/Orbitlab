@@ -16,7 +16,8 @@
  *
  * Screenshots are kept for the owner's review of the drawings.
  */
-import { press } from '../harness.mjs';
+import { keyOn, press } from '../harness.mjs';
+import { satTools } from '../satellite-page.mjs';
 
 export const timeoutMs = 300_000;
 
@@ -97,6 +98,19 @@ export default async function r3BenchDrawings(t) {
   t.check(await page.locator('.bsb-svg .sd-axes').count() === 1, 'the drawing has no body axes');
   // NAPA-2 carries body cells: give it tracking wings (Power tab) so it has something to fold
   await press(t, app, page.locator('#bsb-tab-power'), 'mouse', 'Power tab');
+  // S20 Phase 5's review: a loss the rule works out shows four digits, and what an estimate rests on can be read without a mouse
+  for (const path of ['power.Id', 'power.degPerYear']) {
+    const shown = await page.inputValue(`[data-k="sb:${path}"]`);
+    t.check(shown.replace(/\D/g, '').replace(/^0+/, '').length <= 4, `the box of ${path} shows ${shown}, as if it were known that well`);
+  }
+  await satTools(app, 'en');
+  await page.evaluate(() => { window.__sat.remember(); window.__sat.tag('power.payloadW'); });
+  const mark = page.locator('[data-test-mark]');
+  if (t.check(await mark.count() === 1, 'the mark of NAPA-2\'s load is not a button') && await keyOn(t, app, mark, 'Enter', 'the mark of the load')) {
+    t.check(await t.until(() => page.evaluate(() => /7[.,]8 W/.test(window.__sat.since().text)), { timeoutMs: 5000 }), 'the mark does not say what NAPA-2\'s load rests on');
+    await page.keyboard.press('Enter');
+  }
+  await page.locator('.bsb-preview').scrollIntoViewIfNeeded();
   const mount = page.locator('[data-k="sb:mount"]');
   if (await mount.count()) await mount.selectOption('tracking');
   const stowBtn = page.locator('.bsb-pose[data-k$="pose-stowed"]');

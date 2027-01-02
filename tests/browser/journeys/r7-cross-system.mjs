@@ -561,14 +561,14 @@ async function satelliteEngineer(t, app, { label, check, pressIn }) {
   await pressIn(page.locator('[data-k="sb:toExplore"]'), 'the satellite designer');
   const grid = '.bsat-grid:not([hidden])';
   if (!check(await page.waitForSelector(`${grid} .bsat-summary`, { timeout: 60_000 }).then(() => true, () => false), 'step 2a: the satellite designer did not open')) return;
-  await page.selectOption(`${grid} [data-k="sx:template"]`, 'theos2');
+  await page.selectOption(`${grid} [data-k="sx:template"]`, 'gistda-theos2');
   const sat = `R7 THEOS-2 ${label}`;
   await page.fill(`${grid} [data-k="sx:name"]`, sat);
   await page.press(`${grid} [data-k="sx:name"]`, 'Tab');
   await pressIn(page.locator(`${grid} [data-k="store:save"]`), 'Save the satellite');
   const rec = await t.until(async () => (await workspaceValue(page, 'orbitlab.designs'))?.designs?.find((d) => d.name === sat), { timeoutMs: 30_000 });
   if (!check(rec?.kind === 'satellite' && rec.design.propulsion?.propellant > 0, 'step 2a: the satellite with its engine was not saved')) return;
-  await page.selectOption(`${grid} [data-k="sx:template"]`, 'napa2');
+  await page.selectOption(`${grid} [data-k="sx:template"]`, 'rtaf-napa2');
   await pressIn(page.locator(`${grid} [data-k="open:${rec.id}"]`), 'Open the saved satellite');
   check(await t.until(async () => (await page.inputValue(`${grid} [data-k="sx:name"]`)) === sat, { timeoutMs: 10_000 }), 'step 2a: Open did not bring the saved satellite back');
   await pressIn(page.locator(`${grid} [data-k="sx:toOrbit"]`), 'Send to Orbit');

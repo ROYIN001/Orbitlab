@@ -15,12 +15,15 @@ import { describe, expect, it } from 'vitest';
 import {
   SATELLITE_DESIGN_KINDS, SATELLITE_LIMITS, isSatelliteDesign, satelliteDesignProblems, satelliteDesignText,
 } from '../src/config/satellite-design';
-import { SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
+import { EARLIER_TEMPLATES, SATELLITE_TEMPLATES } from '../src/data/satellite-templates';
 import { DIFFRACTION_WAVELENGTH, designFromTemplate, designHandoff, fieldOrigin } from '../src/design/satellite-model';
 import type { SatelliteDesign } from '../src/design/satellite-spec';
 import { STATIONS } from '../src/orbit/applications-setup';
 import { SATELLITE_LIMITS as SPEC_LIMITS } from '../src/config/satellite-spec';
 import { NUMBER_FIELDS } from '../src/config/validation';
+
+/** The satellites that flew, and the earlier designs that lessons and drafts still use. */
+const EVERY = [...SATELLITE_TEMPLATES, ...EARLIER_TEMPLATES];
 
 const base = (): SatelliteDesign => designFromTemplate('theos2', 'sat-1', 'Test');
 const paths = (raw: unknown): string[] => satelliteDesignProblems(raw).map((i) => i.path);
@@ -28,7 +31,7 @@ const edit = (fn: (d: Record<string, any>) => void): unknown => { const d = stru
 
 describe('the satellite checker', () => {
   it('takes every template as it starts', () => {
-    for (const t of SATELLITE_TEMPLATES) {
+    for (const t of EVERY) {
       const d = designFromTemplate(t.id, `id-${t.id}`, t.id);
       expect({ id: t.id, issues: satelliteDesignProblems(d) }).toEqual({ id: t.id, issues: [] });
       expect(isSatelliteDesign(d)).toBe(true);
@@ -112,7 +115,7 @@ describe('the satellite checker', () => {
   });
 
   it('labels the camera\'s wavelength an estimate on every template with a camera (integration)', () => {
-    for (const tpl of SATELLITE_TEMPLATES.filter((x) => x.design.payload)) {
+    for (const tpl of EVERY.filter((x) => x.design.payload)) {
       const d = designFromTemplate(tpl.id, 'x', 'x');
       expect({ id: tpl.id, w: d.payload!.wavelength }).toEqual({ id: tpl.id, w: DIFFRACTION_WAVELENGTH });
       expect({ id: tpl.id, origin: fieldOrigin(d, 'payload.wavelength').kind }).toEqual({ id: tpl.id, origin: 'estimate' });

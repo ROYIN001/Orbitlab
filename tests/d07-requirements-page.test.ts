@@ -50,7 +50,7 @@ import { REQUIREMENTS, repeatCycles, tradePlane, tradeRow, type TradeRow } from 
 import {
   DEFAULT_FORM, MAX_ROWS, REQUIREMENT_LIMITS, REQ_TARGETS, REQ_TEMPLATES, REVISIT_WINDOW_DAYS, RUNS_PER_SEARCH, SECONDS_PER_LIFETIME_RUN,
   SECONDS_PER_LIFETIME_RUN_YEAR, SECONDS_PER_ROW_DAY, apertureCrossing, aperturePoints, benchDesign, benchNow, candidateCycles, compareWithBench,
-  disposalState, errorKey, gbitToBits, lifeState, lifetimePoints, lifetimeRequestFor, missionRequirements, otherNode, requirementsProblems,
+  disposalState, errorKey, gbitToBits, lifeState, lifetimePoints, lifetimeRequestFor, missionRequirements, movedTemplate, otherNode, requirementsProblems,
   restoreForm, revisitWindowOf, runCost, standing, targetOf, templateDesign, tradeOptionsFor, type RequirementsForm,
 } from '../src/design/requirements-page';
 import { designFigures, designHandoff, satelliteChecks } from '../src/design/satellite-model';
@@ -65,17 +65,21 @@ const rel = (a: number, b: number): number => Math.abs(a - b) / Math.max(Math.ab
 
 /** THEOS-2 as it flies: Bangkok, 0.5 m, its 26-day cycle, the descending node at 10:15 (22:15 ascending), its ten-year life. */
 const THEOS2: RequirementsForm = {
-  ...DEFAULT_FORM, template: 'theos2', target: 'bangkok', gsd: 0.5, revisitDays: 26, daylightOnly: true, sso: true, ltan: 22.25,
+  ...DEFAULT_FORM, template: 'gistda-theos2', target: 'bangkok', gsd: 0.5, revisitDays: 26, daylightOnly: true, sso: true, ltan: 22.25,
   lifeYears: 10, activity: 'moderate', dataGbit: 100, stations: ['bangkok'], minElDeg: 10, disposal: '25y', tiltDeg: 30, minDays: 26, maxDays: 26,
 };
 
+/** What the page asked of THEOS-2 while it started from it: the default form but for the satellite, its 0.5 m and its local time. */
+const THEOS2_ASKED: RequirementsForm = { ...DEFAULT_FORM, template: 'gistda-theos2', gsd: 0.5, ltan: 22.25 };
+
 describe('the requirements form (D07)', () => {
-  it('starts sound, over Bangkok, sun-synchronous at THEOS-2\'s local time, and says so in the cores\' terms', () => {
+  it('starts sound, over Bangkok, sun-synchronous at Sentinel-2\'s local time, and says so in the cores\' terms', () => {
     expect(requirementsProblems(DEFAULT_FORM)).toEqual([]);
-    expect(REQ_TEMPLATES).toEqual(['napa2', 'theos2', 'earthObs']);
+    expect(REQ_TEMPLATES).toEqual(['rtaf-napa2', 'gistda-theos2', 'sentinel2']);
+    expect([DEFAULT_FORM.template, DEFAULT_FORM.gsd, DEFAULT_FORM.ltan]).toEqual(['sentinel2', 10, 22.5]);
     const req = missionRequirements(DEFAULT_FORM);
     expect(req.target).toMatchObject({ lat: 13.7563, lon: 100.5018 });
-    expect(req.ltan).toBe(22.25);
+    expect(req.ltan).toBe(22.5);
     expect(otherNode(22.25)).toBe(10.25);
     expect(req.dataPerDay).toBe(100e9);
     expect(missionRequirements({ ...DEFAULT_FORM, sso: false }).ltan).toBeUndefined();
@@ -99,7 +103,8 @@ describe('the requirements form (D07)', () => {
     expect(bad({ tiltDeg: 61 })).toEqual(['tiltDeg']);
     expect(bad({ stations: [] })).toEqual(['stations']);
     expect(bad({ stations: ['atlantis'] })).toEqual(['stations']);
-    expect(bad({ template: 'comsat' })).toEqual(['template']);
+    expect(bad({ template: 'thaicom8' })).toEqual(['template']);
+    expect(bad({ template: 'theos2' })).toEqual(['template']);
     expect(bad({ minDays: 1.5 })).toEqual(['minDays']);
     expect(bad({ minDays: 6, maxDays: 5 })).toEqual(['minDays']);
     expect(bad({ target: 'custom', lat: 91 })).toEqual(['lat']);
@@ -113,7 +118,13 @@ describe('the requirements form (D07)', () => {
     expect(restoreForm(JSON.stringify(f))).toEqual(f);
     expect(restoreForm(null)).toEqual(DEFAULT_FORM);
     expect(restoreForm('{')).toEqual(DEFAULT_FORM);
-    expect(restoreForm(JSON.stringify({ gsd: 'big', template: 'comsat', stations: ['atlantis'], activity: 'extreme' }))).toEqual(DEFAULT_FORM);
+    expect(restoreForm(JSON.stringify({ gsd: 'big', template: 'thaicom8', stations: ['atlantis'], activity: 'extreme' }))).toEqual(DEFAULT_FORM);
+    // a form kept before S20 Phase 5 names an invented template: it starts from the satellite that took its place
+    for (const [was, now] of [['napa2', 'rtaf-napa2'], ['theos2', 'gistda-theos2'], ['earthObs', 'sentinel2'], ['constructor', 'sentinel2']]) expect(restoreForm(JSON.stringify({ template: was })).template).toBe(now);
+    // and the page is told, so it can say that the table is another
+    expect(['napa2', 'theos2', 'earthObs', 'gistda-theos2', 'comsat', 'constructor'].map((template) => movedTemplate(JSON.stringify({ template })))).toEqual(
+      ['rtaf-napa2', 'gistda-theos2', 'sentinel2', null, null, null]);
+    expect([null, '{', '7', 'null', '{"template":3}'].map(movedTemplate)).toEqual([null, null, null, null, null]);
   });
 });
 
@@ -162,7 +173,7 @@ describe('what a run costs (D07)', () => {
   // 30- and 55-year searches of a 30-year life, measured here at 21.0 s
   it('says the lifetime search takes longer for a longer life', () => {
     const search = (years: number[]): number => runCost([], years).lifetimeSeconds;
-    const life = (lifeYears: number): number[] => lifetimeRequestFor(templateDesign('theos2'), { ...DEFAULT_FORM, lifeYears }, JD0).years;
+    const life = (lifeYears: number): number[] => lifetimeRequestFor(templateDesign('gistda-theos2'), { ...THEOS2_ASKED, lifeYears }, JD0).years;
     expect(life(5)).toEqual([5, 30]);
     expect(search(life(5))).toBe(RUNS_PER_SEARCH * (2 * SECONDS_PER_LIFETIME_RUN + 35 * SECONDS_PER_LIFETIME_RUN_YEAR));
     // the measured searches (21 runs each) within a factor 1.25 either way
@@ -171,13 +182,13 @@ describe('what a run costs (D07)', () => {
       expect(search([...years]) / measured, String(years)).toBeLessThan(1.25);
     }
     expect(search(life(30)) / search(life(5))).toBeGreaterThan(2);
-    expect(search(lifetimeRequestFor(templateDesign('theos2'), { ...DEFAULT_FORM, disposal: 'none' }, JD0).years)).toBeLessThan(search(life(5)) / 3);
+    expect(search(lifetimeRequestFor(templateDesign('gistda-theos2'), { ...THEOS2_ASKED, disposal: 'none' }, JD0).years)).toBeLessThan(search(life(5)) / 3);
   });
 });
 
 describe('the cores\' errors in the page\'s words (D07)', () => {
   const thrown = (fn: () => unknown): unknown => { try { fn(); } catch (e) { return e; } throw new Error('did not throw'); };
-  const tpl = templateDesign('theos2');
+  const tpl = templateDesign('gistda-theos2');
   const req = missionRequirements(THEOS2);
   const opts = tradeOptionsFor(THEOS2, JD0, null);
 
@@ -207,7 +218,7 @@ describe('the cores\' errors in the page\'s words (D07)', () => {
 describe('a row\'s link and camera are the bench\'s (D07 → D06)', () => {
   it('for each template with a camera, at a row\'s orbit', () => {
     for (const id of REQ_TEMPLATES) {
-      const form: RequirementsForm = { ...DEFAULT_FORM, template: id, gsd: id === 'napa2' ? 5 : 0.5 };
+      const form: RequirementsForm = { ...DEFAULT_FORM, template: id, gsd: id === 'gistda-theos2' ? 0.5 : id === 'sentinel2' ? 10 : 5 };
       const tpl = templateDesign(id);
       const req = missionRequirements(form);
       const row = tradeRow(req, tpl, { revs: 15, days: 1 }, tradeOptionsFor(form, JD0, null))!;
@@ -224,8 +235,8 @@ describe('a row\'s link and camera are the bench\'s (D07 → D06)', () => {
 });
 
 describe('what the lifetime, disposal and binds columns say (D07)', () => {
-  const tpl = templateDesign('napa2');
-  const form: RequirementsForm = { ...DEFAULT_FORM, template: 'napa2', gsd: 5, lifeYears: 1, revisitDays: 1 };
+  const tpl = templateDesign('rtaf-napa2');
+  const form: RequirementsForm = { ...DEFAULT_FORM, template: 'rtaf-napa2', gsd: 5, lifeYears: 1, revisitDays: 1 };
   const req = missionRequirements(form);
   const search = (years: number, lo: number, hi: number): AltitudeForLifetime => ({ years, outcome: 'found', altitude: (lo + hi) / 2, lo, hi, runs: [] });
   const rowWith = (lifetime: AltitudeForLifetime[]): TradeRow => tradeRow(req, tpl, { revs: 15, days: 1 }, tradeOptionsFor(form, JD0, lifetime))!;
@@ -268,8 +279,8 @@ describe('what the lifetime, disposal and binds columns say (D07)', () => {
     expect(lifeState(rowWith(below), below)).toMatchObject({ kind: 'held', engine: false });
     expect(lifeState(rowWith(inside), inside)).toMatchObject({ kind: 'notProven', engine: false });
     // THEOS-2 carries hydrazine: the same orbit is held by its engine
-    const theos = templateDesign('theos2');
-    const tform: RequirementsForm = { ...form, template: 'theos2' };
+    const theos = templateDesign('gistda-theos2');
+    const tform: RequirementsForm = { ...form, template: 'gistda-theos2' };
     const held = tradeRow(missionRequirements(tform), theos, { revs: 15, days: 1 }, tradeOptionsFor(tform, JD0, below))!;
     expect(held.dvAvailable).toBeGreaterThan(0);
     expect(lifeState(held, below)).toMatchObject({ kind: 'held', engine: true });
@@ -290,9 +301,9 @@ describe('what the lifetime, disposal and binds columns say (D07)', () => {
   // added in review: the chart's sentence named the first row past the template's aperture (720 km for THEOS-2 at
   // 0.5 m), not where the line crosses it: D·GSD/(1.22·λ) = 0.9 × 0.5 / (1.22 × 550 nm) = 670.6 km
   it('says where the aperture the GSD needs passes the template\'s', () => {
-    const tpl = templateDesign('theos2');
-    const req = missionRequirements(DEFAULT_FORM);
-    const opts = tradeOptionsFor(DEFAULT_FORM, JD0, null);
+    const tpl = templateDesign('gistda-theos2');
+    const req = missionRequirements(THEOS2_ASKED);
+    const opts = tradeOptionsFor(THEOS2_ASKED, JD0, null);
     const rows = [{ revs: 15, days: 1 }, { revs: 14, days: 1 }, { revs: 13, days: 1 }].map((c) => tradeRow(req, tpl, c, opts)!);
     const cross = apertureCrossing(rows, 0.9);
     expect(cross.kind).toBe('from');
@@ -303,6 +314,25 @@ describe('what the lifetime, disposal and binds columns say (D07)', () => {
 });
 
 describe('a row opened on the bench (D07 → D06, map §3 round trip)', () => {
+  // S20 Phase 5's review: a rounding of 1e-16 in the margin said "the array gives 1420 W, the loads need 1420 W" on a third of the rows
+  it('is never short of the array it was just given, on any satellite and orbit it tries', () => {
+    for (const id of REQ_TEMPLATES) {
+      const form: RequirementsForm = { ...DEFAULT_FORM, template: id, gsd: id === 'gistda-theos2' ? 0.5 : id === 'sentinel2' ? 10 : 5 };
+      const tpl = templateDesign(id), req = missionRequirements(form), opts = tradeOptionsFor(form, JD0, null);
+      let opened = 0;
+      for (const cycle of repeatCycles(3, true, 0)) {
+        const row = tradeRow(req, tpl, cycle, opts), bench = row && benchDesign(tpl, row, req, JD0, form.activity, 'x', 'x');
+        if (!bench?.ok) continue;
+        opened++;
+        expect(bench.figures.power.margin!.value, `${id} ${cycle.revs}/${cycle.days}`).toBe(0);
+        const says = satelliteChecks(bench.design, bench.figures).map((x) => x.key);
+        for (const key of ['power', 'battery', 'batteryUp', 'batteryDeep', 'batteryDeepUp']) expect(says, `${id} ${cycle.revs}/${cycle.days}`).not.toContain(`build.sat.warn.${key}`);
+      }
+      expect(opened, id).toBeGreaterThan(10);
+    }
+  }, 300_000);
+
+  // on the earlier THEOS-2-class design, whose camera and fuel meet the case; the satellite as it flew is the test below
   it('works THEOS-2\'s case, and the design the bench gets meets every requirement the row claims met', async () => {
     const tpl = templateDesign('theos2');
     const req = missionRequirements(THEOS2);
@@ -388,7 +418,7 @@ describe('a row opened on the bench (D07 → D06, map §3 round trip)', () => {
     expect(req.dataPerDay).toBe(57.6e9);
     expect(requiredDataRate(req.dataPerDay, 10 * 60)).toBe(96e6);
     // THEOS-2's row, heard for ten minutes a day: the rate and the transmitter the row would size, through the same cores
-    const tpl = templateDesign('theos2');
+    const tpl = templateDesign('gistda-theos2');
     const opts = tradeOptionsFor(form, JD0, null);
     const base = tradeRow(req, tpl, { revs: 385, days: 26 }, opts)!;
     const rate = requiredDataRate(req.dataPerDay, 600);
@@ -411,9 +441,9 @@ describe('a row opened on the bench (D07 → D06, map §3 round trip)', () => {
   // added in review: back on the page, the Bench column kept the figures of the design as it was opened, though it had
   // since been changed on the bench (an array of 5 m² still showed 2.95 m²); the page now says so
   it('knows when the bench no longer holds the design as it was opened', () => {
-    const tpl = templateDesign('theos2');
-    const req = missionRequirements(DEFAULT_FORM);
-    const row = tradeRow(req, tpl, { revs: 15, days: 1 }, tradeOptionsFor(DEFAULT_FORM, JD0, null))!;
+    const tpl = templateDesign('gistda-theos2');
+    const req = missionRequirements(THEOS2_ASKED);
+    const row = tradeRow(req, tpl, { revs: 15, days: 1 }, tradeOptionsFor(THEOS2_ASKED, JD0, null))!;
     const opened = benchDesign(tpl, row, req, JD0, 'moderate', 'opened', 'From requirements');
     if (!opened.ok) throw new Error(opened.key);
     const d = opened.design;
@@ -424,14 +454,14 @@ describe('a row opened on the bench (D07 → D06, map §3 round trip)', () => {
   });
 
   it('refuses a row whose camera the bench cannot take, naming the field, and raises a transmitter below the bench\'s smallest', () => {
-    const tpl = templateDesign('theos2');
+    const tpl = templateDesign('gistda-theos2');
     // 0.5 m from some 4 000 km needs a focal length past the bench's 100 m
-    const req = missionRequirements({ ...DEFAULT_FORM });
-    const high = tradeRow(req, tpl, { revs: 8, days: 1 }, tradeOptionsFor(DEFAULT_FORM, JD0, null))!;
+    const req = missionRequirements({ ...THEOS2_ASKED });
+    const high = tradeRow(req, tpl, { revs: 8, days: 1 }, tradeOptionsFor(THEOS2_ASKED, JD0, null))!;
     expect(high.focalLength).toBeGreaterThan(100);
     expect(benchDesign(tpl, high, req, JD0, 'moderate', 'x', 'x')).toEqual({ ok: false, key: 'build.req.open.outside', field: 'build.sat.f.focal' });
     // a gigabit a day through an 11 m dish needs well under a milliwatt
-    const small = { ...DEFAULT_FORM, dataGbit: 1 };
+    const small = { ...THEOS2_ASKED, dataGbit: 1 };
     const sreq = missionRequirements(small);
     const row = tradeRow(sreq, tpl, { revs: 15, days: 1 }, tradeOptionsFor(small, JD0, null))!;
     expect(row.requiredTxPower).toBeLessThan(1e-3);

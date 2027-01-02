@@ -33,7 +33,7 @@ export function sourceIdentity(root = ROOT) {
   // Refreshed snapshots get their own identity; outputs and screenshots are never source inputs.
   const relevant = file => (/^(src\/|tests\/|scripts\/|public\/|\.github\/|[^/]+\.(?:json|ts|html))/.test(file)
     && !/^(public\/data\/|tests\/probe\/|tests\/browser\/(?:artifacts|screenshots)\/)/.test(file))
-    || ['docs/ROADMAP-PART2-3.md', 'docs/SIXDOF-VEHICLE-DATA.md', 'docs/history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md'].includes(file);
+    || ['docs/ROADMAP-PART2-3.md', 'docs/SIXDOF-VEHICLE-DATA.md', 'docs/history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md', 'docs/development/plan/S20-P5-satellite.md'].includes(file);
   const files = candidates.filter(relevant).map(file => resolve(root, file));
   return { commit: git('rev-parse', 'HEAD'), tree: git('rev-parse', 'HEAD^{tree}'), ...fileManifest(files, root) };
 }

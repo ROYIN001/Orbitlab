@@ -1,0 +1,671 @@
+{
+ "reader": "open set",
+ "note": "The seven satellites of docs/development/plan/S20-P5-satellite.md, section 4.1, read by its section 4.3 from the open sources (phase5-satellite/sources in the project folder) by the seat that wrote the grader. They were seen while the rule was made, so they are no examination of it. Places name the source file; a cell marked as general knowledge does not stand there.",
+ "inputs": [
+  {
+   "name": "GOES-R",
+   "launch": "2016-11-19",
+   "altitudeKm": 35786,
+   "inclinationDeg": 0,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 26.62,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.283,
+   "efficiencyBy": "published",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 15,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "DET",
+   "note": "The area is 5 panels of 1.357 m by 3.923 m, printed. The efficiency is the data sheet of the cell named.",
+   "evidence": {
+    "launch": {
+     "quote": "Recommended template: GOES-R as launched on 2016-11-19 (GOES-16)",
+     "place": "goesr.json, notes"
+    },
+    "altitudeKm": {
+     "quote": "Designed to operate in geosynchronous orbit, 35,786 km (22,236 statute miles) above the equator",
+     "place": "goesr.json, databook.txt p. v"
+    },
+    "areaM2": {
+     "quote": "Panels 5 panels, 135.7 cm x 392.3 cm each",
+     "place": "goesr.json, databook.txt p. 19-4"
+    },
+    "cell": {
+     "quote": "Cell type Spectrolab Ultra triple junction (GaInP2/GaAs/Ge)",
+     "place": "goesr.json, databook.txt p. 19-4"
+    },
+    "efficiency": {
+     "quote": "Performance for cells <32 cm2 is 28.3% efficiency",
+     "place": "goesr.json, the cell maker's data sheet p. 1"
+    },
+    "years": {
+     "quote": "was designed for an on-orbit life of 15 years",
+     "place": "goesr.json, databook.txt p. 2-1"
+    },
+    "mount": {
+     "quote": "Solar Array Single axis sun tracking",
+     "place": "goesr.json, databook.txt p. 19-4"
+    },
+    "regulation": {
+     "quote": "The EPS uses a direct energy transfer to distribute power efficiently",
+     "place": "goesr.json, databook.txt p. 11-2"
+    }
+   }
+  },
+  {
+   "name": "Galileo FOC",
+   "launch": "2015-03-27",
+   "altitudeKm": 23222,
+   "inclinationDeg": 56,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "meo",
+   "areaM2": 10.82,
+   "areaKind": "panel",
+   "packing": 0.7172,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "published",
+   "temperatureC": 61.5,
+   "temperatureBy": "own",
+   "years": 12,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "DET",
+   "note": "Own packing: 7.76 m2 of cells over 10.82 m2 of panel, both printed. The launch is that of the third and fourth satellites, the first pair in the planned orbit; a tracking wing does not feel the date.",
+   "evidence": {
+    "launch": {
+     "quote": "",
+     "place": "not in the open sources: from the general knowledge of the seat"
+    },
+    "altitudeKm": {
+     "quote": "circular orbits with a satellite altitude of 23 222 km",
+     "place": "navigation.json, orbit.perigee"
+    },
+    "inclinationDeg": {
+     "quote": "orbital inclination of 56 degrees to the Equator, which ensures good coverage in polar regions",
+     "place": "navigation.json, orbit.inclination"
+    },
+    "areaM2": {
+     "quote": "The surface area of each solar array amounts to 5.41 m2 (= 5.000 m x 1.082 m).",
+     "place": "navigation.json, power.arrayArea"
+    },
+    "packing": {
+     "quote": "| Wing | +Y | Sollar Cells | 3.88 | 0.92 | 0.08 | 0.00",
+     "place": "navigation.json, power.arrayArea"
+    },
+    "cell": {
+     "quote": "based on GaAs triple junction 28% cells, is made of 29 cells per strings for a total of 88 strings",
+     "place": "navigation.json, the ESA, OHB and Airbus paper p. 1"
+    },
+    "efficiency": {
+     "quote": "based on GaAs triple junction 28% cells, is made of 29 cells per strings for a total of 88 strings",
+     "place": "navigation.json, the ESA, OHB and Airbus paper p. 1"
+    },
+    "temperatureC": {
+     "quote": "normal to the sun) the operating temperature remains between 60 and 63°C (outside of eclipse)",
+     "place": "navigation.json, power.cellTemp"
+    },
+    "years": {
+     "quote": "> 12 years on-orbit, > 5 years ground storage",
+     "place": "navigation.json, lifeYears"
+    },
+    "mount": {
+     "quote": "In order to maintain the nominal attitude it is necessary to turn (“yaw“) about its Z axis while rotating its solar panels around the Y axis.",
+     "place": "navigation.json, power.mount"
+    },
+    "regulation": {
+     "quote": "using Sequential Switching Shunt Regulators (S3R) to connect to the SA sections",
+     "place": "navigation.json, power.regulation"
+    }
+   }
+  },
+  {
+   "name": "Sentinel-2",
+   "launch": "2015-06-23",
+   "altitudeKm": 786,
+   "inclinationDeg": 98.62,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 7.2,
+   "areaKind": "laid",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.275,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 7.25,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": 22.5,
+   "mountLine": 4,
+   "regulation": "PPT",
+   "note": "The document that prints 7.2 m2 does not say of what; the design of 2007 prints 7.1 m2 of photovoltaic assembly, within 2 % of it, so the area is laid with cells. The efficiency: the two data sheets of the cell family named print 27 and 28 %, and the middle is taken.",
+   "evidence": {
+    "launch": {
+     "quote": "Launch Sentinel-2A on 23 June 2015; Sentinel-2B on 7 March 2017; Sentinel-2C in 2024",
+     "place": "earthobs.json, extra.launch"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous orbit at 786 km mean altitude",
+     "place": "earthobs.json, ESA SP-1322/2 p. 65"
+    },
+    "inclinationDeg": {
+     "quote": "a 98.62° inclination, and a 10:30 (am) Mean Local Solar Time",
+     "place": "earthobs.json, orbit.inclination"
+    },
+    "ltanH": {
+     "quote": "slowly drift the MSLT towards the operational 22:30 MSLT time",
+     "place": "earthobs.json, orbit.ltan"
+    },
+    "areaM2": {
+     "quote": "solar array: 7.2 m2, 1700 W (EOL), GaAs triple junction cells",
+     "place": "earthobs.json, ESA SP-1322/2 p. 65"
+    },
+    "areaKind": {
+     "quote": "mm, in total 7.1 m2 for PVA",
+     "place": "earthobs.json, the industry day of 2007, slide 60"
+    },
+    "cell": {
+     "quote": "2016 triple junction GaAs solar cells with integrated diode (RWG 3G ID2*)",
+     "place": "earthobs.json, the industry day of 2007, slide 61"
+    },
+    "efficiency": {
+     "quote": "with an efficiency of 27 % was designed for LEO applications",
+     "place": "earthobs.json, power.cellEff"
+    },
+    "years": {
+     "quote": "The satellite lifetime is specified as 7.25 years, including a three-month in-orbit commissioning phase",
+     "place": "earthobs.json, ESA SP-1322/2 p. 15"
+    },
+    "mount": {
+     "quote": "During sunlit the solar array is permanently re-orienting the solar panels towards the sun to optimise the solar flux input",
+     "place": "earthobs.json, power.mount"
+    },
+    "cantDeg": {
+     "quote": "The wing is canted 22.5 deg from the rotation axis (drawing).",
+     "place": "earthobs.json, power.mount, note: a dimension in a drawing"
+    },
+    "regulation": {
+     "quote": "21 cells in series, grouped in two sections per one MPPT circuit",
+     "place": "earthobs.json, power.regulation"
+    }
+   }
+  },
+  {
+   "name": "SMAP",
+   "launch": "2015-01-31",
+   "altitudeKm": 679.4,
+   "inclinationDeg": 98.1216,
+   "ltanH": 18,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 7.9,
+   "areaKind": "panel",
+   "packing": 0.8,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3.25,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "DET",
+   "note": "Three years of science after up to 90 days of commissioning, which section 4.3 counts in; the brief has 3. The altitude is the mean of 671.0 and 687.8 km.",
+   "evidence": {
+    "launch": {
+     "quote": "NASA/JPL Earth-science observatory, launched 31 January 2015, as flown",
+     "place": "science.json, variant"
+    },
+    "inclinationDeg": {
+     "quote": "Inclination (i)                                 98.121621 deg",
+     "place": "science.json, orbit.inclination"
+    },
+    "altitudeKm": {
+     "quote": "Semi-major axis (a)                             7057.5071 km",
+     "place": "science.json, orbit.perigee"
+    },
+    "ltanH": {
+     "quote": "node at 6:00 PM Local Mean Solar Time (LMST), providing repeat ground coverage every eight",
+     "place": "science.json, orbit.ltan"
+    },
+    "areaM2": {
+     "quote": "three-panel solar array with 7.9 m2 of total area",
+     "place": "science.json, power.arrayArea"
+    },
+    "packing": {
+     "quote": "a packing factor of about 80 percent",
+     "place": "science.json, power.cellArea"
+    },
+    "cell": {
+     "quote": "The solar array uses gallium-arsenide triple-junction solar cells with a cell area of about",
+     "place": "science.json, power.cellType"
+    },
+    "efficiency": {
+     "quote": "Cell type are triple junction, h = 28%",
+     "place": "science.json, power.cellEff"
+    },
+    "years": {
+     "quote": "SMAP observes the Earth for 3 years",
+     "place": "science.json, lifeYears"
+    },
+    "mount": {
+     "quote": "A deployable, fixed solar array with three panels is utilized as the primary power source",
+     "place": "science.json, power.mount"
+    },
+    "regulation": {
+     "quote": "The SMAP power system architecture is a single string and direct energy transfer system",
+     "place": "science.json, power.regulation"
+    }
+   }
+  },
+  {
+   "name": "Sentinel-3",
+   "launch": "2016-02-16",
+   "altitudeKm": 814.5,
+   "inclinationDeg": 98.65,
+   "ltanH": 22,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 10.5,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 7.5,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "The source gives the area beside one wing of three panels, so it is read as a panel area. The mount is not in the open sources, and line 4 takes it as a one-axis wing.",
+   "evidence": {
+    "launch": {
+     "quote": "",
+     "place": "not in the open sources: from the general knowledge of the seat"
+    },
+    "altitudeKm": {
+     "quote": "",
+     "place": "not in the open sources: from the general knowledge of the seat"
+    },
+    "inclinationDeg": {
+     "quote": "",
+     "place": "not in the open sources: from the general knowledge of the seat"
+    },
+    "ltanH": {
+     "quote": "",
+     "place": "not in the open sources: from the general knowledge of the seat: 10:00 at the descending node"
+    },
+    "areaM2": {
+     "quote": "Solar Array 1 wing, 3 panels , 10.5 m 2 , power of 2300 W EOL,",
+     "place": "open-two.json"
+    },
+    "cell": {
+     "quote": "Unregulated power bus, with a Li-ion battery and GaAs solar array.",
+     "place": "open-two.json"
+    },
+    "years": {
+     "quote": "~1150 kg, 7.5 years (fuel for additional 5 years)",
+     "place": "open-two.json"
+    }
+   }
+  },
+  {
+   "name": "Pleiades",
+   "launch": "2011-12-17",
+   "altitudeKm": 694,
+   "inclinationDeg": 98.2,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 5,
+   "areaKind": "cell",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.27,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "default",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "not published",
+   "note": "The design life is not in the open sources.",
+   "evidence": {
+    "launch": {
+     "quote": "",
+     "place": "not in the open sources: from the general knowledge of the seat"
+    },
+    "altitudeKm": {
+     "quote": "",
+     "place": "not in the open sources: from the general knowledge of the seat"
+    },
+    "inclinationDeg": {
+     "quote": "",
+     "place": "not in the open sources: from the general knowledge of the seat"
+    },
+    "ltanH": {
+     "quote": "",
+     "place": "not in the open sources: from the general knowledge of the seat: 10:30 at the descending node"
+    },
+    "areaM2": {
+     "quote": "The spacecraft solar panels (GaAs cells of 5 m 2 ) provides a power of 1.5 kW EOL of 33.6 V at summer solstice (mean power of 850 W).",
+     "place": "open-two.json"
+    },
+    "cell": {
+     "quote": "triple-junction GaAs solar cells (RWE-3G with integral diode, 27% efficiency)",
+     "place": "open-two.json"
+    },
+    "efficiency": {
+     "quote": "triple-junction GaAs solar cells (RWE-3G with integral diode, 27% efficiency)",
+     "place": "open-two.json"
+    },
+    "mount": {
+     "quote": "To ensure a balanced power budget over one day, the satellite points its arrays towards the sun before and after every imaging sequence.",
+     "place": "open-two.json"
+    }
+   }
+  },
+  {
+   "name": "GSAT-10",
+   "launch": "2012-09-28",
+   "altitudeKm": 35786,
+   "inclinationDeg": 0,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 32.16,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 15,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Shown and not counted, as in the brief: only four of its panels have a printed area, and that there are six is read from pictures; the mount is not published; the 6100 W are the satellite's power. By section 4.3 it would be left out.",
+   "evidence": {
+    "launch": {
+     "quote": "I-3K bus, as launched on Ariane VA209, 28 September 2012 (UT)",
+     "place": "comsat.json, variant"
+    },
+    "altitudeKm": {
+     "quote": "Geostationary (83° East longitude), co-located with INSAT-4A",
+     "place": "comsat.json, orbit.sso"
+    },
+    "areaM2": {
+     "quote": "The four Solar Panels supplied by BHEL for GSAT-10, have an area of 5.36 sq. mtrs. each",
+     "place": "comsat.json, power.arrayArea"
+    },
+    "cell": {
+     "quote": "multi-junction Solar Cells in series and parallel combinations",
+     "place": "comsat.json, power.cellType"
+    },
+    "years": {
+     "quote": "Life time                               15 years                                    Orbital position                        83° East",
+     "place": "comsat.json, lifeYears"
+    }
+   }
+  }
+ ],
+ "powers": [
+  {
+   "name": "GOES-R",
+   "graded": true,
+   "stage": "EOL",
+   "season": "june",
+   "light": "sunlight",
+   "watts": 4830,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "EOL summer solstice 4830 W 3535 W",
+     "place": "goesr.json, databook.txt p. 19-4"
+    }
+   }
+  },
+  {
+   "name": "GOES-R",
+   "graded": false,
+   "stage": "EOL",
+   "season": "september",
+   "light": "sunlight",
+   "watts": 5489,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "EOL autumnal equinox 5489 W 4530 W",
+     "place": "goesr.json, databook.txt p. 19-4"
+    }
+   }
+  },
+  {
+   "name": "GOES-R",
+   "graded": false,
+   "stage": "BOL",
+   "season": "june",
+   "light": "sunlight",
+   "watts": 5177,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "BOL summer solstice 5177 W 3748 W",
+     "place": "goesr.json, databook.txt p. 19-4"
+    }
+   }
+  },
+  {
+   "name": "GOES-R",
+   "graded": false,
+   "stage": "BOL",
+   "season": "september",
+   "light": "sunlight",
+   "watts": 5956,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "BOL autumnal equinox 5956 W 4605 W",
+     "place": "goesr.json, databook.txt p. 19-4"
+    }
+   }
+  },
+  {
+   "name": "Galileo FOC",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1900,
+   "leftOut": null,
+   "note": "A paper by ESA, OHB and Airbus has more than 1904 W with one section failed.",
+   "evidence": {
+    "watts": {
+     "quote": "2 Wings, 2 Panels each, Triple Junction GaAs, 1.9 kW (EoL)",
+     "place": "navigation.json, power.eolW"
+    }
+   }
+  },
+  {
+   "name": "Sentinel-2",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 1700,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "solar array: 7.2 m2, 1700 W (EOL), GaAs triple junction cells",
+     "place": "earthobs.json, ESA SP-1322/2 p. 65"
+    }
+   }
+  },
+  {
+   "name": "Sentinel-2",
+   "graded": false,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2300,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "providing 2300W of power at the start of the mission",
+     "place": "earthobs.json, power.bolW"
+    }
+   }
+  },
+  {
+   "name": "SMAP",
+   "graded": true,
+   "stage": "BOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2000,
+   "leftOut": null,
+   "note": "An older paper has 1.8 kW.",
+   "evidence": {
+    "watts": {
+     "quote": "produces a beginning-of-mission output of about 2 kilowatts when directly pointing at the sun",
+     "place": "science.json, power.bolW"
+    }
+   }
+  },
+  {
+   "name": "Sentinel-3",
+   "graded": true,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 2300,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "Solar Array 1 wing, 3 panels , 10.5 m 2 , power of 2300 W EOL,",
+     "place": "open-two.json"
+    }
+   }
+  },
+  {
+   "name": "Pleiades",
+   "graded": true,
+   "stage": "EOL",
+   "season": "june",
+   "light": "sunlight",
+   "watts": 1500,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "The spacecraft solar panels (GaAs cells of 5 m 2 ) provides a power of 1.5 kW EOL of 33.6 V at summer solstice (mean power of 850 W).",
+     "place": "open-two.json"
+    }
+   }
+  },
+  {
+   "name": "GSAT-10",
+   "graded": false,
+   "stage": "EOL",
+   "season": "none",
+   "light": "sunlight",
+   "watts": 6100,
+   "leftOut": null,
+   "evidence": {
+    "watts": {
+     "quote": "On-board power                          6.100 kW (end of life)",
+     "place": "comsat.json, power.eolW"
+    }
+   }
+  }
+ ],
+ "batteries": [
+  {
+   "name": "GOES-R",
+   "loadW": 4750,
+   "loadBy": "shadow",
+   "eclipseMin": 72,
+   "energyWh": 12240,
+   "energyBy": "published",
+   "depth": 0.5,
+   "depthKind": "expected",
+   "note": "The load and the hour and a fifth are those of the sentence that gives the depth; 4410 W is the eclipse load at the end of life. The limits of 50 and 60 % in the same document are not read.",
+   "evidence": {
+    "loadW": {
+     "quote": "The batteries can support 4750 W for 1.2 hours using only half their capacity",
+     "place": "goesr.json, databook.txt p. 11-2"
+    },
+    "depth": {
+     "quote": "The batteries can support 4750 W for 1.2 hours using only half their capacity",
+     "place": "goesr.json, databook.txt p. 11-2"
+    },
+    "energyWh": {
+     "quote": "Total energy storage of each battery is 6120 watt-hour",
+     "place": "goesr.json, databook.txt p. 11-4"
+    }
+   }
+  },
+  {
+   "name": "Galileo FOC",
+   "loadW": 1275,
+   "loadBy": "shadow",
+   "eclipseMin": 60,
+   "energyWh": 3800,
+   "energyBy": "published",
+   "depth": 0.295,
+   "depthKind": "reached",
+   "note": "The load and the depth are each the middle of a range, measured in orbit.",
+   "evidence": {
+    "loadW": {
+     "quote": "In nominal mode: between 1250W and 1300W",
+     "place": "navigation.json, power.totalLoadW"
+    },
+    "eclipseMin": {
+     "quote": "presented in Fig. 2 with a maximum duration of 60min.",
+     "place": "navigation.json, orbit.eclipse"
+    },
+    "energyWh": {
+     "quote": "The 11S64P nameplate energy is 3800 Wh.",
+     "place": "navigation.json, power.batteryWh"
+    },
+    "depth": {
+     "quote": "The average DoD for all S/Cs is in the order of 27% to 32%, with the noticeable exception of",
+     "place": "navigation.json, power.dod"
+    }
+   }
+  }
+ ],
+ "shown": [
+  "GSAT-10"
+ ]
+}

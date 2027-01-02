@@ -62,7 +62,9 @@ export interface SatelliteDesign {
     /** the payload's and the bus's loads, W */
     payloadW: number;
     busW: number;
-    /** the array, m²; cell efficiency and inherent degradation I_d, 0–1; output lost a year, 0–1 */
+    /** the payload draws its load in the Earth's shadow too; absent, it does (every design made before S20 Phase 5) */
+    payloadInEclipse?: boolean;
+    /** the array's panels, m²; cell efficiency and inherent degradation I_d (the packing of the cells in it), 0–1; output lost a year, 0–1 */
     arrayArea: number;
     cellEff: number;
     Id: number;
@@ -151,7 +153,21 @@ export interface SatelliteDesign {
   } | null;
   /** where its figures come from, as the designer or the template gave them */
   sources?: string[];
+  /** What the requirements page set in the design it opened (D07), by path: such a number is its, not the student's, for as long as it is the one kept here. */
+  required?: Record<string, number | string | boolean>;
 }
+
+/** What an estimate rests on. */
+export type EstimateKind =
+  | 'sister' // from satellites on the same bus
+  | 'rule' // this page's array rule
+  | 'closes' // set so that the design closes
+  | 'workedOut' // taken or worked out from published figures that differ, or give only a part
+  | 'part' // the maker of the part
+  | 'receiver' // a usual ground receiver
+  | 'typical' // a usual value for this kind of satellite
+  | 'chosen' // the designer's choice
+  | 'leftEmpty'; // no figure at all: the orbit does not need one
 
 /**
  * Where a design starts (map §2.5; src/data/satellite-templates.ts, track B).
@@ -164,6 +180,8 @@ export interface SatelliteDesign {
  */
 export interface SatelliteTemplate {
   id: string;
+  /** where the picker lists it: Thailand's satellites, the world's, or a teaching design from before S20 Phase 5, which it no longer offers */
+  group: 'thai' | 'world' | 'earlier';
   /** the `SATELLITES` id whose mass, propulsion and size it takes, or null for one of its own (a 6U CubeSat from NAPA-2) */
   derivedFrom: string | null;
   kind: SatelliteKind;
@@ -177,6 +195,11 @@ export interface SatelliteTemplate {
   orbit?: SatelliteDesign['orbit'];
   /** everything else a design starts with */
   design: Omit<SatelliteDesign, 'id' | 'name' | 'template' | 'kind' | 'orbit'>;
+  /** Its array's wings, and the panels of each, where its sources say. Only the drawing reads them (src/design/satellite-drawing.ts). */
+  wings?: 1 | 2;
+  panels?: number;
+  /** Or its fixed array is one flat row of so many panels, the middle one on a face of the body (SMAP). */
+  panelRow?: 3;
   /**
    * Where each figure comes from, by its path in `design` (`'power.cellEff'`):
    * a URL or a citation with its page. A figure with no entry is an estimate,
@@ -190,6 +213,16 @@ export interface SatelliteTemplate {
    * labels them estimates, and names the source.
    */
   estimates?: readonly string[];
+  /** Why each estimate is one, by its path: the reader's first sentence on it. A path in `estimates` without one is 'typical'. */
+  why?: Partial<Record<string, EstimateKind>>;
+  /**
+   * The rocket that launched the real satellite, as its launcher names it,
+   * and the app's own vehicle (src/data/vehicles.ts) where the app has that
+   * rocket and it lifts the satellite: "Fly it" begins with it. Where the app
+   * has only its successor and the satellite arrives on that one, `successor`
+   * names it, and the page says that it is one.
+   */
+  rocket?: { name: string; vehicle?: string; successor?: string };
 }
 
 /**

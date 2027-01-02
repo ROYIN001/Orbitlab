@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "a9fd398964984c2e8745c7696e894fe3ec69d160",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request of Phase 5's fix set (S20-phase5, topic 1; 2027-01-01). 21 keys differ between the dumps, 20 of them in all three languages: 14 new (abort.load.across, abort.load.emergency, abort.load.nominal, abort.load.over, conj.along, conj.noneElse, evt.crewLoad, mc.assumed, setup.control.unlimited, tel.burn.lowerApoapsis, vehicle.ariane5g.notes, watch.end.crewLoad, watch.say.burnLower, watch.say.coastLower), 6 reworded (evt.abortCrewSafe, evt.abortUnavailable, setup.faults.presetNote.ariane501, watch.beat.crewSafe, watch.end.crewSafeTitle, watch.say.crewSafe) and hud.abort.landed in Thai only. Every other key reads as on the base."
+    "base": "13d102dd7972a4f4d460d8e7e63a4234c5442067",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on main 13d102dd, which has Phase 5's fix set (pull request 378), the base, and on the pull request of the satellite designer on real satellites with it merged in (S20 Phase 5, topic 5; 2026-12-31, after the owner's \"go on mending\", and 2027-01-01 with the verdict on a satellite's own engine, the turn of the plane flown ahead, the two verdicts joined, and the rockets too small for the satellite listed last). Between the six dumps: in all three languages alike 126 keys more, 2 fewer (build.sat.tpl.group.class, build.sat.bench.sources) and 35 reworded; 1 more reworded in English and Thai (build.sat.tpl.navigation.about) and 2 in Russian (build.sat.origin.sourced, build.sat.u.years). Every one is under build.sat., build.req. or sat.why., but for the verdict's fourteen new ones: setup.verdict.weakEngine, .weakEngineRest, .ownEngineLong, .turnCanMiss, .flying, .aheadArrives, .aheadMisses, .aheadLong, .aheadNode, .aheadLost, .aheadFlight, .aheadStandard, .aheadPointMass and .aheadStandardPointMass; all others in order."
   },
-  "unionKeys": 5271,
+  "unionKeys": 5395,
   "languages": {
     "en": {
-      "keys": 5271,
-      "ownKeys": 5271,
-      "raw": "47ea767be5c34e0e5f186ecadca144f65473a01fbbd9b6d448f5b433081d8f13",
-      "resolved": "7dc90b7187a33fbddcf026fc5b4fd15d16e4b227e63db591b5223fdc331e8ccb"
+      "keys": 5395,
+      "ownKeys": 5395,
+      "raw": "3ea20382b8f61c3f41ab7a38561453e06b661c96f8541ae7fd5a55d46b14052b",
+      "resolved": "5f3f44d01de63992cb3d54e8b89f689a3b2ac854edd012d78f208a5f2abee131"
     },
     "th": {
-      "keys": 5271,
-      "ownKeys": 5271,
-      "raw": "7778af0848c855e34ae846ca7d21f1f6ee51d239205d3e6dc283874243ac111a",
-      "resolved": "ec238669cf0ab1ec48f4100acd3c088cc82db51cc6c9db88055859a8f6851a19"
+      "keys": 5395,
+      "ownKeys": 5395,
+      "raw": "2f4066cccdd98b45c6ad97541db4d691509fbd5d393bd779a96b3541dc4f0d48",
+      "resolved": "ad9e17c1dbe06953231dc8a0514c0a465222dca81c71679f6f0310f1f51140c7"
     },
     "ru": {
-      "keys": 5271,
-      "ownKeys": 5271,
-      "raw": "be6ad3f6cd3612f44e32b2006844119dee8fa5e81213a5dcbcdcfb23ee686d38",
-      "resolved": "e4983dc199bbd871f0eef172f4a7ebb2565ac4919561fd57d1b109345496df38"
+      "keys": 5395,
+      "ownKeys": 5395,
+      "raw": "7a078406192370259ef0a69b2ef854b9c82e1fa84b5b7af44383c2d318826186",
+      "resolved": "3d7e6259bd12dada7ffe1cc5b6ca5d0d5696b481002f6cf113f2af673c704d9c"
     }
   },
   "segments": {
@@ -32,7 +32,7 @@
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
     "assess": "99c612012756632ce38ef1f2f2b0d6aa815850c22320dcb8ba061f921c7ecb33",
-    "build": "b01303367a4b28d49d64326d092457190b3461b9764c34a68e05c4ced32ba845",
+    "build": "42ef913a8ac713b86ebdd850524a3bc44da217df94dd6bd05a92077e3bbf606d",
     "cam": "6b71b587459f77dc41d2e76a012141f4fc8200e0199c258be334ef4a3d9d0f05",
     "cases": "bcd1e9770154057291f80e414feafeb4b2dc7fd4a0b3808b014087169a88be2f",
     "cdm": "a5283dfa328161b1fb9c42d88829f1050f4975966de3a714ececd2dbd4f7cb2e",
@@ -87,10 +87,10 @@
     "result": "d5f75652647fe0ab7b14abba8efca9f104dd359fad39beecb9aad9be5409886b",
     "rv": "9f7e4b65bb60d4ef0174729a526cd5f3ae4bfe10fa0c30609bec0999c17e6d61",
     "rvplot": "52c643939aeadee062de3c8c07607001e672a90394b64db4416f00c2d8459d80",
-    "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
+    "sat": "a2ee9a98608c179de632658cff013c69674466e936201b3706a339af3d3f8a62",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "f6cf671c498885a28f63baffe45ada3670bed17ab479daf54741631b23f31b4e",
+    "setup": "79f1e9897a4ea4754695cf5062c0b224ea8fed8e83bfd4821e916afe0c7553be",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",

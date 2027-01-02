@@ -587,22 +587,22 @@
             {
               "id": "margin",
               "state": "fail",
-              "value": 7.250282067452418
+              "value": 3.8640474008099446
             },
             {
               "id": "battery",
               "state": "pass",
-              "value": 12.937056008542394
+              "value": 12.936953734882453
             },
             {
               "id": "eclipse",
               "state": "pass",
-              "value": 35.23005122306446,
-              "expected": 34.93005122306446
+              "value": 35.22977508418262,
+              "expected": 34.92977508418262
             }
           ],
           "answers": {
-            "eclipse": 35.23005122306446
+            "eclipse": 35.22977508418262
           },
           "hintsShown": 0,
           "design": {
@@ -613,7 +613,7 @@
             "orbit": {
               "perigee": 520000,
               "apogee": 540000,
-              "inclination": 97.516,
+              "inclination": 97.54,
               "sso": true,
               "ltan": 22.5
             },
@@ -680,14 +680,14 @@
           "level": "moderate",
           "figures": {
             "sat.mass": 10,
-            "sat.eclipseMax": 34.93005122306446,
-            "sat.powerMargin": 7.250282067452418,
-            "sat.batteryDod": 12.937056008542394,
+            "sat.eclipseMax": 34.92977508418262,
+            "sat.powerMargin": 3.8640474008099446,
+            "sat.batteryDod": 12.936953734882453,
             "sat.dvMargin": 0,
             "sat.linkMargin": 8.426984511389392,
             "sat.gsd": 4.931034482758621,
             "sat.swath": 20.197836222906616,
-            "sat.wheelMargin": 12.849931078911025,
+            "sat.wheelMargin": 12.84996129303694,
             "sat.torquerDipole": 0.024284182322266437
           },
           "app": "0.1.0+fixture"
@@ -704,17 +704,17 @@
             {
               "id": "battery",
               "state": "pass",
-              "value": 12.937056008542394
+              "value": 12.936953734882453
             },
             {
               "id": "eclipse",
               "state": "pass",
-              "value": 35.23005122306446,
-              "expected": 34.93005122306446
+              "value": 35.22977508418262,
+              "expected": 34.92977508418262
             }
           ],
           "answers": {
-            "eclipse": 35.23005122306446
+            "eclipse": 35.22977508418262
           },
           "hintsShown": 0,
           "design": {
@@ -725,7 +725,7 @@
             "orbit": {
               "perigee": 520000,
               "apogee": 540000,
-              "inclination": 97.516,
+              "inclination": 97.54,
               "sso": true,
               "ltan": 22.5
             },
@@ -743,7 +743,7 @@
             "power": {
               "payloadW": 4,
               "busW": 4,
-              "arrayArea": 0.06974340631973014,
+              "arrayArea": 0.07201722046581512,
               "mount": "body",
               "batteryWh": 40,
               "dod": 0.3,
@@ -792,14 +792,14 @@
           "level": "moderate",
           "figures": {
             "sat.mass": 10,
-            "sat.eclipseMax": 34.93005122306446,
+            "sat.eclipseMax": 34.92977508418262,
             "sat.powerMargin": 10.000000002000009,
-            "sat.batteryDod": 12.937056008542394,
+            "sat.batteryDod": 12.936953734882453,
             "sat.dvMargin": 0,
             "sat.linkMargin": 8.426984511389392,
             "sat.gsd": 4.931034482758621,
             "sat.swath": 20.197836222906616,
-            "sat.wheelMargin": 12.849931078911025,
+            "sat.wheelMargin": 12.84996129303694,
             "sat.torquerDipole": 0.024284182322266437
           },
           "app": "0.1.0+fixture"
@@ -1081,5 +1081,5 @@
     },
     "assessments": []
   },
-  "checksum": "fd6fa5d043952567107be4fd2fb2be7870c496aadc5c148ed6ef3b298df5d5a7"
+  "checksum": "3b667b3a0816525bca5fdcef72293691f9a32c80e53f3acaf2d17e7a0990218f"
 }

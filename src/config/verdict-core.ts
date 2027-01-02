@@ -8,10 +8,12 @@ import { lowestInclinationDeg, type SiteExtra } from '../data/sites';
 import { VehicleModel } from '../physics/vehicle';
 import {
   inclinationCorridor, maxInclinationFor, canBurnAfterAscent, apsisTolerance, perigeeTolerance,
-  ASCENT_MARGIN_REQUIRED, INCLINATION_TOLERANCE, RAAN_TOLERANCE, type MissionPlan,
+  ASCENT_MARGIN_REQUIRED, INCLINATION_TOLERANCE, LONGEST_MISSION, RAAN_TOLERANCE, type MissionPlan,
 } from '../physics/mission';
 import { visViva, wrapPi } from '../physics/orbital';
 import type { InsertionProbe } from '../physics/autotune';
+import type { MissionEnd } from './mission-ahead';
+import { MOST_BURNS, MOST_CORRECTIONS, MOST_TRIMS, ownEngineWay, type OwnEngineWay } from './own-engine';
 import { SHIP_RETURN_VERIFIED_PAYLOAD } from '../physics/sim/ship-descent';
 import { DEG, G0, MU_EARTH, RAD, R_EARTH } from '../physics/constants';
 import { sunSyncByDrift } from '../astro/tools/drift';
@@ -36,7 +38,7 @@ export type OrbitClass = 'leo' | 'sso' | 'gto';
  * another site, the next window) without parsing the sentence.
  */
 export type VerdictCause = 'noRating' | 'noSunSync' | 'overCapacity' | 'corridor' | 'beyondCapability' | 'noRestart' | 'burnBudget'
-  | 'noInsertion' | 'inclination' | 'siteChanged' | 'margin' | 'ready';
+  | 'noInsertion' | 'weakEngine' | 'inclination' | 'siteChanged' | 'margin' | 'ready';
 
 export interface VerdictAssessment {
   level: 'ok' | 'warn' | 'fail';
@@ -46,6 +48,13 @@ export interface VerdictAssessment {
   offWindow: boolean;
   /** the standard ascent was flown and misses the orbit, on a mission that may still get its own (`VerdictInput.designable`) */
   standardMisses?: boolean;
+  /** a caution that says, from the check flight (or from the plan where none was made), that the mission can end beside its orbit, or from the mission flown ahead that it does */
+  mayMiss?: boolean;
+  /**
+   * A caution for a turn of the plane, which only the mission flown to its end can settle (`VerdictInput.ahead`): not flown yet,
+   * or what it came to. Absent for any other verdict, and with a fault armed, whose flight is not the mission's.
+   */
+  ahead?: 'open' | 'arrives' | 'misses';
 }
 
 /** Which payload rating this target should be judged against. */
@@ -196,24 +205,39 @@ export interface VerdictInput {
    * `SetupPanel` runs it only when the static budget already says the mission
    * is marginal — the ascent stages short of the orbit or with little to spare
    * for the burns after it, or the payload near the rating — or cannot say it
-   * (`marginalMission`): a slow or throttled end of the ascent, or an insertion
-   * with no burn after it. Any other configuration still costs nothing.
+   * (`marginalMission`): a slow or throttled end of the ascent, an insertion with
+   * no burn after it, or a way that the payload's own engine has to finish. And
+   * only where the flight can change a word (`wantsCheckFlight`). Any other
+   * configuration still costs nothing.
    */
   insertion?: InsertionProbe | null;
   /** The mission may still get an ascent designed for it (S20-LV): a standard one that falls short is then no limit of the vehicle. */
   designable?: boolean;
+  /**
+   * The mission flown ahead to its end (src/config/mission-ahead.ts), read only where the plane has to be turned and the
+   * mission is not refused (`VerdictAssessment.ahead`). null or left out: not flown, and the caution says that it can miss.
+   */
+  ahead?: MissionEnd | null;
+  /** The mission flies as a rigid body, so that the one flown ahead, a point mass, is said to be that. */
+  rigid?: boolean;
 }
+
+/** As much of the probe as says which orbit it ended on. */
+type OrbitLeft = Pick<InsertionProbe, 'bestPerigee' | 'apoapsis'> & Partial<Pick<InsertionProbe, 'handover'>>;
+/** That orbit, m: the one the rocket hands its payload over in, where the payload flies the rest, else the best it saw. */
+const orbitLeft = (probe: OrbitLeft): { perigee: number; apogee: number } =>
+  probe.handover ?? { perigee: probe.bestPerigee, apogee: probe.apoapsis };
 
 /**
  * The least Δv, m/s, from the orbit the probe ended on to one the simulation
  * takes for the target's (its bands of height): two impulses, in the plane it
  * is in and with the apsides in line. A flight spends more.
  */
-export function orbitGap(probe: InsertionProbe, target: MissionPlan['target']): number {
+export function orbitGap(probe: OrbitLeft, target: MissionPlan['target']): number {
   const near = (h: number, want: number, band: number): number => R_EARTH + Math.min(Math.max(h, want - band), want + band);
   const speed = (at: number, opposite: number): number => visViva(at, (at + opposite) / 2);
-  const rp = R_EARTH + probe.bestPerigee, ra = R_EARTH + probe.apoapsis;
-  const wp = near(probe.bestPerigee, target.perigee, perigeeTolerance(target)), wa = near(probe.apoapsis, target.apogee, apsisTolerance(target.apogee));
+  const left = orbitLeft(probe), rp = R_EARTH + left.perigee, ra = R_EARTH + left.apogee;
+  const wp = near(left.perigee, target.perigee, perigeeTolerance(target)), wa = near(left.apogee, target.apogee, apsisTolerance(target.apogee));
   const fromApogee = Math.abs(speed(ra, wp) - speed(ra, rp)) + Math.abs(speed(wp, wa) - speed(wp, ra));
   const fromPerigee = Math.abs(speed(rp, wa) - speed(rp, ra)) + Math.abs(speed(wa, wp) - speed(wa, rp));
   return Math.min(fromApogee, fromPerigee);
@@ -282,6 +306,11 @@ const DESIGN_MAKES_UP = 100;
  * exception is `VerdictInput.insertion`, which asks only whether the stack
  * reaches an orbit at all — the question stopping at the parking orbit
  * answers — and is supplied by the caller rather than run here.
+ *
+ * Since 2027-01-01 a second one is supplied in the same way, `ahead`: where the
+ * plane has to be turned, the mission flown to its end in a worker, because no
+ * margin tells which of those arrive. It changes what the caution says and never
+ * the verdict's level or cause (docs/development/plan/S20-P5-satellite.md §7.4).
  */
 export function assessMission(i: VerdictInput): VerdictAssessment {
   const cls = orbitClassOf(i.orbit);
@@ -326,10 +355,7 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     }));
   }
   const capability = i.plan ? missionCapability(i.spec, i.satellite, i.payloadMass, i.plan) : null;
-  // What the check flight leaves the rocket for the burns. It stops at the cut-off, and what a stage under the kick stage still holds
-  // there goes with that stage: Ariane 5G with the crew ship of 7,150 kg to 7,000 km had 2,672 m/s then and 2,183 once its core had
-  // gone, for burns of 2,256, and was called ready.
-  const stageDv = capability?.relights && i.insertion ? Math.min(i.insertion.dvLeft, capability.afterAscent - capability.spacecraftDv) : 0;
+  const stageDv = capability && i.insertion ? stageDvLeft(i.insertion, capability) : 0;
   // These three are sums on paper, and a probe that ended on the mission's own
   // orbit has shown that the stack gets there: `ASCENT_MARGIN_REQUIRED` is a
   // reserve, and it did without part of it (a caution then, below); the plan
@@ -366,6 +392,22 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     if (i.designable) return say('warn', 'noInsertion', message('setup.verdict.standardShort', { vehicle: i.spec.name }));
     return say('fail', 'noInsertion', message('setup.verdict.noInsertion', { vehicle: i.spec.name }));
   }
+  // What the payload's own engine is left with, held against what the burn sequencer lets it do.
+  const finish = capability && i.plan && i.insertion ? ownEngineFinish(i, i.plan, i.insertion, capability) : null;
+  if (finish?.weak && i.plan && i.insertion) {
+    const burning = finish.way.burning / 3600, hours = num(burning, burning < 10 ? 1 : 0);
+    return say('fail', 'weakEngine', capability!.relights
+      ? message('setup.verdict.weakEngineRest', { dv: num(Math.floor(finish.dv)), hours })
+      : message('setup.verdict.weakEngine', {
+        pe: num(Math.round(orbitLeft(i.insertion).perigee / 1000)), ap: num(Math.round(orbitLeft(i.insertion).apogee / 1000)),
+        low: num(Math.round(i.plan.target.perigee / 1000)), high: num(Math.round(i.plan.target.apogee / 1000)), hours,
+      }));
+  }
+  // …and the caution where it is the payload's engine that finishes: with the time it takes, where the app's own checks stop first.
+  const tooLong = finish !== null && finish.way.takes > LONGEST_MISSION;
+  const ownEngineNote = finish && tooLong
+    ? message('setup.verdict.ownEngineLong', { burns: num(finish.way.burns), hours: num(Math.round(finish.way.takes / 3600)), max: num(LONGEST_MISSION / 3600) })
+    : message('setup.verdict.ownEngine');
   const reachable = i.plan ? i.plan.inclinationReachable : corridor === 'ok';
   if (!reachable) {
     // The plane is turned on the way, which `orbitGap` leaves out; the plan's burns have it. What the check flight has left for
@@ -373,13 +415,26 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     // Launch looks for the mission's own ascent a little too little is the standard one's (H-IIA with 9.35 t to 28 degrees).
     const turn = message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) });
     const short = capability?.relights && i.plan && i.insertion ? i.plan.dvEstimateBurns - stageDv - capability.spacecraftDv : 0;
-    if (short > 0 && capability && i.plan && i.insertion) {
-      if (i.designable && short <= DESIGN_MAKES_UP) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true };
+    const standardShort = short > 0 && i.designable === true && short <= DESIGN_MAKES_UP;
+    if (short > 0 && !standardShort && capability && i.plan && i.insertion) {
       return say('fail', 'burnBudget', message('setup.verdict.burnBudget', {
         dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(stageDv + capability.spacecraftDv)),
       }), turn);
     }
-    return say('warn', 'inclination', turn);
+    // A flight spends up to 1,165 m/s more on the turn than the plan has for it, and no margin tells which arrive: the mission
+    // flown to its end says so itself (src/config/mission-ahead.ts).
+    const open = i.plan && !armed ? { ahead: 'open' as const } : {};
+    if (i.ahead && i.plan && !armed) {
+      const ends = say('warn', 'inclination', turn, aheadClause(i, i.plan.target, i.ahead));
+      return i.ahead.arrives ? { ...ends, ahead: 'arrives' }
+        : { ...ends, ahead: 'misses', mayMiss: true, ...(i.designable ? { standardMisses: true } : {}) };
+    }
+    if (standardShort) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true, ...open };
+    // the payload turns the plane, or part of it: in passes, between which the sequencer may find it no nearer and give up
+    const own = i.satellite.propulsion && capability && i.plan && i.insertion && !i.insertion.onTarget
+      && (!capability.relights || stageDv < i.plan.dvEstimateBurns + FLOWN_LOSS);
+    return own ? { ...say('warn', 'inclination', turn, ownEngineNote), mayMiss: true, ...open }
+      : { ...say('warn', 'inclination', turn, message('setup.verdict.turnCanMiss')), ...open };
   }
   if (i.siteReassigned) {
     return say('warn', 'siteChanged', message('setup.verdict.siteChanged', { site: siteName(i.site) }));
@@ -392,22 +447,31 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // way there, with no burn to come, or with a payload whose own engine has to
   // finish. Where Launch looks for the mission's own ascent it is only the
   // standard one that falls short.
-  let standardMisses = false;
+  let standardMisses = false, mayMiss = false;
   if (capability && i.plan && i.insertion && !i.insertion.onTarget) {
     const left = stageDv + capability.spacecraftDv;
     const need = orbitGap(i.insertion, i.plan.target), enough = need > 0 ? need + FLOWN_LOSS : 0;
     const short = !capability.singleShot && left < (i.satellite.propulsion ? need : enough), beside = capability.singleShot || i.insertion.onTarget === false;
     if (short || beside) {
       standardMisses = i.designable === true && (beside || left < need);
+      mayMiss = !standardMisses;
+      // with no burn planned the check flight goes on through the correction, and where the payload's own engine made it a burn did follow:
+      // after a rocket that burns once (`handover`), and after a last stage that had too little left for it
+      const corrected = !standardMisses && !short && (!!i.insertion.handover || (capability.relights && i.satellite.propulsion !== undefined && stageDv < enough));
       notes.push(standardMisses ? message('setup.verdict.standardBeside', { vehicle: i.spec.name })
-        : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : message('setup.verdict.insertedOff'));
+        : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : corrected ? ownEngineNote : message('setup.verdict.insertedOff'));
+      if (mayMiss && tooLong && !corrected) notes.push(ownEngineNote);
     } else if (stageDv < enough && i.satellite.propulsion) {
-      if (capability.relights || left < enough || ownBurnIsLong(need, i.insertion.bestPerigee, i.insertion.apoapsis)) notes.push(message('setup.verdict.ownEngine'));
+      const from = orbitLeft(i.insertion);
+      mayMiss = capability.relights || left < enough || ownBurnIsLong(need, from.perigee, from.apogee);
+      if (mayMiss) notes.push(ownEngineNote);
     }
   } else if (capability && i.plan && !i.insertion && !capability.relights && i.plan.burns.length > 0
     && (capability.spacecraftDv < i.plan.dvEstimateBurns + FLOWN_LOSS || ownBurnIsLong(i.plan.dvEstimateBurns, i.plan.insertionAltitude, i.plan.insertionApoapsis))) {
-    // Not flown, and it need not be for this: the rocket cannot burn again, so the whole way that the plan leaves is the payload's own.
-    notes.push(message('setup.verdict.ownEngine'));
+    // No check flight, though it is asked for (`marginalMission`), and none is needed to say this: the rocket cannot burn again, so the
+    // whole way that the plan leaves is the payload's own.
+    mayMiss = true;
+    notes.push(ownEngineNote);
   }
   // Short on paper, but something above the ascent can make it up — which is
   // how Proton-M flies its missions in this model, and Angara-A5 its heavier
@@ -424,7 +488,9 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     const arrived = i.insertion?.onTarget && !i.orbit.suborbital ? i.insertion : null;
     const sinks = i.plan?.weakFinalStage && i.insertion && lastStageLightsUnder(SINKING_KICK_STAGE, i.spec, i.payloadMass);
     const finishedBy = sinks ? capability.afterAscent - capability.spacecraftDv - i.insertion!.dvLeft : 0;
-    if (capability.ascentShortfall > 0 && (capability.relights || !arrived)) {
+    // let go under the orbit and there by the payload's own engine: the rocket was short of it, and it is not its reserve that was spent
+    const lifted = i.plan && arrived?.handover && arrived.handover.perigee < i.plan.target.perigee - perigeeTolerance(i.plan.target);
+    if (capability.ascentShortfall > 0 && (capability.relights || !arrived || lifted)) {
       notes.push(message(capability.relights ? 'setup.verdict.ascentShort' : 'setup.verdict.ascentShortOwn', { dv: num(Math.round(capability.ascentShortfall)) }));
     } else if (finishedBy > FLOWN_LOSS) {
       notes.push(message('setup.verdict.ascentShort', { dv: num(Math.round(finishedBy)) }));
@@ -432,7 +498,8 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
       notes.push(message('setup.verdict.thinReserve', { left: num(Math.round(arrived.dvLeft)) }));
     } else if (arrived && capability.relights && arrived.dvLeft < FLOWN_LOSS) {
       // dry too, under a payload with an engine of its own to make the rest up (a rocket that burns once has let it go by then: its figure is 0)
-      notes.push(message('setup.verdict.ownEngine'));
+      mayMiss = true;
+      notes.push(ownEngineNote);
     }
   }
   // At or above 90 % of the rating. Inclusive: the fleet matrix's own 90 % rows
@@ -450,9 +517,52 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   const dogleg = i.plan && i.plan.doglegDeg > 0
     ? message('setup.verdict.dogleg', { site: siteName(i.site), deg: i.plan.doglegDeg.toFixed(1) }) : null;
   if (armed !== null || notes.length > 0) {
-    return { ...say('warn', notes.length > 0 ? 'margin' : 'ready', ...notes, dogleg), ...(standardMisses ? { standardMisses } : {}) };
+    return { ...say('warn', notes.length > 0 ? 'margin' : 'ready', ...notes, dogleg), ...(standardMisses ? { standardMisses } : {}), ...(mayMiss ? { mayMiss } : {}) };
   }
   return say('ok', 'ready', message('setup.verdict.readyMargin', { mass: num(i.payloadMass), cap: num(cap), class: className }), dogleg);
+}
+
+/** What the mission flown ahead came to, and for which flight that speaks: the ascent, where Launch looks for another first, and the model. */
+function aheadClause(i: VerdictInput, target: MissionPlan['target'], end: MissionEnd): VerdictMessage {
+  const flight = message(i.designable ? (i.rigid ? 'setup.verdict.aheadStandardPointMass' : 'setup.verdict.aheadStandard') : i.rigid ? 'setup.verdict.aheadPointMass' : 'setup.verdict.aheadFlight');
+  const km = (h: number): { number: number; digits: number } => num(Math.round(h / 1000));
+  if (end.arrives) return message('setup.verdict.aheadArrives', { flight });
+  if (!end.orbit) return message('setup.verdict.aheadLost', { flight });
+  if (end.over && end.misses.length === 1 && end.misses[0] === 'raan') return message('setup.verdict.aheadNode', { flight, error: num(Math.abs(end.nodeOff) * RAD, 1) });
+  return message(end.over ? 'setup.verdict.aheadMisses' : 'setup.verdict.aheadLong', {
+    flight, max: num(LONGEST_MISSION / 3600), pe: km(end.orbit.perigee), ap: km(end.orbit.apogee), inc: num(end.orbit.inclination * RAD, 1),
+    low: km(target.perigee), high: km(target.apogee), want: num(target.inclination * RAD, 1),
+  });
+}
+
+/**
+ * What the check flight leaves the rocket's last stage for the burns, m/s; 0 for one that cannot light again. The check flight stops at the
+ * cut-off, and what a stage under the kick stage still holds there goes with that stage: Ariane 5G with the crew ship of 7,150 kg to
+ * 7,000 km had 2,672 m/s then and 2,183 once its core had gone, for burns of 2,256, and was called ready.
+ */
+const stageDvLeft = (probe: InsertionProbe, capability: Capability): number =>
+  capability.relights ? Math.min(probe.dvLeft, capability.afterAscent - capability.spacecraftDv) : 0;
+
+/**
+ * What the payload's own engine has to do after the check flight, at the least, and whether the burn sequencer lets it
+ * (`ownEngineWay`, src/config/own-engine.ts). It has to do everything where nothing in the rocket lights again, and then its
+ * first burn may be one aimed at a height, which the sequencer makes a few times and no more (`Handover.trim`); else what the last
+ * stage is short of. The least, so that no mission is failed for it that can arrive: `orbitGap` leaves out the turn of the plane and a
+ * flight's losses and goes to the edge of the bands, and the passes are counted from the orbit as it is once the trim is done.
+ */
+function ownEngineFinish(i: VerdictInput, plan: MissionPlan, probe: InsertionProbe, capability: Capability): { dv: number; way: OwnEngineWay; weak: boolean } | null {
+  const engine = i.satellite.propulsion;
+  if (!engine || probe.onTarget) return null;
+  // where Launch looks for the mission's own ascent, that one may leave the rocket a little more
+  const own = capability.relights ? stageDvLeft(probe, capability) + (i.designable ? DESIGN_MAKES_UP : 0) : 0;
+  const left = orbitLeft(probe), { target } = plan, dv = Math.max(0, orbitGap(probe, target) - own);
+  const wayOf = (need: number): OwnEngineWay => ownEngineWay(left, target, need, i.payloadMass, engine);
+  const trim = probe.handover?.trim, way = wayOf(dv);
+  if (!trim) return { dv, way, weak: way.burns > MOST_BURNS - (capability.relights ? 1 : 0) };
+  // a trim of the highest point, with the lift of the lowest to follow in passes; or a correction that is all there is to do
+  const aimed = trim.ahead ? orbitGap(probe, { ...target, perigee: left.perigee }) : dv;
+  const passes = trim.ahead ? orbitGap({ bestPerigee: left.perigee, apoapsis: target.apogee }, target) : 0;
+  return { dv, way, weak: wayOf(aimed).burning > (trim.ahead ? MOST_TRIMS : MOST_CORRECTIONS) * trim.longest || wayOf(passes).burns > MOST_BURNS - 1 };
 }
 
 /**
@@ -513,10 +623,11 @@ function lastStageLightsUnder(g: number, spec: VehicleSpec, payloadMass: number)
  * for the burns, which needs no flight where it refuses the mission (`burnShortfall`); where a full one cannot make them without the
  * payload's engine the flight says so (Vega-C with the 1.8 t weather satellite to 2,402 × 11,171 km was ready, and ends at 2,401 ×
  * 10,989). The stages under it have the ascent alone to fly, and the same losses to fear (Electron with a crew ship of 209 kg to
- * 337 km at 48.5° was ready with 162 m/s to spare, and falls back).
+ * 337 km at 48.5° was ready with 162 m/s to spare, and falls back). Asked of a turn of the plane too: the check flight says whether its
+ * burns can be paid for at all, and whether the payload's engine has to help.
  */
 function thinAfterAscent(spec: VehicleSpec, payloadMass: number, plan: MissionPlan, capability: Capability): boolean {
-  if (plan.target.suborbital || !plan.inclinationReachable || capability.stranded || capability.burnShortfall > 0) return false;
+  if (plan.target.suborbital || capability.stranded || capability.burnShortfall > 0) return false;
   const speed = (pe: number, ap: number): number => visViva(R_EARTH + pe, R_EARTH + (pe + ap) / 2);
   const kept = plan.ascentMargin + speed(plan.target.perigee, plan.target.apogee) - speed(plan.insertionAltitude, plan.insertionApoapsis);
   if (plan.weakFinalStage) return kept < ASCENT_LOSS_SPREAD || capability.afterAscent - capability.spacecraftDv < plan.dvEstimateBurns + FLOWN_LOSS;
@@ -526,10 +637,12 @@ function thinAfterAscent(spec: VehicleSpec, payloadMass: number, plan: MissionPl
 
 /**
  * The share of the rating from which a mission is flown to its insertion before the verdict, whatever the sum: the allowances above
- * are measured up to it, and losses grow with the payload (Vulcan runs dry with 87 % of its sun-synchronous rating to 112.3°, though
- * the sum leaves it 2.3 km/s, and arrives with 86).
+ * are measured up to 85 %, and losses grow with the payload (Vulcan runs dry with 87 % of its sun-synchronous rating to 112.3°, though
+ * the sum leaves it 2.3 km/s, and arrives with 86). It is 80 % because of 3,280 missions of inert payloads on the 22 rockets on offer, to
+ * every orbit of the menu: where the last stage had too little, or under `FLOWN_LOSS` to spare, the sum was up to 689 m/s too good below
+ * 80 % and up to 1,861 from there.
  */
-const CHECK_FLIGHT_SHARE = 0.85;
+const CHECK_FLIGHT_SHARE = 0.8;
 
 /**
  * Whether the static budget already calls a mission marginal — the ascent
@@ -553,12 +666,32 @@ const CHECK_FLIGHT_SHARE = 0.85;
  *
  * And so is an insertion with nothing to follow it (`endsAtCutoff`), whatever the margin: its height is all there is, and the plan
  * takes it to be the one it aims at.
+ *
+ * And so is one that the payload has to finish with its own engine, because nothing in the rocket lights again: what that engine has to
+ * do turns on the orbit it is left in. Called ready, THEOS-2 was left by Soyuz-2.1a at 199 × 627 km, 423 km short of its orbit.
  */
 export function marginalMission(spec: VehicleSpec, satellite: SatelliteSpec, payloadMass: number, plan: MissionPlan, orbit: OrbitSpec): boolean {
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
   const slowEnd = spec.lowOrbitLoad !== undefined || (plan.weakFinalStage && plan.ascentMakeUp > 0);
-  // with no rating for the orbit it is refused, whatever a flight would show
-  return capability.ascentShortfall > 0 || (cap > 0 && (payloadMass >= cap * CHECK_FLIGHT_SHARE || endsAtCutoff(plan, capability) || thinAfterAscent(spec, payloadMass, plan, capability)))
-    || spec.stages[0].throttleWithBoosters !== undefined || slowEnd;
+  const ownEngineFinishes = !capability.relights && !capability.singleShot;
+  return capability.ascentShortfall > 0 || spec.stages[0].throttleWithBoosters !== undefined || slowEnd || ownEngineFinishes
+    // with no rating for the orbit it is refused, whatever a flight would show
+    || (cap > 0 && (payloadMass >= cap * CHECK_FLIGHT_SHARE || endsAtCutoff(plan, capability) || thinAfterAscent(spec, payloadMass, plan, capability)));
+}
+
+/**
+ * Whether the verdict on this mission waits for its check flight (`VerdictInput.insertion`): the budget calls it marginal, and it is
+ * not refused before that flight is read, when flying it would change no word. Such refusals are no rating for the orbit or a payload
+ * over it, and a plane outside the site's corridor. "Beyond its capability" is asked of the flight as well, which may show that the
+ * stack does without part of its reserve. So are a stack that cannot light again and burns that nothing can pay for, but only where the
+ * plan cuts the ascent off on the mission's own orbit (`endsAtCutoff`), or aims it at another than it is judged on (Vostok-1): from
+ * any other cut-off a burn has to follow, and it is the one that is missing (docs/development/plan/S20-P5-satellite.md §7.6).
+ */
+export function wantsCheckFlight(input: VerdictInput): boolean {
+  const { plan, spec, satellite, payloadMass } = input;
+  if (!plan || !marginalMission(spec, satellite, payloadMass, plan, input.orbit)) return false;
+  const v = assessMission({ ...input, insertion: null });
+  return v.level !== 'fail' || v.cause === 'beyondCapability'
+    || ((v.cause === 'noRestart' || v.cause === 'burnBudget') && (plan.aim !== undefined || endsAtCutoff(plan, missionCapability(spec, satellite, payloadMass, plan))));
 }

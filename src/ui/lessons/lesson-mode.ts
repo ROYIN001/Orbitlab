@@ -56,7 +56,7 @@ import {
   type CaseKey, type CaseLesson, type CatalogLesson, type Criterion, type CriterionGrade, type CurriculumCode, type CurriculumKind, type DesignCriterion, type DesignKey,
   type DesignLesson, type Lesson, type LessonGrade,
 } from '../../lessons/types';
-import { gradeDesign } from '../../lessons/design-lesson';
+import { gradeDesign, locksWith } from '../../lessons/design-lesson';
 import { designLessonStart } from '../../design/design-lesson-key';
 import { TEMPLATE_TEXT } from '../../design/satellite-model';
 import type { SatelliteDesign } from '../../design/satellite-spec';
@@ -439,7 +439,7 @@ export class LessonMode implements LessonToolsHost {
     document.body.dataset.lesson = lesson.id;
     this.strip.hidden = false;
     this.tellOrbit();
-    this.host.openDesign({ start, date: lesson.designDate, level: lesson.level, locked: lesson.locked }, lesson.mode);
+    this.host.openDesign({ start, date: lesson.designDate, level: lesson.level, locked: lesson.locked.flatMap(locksWith) }, lesson.mode);
     this.lastStripKey = '';
     this.paintStrip();
     return { ok: true };
@@ -651,7 +651,7 @@ export class LessonMode implements LessonToolsHost {
       a.design = { key: null, keyFor: null, checked: null, checking: null, failed: null, answersFirst: false };
       const template = 'template' in lesson.start ? lesson.start.template : null;
       const start = designLessonStart(lesson.start, 'lesson', template ? t(TEMPLATE_TEXT[template]?.name ?? template) : '');
-      this.host.openDesign?.({ start, date: lesson.designDate, level: lesson.level, locked: lesson.locked }, lesson.mode);
+      this.host.openDesign?.({ start, date: lesson.designDate, level: lesson.level, locked: lesson.locked.flatMap(locksWith) }, lesson.mode);
       this.lastStripKey = '';
       this.paintStrip();
       return;

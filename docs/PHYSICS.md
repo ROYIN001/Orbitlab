@@ -3672,6 +3672,42 @@ as before. One Orbit screen therefore shows three heights (the audit of 2026-12-
 
 The first two differ by about 21.4 km × sin²(latitude).
 
+### 9.4 A satellite's solar array (D06, S20 Phase 5)
+
+`src/orbit/power.ts` and `eclipse.ts`, for the satellite designer and the requirements page alike
+(`sizePowerOverYear`). The power of an array of area A, in sunlight, is
+
+    P = S · η · A · I_d · L · k
+
+- S = 1361 W/m² at 1 AU, with the square of the Sun's distance on the day; η the cells' efficiency
+  at 28 °C.
+- **I_d**, what an assembled panel has of its cells' output when new: the part of the panel the cells
+  cover (the satellite's own where published, else 0.74) × 0.908 for glass, mismatch, measurement
+  and harness (NASA CR-195029) × 1 − 0.0023 (T − 28 °C), with the panel at 70 °C in low, 54 °C in
+  medium and 53 °C in geostationary orbit. That is 0.607, 0.632 and 0.633.
+- **L**, what is left at the end of life: the cells' remaining factor after the life's 1-MeV fluence
+  (1e13 a year in low, 4.7e13 in medium, 6.7e13 in geostationary orbit; the data sheets of three
+  triple-junction cells) × 0.983 × 0.99 × 0.99 × 0.9975 a year (Landis and Bailey, AIAA-2002-0718).
+  A design stores it as a yearly loss, which follows the life and the orbit until it is typed.
+- **k**, what the mount gets of the Sun over the daylight: 1 for a wing that follows it, cos β for a
+  wing that turns about one axis, sin β for a fixed wing of a dawn–dusk orbit (β counted positive on
+  the side the Sun is on for most of the year, and nothing when it is on the other),
+  cos 23.5° for cells on a face kept toward the Sun, cos β · P / (π T_d) for cells that look straight
+  up, and cos 23.5° / π for a spinning drum. With less than 0.1 on any day of the year the page says
+  the mount does not suit the orbit.
+
+The array is sized on the day of the year that asks the most of it: the load, the shadow, the Sun's
+distance and k all move. On a geostationary wing that turns about one axis, under a constant load,
+that is the June solstice, when there is no eclipse at all. The battery is sized on the longest eclipse of the year, or, for cells that look straight up,
+on the day with the most energy to give near dawn and dusk and in the shadow. A camera that works by
+day may rest in the shadow (`payloadInEclipse`).
+
+What it leaves out: an array held at its bus's voltage works below its peak when new; the panel's
+temperature is its orbit's, not its own; older cells (silicon, gallium arsenide) lose more than L
+says. How far the answers are from real satellites is in VALIDATION.md §9: **outside class C** in
+both examinations, by the mean and the spread in the first, and by the spread alone in the second,
+whose kinds of cell are published and whose mean is 2 % low.
+
 ## 10. Assumptions and limitations
 
 - Spherical Earth for altitude and gravity (J2 only as a perturbation); no terrain. Site

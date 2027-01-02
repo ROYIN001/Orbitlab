@@ -121,7 +121,10 @@ describe('the array and the battery at the worst β (D07)', () => {
     expect(s.eclipse).toBe(eclipseDuration(h, s.beta));
     expect(s.eclipse + s.daylight).toBeCloseTo(s.period, 9);
     const { Xd, Xe } = PATH_EFFICIENCY.PPT;
-    expect(s.arrayPower).toBe(arrayPowerRequired({ dayLoad: 700, eclipseLoad: 300, Td: s.daylight, Te: s.eclipse, Xd, Xe }));
+    // the array on its own hardest day (S20 Phase 5): within a month of the farthest Sun (5 July 2027), for a wing that tracks it
+    const { arrayDay } = s;
+    expect(Math.abs(arrayDay.jd - julianDate(new Date(Date.UTC(2027, 6, 5))))).toBeLessThan(30);
+    expect(s.arrayPower).toBe(arrayPowerRequired({ dayLoad: 700, eclipseLoad: 300, Td: arrayDay.period - arrayDay.eclipse, Te: arrayDay.eclipse, Xd, Xe }));
     // the array gives that power at the end of life; the battery holds the eclipse over its depth and efficiency
     expect(rel((s.array.area * s.array.pEol) / MOUNT_FACTOR.tracking, s.arrayPower)).toBeLessThanOrEqual(1e-9);
     expect(rel(s.battery * 0.3 * 0.9, 300 * s.eclipse)).toBeLessThanOrEqual(1e-9);

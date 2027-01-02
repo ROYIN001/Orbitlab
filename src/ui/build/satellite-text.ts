@@ -9,18 +9,18 @@
  * src/ui/build/design-text.ts). Shared by the Explore level's satellite
  * designer and the Engineer level's satellite bench.
  */
-import { t } from '../../i18n';
+import { getLang, t } from '../../i18n';
 import { RAD } from '../../physics/constants';
-import type { Fig, FieldUnit, SatLevel, SatText, SatValue } from '../../design/satellite-model';
+import type { SatelliteDesignIssue } from '../../config/satellite-design';
+import { SHOWN, fieldByPath, issuePath, outOfRange, printed, problemTexts, toldIssues, type Fig, type FieldUnit, type SatLevel, type SatText, type SatValue } from '../../design/satellite-model';
 import { el, hhmm, num, sci } from '../orbit/dom';
 import { unbroken } from './figures';
 import { keepUnits } from '../keep-units';
 
 /** A distance, m, in m or km with the decimals its size needs. */
 function distance(v: number): string {
-  const a = Math.abs(v);
-  if (a >= 1000) return `${num(v / 1000, a >= 100e3 ? 0 : a >= 10e3 ? 1 : 2)} ${t('u.km')}`;
-  return `${num(v, a >= 100 ? 0 : a >= 10 ? 1 : 2)} ${t('u.m')}`;
+  const { digits, exponent } = printed({ value: v, unit: 'm' });
+  return exponent ? `${num(v / 1000, digits)} ${t('u.km')}` : `${num(v, digits)} ${t('u.m')}`;
 }
 
 /** A data rate, bit/s, in the unit its size reads best in. */
@@ -32,7 +32,10 @@ function rate(v: number): string {
 }
 
 /** A small or a large quantity: a plain number, or × 10ⁿ where it would need many zeros. */
-const flexible = (v: number, d = 2): string => (v !== 0 && (Math.abs(v) < 0.01 || Math.abs(v) >= 1e6) ? sci(v, d) : num(v, Math.abs(v) < 1 ? 3 : d));
+function flexible(value: number): string {
+  const { digits, exponent } = printed({ value, unit: 'N·m·s' });
+  return exponent ? sci(value, digits) : num(value, digits);
+}
 
 /**
  * The decimals a C_D·A/m (m²/kg) is shown with: four, and below 0.001 as
@@ -52,25 +55,25 @@ export function sayFig(f: Fig, digits?: number): string {
     case 'm': s = distance(v); break;
     case 'rad': s = `${num(v * RAD, digits ?? 1)}°`; break;
     case 'h': s = hhmm(v); break;
-    case 'fraction': s = `${num(v * 100, digits ?? 1)} %`; break;
+    case 'fraction': s = `${num(v * 100, digits ?? printed({ value: v, unit: f.unit }).digits)} %`; break;
     case 'count': s = n(4); break;
     case 'ratio': s = `${n(1)} ×`; break;
     case 'per-year': s = n(0); break;
     case 'per-day': s = n(2); break;
-    case 'W': s = `${n(Math.abs(v) < 10 ? 2 : Math.abs(v) < 100 ? 1 : 0)} ${t('build.sat.u.W')}`; break;
-    case 'J': s = `${num(v / 3600, digits ?? (v / 3600 < 10 ? 1 : 0))} ${t('build.sat.u.Wh')}`; break;
+    case 'W': s = `${n(printed({ value: v, unit: f.unit }).digits)} ${t('build.sat.u.W')}`; break;
+    case 'J': s = `${num(v / 3600, digits ?? printed({ value: v, unit: f.unit }).digits)} ${t('build.sat.u.Wh')}`; break;
     case 'W/m2': s = `${n(0)} ${t('build.sat.u.Wm2')}`; break;
     case 'm2': s = `${n(Math.abs(v) < 1 ? 3 : Math.abs(v) < 10 ? 2 : 1)} ${t('build.eng.u.m2')}`; break;
     case 'kg': s = `${n(Math.abs(v) < 100 ? 1 : 0)} ${t('u.kg')}`; break;
     case 'm2/kg': s = `${n(ballisticDigits(Math.abs(v)))} ${t('u.m2kg')}`; break;
     case 'kg/m3': s = `${v === 0 ? '0' : sci(v, 2)} ${t('build.sat.u.kgm3')}`; break;
-    case 'm/s': s = `${n(1)} ${t('u.ms')}`; break;
+    case 'm/s': s = `${n(printed({ value: v, unit: f.unit }).digits)} ${t('u.ms')}`; break;
     case 'm/s/yr': s = `${n(2)} ${t('build.sat.u.msYear')}`; break;
     case 'N·m': s = `${v === 0 ? '0' : sci(v, 2)} ${t('build.sat.u.Nm')}`; break;
     case 'N·m·s': s = `${flexible(v)} ${t('build.sat.u.Nms')}`; break;
     case 'A·m2': s = `${flexible(v)} ${t('build.sat.u.Am2')}`; break;
     case 'T': s = `${num(v * 1e6, digits ?? 1)} ${t('build.sat.u.uT')}`; break;
-    case 'dB': s = `${n(1)} ${t('build.sat.u.dB')}`; break;
+    case 'dB': s = `${n(printed({ value: v, unit: f.unit }).digits)} ${t('build.sat.u.dB')}`; break;
     case 'dBi': s = `${n(1)} ${t('build.sat.u.dBi')}`; break;
     case 'dBW': s = `${n(1)} ${t('build.sat.u.dBW')}`; break;
     case 'dBW/Hz': s = `${n(1)} ${t('build.sat.u.dBWHz')}`; break;
@@ -115,7 +118,26 @@ export function fieldUnitText(u: FieldUnit): string {
 /** Numbers kept with their units (task W); shared with the lesson strip, so in src/ui/keep-units.ts. */
 export { keepUnits };
 
-const sayValue = (v: SatValue): string => (typeof v === 'string' ? v : 'key' in v ? t(v.key) : sayFig(v));
+/** A letter and its index as they are written, C with a small D under it for "C_D": the dictionaries write the underscore. */
+export function typeset(text: string): DocumentFragment {
+  const out = document.createDocumentFragment();
+  keepUnits(text).split(/(?<![A-Za-zА-я])([A-Za-zА-я])_([A-Za-zА-я\d])(?![A-Za-zА-я\d])/).forEach((part, k) => {
+    if (k % 3 === 2) out.append(el('sub', undefined, part));
+    else if (part) out.append(part);
+  });
+  return out;
+}
+
+/** The range a number box takes, in the unit it is shown in: "from 1 to 20,000 kg". */
+export function fieldRange(path: string): string {
+  const f = fieldByPath(path);
+  if (!f) return '';
+  const shown = (v: number): string => (v * SHOWN[f.unit]).toLocaleString(getLang(), { maximumFractionDigits: 6 });
+  // the perigee's floor is not in its range (src/config/satellite-design.ts)
+  return t(path === 'orbit.perigee' ? 'build.sat.range.above' : 'build.sat.range', { min: shown(f.min), max: shown(f.max), unit: fieldUnitText(f.unit) }).trim().replace(/ (?=°)/, '');
+}
+
+const sayValue = (v: SatValue): string => (typeof v === 'string' ? v : 'key' in v ? t(v.key) : 'range' in v ? fieldRange(v.range) : sayFig(v));
 
 /** The sentence alone, its numbers filled in. */
 export function saySat(s: SatText): string {
@@ -127,6 +149,44 @@ export function saySat(s: SatText): string {
 const LEVEL_KEY: Record<SatLevel, string> = { fail: 'build.sat.level.fail', warn: 'build.sat.level.warn', note: 'build.sat.level.note' };
 const LEVEL_GLYPH: Record<SatLevel, string> = { fail: '✕', warn: '!', note: '≈' };
 
+/** A figure's sign where its sentence has one: the same mark, with the level's word for a reader who does not see it. */
+export function levelSign(level: SatLevel): HTMLElement {
+  const sign = el('span', `bsat-sign bd-say-${level}`);
+  const glyph = el('span', 'bd-say-glyph', LEVEL_GLYPH[level]);
+  glyph.setAttribute('aria-hidden', 'true');
+  sign.append(glyph, el('span', 'sr-only', `${t(LEVEL_KEY[level])}: `));
+  sign.title = t(LEVEL_KEY[level]);
+  return sign;
+}
+
+/**
+ * The number boxes under `root` brought up to what the checker refuses: a
+ * refused box is marked for assistive technology and has under it the range
+ * it takes (or what it does not agree with); one put right loses both.
+ */
+export function markRefused(root: HTMLElement, issues: readonly SatelliteDesignIssue[]): void {
+  const refused = new Map(toldIssues(issues).map((i) => [issuePath(i), i]));
+  for (const box of root.querySelectorAll<HTMLInputElement>('input[data-path]')) {
+    const issue = refused.get(box.dataset.path!), holder = box.closest('.bsat-field');
+    let note = holder?.querySelector<HTMLElement>('.bsat-refused');
+    box.setAttribute('aria-invalid', String(!!issue));
+    if (!issue || !holder) {
+      if (note) { note.remove(); box.removeAttribute('aria-describedby'); }
+      continue;
+    }
+    if (!note) {
+      note = el('small', 'bsat-refused');
+      note.id = `${box.dataset.k}:refused`;
+      // read as the box's description, not a second time in its name
+      note.setAttribute('aria-hidden', 'true');
+      holder.append(note);
+      box.setAttribute('aria-describedby', note.id);
+    }
+    const text = keepUnits(outOfRange(issue) ? t('build.sat.range.box', { range: fieldRange(box.dataset.path!) }) : saySat(problemTexts([issue])[0]));
+    if (note.textContent !== text) note.textContent = text;
+  }
+}
+
 /** One sentence: its level as a word and a mark, the sentence, and a technical detail if any (the rocket builder's look). */
 export function satTextItem(s: SatText): HTMLLIElement {
   const li = el('li', `bd-say bd-say-${s.level}`);
@@ -134,7 +194,9 @@ export function satTextItem(s: SatText): HTMLLIElement {
   const glyph = el('span', 'bd-say-glyph', LEVEL_GLYPH[s.level]);
   glyph.setAttribute('aria-hidden', 'true');
   tag.append(glyph, ` ${t(LEVEL_KEY[s.level])}`);
-  li.append(tag, el('span', 'bd-say-body', keepUnits(saySat(s))));
+  const body = el('span', 'bd-say-body');
+  body.append(typeset(saySat(s)));
+  li.append(tag, body);
   if (s.detail) {
     const more = el('details', 'bd-say-detail');
     more.append(el('summary', undefined, t('build.ex.detail')));
@@ -152,14 +214,24 @@ export function satTextList(items: readonly SatText[]): HTMLUListElement {
   return ul;
 }
 
+/** The mark of an estimate, as beside the boxes (src/ui/build/satellite-origins.ts): seen as the sign, read as the word. */
+function estimateSign(): HTMLElement {
+  const s = el('span', 'bsat-glyph', '≈');
+  s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', t('build.stat.estimate'));
+  s.title = t('build.stat.estimate');
+  return s;
+}
+
 /** A table of figures: each row a label and its value (with its unit), as a definition list that keeps each pair together. */
 export function figureTable(rows: readonly (readonly [string, string, string?])[]): HTMLDListElement {
   const dl = el('dl', 'bsat-dl');
   for (const [label, value, note] of rows) {
     const row = el('div', 'bsat-row');
     // a label's own figure ("Diffraction limit (550 nm)") stays with its unit too (W)
-    const dt = el('dt', undefined, keepUnits(label));
-    if (note) dt.append(' ', el('em', 'bs-est', note));
+    const dt = el('dt');
+    dt.append(typeset(label));
+    if (note) dt.append(' ', note === t('build.stat.estimate') ? estimateSign() : el('em', 'bs-est', note));
     // each figure keeps its number and unit on one line; a pair ("520 km × 540 km", "35 min (37 %)") may part between its figures
     const dd = el('dd');
     for (const part of value.split(/( × | \/ | \()/)) {

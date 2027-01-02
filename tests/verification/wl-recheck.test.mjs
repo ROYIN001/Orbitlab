@@ -9,11 +9,11 @@ const current = { ...original, results: [read('recheck/results.orbitlab-results.
 const records = read('recheck/expected.json').records;
 
 for (const [row, request, digest] of [
-  ['recheck', original, 'faa14d3b846d1869f59e0344977184d75da031cd5eeaf5633945c02978833565'],
-  ['recheck-wl', current, '9f633417c88dcb19e8e1540fc97359886c60074387741353440f57ab5eebf1f9'],
+  ['recheck', original, 'b32d4adf3b5d661a71954f73ca6c69bf8703520efe1947412f24fbb4ff29b680'],
+  ['recheck-wl', current, '881dfca6a9b89fd44134ceb6f1289267cb15d331557c0bb5343228552111d9a7'],
 ]) {
   test(row + ' requires its own inputs, all six statuses in order and the full reply digest', () => {
-    const expected = row === 'recheck' ? records.map((r, i) => ({ ...r, status: 'differs', ...(i < 2 && { recheckedVerdict: 'open' }) })) : records;
+    const expected = row === 'recheck' ? records.map((r, i) => ({ ...r, status: 'differs', ...(i < 2 && { recheckedVerdict: 'open' }), ...(i === 3 && { recheckedVerdict: 'fail' }) })) : records;
     const condition = wlCondition(row, [request], digest, expected);
     assert.ok(acceptsWL(row, { condition, digest }));
     assert.equal(acceptsWL(row, undefined), false);

@@ -277,6 +277,18 @@ describe('a row (D07)', () => {
     check(easy);
   }, 30_000); // 1.6 to 4.9 s on CI
 
+  it('does not say that an orbit meets the requirements where the array\'s mount cannot power the satellite (S20 Phase 5, review)', () => {
+    // every requirement of the form is met on both rows; a wing square to an orbit that passes at noon sees the Sun edge-on
+    const cycle = { revs: 385, days: 26 };
+    const tilted = { ...OPTS, tilt: 45 * DEG };
+    const easy: MissionRequirements = { ...THEOS2_REQ, gsd: 50, revisitDays: 26, dataPerDay: 0, ltan: 12 };
+    const mounted = (mount: SatelliteDesign['power']['mount']) => tradeRow(easy, { ...IMAGER, power: { ...IMAGER.power, mount } }, cycle, tilted)!;
+    const wings = mounted('tracking'), edge = mounted('sunSide');
+    expect([wings.unmet, edge.unmet]).toEqual([[], []]);
+    expect([wings.power.unfit, edge.power.unfit]).toEqual([false, true]);
+    expect([wings.meets, edge.meets]).toEqual([true, false]);
+  });
+
   it('keeps the template\'s transmitter when the mission asks for no data (added in review)', () => {
     const req = { ...THEOS2_REQ, dataPerDay: 0 };
     const row = tradeRow(req, IMAGER, { revs: 385, days: 26 }, { ...OPTS, tilt: 45 * DEG })!;
@@ -309,7 +321,8 @@ describe('a row (D07)', () => {
   it('makes a design whose figures, worked out by designFigures, are the row\'s (integration: one number, one way)', () => {
     // flown day and night, so D07 and D06 size the battery for the same load through the eclipse
     const req: MissionRequirements = { ...THEOS2_REQ, daylightOnly: false, dataPerDay: 2e11 };
-    const templates: [string, SatelliteDesign][] = [['theos2', designFromTemplate('theos2', 'd07-theos2', 'THEOS-2 class')], ['test imager', IMAGER]];
+    // THEOS-2 as it flew too, for its power by both ways within 1 % (S20 Phase 5, bound B10): `at` holds it to 0.5 %
+    const templates: [string, SatelliteDesign][] = [['theos2', designFromTemplate('theos2', 'd07-theos2', 'THEOS-2 class')], ['test imager', IMAGER], ['gistda-theos2', designFromTemplate('gistda-theos2', 'd07-gistda', 'THEOS-2')]];
     for (const [name, template] of templates) {
       const row = tradeRow(req, template, { revs: 385, days: 26 }, { ...OPTS, tilt: 30 * DEG })!;
       const d = designFromRow(template, row, req)!;

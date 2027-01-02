@@ -1,0 +1,272 @@
+[
+ {
+  "reading": "KOMPSAT-6 counted, its year from 1 January 2026",
+  "inputs": {
+   "KOMPSAT-6": {
+    "launch": "2026"
+   }
+  },
+  "powers": {
+   "KOMPSAT-6": {
+    "leftOut": null
+   }
+  }
+ },
+ {
+  "reading": "SAOCOM-1A: 1900 W of the prose, a mean of the orbit",
+  "powers": {
+   "SAOCOM-1A": {
+    "watts": 1900,
+    "light": "mean"
+   }
+  }
+ },
+ {
+  "reading": "SAOCOM-1A: 15 m² of eoPortal",
+  "inputs": {
+   "SAOCOM-1A": {
+    "areaM2": 15
+   }
+  }
+ },
+ {
+  "reading": "SCD-1 left out: cells on its top face too",
+  "inputs": {
+   "SCD-1": {
+    "mount": null
+   }
+  },
+  "powers": {
+   "SCD-1": {
+    "leftOut": "E3"
+   }
+  }
+ },
+ {
+  "reading": "SCD-1, SCD-2 and SNOE left out: a count of cells times their size is no published area",
+  "inputs": {
+   "SCD-1": {
+    "areaM2": null
+   },
+   "SCD-2": {
+    "areaM2": null
+   },
+   "SNOE": {
+    "areaM2": null
+   }
+  },
+  "powers": {
+   "SCD-1": {
+    "leftOut": "E2"
+   },
+   "SCD-2": {
+    "leftOut": "E2"
+   },
+   "SNOE": {
+    "leftOut": "E2"
+   }
+  }
+ },
+ {
+  "reading": "SCD-1 and SCD-2: the prose’s least, 70 and 72 W",
+  "powers": {
+   "SCD-1": {
+    "watts": 70
+   },
+   "SCD-2": {
+    "watts": 72
+   }
+  }
+ },
+ {
+  "reading": "INSAT-4CR at 54 °C",
+  "inputs": {
+   "INSAT-4CR": {
+    "temperatureC": 54
+   }
+  }
+ },
+ {
+  "reading": "Jason-1: 900 W “at end of mission”",
+  "powers": {
+   "Jason-1": {
+    "watts": 900
+   }
+  }
+ },
+ {
+  "reading": "Hispasat 36W-1: 6430 W at the June solstice",
+  "powers": {
+   "Hispasat 36W-1": {
+    "watts": 6430,
+    "season": "june"
+   }
+  }
+ },
+ {
+  "reading": "KOMPSAT-2 left out: its power’s sentence says gallium arsenide",
+  "inputs": {
+   "KOMPSAT-2": {
+    "cellBy": "year"
+   }
+  },
+  "powers": {
+   "KOMPSAT-2": {
+    "leftOut": "E5"
+   }
+  }
+ },
+ {
+  "reading": "KOMPSAT-5: a mean of the orbit",
+  "powers": {
+   "KOMPSAT-5": {
+    "light": "mean"
+   }
+  }
+ },
+ {
+  "reading": "INTELSAT VI counted: 51.35 m² of cells read off a drawing",
+  "inputs": {
+   "INTELSAT VI": {
+    "areaM2": 51.35,
+    "areaKind": "cell"
+   }
+  },
+  "powers": {
+   "INTELSAT VI": {
+    "leftOut": null
+   }
+  }
+ },
+ {
+  "reading": "INTELSAT IV: 454 W of the table, at the June solstice",
+  "powers": {
+   "INTELSAT IV": {
+    "watts": 454,
+    "season": "june"
+   }
+  }
+ },
+ {
+  "reading": "Meteosat-8: 628 W, no season",
+  "powers": {
+   "Meteosat-8": {
+    "watts": 628,
+    "season": "none"
+   }
+  }
+ },
+ {
+  "reading": "GOES-13: 2077 W",
+  "powers": {
+   "GOES-13": {
+    "watts": 2077
+   }
+  }
+ },
+ {
+  "reading": "ATV: 4800 W, new",
+  "powers": {
+   "ATV": {
+    "watts": 4800,
+    "stage": "BOL"
+   }
+  }
+ },
+ {
+  "reading": "ASTRO-H: 4010 W",
+  "powers": {
+   "ASTRO-H": {
+    "watts": 4010
+   }
+  }
+ },
+ {
+  "reading": "SAC-D: its season is June",
+  "powers": {
+   "SAC-D": {
+    "season": "june"
+   }
+  }
+ },
+ {
+  "reading": "SAC-D: 5.2 m² of eoPortal",
+  "inputs": {
+   "SAC-D": {
+    "areaM2": 5.2
+   }
+  }
+ },
+ {
+  "reading": "Sentinel-1A: 31.0 m² of the older model",
+  "inputs": {
+   "Sentinel-1A": {
+    "areaM2": 31.0
+   }
+  }
+ },
+ {
+  "reading": "SPOT-4: laid with cells",
+  "inputs": {
+   "SPOT-4": {
+    "areaKind": "laid"
+   }
+  }
+ },
+ {
+  "reading": "CBERS-4 at 70 °C",
+  "inputs": {
+   "CBERS-4": {
+    "temperatureC": 70,
+    "temperatureBy": "class"
+   }
+  }
+ },
+ {
+  "reading": "VRSS-1 counted: three named layers are three junctions",
+  "inputs": {
+   "VRSS-1": {
+    "cellBy": "published"
+   }
+  },
+  "powers": {
+   "VRSS-1": {
+    "leftOut": null
+   }
+  }
+ },
+ {
+  "reading": "DEMETER counted: PARASOL’s triple junctions speak for it",
+  "inputs": {
+   "DEMETER": {
+    "cell": "triple",
+    "cellBy": "published"
+   }
+  },
+  "powers": {
+   "DEMETER": {
+    "leftOut": null
+   }
+  }
+ },
+ {
+  "reading": "five more packings, from counts of cells: INTELSAT IV 0.895, CBERS-4 0.841, SPOT-5 0.829, SAC-D 0.790, SAOCOM-1A 0.758",
+  "inputs": {
+   "INTELSAT IV": {
+    "packing": 0.895
+   },
+   "CBERS-4": {
+    "packing": 0.841
+   },
+   "SPOT-5": {
+    "packing": 0.829
+   },
+   "SAC-D": {
+    "packing": 0.79
+   },
+   "SAOCOM-1A": {
+    "packing": 0.758
+   }
+  }
+ }
+]

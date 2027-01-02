@@ -9,7 +9,8 @@ const map = loadMap();
 const inv = inventory();
 const trials = JSON.parse(readFileSync(new URL('./change-map-trials.json', import.meta.url), 'utf8')).trials;
 const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
-const consumedMarkdown = ['docs/ROADMAP-PART2-3.md', 'docs/SIXDOF-VEHICLE-DATA.md', 'docs/history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md'];
+const consumedMarkdown = ['docs/ROADMAP-PART2-3.md', 'docs/SIXDOF-VEHICLE-DATA.md', 'docs/history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md',
+  'docs/development/plan/S20-P5-satellite.md', 'tests/fixtures/satellites/array-exam-2/verdict.md', 'tests/fixtures/satellites/array-exam/verdict.md'];
 
 test('globs: ** spans directories, * and ? stay within one segment, braces alternate', () => {
   assert.ok(globToRegExp('src/**').test('src/a/b/c.ts'));
@@ -56,7 +57,7 @@ test('an unmatched path has unknown impact and selects the full set', () => {
   }
 });
 
-test('Markdown keeps the CI exemption, except the three Markdown files the app and tests consume', () => {
+test('Markdown keeps the CI exemption, except the six Markdown files the app and tests consume', () => {
   const docs = selectChecks(['docs/development/PLAN.md', 'CHANGELOG.md', 'changes/README.md'], { map, inv });
   assert.equal(docs.full, false);
   assert.deepEqual(docs.ids, ['unit:tests/repo-hygiene.test.ts']);

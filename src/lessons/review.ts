@@ -73,7 +73,7 @@ export const PACK_REVIEWS: Readonly<Record<string, PackReview>> = {
   },
   'ipst-physics': {
     ...common(), packId: 'ipst-physics',
-    contentSha256: '17d03285fc9372c1556e7f43096b9fb130e6da9127bb9ed542bccc38de94f5d6',
+    contentSha256: '22d538ebaf2c7d7249c0b2bd3969d5251166cb02044fa5da0a1ffb35044cecf7',
     objectiveKey: 'lesson.review.objective.ipst-physics',
     sources: [
       source('ipst', IPST_CURRICULUM, 'bookPages', '76, 192–197, 205, 210'),
@@ -83,7 +83,7 @@ export const PACK_REVIEWS: Readonly<Record<string, PackReview>> = {
   },
   'rtaf-academy': {
     ...common(), packId: 'rtaf-academy',
-    contentSha256: '979b930f6af8987b245c7069094c0707cbf6c5f75058181a2beaa64cf3de722c',
+    contentSha256: '339ffc6071b372e07ec20aa8f562d097f6d8d479b2984aba48b65a65a0eb14bb',
     objectiveKey: 'lesson.review.objective.rtaf-academy',
     sources: [
       source('nkrafa', 'https://nkrafa.rtaf.mi.th/curriculum'),

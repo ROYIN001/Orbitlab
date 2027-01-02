@@ -660,8 +660,8 @@ snapshots, builds and runs every browser journey. A run whose commit is no longe
 `main` (an old run re-run) stops before publishing; use **Run workflow** instead.
 
 CI on pull requests, and runs started from the Actions tab, runs the typecheck, the default suite in three shards, the
-build and the browser smoke set; a change to Markdown files only skips it, except
-`docs/ROADMAP-PART2-3.md` and `docs/SIXDOF-VEHICLE-DATA.md`, which the tests and the app read.
+build and the browser smoke set; a change to Markdown files only skips it, except the few that the
+tests and the app read, which [docs/README.md](docs/README.md) lists.
 The slow suites run in the `Heavy suites` workflow instead: `tests/heavy` every Sunday, one job per
 file, and the six-DOF fleet matrix on the 1st of each month, or either on demand from **Run workflow**.
 

@@ -1,0 +1,2831 @@
+{
+ "reader": "second",
+ "inputs": [
+  {
+   "name": "GOES-13",
+   "launch": "2006-05-24",
+   "altitudeKm": 35786,
+   "inclinationDeg": 0,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 14.6967,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "dual",
+   "cellBy": "published",
+   "efficiency": 0.22,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 10,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Area: printed size of the main panel plus printed size of the yoke panel, both printed with solar cells (2.705 x 3.868 + 2.311 x 1.832). Years: the design life of 10 years (NASA document) before the 5 + 2 years with storage of eoPortal. No cant printed.",
+   "evidence": {
+    "launch": {
+     "quote": "GOES-13 (formerly GOES-N) spacecraft, with a launch on May 24, 2006",
+     "place": "https://www.eoportal.org/satellite-missions/goes-n-o-p, web page"
+    },
+    "altitudeKm": {
+     "quote": "The orbits of GOES satellites are geostationary, with an altitude of 35,786 km above the equator",
+     "place": "https://www.eoportal.org/satellite-missions/goes-n-o-p, web page"
+    },
+    "inclinationDeg": {
+     "quote": "The orbits of GOES satellites are geostationary, with an altitude of 35,786 km above the equator",
+     "place": "https://www.eoportal.org/satellite-missions/goes-n-o-p, web page"
+    },
+    "areaM2": {
+     "quote": "1 main panel and 1 yoke panel with solar cells ... 270.5 cm × 386.8 cm ... 231.1 cm x 183.2 cm",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section19.pdf, PDF p. 3"
+    },
+    "areaKind": {
+     "quote": "1 main panel and 1 yoke panel with solar cells ... 270.5 cm × 386.8 cm ... 231.1 cm x 183.2 cm",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section19.pdf, PDF p. 3"
+    },
+    "cell": {
+     "quote": "Both the main solar panel and the yoke panel are populated with dual-junction GaAs solar cells",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section10.pdf, PDF p. 2"
+    },
+    "years": {
+     "quote": "The Satellite design life time has been improved from 7 to 10 years",
+     "place": "https://www.nasa.gov/pdf/112855main_GOESNOPWeb1.pdf, PDF p. 4"
+    },
+    "mount": {
+     "quote": "single-axis, sun-tracking solar array drive (SAD) that rotates about the spacecraft pitch axis",
+     "place": "https://webarchive.library.unt.edu/eot2008/20090118075241mp_/http://rsd.gsfc.nasa.gov/goes/text/GOES-N_Databook/section10.pdf, PDF p. 2"
+    }
+   }
+  },
+  {
+   "name": "Hispasat 36W-1",
+   "launch": "2017-01-28",
+   "altitudeKm": 35786,
+   "inclinationDeg": 0,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 36.2981,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.279,
+   "efficiencyBy": "published",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 15,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Area: printed panel size of the maker's paper times the printed number \"six steerable solar panels\" (eoPortal); that the flown array is version C of the paper follows from the six panels, it is not said in words. A regulated 50 V bus is printed, not the way of transfer.",
+   "evidence": {
+    "launch": {
+     "quote": "Launch date | 01:03:34, January 28, 2017 (UTC)",
+     "place": "https://en.wikipedia.org/wiki/Hispasat_36W-1, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: ... GEO ... Satellite ... Hispasat 36W-1 (ex Hispasat AG1)",
+     "place": "https://space.skyrocket.de/doc_sdat/hispasat-ag1.htm, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: ... GEO ... Satellite ... Hispasat 36W-1 (ex Hispasat AG1)",
+     "place": "https://space.skyrocket.de/doc_sdat/hispasat-ag1.htm, web page"
+    },
+    "areaM2": {
+     "quote": "panels with a size of 2730mm (length) x 2216mm (width)",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2011ESASP.690E.105P, PDF p. 1",
+     "also": [
+      {
+       "quote": "solar cells disposed on six steerable solar panels. The 9 m solar arrays are deployed after orbit acquisition",
+       "place": "https://www.eoportal.org/satellite-missions/smallgeo, web page"
+      }
+     ]
+    },
+    "areaKind": {
+     "quote": "panels with a size of 2730mm (length) x 2216mm (width)",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2011ESASP.690E.105P, PDF p. 1"
+    },
+    "cell": {
+     "quote": "3G triple junction solar cells with integrated bypass diode",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2011ESASP.690E.105P, PDF p. 5"
+    },
+    "efficiency": {
+     "quote": "Cell ... 3G28-ID2* BOL 27.9% ... Cell Vmp",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2011ESASP.690E.105P, PDF p. 5"
+    },
+    "years": {
+     "quote": "radiation data for a lifetime of 15 years are taken into account",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2011ESASP.690E.105P, PDF p. 7"
+    },
+    "mount": {
+     "quote": "The yoke hinge assembly flange plate directly interfaces with the SADM (Septa-24)",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2011ESASP.690E.105P, PDF p. 3",
+     "also": [
+      {
+       "quote": "solar cells disposed on six steerable solar panels",
+       "place": "https://www.eoportal.org/satellite-missions/smallgeo, web page"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "INSAT-2E",
+   "launch": "1999-04-02",
+   "altitudeKm": 35786,
+   "inclinationDeg": 0,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 20.52,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "GaAs",
+   "cellBy": "year",
+   "efficiency": 0.18,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 12,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Cells: \"GaAs/Ge\" without a number of junctions, so the type is that of the launch year. Regulation: \"regulated ... by sequential switching\" does not say what is switched; read literally as not published (alternative DET). Mount: a wing on the south side, turning not said in a quote.",
+   "evidence": {
+    "launch": {
+     "quote": "The INSAT-2E spacecraft was launched on Ariane-42P launcher from Kourou on April 2, 1999 (UTC).",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Geostationary orbit, altitude ~35.786 km, location at 83º eastern longitude.",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Geostationary orbit, altitude ~35.786 km, location at 83º eastern longitude.",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    },
+    "areaM2": {
+     "quote": "The S/C power is 2.5 kW at equinox provided by solar panels with an area of 20.52 m2 (GaAs solar cells).",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    },
+    "areaKind": {
+     "quote": "The S/C power is 2.5 kW at equinox provided by solar panels with an area of 20.52 m2 (GaAs solar cells).",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    },
+    "cell": {
+     "quote": "Single-sided deployable solar array (GaAs/Ge cells)",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    },
+    "years": {
+     "quote": "The S/C design life is 12 years.",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    },
+    "mount": {
+     "quote": "Single-sided deployable solar array (GaAs/Ge cells) on the south side of the S/C",
+     "place": "https://www.eoportal.org/satellite-missions/insat-2, web page"
+    }
+   }
+  },
+  {
+   "name": "INSAT-4CR",
+   "launch": "2007-09-02",
+   "altitudeKm": 35786,
+   "inclinationDeg": 0,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 15.494,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.272,
+   "efficiencyBy": "published",
+   "temperatureC": 49.5,
+   "temperatureBy": "own",
+   "years": 12,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "DET",
+   "note": "Kind: the quote says \"Total array area\" only (alternative panel). Cell: ATJ taken as a model name. Temperature: the table prints one value per season at end of life (54, 45, 50 C); the middle of that range is taken (49.5), the equinox value alone is 54. Altitude: the technical paper says geostationary; the later elements of the encyclopedia are not used.",
+   "evidence": {
+    "launch": {
+     "quote": "INSAT 4CR spacecraft into the orbit on September 2nd, 2007",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 7"
+    },
+    "altitudeKm": {
+     "quote": "high power communication satellite in Geo- stationary Earth Orbit (GEO), configured using the ISRO I2K bus",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 1"
+    },
+    "inclinationDeg": {
+     "quote": "high power communication satellite in Geo- stationary Earth Orbit (GEO), configured using the ISRO I2K bus",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 1"
+    },
+    "areaM2": {
+     "quote": "Total array area ... 15.494 M²",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 4"
+    },
+    "areaKind": {
+     "quote": "Total array area ... 15.494 M²",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 4"
+    },
+    "cell": {
+     "quote": "Cells used ... : GaInP/(In)GaAs/Ge, ATJ",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 4"
+    },
+    "efficiency": {
+     "quote": "CICs electrical parameters ... η: 27.2%",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 4"
+    },
+    "temperatureC": {
+     "quote": "BOL, All Panels ... EOL, All Panels ... 54°C ... 45°C ... 50°C",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 2"
+    },
+    "years": {
+     "quote": "for the design mission life of 12 years",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 1"
+    },
+    "mount": {
+     "quote": "Two wing, sun tracking, rigid & deployable",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 4"
+    },
+    "regulation": {
+     "quote": "sun-lit regulated direct energy transfer dual bus system",
+     "place": "https://articles.adsabs.harvard.edu/pdf/2008ESASP.661E...7T, PDF p. 1"
+    }
+   }
+  },
+  {
+   "name": "INTELSAT IV",
+   "launch": "1971-01-26",
+   "altitudeKm": 36075.0,
+   "inclinationDeg": 0.6,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 20.474,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 25.25,
+   "temperatureBy": "own",
+   "years": 7,
+   "yearsBy": "published",
+   "mount": "spinner",
+   "cantDeg": null,
+   "mountLine": 5,
+   "regulation": "not published",
+   "note": "Area: whole side of the drum, from the printed diameter and height per panel times two printed cylindrical panels. The cell area is not printed as an area; from the printed count (45,812) and the cell of 2 x 2 cm it would be 18.325 m2 (packing 0.895); left empty. Temperature: three printed values by season (21.0, 29.5, 25.5 C), middle of the range. Two unregulated buses.",
+   "evidence": {
+    "launch": {
+     "quote": "Launch date | January 26, 1971, 00:36:03",
+     "place": "https://en.wikipedia.org/wiki/Intelsat_IV_F-2, web page"
+    },
+    "altitudeKm": {
+     "quote": "Perigee altitude | 35,801 kilometers (22,246 mi)",
+     "place": "https://en.wikipedia.org/wiki/Intelsat_IV_F-2, web page",
+     "also": [
+      {
+       "quote": "Apogee altitude | 36,349 kilometers (22,586 mi)",
+       "place": "https://en.wikipedia.org/wiki/Intelsat_IV_F-2, web page"
+      }
+     ]
+    },
+    "inclinationDeg": {
+     "quote": "Inclination | 0.6°[2] ... Period | 1,450.8 minutes",
+     "place": "https://en.wikipedia.org/wiki/Intelsat_IV_F-2, web page"
+    },
+    "areaM2": {
+     "quote": "237.5 cm (93.5 in.) ... 137.2 cm/panel (54 in/panel)",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 37",
+     "also": [
+      {
+       "quote": "two cylindrical solar panels which form the spinning \"skin\" of the satellite",
+       "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 9"
+      }
+     ]
+    },
+    "areaKind": {
+     "quote": "237.5 cm (93.5 in.) ... 137.2 cm/panel (54 in/panel)",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 37"
+    },
+    "cell": {
+     "quote": "2- X 2-cm (1.27- X 1.27-in.) N/P silicon",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 37"
+    },
+    "temperatureC": {
+     "quote": "Temperatures (bulk nominal temperatures plus ... Summer Solstice ... 21.0°C ... 29.5°C ... 25.5°C",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 38"
+    },
+    "years": {
+     "quote": "total energy discharge exceeding the expected 7-year flight requirement",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 41"
+    },
+    "mount": {
+     "quote": "two cylindrical solar panels which form the spinning \"skin\" of the satellite",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201972,%20Intelsat%20IV,%20V%202-2,%20.PDF, PDF p. 9"
+    }
+   }
+  },
+  {
+   "name": "INTELSAT IV-A",
+   "launch": "1975-09-25",
+   "altitudeKm": 35786,
+   "inclinationDeg": 0,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 20.474,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 7,
+   "yearsBy": "published",
+   "mount": "spinner",
+   "cantDeg": null,
+   "mountLine": 5,
+   "regulation": "not published",
+   "note": "Area: whole side of the drum, from the printed diameter and height per panel times two printed cylindrical panels. Cell area not printed as an area (the main cells alone, 2 x 7,040 of 2 x 6.2 cm, would be 17.459 m2; the size of the charge cells is not printed); packing left empty.",
+   "evidence": {
+    "launch": {
+     "quote": "launched by NASA from Cape Canaveral on 25 September 1975",
+     "place": "https://space.skyrocket.de/doc_sdat/intelsat-4a.htm, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: ... GEO ... Satellite ... Intelsat-4A 1",
+     "place": "https://space.skyrocket.de/doc_sdat/intelsat-4a.htm, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: ... GEO ... Satellite ... Intelsat-4A 1",
+     "place": "https://space.skyrocket.de/doc_sdat/intelsat-4a.htm, web page"
+    },
+    "areaM2": {
+     "quote": "Diameter 237.5 cm ... 137.2 cm/panel",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201987,%20V.17-2,%20.PDF, PDF p. 65",
+     "also": [
+      {
+       "quote": "two cylindrical spinning solar panels",
+       "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201987,%20V.17-2,%20.PDF, PDF p. 64"
+      }
+     ]
+    },
+    "areaKind": {
+     "quote": "Diameter 237.5 cm ... 137.2 cm/panel",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201987,%20V.17-2,%20.PDF, PDF p. 65"
+    },
+    "cell": {
+     "quote": "2 x 6.2-cm ... N/P silicon",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201987,%20V.17-2,%20.PDF, PDF p. 65"
+    },
+    "years": {
+     "quote": "Lifetime: ... 7 years",
+     "place": "https://space.skyrocket.de/doc_sdat/intelsat-4a.htm, web page"
+    },
+    "mount": {
+     "quote": "two cylindrical spinning solar panels",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Fall%201987,%20V.17-2,%20.PDF, PDF p. 64"
+    }
+   }
+  },
+  {
+   "name": "INTELSAT VI",
+   "launch": "1989-10-27",
+   "altitudeKm": 35787.5,
+   "inclinationDeg": 0.1,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": null,
+   "areaKind": null,
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 10,
+   "yearsBy": "published",
+   "mount": "spinner",
+   "cantDeg": null,
+   "mountLine": 5,
+   "regulation": "not published",
+   "note": "Area: none is printed. The collector's 51.35 m2 comes from series and parallel numbers read by eye off a figure times \"maximum\" cell sizes; that is a reader's inference from a drawing, so the cell is empty. Years: 10 of the technical paper before 13 of the catalogue. Regulation: the quote gives only the limits of the bus voltage; the shunt stands in the collector's words, not in the quote.",
+   "evidence": {
+    "launch": {
+     "quote": "Launch date | 27 October 1989, 23:05:00",
+     "place": "https://en.wikipedia.org/wiki/Intelsat_602, web page"
+    },
+    "altitudeKm": {
+     "quote": "Perigee altitude | 35,726 kilometres (22,199 mi)",
+     "place": "https://en.wikipedia.org/wiki/Intelsat_602, web page",
+     "also": [
+      {
+       "quote": "Apogee altitude | 35,849 kilometres (22,276 mi)",
+       "place": "https://en.wikipedia.org/wiki/Intelsat_602, web page"
+      }
+     ]
+    },
+    "inclinationDeg": {
+     "quote": "Inclination | 0.1 degrees[5] ... Intelsat 602",
+     "place": "https://en.wikipedia.org/wiki/Intelsat_602, web page"
+    },
+    "cell": {
+     "quote": "each supported in sunlight by a three-element silicon solar cell array",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Spring%201991,%20INT-VI%20S-craft%20Design,%20V.21-1,%20.PDF, PDF p. 16"
+    },
+    "years": {
+     "quote": "The design life of the subsystem is 10 years, with all degradable parts tested to 15 years",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Spring%201991,%20INT-VI%20S-craft%20Design,%20V.21-1,%20.PDF, PDF p. 16"
+    },
+    "mount": {
+     "quote": "by a fixed body-mounted panel and a cylindrical telescoping panel",
+     "place": "https://www.comsat-history.com/COMSAT%20Technical%20Review/CTR%20Spring%201991,%20INT-VI%20S-craft%20Design,%20V.21-1,%20.PDF, PDF p. 18"
+    }
+   }
+  },
+  {
+   "name": "Meteosat-8",
+   "launch": "2002-08-28",
+   "altitudeKm": 35786,
+   "inclinationDeg": 0,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 24.0,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 7,
+   "yearsBy": "published",
+   "mount": "spinner",
+   "cantDeg": null,
+   "mountLine": 5,
+   "regulation": "not published",
+   "note": "Area: eight curved panels of the printed size, the whole skirt; the cut-out of one panel is not deducted.",
+   "evidence": {
+    "launch": {
+     "quote": "MSG-1 was launched on Aug. 28, 2002",
+     "place": "https://www.eoportal.org/satellite-missions/meteosat-second-generation, web page"
+    },
+    "altitudeKm": {
+     "quote": "Geostationary orbit at 3.5º W longitude (held to within 1º by thrusters) over the equator",
+     "place": "https://www.eoportal.org/satellite-missions/meteosat-second-generation, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Geostationary orbit at 3.5º W longitude (held to within 1º by thrusters) over the equator",
+     "place": "https://www.eoportal.org/satellite-missions/meteosat-second-generation, web page"
+    },
+    "areaM2": {
+     "quote": "The MSG solar array is built from eight curved panels (2.4 m high and 1.25 m wide) linked in a drum skirt around the satellite body",
+     "place": "https://www.esa.int/Applications/Observing_the_Earth/Meteorological_missions/Meteosat/Satellite_Architecture, web page"
+    },
+    "areaKind": {
+     "quote": "The MSG solar array is built from eight curved panels (2.4 m high and 1.25 m wide) linked in a drum skirt around the satellite body",
+     "place": "https://www.esa.int/Applications/Observing_the_Earth/Meteorological_missions/Meteosat/Satellite_Architecture, web page"
+    },
+    "cell": {
+     "quote": "The solar network utilizes 7854 Silicon High Eta cells",
+     "place": "https://www.eoportal.org/satellite-missions/meteosat-second-generation, web page"
+    },
+    "years": {
+     "quote": "The S/C design life is seven years.",
+     "place": "https://www.eoportal.org/satellite-missions/meteosat-second-generation, web page"
+    },
+    "mount": {
+     "quote": "MSG satellites are spin-stabilized",
+     "place": "https://www.eoportal.org/satellite-missions/meteosat-second-generation, web page",
+     "also": [
+      {
+       "quote": "The solar array is composed of 8 body mounted panels",
+       "place": "https://www.eoportal.org/satellite-missions/meteosat-second-generation, web page"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "AlSat-1",
+   "launch": "2002-11-28",
+   "altitudeKm": 686,
+   "inclinationDeg": 98.2,
+   "ltanH": 10.25,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 1.44,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "GaAs",
+   "cellBy": "published",
+   "efficiency": 0.19,
+   "efficiencyBy": "published",
+   "temperatureC": 25,
+   "temperatureBy": "own",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": null,
+   "cantDeg": null,
+   "mountLine": 6,
+   "regulation": "not published",
+   "note": "Orbit: the page prints two lines (686 km, 98.2 deg, node 10:15; about 700 km, 98 deg, crossing 10:00); the first is taken, it names the ascending node. Temperature: \"The operating temperature was assumed to be 25 C\" is read as printed, though it is an assumption of the design. Mount: four body-mounted panels, fits no line before 6.",
+   "evidence": {
+    "launch": {
+     "quote": "A launch of AlSAT-1 took place on Nov. 28, 2002 (Cosmos-3M launch vehicle from Plesetsk, Russia).",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit of DMC constellation: Sun-synchronous circular orbit, altitude = 686 km, inclination = 98.2º, the orbital period is about 97.7 min, the LTAN (Local Time on Ascending Node) is 10:15.",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit of DMC constellation: Sun-synchronous circular orbit, altitude = 686 km, inclination = 98.2º, the orbital period is about 97.7 min, the LTAN (Local Time on Ascending Node) is 10:15.",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit of DMC constellation: Sun-synchronous circular orbit, altitude = 686 km, inclination = 98.2º, the orbital period is about 97.7 min, the LTAN (Local Time on Ascending Node) is 10:15.",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "areaM2": {
+     "quote": "The panel dimensions are: 4 panels: 60cmx60cm.",
+     "place": "https://dergipark.org.tr/en/download/article-file/148364, PDF page 4"
+    },
+    "areaKind": {
+     "quote": "The panel dimensions are: 4 panels: 60cmx60cm.",
+     "place": "https://dergipark.org.tr/en/download/article-file/148364, PDF page 4"
+    },
+    "cell": {
+     "quote": "efficiency single junction GaAs solar cells mounted on aluminium substrates for a more efficient radiation shielding",
+     "place": "https://dergipark.org.tr/en/download/article-file/148364, PDF page 1"
+    },
+    "efficiency": {
+     "quote": "The average efficiency is 19% at (AM0).",
+     "place": "https://dergipark.org.tr/en/download/article-file/148364, PDF page 3"
+    },
+    "temperatureC": {
+     "quote": "The operating temperature was assumed to be 25°C and AM0 light intensity.",
+     "place": "https://dergipark.org.tr/en/download/article-file/148364, PDF page 3"
+    },
+    "years": {
+     "quote": "Lifetime 5 years target in orbit operational life",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "mount": {
+     "quote": "The satellite is powered by four body mounted GaAs solar panels, with a total power rating of 60 watts.",
+     "place": "https://dergipark.org.tr/en/download/article-file/148364, PDF page 1"
+    }
+   }
+  },
+  {
+   "name": "ASTRO-H",
+   "launch": "2016-02-17",
+   "altitudeKm": 550,
+   "inclinationDeg": 31,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 20.96,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.283,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "DET",
+   "note": "Altitude: about 550 km of the maker's poster before about 575 km of eoPortal. Temperature: only a maximum of the hot case is printed (108 C), no operating temperature in sunlight, so the class value. Years: \"> 3\" read as 3. Mount: an observatory that points on the sky, Sun kept within a permitted angle of 30 deg of the array normal. Regulation: a shunt method is printed.",
+   "evidence": {
+    "launch": {
+     "quote": "The ASTRO-H satellite was launched on February 17, 2016 (08:45:00 UTC) from the Yoshinobu Launch Complex",
+     "place": "https://www.eoportal.org/satellite-missions/astro-h, web page"
+    },
+    "altitudeKm": {
+     "quote": "Approximate circular orbit ... Altitude Approx. 550 km",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Near-circular orbit, altitude of ~575 km, inclination = 31º, period of 96.2 minutes.",
+     "place": "https://www.eoportal.org/satellite-missions/astro-h, web page"
+    },
+    "areaM2": {
+     "quote": "Size 4,192 mm × 2,500 mm / wing ... - Configuration: 2 paddle wings, 3 panels / wing",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+    },
+    "areaKind": {
+     "quote": "Size 4,192 mm × 2,500 mm / wing ... - Configuration: 2 paddle wings, 3 panels / wing",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+    },
+    "cell": {
+     "quote": "InGaP/GaAs/Ge triple-junction ... - Solar cells: Triple-junction cells",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+    },
+    "efficiency": {
+     "quote": "(JAXA-QTS-2130/502, Eff.; 28.3% @ BOL)",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+    },
+    "years": {
+     "quote": "Mission duration > 3 years (goal of 5 years)",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+    },
+    "mount": {
+     "quote": "The area of the sky accessible at any time is a belt within which the Sun angle is between 60º and 120º",
+     "place": "https://www.eoportal.org/satellite-missions/astro-h, web page",
+     "also": [
+      {
+       "quote": "2. SAP 許容入射角： 30°以下 ... - Configuration: 2 paddle wings, 3 panels / wing",
+       "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+      }
+     ]
+    },
+    "regulation": {
+     "quote": "- Shunt method: Concomitant of analog & digital ... - Shunt control power: 2,695 W at 50 V",
+     "place": "https://www.isas.jaxa.jp/j/researchers/symp/sss13/paper/P2-011.pdf, PDF page 1"
+    }
+   }
+  },
+  {
+   "name": "ATV",
+   "launch": "2014-07-29",
+   "altitudeKm": 415,
+   "inclinationDeg": 51.6,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 33.6,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 0.5,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 2,
+   "regulation": "not published",
+   "note": "Orbit and launch date of ATV-5, as the file has them. Years: the 6 months the later power is given for; no design life is printed. Area: \"total surface of 33.6 m2 (4 x 8.4 m2)\" read as the whole array of four wings.",
+   "evidence": {
+    "launch": {
+     "quote": "The ATV-5 space freighter, Georges Lemaître, was launched on July 29, 2014 (23:47 GMT)",
+     "place": "https://www.eoportal.org/satellite-missions/iss-atv-5, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Near-circular orbit, altitude of ~ 415 km, inclination= 51.6º, period of 92.7 minutes.",
+     "place": "https://www.eoportal.org/satellite-missions/iss-atv-5, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Near-circular orbit, altitude of ~ 415 km, inclination= 51.6º, period of 92.7 minutes.",
+     "place": "https://www.eoportal.org/satellite-missions/iss-atv-5, web page"
+    },
+    "areaM2": {
+     "quote": "The silicon-based solar cells – spread on four carbon-fibre reinforced plastic sandwich panels per array with a total surface of 33.6 m² (4 x 8.4 m²) — were able to produce an average of 4800 Watts.",
+     "place": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/ATV/ATV_Service_Module, web page"
+    },
+    "areaKind": {
+     "quote": "The silicon-based solar cells – spread on four carbon-fibre reinforced plastic sandwich panels per array with a total surface of 33.6 m² (4 x 8.4 m²) — were able to produce an average of 4800 Watts.",
+     "place": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/ATV/ATV_Service_Module, web page"
+    },
+    "cell": {
+     "quote": "The silicon-based solar cells – spread on four carbon-fibre reinforced plastic sandwich panels per array with a total surface of 33.6 m² (4 x 8.4 m²) — were able to produce an average of 4800 Watts.",
+     "place": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/ATV/ATV_Service_Module, web page"
+    },
+    "years": {
+     "quote": "Generated power: ... 3,800 W after 6 months in orbit",
+     "place": "http://www.capcomespace.net/dossiers/ISS/europe/ATV/fs003_12_atv.pdf, PDF, Specifications"
+    },
+    "mount": {
+     "quote": "the four Sun-tracking arrays were totally independent and could get the best orientation to the Sun thanks to rotating mechanisms",
+     "place": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/ATV/ATV_Service_Module, web page"
+    }
+   }
+  },
+  {
+   "name": "BILSAT-1",
+   "launch": "2003-09-27",
+   "altitudeKm": 686,
+   "inclinationDeg": 98.8,
+   "ltanH": 10.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 1.44,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "GaAs",
+   "cellBy": "published",
+   "efficiency": 0.18,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": null,
+   "cantDeg": null,
+   "mountLine": 6,
+   "regulation": "PPT",
+   "note": "Mount: body-mounted panels, fits no line before 6.",
+   "evidence": {
+    "launch": {
+     "quote": "A launch of BILSAT-1, along with NigeriaSat-1 and UK-DMC took place Sept. 27, 2003 on a Kosmos-3M vehicle from Plesetsk, Russia.",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 686 km, inclination = 98.8º, the orbital period is about 97.7 min, the equatorial nodal crossing time is at 10:30 LTAN (Local Time on Ascending Node).",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 686 km, inclination = 98.8º, the orbital period is about 97.7 min, the equatorial nodal crossing time is at 10:30 LTAN (Local Time on Ascending Node).",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 686 km, inclination = 98.8º, the orbital period is about 97.7 min, the equatorial nodal crossing time is at 10:30 LTAN (Local Time on Ascending Node).",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "areaM2": {
+     "quote": "cm, (150 W) ...4 GaAs @ 60 × 60 cm (58 W)",
+     "place": "https://cdn.intechopen.com/pdfs/72311.pdf, PDF page 3"
+    },
+    "areaKind": {
+     "quote": "cm, (150 W) ...4 GaAs @ 60 × 60 cm (58 W)",
+     "place": "https://cdn.intechopen.com/pdfs/72311.pdf, PDF page 3"
+    },
+    "cell": {
+     "quote": "S/C power is provided by body-mounted solar panels with single-junction GaAs cells. Each panel provides 58 W at BOL.",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "years": {
+     "quote": "BILSAT-1 has a mass of about 110 kg and a design life of at least 5 years in three-axis control mode",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "mount": {
+     "quote": "S/C power is provided by body-mounted solar panels with single-junction GaAs cells. Each panel provides 58 W at BOL.",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    },
+    "regulation": {
+     "quote": "Each panel feeds a BCR (Battery Charge Regulator) operating at maximum power tracking.",
+     "place": "https://www.eoportal.org/satellite-missions/dmc-1g, web page"
+    }
+   }
+  },
+  {
+   "name": "CBERS-2B",
+   "launch": "2007-09-19",
+   "altitudeKm": 778,
+   "inclinationDeg": 98.5,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 16.64,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 2,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "DET",
+   "note": "Regulation: the quote has the word SHUNT of a slide on the power units; that it is said of this satellite is not plain from the quote.",
+   "evidence": {
+    "launch": {
+     "quote": "- Launched on September 19th, 2007, CBERS¿2B exceeded its designed life expectancy of two years",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-1-2, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous orbit, altitude = 778 km, inclination = 98.5º; mean local solar time on descending node at 10:30 hours; period = 100.26 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-1-2, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous orbit, altitude = 778 km, inclination = 98.5º; mean local solar time on descending node at 10:30 hours; period = 100.26 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-1-2, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous orbit, altitude = 778 km, inclination = 98.5º; mean local solar time on descending node at 10:30 hours; period = 100.26 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-1-2, web page"
+    },
+    "areaM2": {
+     "quote": "Electrical power (1.1 kW at EOL) is provided by a deployable solar panel of size 6.4 m x 2.6 m (the solar panel is continuously articulated into the sun)",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-1-2, web page"
+    },
+    "areaKind": {
+     "quote": "Electrical power (1.1 kW at EOL) is provided by a deployable solar panel of size 6.4 m x 2.6 m (the solar panel is continuously articulated into the sun)",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-1-2, web page"
+    },
+    "cell": {
+     "quote": "com 15.000 células solares de silício que geravam 1.500 W no começo de vida do satélite",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 43"
+    },
+    "years": {
+     "quote": "The satellite has three axis stabilization. The design life is two years.",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-1-2, web page"
+    },
+    "mount": {
+     "quote": "Electrical power (1.1 kW at EOL) is provided by a deployable solar panel of size 6.4 m x 2.6 m (the solar panel is continuously articulated into the sun)",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-1-2, web page"
+    },
+    "regulation": {
+     "quote": "Regulator, BDR (Battery Discharge Regulator) e SHUNT",
+     "place": "https://www.gov.br/inpe/pt-br/assuntos/eventos/eventos-anteriores/historico/i-win/repositorio-de-arquivos/desenvolvimento-de-uma-nova-geracao-de-pcu.pdf, PDF page 6"
+    }
+   }
+  },
+  {
+   "name": "CBERS-4",
+   "launch": "2014-12-07",
+   "altitudeKm": 778,
+   "inclinationDeg": 98.55,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 13.589,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 95,
+   "temperatureBy": "own",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "DET",
+   "note": "Temperature: \"operational temperature up to 95 C\" is the only one for sunlight and is read as the number. Packing: the cell area is not printed as an area; from the printed numbers (35 x 126 + 19 x 264 cells of 30.3 x 40 mm) it would be 11.424 m2 (packing 0.841); left empty.",
+   "evidence": {
+    "launch": {
+     "quote": "was launched on December 07, 2014 (03:26:04 UTC)",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-3-4, web page"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous orbit; altitude = 778 km; inclination = 98.55º",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-3-4, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Sun-synchronous orbit; altitude = 778 km; inclination = 98.55º",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-3-4, web page"
+    },
+    "ltanH": {
+     "quote": "LTDN (Local solar Time on Descending Node) at 10:30 hours",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-3-4, web page"
+    },
+    "areaM2": {
+     "quote": "three solar panels (inner, center and outer) assembled over a flat composite substrate with aluminum honeycomb core and carbon fiber face sheet structure having 1755 mm x 2581 mm lateral dimensions",
+     "place": "https://www.abcm.org.br/anais/cobem/2009/pdf/COB09-2644.pdf, PDF p. 1"
+    },
+    "areaKind": {
+     "quote": "three solar panels (inner, center and outer) assembled over a flat composite substrate with aluminum honeycomb core and carbon fiber face sheet structure having 1755 mm x 2581 mm lateral dimensions",
+     "place": "https://www.abcm.org.br/anais/cobem/2009/pdf/COB09-2644.pdf, PDF p. 1"
+    },
+    "cell": {
+     "quote": "chinese triple-junction solar cells (GaInP2/InGaAs/Ge)",
+     "place": "https://www.abcm.org.br/anais/cobem/2009/pdf/COB09-2644.pdf, PDF p. 2"
+    },
+    "temperatureC": {
+     "quote": "with operational temperature up to 95°C, to reach the maximum temperature found in the",
+     "place": "https://www.abcm.org.br/anais/cobem/2009/pdf/COB09-2644.pdf, PDF p. 3"
+    },
+    "years": {
+     "quote": "S/C design life ... 2 years ... 3 years",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-3-4, web page",
+     "also": [
+      {
+       "quote": "shall generate 2700 W during three years life in orbit",
+       "place": "https://www.abcm.org.br/anais/cobem/2009/pdf/COB09-2644.pdf, PDF p. 2"
+      }
+     ]
+    },
+    "mount": {
+     "quote": "The solar panel is mounted on the -Y side panel and rotates around the Y axis",
+     "place": "https://www.eoportal.org/satellite-missions/cbers-3-4, web page"
+    },
+    "regulation": {
+     "quote": "a functional requirement of the digital shunt type used in the power control unit of CBERS",
+     "place": "https://www.abcm.org.br/anais/cobem/2009/pdf/COB09-2644.pdf, PDF p. 2"
+    }
+   }
+  },
+  {
+   "name": "Compton Gamma Ray Observatory",
+   "launch": "1991-04-05",
+   "altitudeKm": 450,
+   "inclinationDeg": 28.5,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 36.79,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "default",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 2,
+   "regulation": "not published",
+   "note": "Area: 396 square feet; the text of the scan garbles the unit (\"if:\"). Altitude: 450 km of the later NASA document, not 370 km of 1993. Mount: the quote says tracking; as an observatory line 1 would give the same word.",
+   "evidence": {
+    "launch": {
+     "quote": "Atlantis (STS-37} on April 5. 1991, and was deployed",
+     "place": "https://ntrs.nasa.gov/api/citations/20010072227/downloads/20010072227.pdf, PDF page 2"
+    },
+    "altitudeKm": {
+     "quote": "the orbit to 450 km circular",
+     "place": "https://ntrs.nasa.gov/api/citations/20010072227/downloads/20010072227.pdf, PDF page 3"
+    },
+    "inclinationDeg": {
+     "quote": "GRO 4/91 370, 28.5 rigid, deployable, BSR,silicon",
+     "place": "https://ntrs.nasa.gov/api/citations/19950014087/downloads/19950014087.pdf, PDF page 4"
+    },
+    "areaM2": {
+     "quote": "arrays generating 4300 w BOLJ3980 w EOL with ... 396 if: area",
+     "place": "https://ntrs.nasa.gov/api/citations/20010072227/downloads/20010072227.pdf, PDF page 3"
+    },
+    "areaKind": {
+     "quote": "arrays generating 4300 w BOLJ3980 w EOL with ... 396 if: area",
+     "place": "https://ntrs.nasa.gov/api/citations/20010072227/downloads/20010072227.pdf, PDF page 3"
+    },
+    "cell": {
+     "quote": "GRO 4/91 370, 28.5 rigid, deployable, BSR,silicon",
+     "place": "https://ntrs.nasa.gov/api/citations/19950014087/downloads/19950014087.pdf, PDF page 4"
+    },
+    "mount": {
+     "quote": "GRO 4/91 370, 28.5 rigid, deployable, BSR,silicon TRW, ASEC tracking",
+     "place": "https://ntrs.nasa.gov/api/citations/19950014087/downloads/19950014087.pdf, PDF page 4"
+    }
+   }
+  },
+  {
+   "name": "DEMETER",
+   "launch": "2004-06-29",
+   "altitudeKm": 710,
+   "inclinationDeg": 98.23,
+   "ltanH": 22.25,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 0.8,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.26,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 2,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Cells: DEMETER's own pages say \"AsGa\" without junctions; \"triple junction\" is printed for PARASOL only, so the type is that of the launch year. Area: 0.8 m2 of the agency's page on the platform before 0.9 m2 (two panels) of eoPortal; both are printed for the Myriade platform, not for DEMETER by name.",
+   "evidence": {
+    "launch": {
+     "quote": "DEMETER was launched on June 29, 2004 as the primary payload on a Dnepr launcher from Baikonur, Kazakhstan",
+     "place": "https://www.eoportal.org/satellite-missions/demeter, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 710 km, inclination = 98.23º. Local equatorial crossing on ascending node at 22:15 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/demeter, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 710 km, inclination = 98.23º. Local equatorial crossing on ascending node at 22:15 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/demeter, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 710 km, inclination = 98.23º. Local equatorial crossing on ascending node at 22:15 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/demeter, web page"
+    },
+    "areaM2": {
+     "quote": "Une fois déployé en orbite, ce générateur d'une surface de 0,8 m², génère une puissance électrique de 180 watts environ en début de vie",
+     "place": "https://cnes.fr/projets/myriade/plateforme, web page"
+    },
+    "areaKind": {
+     "quote": "Une fois déployé en orbite, ce générateur d'une surface de 0,8 m², génère une puissance électrique de 180 watts environ en début de vie",
+     "place": "https://cnes.fr/projets/myriade/plateforme, web page"
+    },
+    "cell": {
+     "quote": "S/C power (200 W EOL) is provided by a steerable sun array (2 panels) using AsGa solar cells with an efficiency of 26%",
+     "place": "https://www.eoportal.org/satellite-missions/demeter, web page"
+    },
+    "efficiency": {
+     "quote": "S/C power (200 W EOL) is provided by a steerable sun array (2 panels) using AsGa solar cells with an efficiency of 26%",
+     "place": "https://www.eoportal.org/satellite-missions/demeter, web page"
+    },
+    "years": {
+     "quote": "The S/C mass of DEMETER is 129 kg, the design life is 2 years.",
+     "place": "https://www.eoportal.org/satellite-missions/demeter, web page"
+    },
+    "mount": {
+     "quote": "A single wing of two solar panels is used for power generation.",
+     "place": "https://www.eoportal.org/satellite-missions/demeter, web page",
+     "also": [
+      {
+       "quote": "Il est orientable autour d'un axe au moyen d'un mécanisme d'entrainement.",
+       "place": "https://cnes.fr/projets/myriade/plateforme, web page"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "GOCE",
+   "launch": "2009-03-17",
+   "altitudeKm": 260,
+   "inclinationDeg": 96.7,
+   "ltanH": 18.0,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 9.0,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 1.6667,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "not published",
+   "note": "Altitude: middle of the printed average, 250-270 km. Node: the page prints 6:00 or 18:00 for the ascending node; 18:00 taken, either lies within the hour. Area: about 9 m2 of the agency's page before the 5.0 m2 of eoPortal. Mount: fixed panels partly on the body and partly as two fixed wings on a nadir-pointing craft, one side always to the Sun; read as the fixed wing of line 3 (alternative line 6). Years: 20 months. Temperature: only tolerated limits are printed. Unregulated bus.",
+   "evidence": {
+    "launch": {
+     "quote": "The GOCE spacecraft was launched on 17 March 2009 on a Russian Rockot launch vehicle",
+     "place": "https://www.eoportal.org/satellite-missions/goce, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous circular low Earth orbit, average altitude = 250-270 km (240 to 280 km range), inclination = 96.70º",
+     "place": "https://www.eoportal.org/satellite-missions/goce, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous circular low Earth orbit, average altitude = 250-270 km (240 to 280 km range), inclination = 96.70º",
+     "place": "https://www.eoportal.org/satellite-missions/goce, web page"
+    },
+    "ltanH": {
+     "quote": "equatorial crossing at 6:00 hours (dawn-dusk orbit) or 18:00 hours (dusk-dawn orbit) on the ascending node",
+     "place": "https://www.eoportal.org/satellite-missions/goce, web page"
+    },
+    "areaM2": {
+     "quote": "Approx. 9 m2 solar array aligned in the orbit plane",
+     "place": "https://www.esa.int/Applications/Observing_the_Earth/FutureEO/GOCE/Facts_and_figures, web page"
+    },
+    "areaKind": {
+     "quote": "Approx. 9 m2 solar array aligned in the orbit plane",
+     "place": "https://www.esa.int/Applications/Observing_the_Earth/FutureEO/GOCE/Facts_and_figures, web page"
+    },
+    "cell": {
+     "quote": "(triple-junction GaAs solar cell technology has been used to generate the maximum power)",
+     "place": "https://www.eucass.eu/component/docindexer/?task=download&id=6077, PDF page 4"
+    },
+    "years": {
+     "quote": "The GOCE nominal mission is lasting 20 months as depicted in Figure 17",
+     "place": "https://www.eoportal.org/satellite-missions/goce, web page"
+    },
+    "mount": {
+     "quote": "Four body mounted solar arrays, fixed on the primary structure, are covering half of the octagon, while two additional radial panels, called solar wings, fixed along two opposite corners of the cylinder complete the solar array",
+     "place": "https://www.eucass.eu/component/docindexer/?task=download&id=6077, PDF page 8",
+     "also": [
+      {
+       "quote": "- The S/C is nadir pointing - Only magnetorquers for attitude control",
+       "place": "https://www.eoportal.org/satellite-missions/goce, web page"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "HJ-1C",
+   "launch": "2012-11-18",
+   "altitudeKm": 502,
+   "inclinationDeg": 97.3,
+   "ltanH": 18.0,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 7.5,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "DET",
+   "note": "Cells: \"GaAS/Ge\" without a number of junctions, so the type is that of the launch year. Mount not published, node at 18:00. Regulation: a sequential switching shunt series regulator (S4R) read as a shunt regulator.",
+   "evidence": {
+    "launch": {
+     "quote": "The HJ-1C spacecraft was launched on Nov. 18, 2012 (UTC) on a Long March 2C vehicle",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous circular dawn-dusk orbit, altitude = 502 km, inclination = 97.3º, period = 94 minutes, LTDN (Local Time on Descending Node) at 6:00 hours",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous circular dawn-dusk orbit, altitude = 502 km, inclination = 97.3º, period = 94 minutes, LTDN (Local Time on Descending Node) at 6:00 hours",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous circular dawn-dusk orbit, altitude = 502 km, inclination = 97.3º, period = 94 minutes, LTDN (Local Time on Descending Node) at 6:00 hours",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    },
+    "areaM2": {
+     "quote": "- Use of GaAS/Ge solar cells; power of 1.1 kW (BOL), 0.8 kW EOL) - Solar array size: ~ 7.5 m2",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    },
+    "areaKind": {
+     "quote": "- Use of GaAS/Ge solar cells; power of 1.1 kW (BOL), 0.8 kW EOL) - Solar array size: ~ 7.5 m2",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    },
+    "cell": {
+     "quote": "Use of GaAS/Ge solar cells; power of 1.1 kW (BOL)",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    },
+    "years": {
+     "quote": "Spacecraft design life | 3 years (reliability is 0.6)",
+     "place": "https://www.eoportal.org/satellite-missions/hj-1, web page"
+    },
+    "regulation": {
+     "quote": "The SA power is conditioned by the PCU via a sequential switching shunt series regulator (S4R)",
+     "place": "https://iafastro.directory/iac/archive/browse/IAC-14/C3/3/22336/, web page"
+    }
+   }
+  },
+  {
+   "name": "Jason-1",
+   "launch": "2001-12-07",
+   "altitudeKm": 1336,
+   "inclinationDeg": 66.038,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 9.5,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 2,
+   "regulation": "not published",
+   "note": "Area: 9.5 m2, printed on page 23 of the press kit and by eoPortal; page 28 of the press kit prints 9.8 m2. Non-regulated bus.",
+   "evidence": {
+    "launch": {
+     "quote": "Jason-1 was launched on a Delta-2 7920 vehicle of Boeing from VAFB, CA, on Dec. 7, 2001",
+     "place": "https://www.eoportal.org/satellite-missions/jason-1, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Circular non-sun-synchronous orbit; 1336 km altitude (2 hour period), inclination = 66.038º",
+     "place": "https://www.eoportal.org/satellite-missions/jason-1, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Circular non-sun-synchronous orbit; 1336 km altitude (2 hour period), inclination = 66.038º",
+     "place": "https://www.eoportal.org/satellite-missions/jason-1, web page"
+    },
+    "areaM2": {
+     "quote": "it will deploy two sets of solar panels with a total surface of 9.5 square meters (102 square feet)",
+     "place": "https://www.jpl.nasa.gov/news/press_kits/jason1launch.pdf, PDF page 23"
+    },
+    "areaKind": {
+     "quote": "it will deploy two sets of solar panels with a total surface of 9.5 square meters (102 square feet)",
+     "place": "https://www.jpl.nasa.gov/news/press_kits/jason1launch.pdf, PDF page 23"
+    },
+    "cell": {
+     "quote": "The 28-volt power comes from a pair of solar wings with classical silicon cells.",
+     "place": "https://www.jpl.nasa.gov/news/press_kits/jason1launch.pdf, PDF page 28"
+    },
+    "years": {
+     "quote": "S/C design life of 3 years with a goal of 5 years",
+     "place": "https://www.eoportal.org/satellite-missions/jason-1, web page"
+    },
+    "mount": {
+     "quote": "Two small drive motors keep the arrays pointed at the Sun.",
+     "place": "https://www.jpl.nasa.gov/news/press_kits/jason1launch.pdf, PDF page 28"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-2",
+   "launch": "2006-07-28",
+   "altitudeKm": 685,
+   "inclinationDeg": 98.13,
+   "ltanH": 10.833,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 6.5466,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.146,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": 17.5,
+   "mountLine": 4,
+   "regulation": "PPT",
+   "note": "Cells: the institute's paper on the design says silicon in both designs, eoPortal says GaAs; the technical document goes first, though it is of the preliminary design. Area: printed panel size times the printed 6 panels. Mount: only a fixed cant angle of 17.5 deg is printed, whether the wings turn is not said; read as not published (alternative line 6). Regulation: the paper prints MPPT for one design and DET/PPT for the other; PPT is in both. Temperature: the quote prints no number.",
+   "evidence": {
+    "launch": {
+     "quote": "The KOMPSAT-2 spacecraft was launched on July 28, 2006 at 7:05 UTC",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-2, web page"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous circular orbit, altitude = 685 km, inclination = 98.13º, period = 98.46 min, the mean local time of the ascending node is at 10:50 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-2, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Sun-synchronous circular orbit, altitude = 685 km, inclination = 98.13º, period = 98.46 min, the mean local time of the ascending node is at 10:50 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-2, web page"
+    },
+    "ltanH": {
+     "quote": "Sun-synchronous circular orbit, altitude = 685 km, inclination = 98.13º, period = 98.46 min, the mean local time of the ascending node is at 10:50 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-2, web page"
+    },
+    "areaM2": {
+     "quote": "- Solar Array Panel Size : 30.2 inch ×56 inch",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 9",
+     "also": [
+      {
+       "quote": "- Number of Panels : 6 Panels ... - Panel Size (used Area) : 1346.2 ×716.28",
+       "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 8"
+      }
+     ]
+    },
+    "areaKind": {
+     "quote": "- Solar Array Panel Size : 30.2 inch ×56 inch",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 9"
+    },
+    "cell": {
+     "quote": "Solar Cell : Silicon, 4 × 6.5 Solar Cell : Silicon, 2.84 × 4.64",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 11"
+    },
+    "efficiency": {
+     "quote": "ASE Si Cell BSFR, 10 ohm-cm, 14.6% AM0",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 9"
+    },
+    "years": {
+     "quote": "A super NiCd battery has a capacity of 30 Ah for eclipse phase support. The S/C design life is three years.",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-2, web page"
+    },
+    "mount": {
+     "quote": "17.5-degree fixed solar array cant angle",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 2"
+    },
+    "cantDeg": {
+     "quote": "17.5-degree fixed solar array cant angle",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 2"
+    },
+    "regulation": {
+     "quote": "MPPT, Trickle DET/ PPT, Taper, Trickle",
+     "place": "https://koreascience.kr/article/JAKO200274057744790.pdf, PDF page 11"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-5",
+   "launch": "2013-08-22",
+   "altitudeKm": 550,
+   "inclinationDeg": 97.6,
+   "ltanH": 6.0,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 8.29,
+   "areaKind": "panel",
+   "packing": 0.823,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.275,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "not published",
+   "note": "Area and packing as printed for \"K5\" in the institute's later paper; two wings of four panels of the printed size give 8.294 m2. Cells: the paper says triple junction, eoPortal silicon; the technical document goes first. The paper of 2008 does not name the satellite in the quote. Unregulated main bus.",
+   "evidence": {
+    "launch": {
+     "quote": "The KOMPSAT-5 (Arirang-5) spacecraft was launched on August 22, 2013",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-5, web page"
+    },
+    "altitudeKm": {
+     "quote": "mean altitude = 550 km, inclination = 97.6º, nodal period = 95.78 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-5, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit inclination ... : 97.6 deg",
+     "place": "https://koreascience.kr/article/CFKO200835738813218.pdf, PDF p. 1"
+    },
+    "ltanH": {
+     "quote": "Nodal crossing Time ... : 6:00 AM",
+     "place": "https://koreascience.kr/article/CFKO200835738813218.pdf, PDF p. 1"
+    },
+    "areaM2": {
+     "quote": "K5 ... 8.290 ... 6.820 ... 0.823",
+     "place": "https://koreascience.kr/article/JAKO201733347807553.pdf, PDF p. 11",
+     "also": [
+      {
+       "quote": "2 Wings total ... Unit Panel Size : 1,280 mm × 810 mm",
+       "place": "https://koreascience.kr/article/CFKO200835738813218.pdf, PDF p. 1"
+      }
+     ]
+    },
+    "areaKind": {
+     "quote": "2 Wings total ... Unit Panel Size : 1,280 mm × 810 mm",
+     "place": "https://koreascience.kr/article/CFKO200835738813218.pdf, PDF p. 1"
+    },
+    "packing": {
+     "quote": "K5 ... 8.290 ... 6.820 ... 0.823",
+     "place": "https://koreascience.kr/article/JAKO201733347807553.pdf, PDF p. 11"
+    },
+    "cell": {
+     "quote": "c. Solar Cell ... Type : Triple Junction",
+     "place": "https://koreascience.kr/article/CFKO200835738813218.pdf, PDF p. 1"
+    },
+    "efficiency": {
+     "quote": "Efficiency : Minimum efficiency of 27.5%",
+     "place": "https://koreascience.kr/article/CFKO200835738813218.pdf, PDF p. 1"
+    },
+    "years": {
+     "quote": "Lifetime : 5 years ... Power : 1.4 kW average @ EOL",
+     "place": "https://koreascience.kr/article/CFKO200835738813218.pdf, PDF p. 1"
+    },
+    "mount": {
+     "quote": "The SADA rotates the wings and electrically connects their solar cell circuit",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-5, web page"
+    }
+   }
+  },
+  {
+   "name": "KOMPSAT-6",
+   "launch": null,
+   "altitudeKm": 505,
+   "inclinationDeg": 97.42,
+   "ltanH": 6.0,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 10.95,
+   "areaKind": "panel",
+   "packing": 0.73,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.287,
+   "efficiencyBy": "published",
+   "temperatureC": 72,
+   "temperatureBy": "own",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "PPT",
+   "note": "Not launched when the page was written, so no launch date. Orbit: 505 km and 97.42 deg; another paragraph of the page prints 550 km and 98.1 deg. Kind: the area stands beside the cell area and the filling factor, so it is that of the panels. Temperature: 72 C is that of the end-of-life prediction. Years: 5 of the table, the text says 4. Mount: fixed panels, one of them deployed.",
+   "evidence": {
+    "launch": {
+     "quote": "KOMPSAT-6 has not been launched yet",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    },
+    "altitudeKm": {
+     "quote": "mean altitude = 505 km, inclination = 97.42º",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    },
+    "inclinationDeg": {
+     "quote": "mean altitude = 505 km, inclination = 97.42º",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    },
+    "ltanH": {
+     "quote": "LTAN (Local Time on Ascending Node) = 6 hours",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    },
+    "areaM2": {
+     "quote": "K6 ... 10.950 ... 7.990 ... 0.730",
+     "place": "https://koreascience.kr/article/JAKO201733347807553.pdf, PDF p. 11"
+    },
+    "areaKind": {
+     "quote": "K6 ... 10.950 ... 7.990 ... 0.730",
+     "place": "https://koreascience.kr/article/JAKO201733347807553.pdf, PDF p. 11"
+    },
+    "packing": {
+     "quote": "K6 ... 10.950 ... 7.990 ... 0.730",
+     "place": "https://koreascience.kr/article/JAKO201733347807553.pdf, PDF p. 11"
+    },
+    "cell": {
+     "quote": "third generation triple-junction solar cells with minimum average cell efficiency of 28.7 % from SolAero Technologies",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    },
+    "efficiency": {
+     "quote": "third generation triple-junction solar cells with minimum average cell efficiency of 28.7 % from SolAero Technologies",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    },
+    "temperatureC": {
+     "quote": "Predicted Pmp at EOL (72 degrees C) ... 2,258 W",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    },
+    "years": {
+     "quote": "Spacecraft design life ... 5 years ... Spacecraft mass, power",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    },
+    "mount": {
+     "quote": "Fixed solar array with one deployable wing",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page",
+     "also": [
+      {
+       "quote": "the bus fixed panel, the payload fixed panel, and the payload deployable panel",
+       "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+      }
+     ]
+    },
+    "regulation": {
+     "quote": "consist of the MPPT (Maximum Power Point Tracking) mode, the CV (Constant Voltage) mode",
+     "place": "https://www.eoportal.org/satellite-missions/kompsat-6, web page"
+    }
+   }
+  },
+  {
+   "name": "Landsat 7",
+   "launch": "1999-04-15",
+   "altitudeKm": 705,
+   "inclinationDeg": 98.2,
+   "ltanH": 22.125,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 17.0704,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 7,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Node: descending 10:00 to 10:15, the middle taken (10.125 + 12). Years: the page prints a design life of 7 years and, elsewhere, of five; the first is taken.",
+   "evidence": {
+    "launch": {
+     "quote": "A launch of Landsat-7 took place on a Delta 2 vehicle from VAFB, CA on April 15, 1999.",
+     "place": "https://www.eoportal.org/satellite-missions/landsat-7, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous polar orbit (AM orbit), altitude = 705 km, inclination = 98.2º, period = 99 minutes, repeat coverage = 16 days, the nominal descending equator crossing time is at 10:00 to 10:15 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/landsat-7, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous polar orbit (AM orbit), altitude = 705 km, inclination = 98.2º, period = 99 minutes, repeat coverage = 16 days, the nominal descending equator crossing time is at 10:00 to 10:15 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/landsat-7, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous polar orbit (AM orbit), altitude = 705 km, inclination = 98.2º, period = 99 minutes, repeat coverage = 16 days, the nominal descending equator crossing time is at 10:00 to 10:15 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/landsat-7, web page"
+    },
+    "areaM2": {
+     "quote": "assembly of four rigid aluminum honeycomb panels ... and is 2.27 m (89.3 in) tall and 1.88 m (74 in) wide",
+     "place": "https://ntrs.nasa.gov/api/citations/20000054272/downloads/20000054272.pdf, PDF page 2"
+    },
+    "areaKind": {
+     "quote": "assembly of four rigid aluminum honeycomb panels ... and is 2.27 m (89.3 in) tall and 1.88 m (74 in) wide",
+     "place": "https://ntrs.nasa.gov/api/citations/20000054272/downloads/20000054272.pdf, PDF page 2"
+    },
+    "cell": {
+     "quote": "about 1000 W average, provided by a silicon cell solar array (4 panels each of size 1.88 m x 2.26 m)",
+     "place": "https://www.eoportal.org/satellite-missions/landsat-7, web page"
+    },
+    "years": {
+     "quote": "two nickel hydrogen batteries each of 50 Ahr capacity]. S/C design life = 7 years.",
+     "place": "https://www.eoportal.org/satellite-missions/landsat-7, web page"
+    },
+    "mount": {
+     "quote": "Landsat 1998 5 LEO rigid, deployable, BSR ... tracking silicon",
+     "place": "https://ntrs.nasa.gov/api/citations/19950014087/downloads/19950014087.pdf, PDF page 2"
+    }
+   }
+  },
+  {
+   "name": "LAPAN-A3",
+   "launch": "2016-06-22",
+   "altitudeKm": 515,
+   "inclinationDeg": 97.5,
+   "ltanH": 21.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 0.60915,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "default",
+   "mount": null,
+   "cantDeg": null,
+   "mountLine": 6,
+   "regulation": "not published",
+   "note": "Cells: \"GaAs\" without a number of junctions, so the type is that of the launch year. Mount: panels on several sides of the body; one side with two of the five is said to be Sun pointing most of the time, which does not turn the whole array to the Sun (alternative line 1). Years missing.",
+   "evidence": {
+    "launch": {
+     "quote": "LAPAN-A3/IPB was launched on June 22, 2016 (03:56 UTC) as a secondary payload",
+     "place": "https://www.eoportal.org/satellite-missions/lapan-a3, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 515 km, inclination = 97.5º, local time on descending node (LTDN) = 9:30 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/lapan-a3, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 515 km, inclination = 97.5º, local time on descending node (LTDN) = 9:30 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/lapan-a3, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 515 km, inclination = 97.5º, local time on descending node (LTDN) = 9:30 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/lapan-a3, web page"
+    },
+    "areaM2": {
+     "quote": "- 5 GaAs solar arrays @ 46.5 cm x 26.2 cm, 30 cells in series; max power of 37 (BOL)",
+     "place": "https://www.eoportal.org/satellite-missions/lapan-a3, web page"
+    },
+    "areaKind": {
+     "quote": "- 5 GaAs solar arrays @ 46.5 cm x 26.2 cm, 30 cells in series; max power of 37 (BOL)",
+     "place": "https://www.eoportal.org/satellite-missions/lapan-a3, web page"
+    },
+    "cell": {
+     "quote": "- 5 GaAs solar arrays @ 46.5 cm x 26.2 cm, 30 cells in series; max power of 37 (BOL)",
+     "place": "https://www.eoportal.org/satellite-missions/lapan-a3, web page"
+    },
+    "mount": {
+     "quote": "Tables 3 and 4 show that all TU Berlin heritage use body-mounted solar panels.",
+     "place": "https://cdn.intechopen.com/pdfs/72311.pdf, PDF page 7",
+     "also": [
+      {
+       "quote": "in LAPAN-IPB, one of the sides has two 46 × 26 cm solar panels. The side is projected to be Sun pointing most of the time.",
+       "place": "https://cdn.intechopen.com/pdfs/72311.pdf, PDF page 7"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Oceansat-2",
+   "launch": "2009-09-23",
+   "altitudeKm": 720,
+   "inclinationDeg": 98.28,
+   "ltanH": 12.0,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 15.12,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Raw buses; the way of transfer is not printed.",
+   "evidence": {
+    "launch": {
+     "quote": "The OceanSat-2 spacecraft was launched on Sept. 23, 2009, on a PSLV launcher",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous near-circular orbit, altitude ~720 km, inclination = 98.28º, period = 99.31 min, the LTAN (Local Time on Ascending Node) is at 12:00 hours ±10 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous near-circular orbit, altitude ~720 km, inclination = 98.28º, period = 99.31 min, the LTAN (Local Time on Ascending Node) is at 12:00 hours ±10 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous near-circular orbit, altitude ~720 km, inclination = 98.28º, period = 99.31 min, the LTAN (Local Time on Ascending Node) is at 12:00 hours ±10 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    },
+    "areaM2": {
+     "quote": "- Solar panels: 3 on either side of S/C, sun-tracking, area = 15.12 m2 - Power: 1360 W, EOL, oriented normal to sun",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    },
+    "areaKind": {
+     "quote": "- Solar panels: 3 on either side of S/C, sun-tracking, area = 15.12 m2 - Power: 1360 W, EOL, oriented normal to sun",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    },
+    "cell": {
+     "quote": "The EPS (Electrical Power Subsystem) uses two solar arrays with silicon cells",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    },
+    "years": {
+     "quote": "Spacecraft mass, design life | 970 kg, 5 years",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    },
+    "mount": {
+     "quote": "- Solar panels: 3 on either side of S/C, sun-tracking, area = 15.12 m2 - Power: 1360 W, EOL, oriented normal to sun",
+     "place": "https://www.eoportal.org/satellite-missions/oceansat-2, web page"
+    }
+   }
+  },
+  {
+   "name": "SAC-B",
+   "launch": "1996-11-04",
+   "altitudeKm": 521,
+   "inclinationDeg": 37.98,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 1.8848,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "GaAs",
+   "cellBy": "year",
+   "efficiency": 0.18,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": null,
+   "cantDeg": null,
+   "mountLine": 6,
+   "regulation": "not published",
+   "note": "Orbit: the one reached (488 x 554 km, catalogue), not the planned 550 km of the paper's abstract. Cells: \"LPE GaAs\" names the way of growing, not the junctions, so the type is that of the launch year. Mount: \"deployable fixed solar arrays\" in an orbit that is not Sun-synchronous, no word on how the craft points.",
+   "evidence": {
+    "launch": {
+     "quote": "1996-061A ... 04.11.1996 ... Pegasus-XL ... with HETE 1 / failed to separate",
+     "place": "https://space.skyrocket.de/doc_sdat/sac-b.htm, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: ... 488 km × 554 km, 37.98",
+     "place": "https://space.skyrocket.de/doc_sdat/sac-b.htm, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: ... 488 km × 554 km, 37.98",
+     "place": "https://space.skyrocket.de/doc_sdat/sac-b.htm, web page"
+    },
+    "areaM2": {
+     "quote": "with 4 extended solar panels 62 cm wide by 76 cm long",
+     "place": "https://space.skyrocket.de/doc_sdat/sac-b.htm, web page"
+    },
+    "areaKind": {
+     "quote": "with 4 extended solar panels 62 cm wide by 76 cm long",
+     "place": "https://space.skyrocket.de/doc_sdat/sac-b.htm, web page"
+    },
+    "cell": {
+     "quote": "embodying approximately 1,000 LPE GaAs solar cells",
+     "place": "https://www.osti.gov/biblio/191176, web page"
+    },
+    "years": {
+     "quote": "circular orbit by Pegasus vehicle for a 3 years mission",
+     "place": "https://www.osti.gov/biblio/191176, web page"
+    },
+    "mount": {
+     "quote": "4 deployable fixed solar arrays, batteries",
+     "place": "https://space.skyrocket.de/doc_sdat/sac-b.htm, web page"
+    }
+   }
+  },
+  {
+   "name": "SAC-C",
+   "launch": "2000-11-21",
+   "altitudeKm": 705,
+   "inclinationDeg": 98.2,
+   "ltanH": 22.35,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 65,
+   "areaKind": "cell",
+   "packing": null,
+   "cell": "GaAs",
+   "cellBy": "year",
+   "efficiency": 0.18,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 4,
+   "yearsBy": "published",
+   "mount": null,
+   "cantDeg": null,
+   "mountLine": 6,
+   "regulation": "not published",
+   "note": "Area as printed (\"solar cells: GaAs, 65 m2\"), nothing corrected. Cells: \"GaAs\" without a number of junctions, so the type is that of the launch year. Mount: two fixed panels on a nadir-pointing craft, node not near 6 or 18 h.",
+   "evidence": {
+    "launch": {
+     "quote": "The SAC-C was launched on a Delta-2 (7320-10) launcher (as a secondary payload to the EO-1 spacecraft of NASA) from VAFB, CA, on Nov. 21, 2000.",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous circular polar orbit, altitude = 705 km, inclination =98.2º, equatorial crossing on descending node at 10:21 AM (±6 min), repeat cycle = 16 days",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous circular polar orbit, altitude = 705 km, inclination =98.2º, equatorial crossing on descending node at 10:21 AM (±6 min), repeat cycle = 16 days",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous circular polar orbit, altitude = 705 km, inclination =98.2º, equatorial crossing on descending node at 10:21 AM (±6 min), repeat cycle = 16 days",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    },
+    "areaM2": {
+     "quote": "Two fixed solar panels provide 360 W of EOL power (average power consumption of 221 W, solar cells: GaAs, 65 m2) and two redundant 12 Ah NiH batteries providing 100 W during eclipse phases of the orbit.",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    },
+    "areaKind": {
+     "quote": "Two fixed solar panels provide 360 W of EOL power (average power consumption of 221 W, solar cells: GaAs, 65 m2) and two redundant 12 Ah NiH batteries providing 100 W during eclipse phases of the orbit.",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    },
+    "cell": {
+     "quote": "Two fixed solar panels provide 360 W of EOL power (average power consumption of 221 W, solar cells: GaAs, 65 m2) and two redundant 12 Ah NiH batteries providing 100 W during eclipse phases of the orbit.",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    },
+    "years": {
+     "quote": "The SAC-C mission is operational in 2009 (in its 9th year and well beyond the design life of 4 years)",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+    },
+    "mount": {
+     "quote": "Two fixed solar panels provide 360 W of EOL power (average power consumption of 221 W, solar cells: GaAs, 65 m2) and two redundant 12 Ah NiH batteries providing 100 W during eclipse phases of the orbit.",
+     "place": "https://www.eoportal.org/satellite-missions/sac-c, web page",
+     "also": [
+      {
+       "quote": "The S/C is three-axis stabilized and nadir-pointing",
+       "place": "https://www.eoportal.org/satellite-missions/sac-c, web page"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "SAC-D",
+   "launch": "2011-06-10",
+   "altitudeKm": 657,
+   "inclinationDeg": 98,
+   "ltanH": 18.0,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 9,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.275,
+   "efficiencyBy": "published",
+   "temperatureC": 68,
+   "temperatureBy": "own",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "DET",
+   "note": "Area: about 9 m2 of the array's makers before 5.2 m2 of eoPortal. Packing: the cell area is not printed as an area; 2584 cells of 27.5 cm2 would be 7.106 m2 (packing 0.790); left empty. Temperature: middle of the two printed operating temperatures, 53 and 83 C. Regulation: \"part of the modules may be short-circuited\" read as switched sections of the array. Mount: array parallel to the orbit plane, fixed.",
+   "evidence": {
+    "launch": {
+     "quote": "The SAC-D/Aquarius spacecraft was launched on June 10, 2011 on a Delta 2 rocket vehicle",
+     "place": "https://www.eoportal.org/satellite-missions/sac-d, web page"
+    },
+    "altitudeKm": {
+     "quote": "SAC-D mission has a similar proﬁle to that of the SAOCOM mission: the orbit is Sun-synchronous, frozen at approximately 657 km height, with an inclination of 98◦ and an orbital hour of 6 PM for the ascending node",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 4"
+    },
+    "inclinationDeg": {
+     "quote": "SAC-D mission has a similar proﬁle to that of the SAOCOM mission: the orbit is Sun-synchronous, frozen at approximately 657 km height, with an inclination of 98◦ and an orbital hour of 6 PM for the ascending node",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 4"
+    },
+    "ltanH": {
+     "quote": "SAC-D mission has a similar proﬁle to that of the SAOCOM mission: the orbit is Sun-synchronous, frozen at approximately 657 km height, with an inclination of 98◦ and an orbital hour of 6 PM for the ascending node",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 4"
+    },
+    "areaM2": {
+     "quote": "The area of the solar array is about 9 m2 , and the battery is also in this case composed of Li-ion cells",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 4"
+    },
+    "areaKind": {
+     "quote": "The area of the solar array is about 9 m2 , and the battery is also in this case composed of Li-ion cells",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 4"
+    },
+    "cell": {
+     "quote": "available solar array area led to choose InGaP/GaAs/Ge advanced triple junction (ATJ) solar cells from Emcore",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 2"
+    },
+    "efficiency": {
+     "quote": "with a minimum average eﬃciency of 27.5% (28 ◦ C, AM0), and an area of 27.5 cm2",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 2"
+    },
+    "temperatureC": {
+     "quote": "two operating temperatures (53 ◦ C – cold case, and 83 ◦ C – hot case)",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 4"
+    },
+    "years": {
+     "quote": "S/C design life ... 3 years (5 years goal)",
+     "place": "https://www.eoportal.org/satellite-missions/sac-d, web page"
+    },
+    "mount": {
+     "quote": "For the solar array parallel to the orbit plane (normal mode of operation), the incidence angle of the solar radiation on the solar cells varies between 31◦ (June), 15◦ (December) and a minimum of 4◦",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 4",
+     "also": [
+      {
+       "quote": "Power array structure | fixed, 3 panels, 1 body",
+       "place": "https://www.eoportal.org/satellite-missions/sac-d, web page"
+      }
+     ]
+    },
+    "regulation": {
+     "quote": "part of the modules may be short-circuited to avoid overcharge of the batteries",
+     "place": "https://nuclea.cnea.gob.ar/server/api/core/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/content, PDF page 2"
+    }
+   }
+  },
+  {
+   "name": "SAMPEX",
+   "launch": "1992-07-03",
+   "altitudeKm": 594,
+   "inclinationDeg": 82,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 1.7,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "GaAs",
+   "cellBy": "year",
+   "efficiency": 0.18,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "not published",
+   "note": "Orbit: 509 x 679 km of the NASA document before 520 x 670 km of eoPortal. Cells: \"GaAs/Ge\" without a number of junctions, so the type is that of the launch year. Mount: the craft points its arrays at the Sun. Years: end of the minimum mission life.",
+   "evidence": {
+    "launch": {
+     "quote": "The SAMPEX minisatellite was launched on July 3, 1992 from the Western Test Range/VAFB",
+     "place": "https://www.eoportal.org/satellite-missions/sampex, web page"
+    },
+    "altitudeKm": {
+     "quote": "SAMPEX 7192 509 x 679,82 rigid, deployable GaAs/Ge",
+     "place": "https://ntrs.nasa.gov/api/citations/19950014087/downloads/19950014087.pdf, web page"
+    },
+    "inclinationDeg": {
+     "quote": "SAMPEX 7192 509 x 679,82 rigid, deployable GaAs/Ge",
+     "place": "https://ntrs.nasa.gov/api/citations/19950014087/downloads/19950014087.pdf, web page"
+    },
+    "areaM2": {
+     "quote": "SAMPEX GaAs/Ge 1.7 3 450 x 830",
+     "place": "https://ntrs.nasa.gov/api/citations/19950014087/downloads/19950014087.pdf, PDF page 6",
+     "also": [
+      {
+       "quote": "The two solar arrays have a size of 1.7 m2. One 9 Ah NiCd battery is used.",
+       "place": "https://www.eoportal.org/satellite-missions/sampex, web page"
+      }
+     ]
+    },
+    "areaKind": {
+     "quote": "SAMPEX GaAs/Ge 1.7 3 450 x 830",
+     "place": "https://ntrs.nasa.gov/api/citations/19950014087/downloads/19950014087.pdf, PDF page 6"
+    },
+    "cell": {
+     "quote": "SAMPEX 7192 509 x 679,82 rigid, deployable GaAs/Ge",
+     "place": "https://ntrs.nasa.gov/api/citations/19950014087/downloads/19950014087.pdf, PDF page 4"
+    },
+    "years": {
+     "quote": "The on-orbit average output power of the system is 102 W using a GaAs (Gallium Arsenide) solar array with no shadowing and minimum solar intensity at end of minimum mission life (3 years)",
+     "place": "https://www.eoportal.org/satellite-missions/sampex, web page"
+    },
+    "mount": {
+     "quote": "It points its solar arrays at the sun by aiming the momentum vector toward the sun and rotating the S/C one revolution per orbit about the sun/spacecraft axis",
+     "place": "https://www.eoportal.org/satellite-missions/sampex, web page"
+    }
+   }
+  },
+  {
+   "name": "SAOCOM-1A",
+   "launch": "2018-10-08",
+   "altitudeKm": 620,
+   "inclinationDeg": 98,
+   "ltanH": 6.2,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 13,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.275,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "own",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "DET",
+   "note": "Area: \"The available area for the solar array is approximately 13 m2\" of the array's makers before 15 m2 of eoPortal. Packing: the cell area is not printed as an area (112 strings of 32 cells of 27.5 cm2 would be 9.856 m2); left empty. Regulation: \"part of the modules may be short-circuited\" read as switched sections of the array. Mount: array parallel to the orbit plane, no drive mentioned; fixed or not published gives the same word.",
+   "evidence": {
+    "launch": {
+     "quote": "The SAOCOM-1A satellite was launched on 8 October 2018 (02.21 UTC) on a SpaceX Falcon-9 vehicle",
+     "place": "https://www.eoportal.org/satellite-missions/saocom, web page"
+    },
+    "altitudeKm": {
+     "quote": "The SAOCOM 1A satellite will describe a Sun-synchronous frozen orbit at approximately 620 km height, with an inclination of 98◦ and an orbital hour LTAN 6:12 AM",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 2"
+    },
+    "inclinationDeg": {
+     "quote": "The SAOCOM 1A satellite will describe a Sun-synchronous frozen orbit at approximately 620 km height, with an inclination of 98◦ and an orbital hour LTAN 6:12 AM",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 2"
+    },
+    "ltanH": {
+     "quote": "The SAOCOM 1A satellite will describe a Sun-synchronous frozen orbit at approximately 620 km height, with an inclination of 98◦ and an orbital hour LTAN 6:12 AM",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 2"
+    },
+    "areaM2": {
+     "quote": "The available area for the solar array is approximately 13 m2 and the battery will be composed of Li-ion cells with a nominal voltage of 50 V",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 3"
+    },
+    "areaKind": {
+     "quote": "The available area for the solar array is approximately 13 m2 and the battery will be composed of Li-ion cells with a nominal voltage of 50 V",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 3"
+    },
+    "cell": {
+     "quote": "The solar array will be integrated with ATJ solar cells, each one bridged by a silicon bypass diode, provided by Emcore",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 3"
+    },
+    "efficiency": {
+     "quote": "with a minimum average eﬃciency of 27.5% (28 ◦ C, AM0), and an area of 27.5 cm2",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 2"
+    },
+    "temperatureC": {
+     "quote": "(ii) 70 ◦ C operating temperature, using the temperature coeﬃcients for the electrical parameters",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 3"
+    },
+    "years": {
+     "quote": "has an estimated wet mass of ~1600 kg. The mission design life is 5 years.",
+     "place": "https://www.eoportal.org/satellite-missions/saocom, web page"
+    },
+    "mount": {
+     "quote": "For the solar array parallel to the orbit plane (normal mode of operation), the angle of incidence of the solar radiation on the solar cells will vary between 31◦ (December), 15◦ (June) and 4◦ (March and September)",
+     "place": "https://nuclea.cnea.gob.ar/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/download, PDF page 2"
+    },
+    "regulation": {
+     "quote": "part of the modules may be short-circuited to avoid overcharge of the batteries",
+     "place": "https://nuclea.cnea.gob.ar/server/api/core/bitstreams/6bb80bf2-52fb-47a2-be35-0e49a68965f2/content, PDF page 2"
+    }
+   }
+  },
+  {
+   "name": "SAR-Lupe",
+   "launch": "2006-12-19",
+   "altitudeKm": 486.5,
+   "inclinationDeg": 98.2,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 2.4,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 10,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 2,
+   "regulation": "not published",
+   "note": "The page does not say Sun-synchronous and gives no local time, so the orbit is read as not Sun-synchronous with a mount not published (line 2); as a Sun-synchronous orbit it would be 22:30 and line 4. Cells: \"GaAs\" without a number of junctions, so the type is that of the launch year. Kind: \"a solar panel of 2.4 m2 of GaAs solar cells\" read as the panel's area.",
+   "evidence": {
+    "launch": {
+     "quote": "SAR-Lupe-1 spacecraft of the constellation took place on Dec. 19, 2006",
+     "place": "https://www.eoportal.org/satellite-missions/sar-lupe, web page"
+    },
+    "altitudeKm": {
+     "quote": "has a perigee of 468 km, an apogee of 505 km, an inclination = 98.2º",
+     "place": "https://www.eoportal.org/satellite-missions/sar-lupe, web page"
+    },
+    "inclinationDeg": {
+     "quote": "has a perigee of 468 km, an apogee of 505 km, an inclination = 98.2º",
+     "place": "https://www.eoportal.org/satellite-missions/sar-lupe, web page"
+    },
+    "areaM2": {
+     "quote": "features a solar panel of 2.4 m2 of GaAs solar cells providing 550 W of power at EOL",
+     "place": "https://www.eoportal.org/satellite-missions/sar-lupe, web page"
+    },
+    "areaKind": {
+     "quote": "features a solar panel of 2.4 m2 of GaAs solar cells providing 550 W of power at EOL",
+     "place": "https://www.eoportal.org/satellite-missions/sar-lupe, web page"
+    },
+    "cell": {
+     "quote": "features a solar panel of 2.4 m2 of GaAs solar cells providing 550 W of power at EOL",
+     "place": "https://www.eoportal.org/satellite-missions/sar-lupe, web page"
+    },
+    "years": {
+     "quote": "The design life was 10 years (using a redundant design concept)",
+     "place": "https://www.eoportal.org/satellite-missions/sar-lupe, web page"
+    }
+   }
+  },
+  {
+   "name": "SARAL",
+   "launch": "2013-02-25",
+   "altitudeKm": 800,
+   "inclinationDeg": 98.538,
+   "ltanH": 6.0,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 3.88,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "DET",
+   "note": "Cell: UTJ taken as a model name. Mount: \"articulated\" read as turning.",
+   "evidence": {
+    "launch": {
+     "quote": "The SARAL minisatellite was launched on February 25, 2013, from SDSC-SHAR",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous near-circular dawn-dusk orbit, altitude of ~800 km, the inclination of 98.538º, orbital period of 100.6 minutes, LTAN (Local Time on Ascending Node) = 6:00 hours",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous near-circular dawn-dusk orbit, altitude of ~800 km, the inclination of 98.538º, orbital period of 100.6 minutes, LTAN (Local Time on Ascending Node) = 6:00 hours",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous near-circular dawn-dusk orbit, altitude of ~800 km, the inclination of 98.538º, orbital period of 100.6 minutes, LTAN (Local Time on Ascending Node) = 6:00 hours",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    },
+    "areaM2": {
+     "quote": "An average power of ~500 W is provided with 2 articulated solar panels (total area of 3.88 m2) with UTJ solar cells. Maximum power of 850 W.",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    },
+    "areaKind": {
+     "quote": "An average power of ~500 W is provided with 2 articulated solar panels (total area of 3.88 m2) with UTJ solar cells. Maximum power of 850 W.",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    },
+    "cell": {
+     "quote": "An average power of ~500 W is provided with 2 articulated solar panels (total area of 3.88 m2) with UTJ solar cells. Maximum power of 850 W.",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    },
+    "years": {
+     "quote": "while the total payload mass is 147 kg (with 5% margin). The design life is 5 years.",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    },
+    "mount": {
+     "quote": "An average power of ~500 W is provided with 2 articulated solar panels (total area of 3.88 m2) with UTJ solar cells. Maximum power of 850 W.",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    },
+    "regulation": {
+     "quote": "a DET (Direct Energy Transfer) system, with an unregulated bus voltage of 28-33 V",
+     "place": "https://www.eoportal.org/satellite-missions/saral, web page"
+    }
+   }
+  },
+  {
+   "name": "SCD-1",
+   "launch": "1993-02-09",
+   "altitudeKm": 750,
+   "inclinationDeg": 25,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 2.0294,
+   "areaKind": "cell",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.1493,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 1,
+   "yearsBy": "published",
+   "mount": null,
+   "cantDeg": null,
+   "mountLine": 6,
+   "regulation": "DET",
+   "note": "Area: printed cell sizes times the counts, 8 side panels of 65 + 62 cells and a top panel of 348 (the top counts stand only in the collector's record); the source prints cm where its own \"15 cm2\" for one cell shows mm. Mount: cells round the drum and on its top face too, so area and output are not of the side alone; not the spinner of line 5 (alternative: spinner). Temperature: only design limits, -70 to +70 C, are printed. Years: 1 (first column of the quote).",
+   "evidence": {
+    "launch": {
+     "quote": "SCD-1 was launched on Feb. 9, 1993",
+     "place": "https://www.eoportal.org/satellite-missions/scd, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Near-circular orbit; altitude = 750 km; inclination = 25o; period = 98.8 minutes.",
+     "place": "https://www.eoportal.org/satellite-missions/scd, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Near-circular orbit; altitude = 750 km; inclination = 25o; period = 98.8 minutes.",
+     "place": "https://www.eoportal.org/satellite-missions/scd, web page"
+    },
+    "areaM2": {
+     "quote": "Dimensões: 25,05 x 62,05 x 0,20 cm nos painéis laterais e 20,85 x 62,05 x 0,20 cm no painel de topo",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 63",
+     "also": [
+      {
+       "quote": "1 65 39 Lateral 8 2 62 39",
+       "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 67"
+      },
+      {
+       "quote": "Área de cada célula solar = 15 cm2",
+       "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 82"
+      }
+     ]
+    },
+    "areaKind": {
+     "quote": "Dimensões: 25,05 x 62,05 x 0,20 cm nos painéis laterais e 20,85 x 62,05 x 0,20 cm no painel de topo",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 63"
+    },
+    "cell": {
+     "quote": "Fabricante: Spectrolab type K70, silício;",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 63"
+    },
+    "efficiency": {
+     "quote": "Resistividade: 10 Ohm.cm; Eficiência: 14,93%, 28oC, AM0;",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 63"
+    },
+    "years": {
+     "quote": "1 ano com 75% de 2 anos com 65% de",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 121"
+    },
+    "mount": {
+     "quote": "Oito painéis laterais e Oito painéis laterais sem Gerador solar células solares na face de",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 121"
+    },
+    "regulation": {
+     "quote": "DC/DC. O Shunt dissipa a potência excedente dos painéis solares.",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 58"
+    }
+   }
+  },
+  {
+   "name": "SCD-2",
+   "launch": "1998-10-23",
+   "altitudeKm": 750,
+   "inclinationDeg": 25,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 1.5792,
+   "areaKind": "cell",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.1493,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 2,
+   "yearsBy": "published",
+   "mount": "spinner",
+   "cantDeg": null,
+   "mountLine": 5,
+   "regulation": "DET",
+   "note": "Altitude: the printed average of 750 km (743 x 768 would give 755.5). Area: no area is printed; printed cell size times the printed count (8 side panels of 65 + 62 cells), not an assumed cell, taken as published. The source prints cm where its own \"15 cm2\" for one cell shows mm (with 15 cm2 it would be 1.524 m2). Temperature: only design limits, -70 to +70 C, are printed. Years: 2 (second column of the quote).",
+   "evidence": {
+    "launch": {
+     "quote": "The launch of SCD-2 took place Oct. 23, 1998 on a Pegasus-XL vehicle",
+     "place": "https://www.eoportal.org/satellite-missions/scd, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit of SCD-2: perigee = 743 km, apogee = 768 km (average altitude of 750 km), inclination = 25.0o.",
+     "place": "https://www.eoportal.org/satellite-missions/scd, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit of SCD-2: perigee = 743 km, apogee = 768 km (average altitude of 750 km), inclination = 25.0o.",
+     "place": "https://www.eoportal.org/satellite-missions/scd, web page"
+    },
+    "areaM2": {
+     "quote": "Dimensões: 25,05 x 62,05 x 0,20 cm nos painéis laterais e 20,85 x 62,05 x 0,20 cm no painel de topo",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 63",
+     "also": [
+      {
+       "quote": "1 65 39 Lateral 8 2 62 39",
+       "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 67"
+      },
+      {
+       "quote": "Área de cada célula solar = 15 cm2",
+       "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 82"
+      }
+     ]
+    },
+    "areaKind": {
+     "quote": "Dimensões: 25,05 x 62,05 x 0,20 cm nos painéis laterais e 20,85 x 62,05 x 0,20 cm no painel de topo",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 63"
+    },
+    "cell": {
+     "quote": "Fabricante: Spectrolab type K70, silício;",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 63"
+    },
+    "efficiency": {
+     "quote": "Resistividade: 10 Ohm.cm; Eficiência: 14,93%, 28oC, AM0;",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 63"
+    },
+    "years": {
+     "quote": "1 ano com 75% de 2 anos com 65% de",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 121"
+    },
+    "mount": {
+     "quote": "O SCD2 mantém a rotação entre 32 e 36 rpm",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 68"
+    },
+    "regulation": {
+     "quote": "DC/DC. O Shunt dissipa a potência excedente dos painéis solares.",
+     "place": "http://urlib.net/8JMKD3MGP7W/3B9TDP2, PDF page 58"
+    }
+   }
+  },
+  {
+   "name": "Sentinel-1A",
+   "launch": "2014-04-03",
+   "altitudeKm": 693,
+   "inclinationDeg": 98.18,
+   "ltanH": 18.0,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 34.456,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 7.25,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "not published",
+   "note": "Area: \"solar array front\" in the satellite model for orbit determination; the older model printed 31.000 m2. Mount: panels fixed at an angle of 30 deg, node at 18:00.",
+   "evidence": {
+    "launch": {
+     "quote": "Sentinel-1A launched on 3 April 2014 on Soyuz from Kourou",
+     "place": "https://www.eoportal.org/satellite-missions/copernicus-sentinel-1, web page"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous near-circular dawn-dusk orbit, altitude = 693 km, inclination = 98.18º, orbital period = 98.6 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/copernicus-sentinel-1, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Sun-synchronous near-circular dawn-dusk orbit, altitude = 693 km, inclination = 98.18º, orbital period = 98.6 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/copernicus-sentinel-1, web page"
+    },
+    "ltanH": {
+     "quote": "LTAN (Local Time on Ascending Node) = 18:00 hours.",
+     "place": "https://www.eoportal.org/satellite-missions/copernicus-sentinel-1, web page"
+    },
+    "areaM2": {
+     "quote": "solar array front (+0.000, −0.866, −0.500) 34.456",
+     "place": "https://adgeo.copernicus.org/articles/50/87/2020/adgeo-50-87-2020.pdf, PDF page 6"
+    },
+    "areaKind": {
+     "quote": "solar array front (+0.000, −0.866, −0.500) 34.456",
+     "place": "https://adgeo.copernicus.org/articles/50/87/2020/adgeo-50-87-2020.pdf, PDF page 6"
+    },
+    "cell": {
+     "quote": "Each wing consists of 5 sandwich panels using GaAs triple junction solar cells.",
+     "place": "https://www.eoportal.org/satellite-missions/copernicus-sentinel-1, web page"
+    },
+    "years": {
+     "quote": "7.25 years (consumables for 12 years)",
+     "place": "https://www.eoportal.org/satellite-missions/copernicus-sentinel-1, web page"
+    },
+    "mount": {
+     "quote": "The solar panels are fixed to an angle of 30◦ with respect",
+     "place": "https://adgeo.copernicus.org/articles/50/87/2020/adgeo-50-87-2020.pdf, PDF page 2"
+    }
+   }
+  },
+  {
+   "name": "SNOE",
+   "launch": "1998-02-26",
+   "altitudeKm": 552.5,
+   "inclinationDeg": 97.75,
+   "ltanH": 10.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 1.6748,
+   "areaKind": "cell",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 1,
+   "yearsBy": "published",
+   "mount": "spinner",
+   "cantDeg": null,
+   "mountLine": 5,
+   "regulation": "DET",
+   "note": "Node: \"equator crossing at 10:30 AM\", which node is not said; read as printed. Area: no area is printed; 24 strings of 74 cells of the printed 2.3 x 4.1 cm, not an assumed cell, taken as published. Mount: panels round a hexagonal body that spins about the orbit normal.",
+   "evidence": {
+    "launch": {
+     "quote": "on Feb. 26, 1998. The launch originated from VAFB, CA, USA.",
+     "place": "https://www.eoportal.org/satellite-missions/snoe, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous polar near-circular orbit, altitude of 525 km x 580 km, inclination = 97.75º, equator crossing at 10:30 AM.",
+     "place": "https://www.eoportal.org/satellite-missions/snoe, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous polar near-circular orbit, altitude of 525 km x 580 km, inclination = 97.75º, equator crossing at 10:30 AM.",
+     "place": "https://www.eoportal.org/satellite-missions/snoe, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous polar near-circular orbit, altitude of 525 km x 580 km, inclination = 97.75º, equator crossing at 10:30 AM.",
+     "place": "https://www.eoportal.org/satellite-missions/snoe, web page"
+    },
+    "areaM2": {
+     "quote": "each containing 2 array circuits (strings) for total of 24 strings. The strings consist of seventy-four 2.3 cm x 4.1 cm silicon photovoltaic cells",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page"
+    },
+    "areaKind": {
+     "quote": "each containing 2 array circuits (strings) for total of 24 strings. The strings consist of seventy-four 2.3 cm x 4.1 cm silicon photovoltaic cells",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page"
+    },
+    "cell": {
+     "quote": "The strings consist of seventy-four 2.3 cm x 4.1 cm silicon photovoltaic cells",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page"
+    },
+    "years": {
+     "quote": "Assuming one-year degradation of 10% and 30 degree solar beta angle, the solar arrays will generate greater than 42 watts orbit average power at EOL.",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page"
+    },
+    "mount": {
+     "quote": "Power is generated by body mounted panels of solar arrays. There are twelve rectangular panels",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page",
+     "also": [
+      {
+       "quote": "The satellite is spin stabilized at a spin rate of 5 rpm with the spin axis normal to the orbit plane",
+       "place": "https://www.eoportal.org/satellite-missions/snoe, web page"
+      }
+     ]
+    },
+    "regulation": {
+     "quote": "The SNOE Electrical Power System (EPS) is a direct energy transfer system",
+     "place": "https://lasp.colorado.edu/snoe/spacecraft-specs/eps/, web page"
+    }
+   }
+  },
+  {
+   "name": "SPOT-4",
+   "launch": "1998-03-24",
+   "altitudeKm": 832,
+   "inclinationDeg": 98.8,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 25,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Kind: \"5 panels (size of 25 m2) covered with solar cells\": the size is that of the panels (alternative laid).",
+   "evidence": {
+    "launch": {
+     "quote": "The SPOT-4 spacecraft was launched on March 24, 1998, on an Ariane-4 vehicle from Kourou.",
+     "place": "https://www.eoportal.org/satellite-missions/spot-4, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 832 km, inclination = 98.8º, repeat cycle of 26 days, period = 101.5 min, descending node at 10:30 AM (equatorial crossing time).",
+     "place": "https://www.eoportal.org/satellite-missions/spot-4, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 832 km, inclination = 98.8º, repeat cycle of 26 days, period = 101.5 min, descending node at 10:30 AM (equatorial crossing time).",
+     "place": "https://www.eoportal.org/satellite-missions/spot-4, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous circular orbit, altitude = 832 km, inclination = 98.8º, repeat cycle of 26 days, period = 101.5 min, descending node at 10:30 AM (equatorial crossing time).",
+     "place": "https://www.eoportal.org/satellite-missions/spot-4, web page"
+    },
+    "areaM2": {
+     "quote": "The solar array consists of 5 panels (size of 25 m2) covered with solar cells (8640 silicon cells).",
+     "place": "https://www.eoportal.org/satellite-missions/spot-4, web page"
+    },
+    "areaKind": {
+     "quote": "The solar array consists of 5 panels (size of 25 m2) covered with solar cells (8640 silicon cells).",
+     "place": "https://www.eoportal.org/satellite-missions/spot-4, web page"
+    },
+    "cell": {
+     "quote": "The solar array consists of 5 panels (size of 25 m2) covered with solar cells (8640 silicon cells).",
+     "place": "https://www.eoportal.org/satellite-missions/spot-4, web page"
+    },
+    "years": {
+     "quote": "five years design lifetime instead of three; a new extended platform design",
+     "place": "https://www.eoportal.org/satellite-missions/spot-4, web page"
+    },
+    "mount": {
+     "quote": "The solar array is articulated using SADM (Solar Array Drive Mechanism), providing an average power of 2.2 kW.",
+     "place": "https://www.eoportal.org/satellite-missions/spot-4, web page"
+    }
+   }
+  },
+  {
+   "name": "SPOT-5",
+   "launch": "2002-05-04",
+   "altitudeKm": 832,
+   "inclinationDeg": 98.7,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 25,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 6,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Years: \"5-7 years\", the middle taken. Packing: the cell area is not printed as an area; 8,640 cells of 24 cm2 would be 20.736 m2 (packing 0.829); left empty. Mount not published.",
+   "evidence": {
+    "launch": {
+     "quote": "SPOT-5 was launched on May 4, 2002, the first image was received after 3 days",
+     "place": "https://www.eoportal.org/satellite-missions/spot-5, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous circular orbit (identical to those of SPOT-1 to -4), altitude = 832 km, inclination = 98.7º, period = 101.4 min, equator crossing on descending node at 10:30 AM",
+     "place": "https://www.eoportal.org/satellite-missions/spot-5, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous circular orbit (identical to those of SPOT-1 to -4), altitude = 832 km, inclination = 98.7º, period = 101.4 min, equator crossing on descending node at 10:30 AM",
+     "place": "https://www.eoportal.org/satellite-missions/spot-5, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous circular orbit (identical to those of SPOT-1 to -4), altitude = 832 km, inclination = 98.7º, period = 101.4 min, equator crossing on descending node at 10:30 AM",
+     "place": "https://www.eoportal.org/satellite-missions/spot-5, web page"
+    },
+    "areaM2": {
+     "quote": "- Solar Array: 5 panels, 8,640 silicon cells (24 sq cm each), 25 square meters total, 2,400 W, 160 Ah NiCd battery (total capacity)",
+     "place": "https://apollomapping.com/spot-satellite-imagery, web page"
+    },
+    "areaKind": {
+     "quote": "- Solar Array: 5 panels, 8,640 silicon cells (24 sq cm each), 25 square meters total, 2,400 W, 160 Ah NiCd battery (total capacity)",
+     "place": "https://apollomapping.com/spot-satellite-imagery, web page"
+    },
+    "cell": {
+     "quote": "- Solar Array: 5 panels, 8,640 silicon cells (24 sq cm each), 25 square meters total, 2,400 W, 160 Ah NiCd battery (total capacity)",
+     "place": "https://apollomapping.com/spot-satellite-imagery, web page"
+    },
+    "years": {
+     "quote": "power = 2400 W (EOL), batteries = 4 x 40 Ah, design life = 5-7 years",
+     "place": "https://www.eoportal.org/satellite-missions/spot-5, web page"
+    }
+   }
+  },
+  {
+   "name": "TerraSAR-X",
+   "launch": "2007-06-15",
+   "altitudeKm": 514.8,
+   "inclinationDeg": 97.44,
+   "ltanH": 18.0,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 5.25,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "not published",
+   "note": "Mount: the array is fixed on the Sun-facing side of the body, node at 18:00; read as the fixed wing of line 3 (alternative line 6). Unregulated bus.",
+   "evidence": {
+    "launch": {
+     "quote": "The successful launch of TerraSAR-X took place on June 15, 2007, from the Russian Cosmodrome, Baikonur, Kazakhstan",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+    },
+    "altitudeKm": {
+     "quote": "equatorial crossing, average altitude = 514.8 km (505-533 km), inclination = 97.44º",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+    },
+    "inclinationDeg": {
+     "quote": "equatorial crossing, average altitude = 514.8 km (505-533 km), inclination = 97.44º",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous circular dawn-dusk orbit with a local time of ascending node at 18:00 hours (± 0.25 h)",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+    },
+    "areaM2": {
+     "quote": "The solar array is of size 5.25 m2, and triple-junction GaAs type solar cells provide an average orbital power of 800 W EOL.",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+    },
+    "areaKind": {
+     "quote": "The solar array is of size 5.25 m2, and triple-junction GaAs type solar cells provide an average orbital power of 800 W EOL.",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+    },
+    "cell": {
+     "quote": "The solar array is of size 5.25 m2, and triple-junction GaAs type solar cells provide an average orbital power of 800 W EOL.",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+    },
+    "years": {
+     "quote": "The spacecraft design life is 5 years for operations with a goal of 6.5 years",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+    },
+    "mount": {
+     "quote": "Three sides of the hexagon are populated with electronic equipment, while the sun-facing side is additionally carrying the solar array.",
+     "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page",
+     "also": [
+      {
+       "quote": "is mainly driven by the accommodation of the SAR instrument, the body-mounted solar array, and the geometrical limitations given by the Dnepr-1 launcher fairing",
+       "place": "https://www.eoportal.org/satellite-missions/terrasar-x, web page"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "UAE-813",
+   "launch": "2025-12-10",
+   "altitudeKm": 550,
+   "inclinationDeg": 97.6,
+   "ltanH": 22.5,
+   "ltanBy": "default",
+   "orbit": "leo",
+   "areaM2": 2.8,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "default",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Area: \"two deployable solar arrays with an area of 1.4 square meters each\"; another section of the page prints 1.4 m2 as the total. Local time missing (22:30), years missing, turning of the arrays not said.",
+   "evidence": {
+    "launch": {
+     "quote": "The satellite was launched on 10 December 2025 from the Jiuquan Satellite Launch Center",
+     "place": "https://www.eoportal.org/satellite-missions/uae-813, web page"
+    },
+    "altitudeKm": {
+     "quote": "UAE-813 operates in a sun-synchronous low Earth orbit (LEO) of 550 km with an inclination of 97.6° and a period of 95.6 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/uae-813, web page"
+    },
+    "inclinationDeg": {
+     "quote": "UAE-813 operates in a sun-synchronous low Earth orbit (LEO) of 550 km with an inclination of 97.6° and a period of 95.6 minutes",
+     "place": "https://www.eoportal.org/satellite-missions/uae-813, web page"
+    },
+    "areaM2": {
+     "quote": "two deployable solar arrays with an area of 1.4 square meters each that generate approximately 750 W (end of life)",
+     "place": "https://www.eoportal.org/satellite-missions/uae-813, web page"
+    },
+    "areaKind": {
+     "quote": "two deployable solar arrays with an area of 1.4 square meters each that generate approximately 750 W (end of life)",
+     "place": "https://www.eoportal.org/satellite-missions/uae-813, web page"
+    },
+    "cell": {
+     "quote": "This solar array utilises GaInP3/GaAs/Ge triple-junction solar cells",
+     "place": "https://www.eoportal.org/satellite-missions/uae-813, web page"
+    }
+   }
+  },
+  {
+   "name": "VRSS-1",
+   "launch": "2012-09-29",
+   "altitudeKm": 640,
+   "inclinationDeg": 98,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 5.661,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": 10,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Altitude: the printed mean of 640 km. Cells: \"GaInP2/GaAs/Ge\" states neither a number of junctions nor a model name, so the type is that of the launch year (alternative: published triple by its three layers). Cant: the printed bias angle of -10 deg, as a positive number.",
+   "evidence": {
+    "launch": {
+     "quote": "The VRSS-1 satellite ‘Francisco de Miranda' was launched on Sept. 29, 2012 (at 04:12 hours UTC)",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous near circular orbit, altitude of 625.7 x 662 km (mean altitude of 640 km), inclination = 98º, period = 97.5 minutes, LTDN (Local Time on Descending Node) at 10:30 hours",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous near circular orbit, altitude of 625.7 x 662 km (mean altitude of 640 km), inclination = 98º, period = 97.5 minutes, LTDN (Local Time on Descending Node) at 10:30 hours",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous near circular orbit, altitude of 625.7 x 662 km (mean altitude of 640 km), inclination = 98º, period = 97.5 minutes, LTDN (Local Time on Descending Node) at 10:30 hours",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    },
+    "areaM2": {
+     "quote": "Solar panel size: 111 cm x 85 cm (6 panels)",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    },
+    "areaKind": {
+     "quote": "Solar panel size: 111 cm x 85 cm (6 panels)",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    },
+    "cell": {
+     "quote": "The GaInP2/GaAs/Ge solar arrays take the job for generating electrical power",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    },
+    "years": {
+     "quote": "on-orbit design life of 3 years (the service life is estimated to be 5 years)",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    },
+    "mount": {
+     "quote": "Two solar arrays are mounted with a biased angle of -10º along the ±Y axis. During flight and after separation, both solar arrays deploy and rotate to follow the sunshine direction",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    },
+    "cantDeg": {
+     "quote": "Two solar arrays are mounted with a biased angle of -10º along the ±Y axis. During flight and after separation, both solar arrays deploy and rotate to follow the sunshine direction",
+     "place": "https://www.eoportal.org/satellite-missions/vrss-1, web page"
+    }
+   }
+  },
+  {
+   "name": "YouthSat",
+   "launch": "2011-04-20",
+   "altitudeKm": 822,
+   "inclinationDeg": 98.78,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 1.1664,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 2,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "not published",
+   "note": "Cells: \"Multi-junction\" without a number, so the type is that of the launch year. Mount: panels fixed to the body, the craft nominally points them at the Sun.",
+   "evidence": {
+    "launch": {
+     "quote": "YouthSat was launched on April 20, 2011 as a secondary payload on the PSLV-C16 vehicle of ISRO.",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    },
+    "altitudeKm": {
+     "quote": "Orbit: Sun-synchronous near-circular orbit, altitude = 822 km, inclination = 98.78º, period = 101.35 min, local time of equator crossing at 10:30 hours on descending node (LTDN).",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    },
+    "inclinationDeg": {
+     "quote": "Orbit: Sun-synchronous near-circular orbit, altitude = 822 km, inclination = 98.78º, period = 101.35 min, local time of equator crossing at 10:30 hours on descending node (LTDN).",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    },
+    "ltanH": {
+     "quote": "Orbit: Sun-synchronous near-circular orbit, altitude = 822 km, inclination = 98.78º, period = 101.35 min, local time of equator crossing at 10:30 hours on descending node (LTDN).",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    },
+    "areaM2": {
+     "quote": "There are two solar panels of size 0.81m x 0.72 m in the roll direction of the satellite.",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    },
+    "areaKind": {
+     "quote": "There are two solar panels of size 0.81m x 0.72 m in the roll direction of the satellite.",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    },
+    "cell": {
+     "quote": "Multi-junction solar cells are being used to provide higher efficiency of power conversion to generate about 230 W.",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    },
+    "years": {
+     "quote": "Spacecraft design life 2 years Spacecraft stabilization",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    },
+    "mount": {
+     "quote": "The satellite is nominally in sun-pointing mode with the solar panels facing the sun.",
+     "place": "https://www.eoportal.org/satellite-missions/youthsat, web page"
+    }
+   }
+  }
+ ]
+}

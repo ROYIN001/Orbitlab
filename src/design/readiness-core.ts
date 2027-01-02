@@ -19,8 +19,9 @@
  *
  * The one place the review departs from the setup panel is the probe. The
  * panel flies it only when the static budget calls the mission marginal —
- * short of the orbit on paper or with little to spare, or at 85 % of the rated payload or more — or the
- * core is held back beside its strap-ons, a slow last stage has the end of the ascent to fly or no burn follows it (`marginalMission`), because for the catalogue the ratings are published
+ * short of the orbit on paper or with little to spare, or at 80 % of the rated payload or more — or the
+ * core is held back beside its strap-ons, a slow last stage has the end of the ascent to fly, no burn follows it, or the payload's own
+ * engine has to finish the way (`marginalMission`), because for the catalogue the ratings are published
  * figures and a comfortable margin on them is real. A vehicle of one's own has
  * ratings its designer typed (the spec requires them and nothing computes them
  * yet: the Phase 3 map's question 7), and an inflated rating makes every
@@ -28,8 +29,8 @@
  * not a catalogue entry the probe ALWAYS flies; for a catalogue entry the
  * review gates it exactly as the panel does, and so gives the panel's verdict.
  * The probe is flown point-mass, as the panel flies it. It makes the verdict
- * worse, or turns the refusal of a stack that burns once and is short of the
- * reserve on paper into a caution, when it ended on the mission's own orbit.
+ * worse, or lifts the refusal of a stack that burns once and is short on paper
+ * of the reserve or of a burn, when it ended on the mission's own orbit.
  *
  * `fail` anywhere means "do not fly": the review's `canFly` is false. A `warn`
  * is for the reader; an `info` is a notice.

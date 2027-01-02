@@ -31,7 +31,7 @@ The repository's own [README](../README.md) covers installing, running and the s
 | [development/VERIFICATION.md](development/VERIFICATION.md) | What CI and Pages check and what a passing run proves. |
 | [development/reports/](development/reports/) | One report per package: scope, checks run, results, limitations, hand-offs. |
 
-Files that code or tests read (their format must not change): [ROADMAP-PART2-3.md](ROADMAP-PART2-3.md), [SIXDOF-VEHICLE-DATA.md](SIXDOF-VEHICLE-DATA.md) and [history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md](history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md).
+Files that code or tests read (their format must not change): [ROADMAP-PART2-3.md](ROADMAP-PART2-3.md), [SIXDOF-VEHICLE-DATA.md](SIXDOF-VEHICLE-DATA.md), [history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md](history/phase4-2026-10-01/T03-CURRICULA-RESEARCH.md), [development/plan/S20-P5-satellite.md](development/plan/S20-P5-satellite.md), and the two verdicts of the solar array's examinations, [array-exam](../tests/fixtures/satellites/array-exam/verdict.md) and [array-exam-2](../tests/fixtures/satellites/array-exam-2/verdict.md).
 
 ## Records
 

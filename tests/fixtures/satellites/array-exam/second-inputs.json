@@ -1,0 +1,1663 @@
+{
+ "reader": "second",
+ "inputs": [
+  {
+   "name": "Terra (EOS AM-1)",
+   "launch": "1999",
+   "altitudeKm": 705,
+   "inclinationDeg": 98.2,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 45,
+   "areaKind": "panel",
+   "packing": 0.77,
+   "cell": "GaAs",
+   "cellBy": "published",
+   "efficiency": 0.183,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "DET",
+   "note": "Inclination: the NASA paper's 98.2 is taken before eoPortal's 98.5 (order of documents). Area: 'overall blanket area'; the kind is read as panel (outline 9 m x 5 m of the single wing in eoPortal, same area). Packing: 36,096 cells of 24 x 40 mm, both printed, make 34.65 m2, over 45 m2; the cell area in m2 is not itself printed, so a stricter reading leaves packing empty. The regulation is read from 'sequential shunt unit'.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 1999",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Terra operated in Sun-synchronous circular orbit, at an altitude of 705 km, 98.5º inclination",
+     "place": "web page | eo-terra.txt | https://www.eoportal.org/satellite-missions/terra"
+    },
+    "inclinationDeg": {
+     "quote": "sun-synchronous circular 98.2degree inclination",
+     "place": "PDF p. 2 | terra-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20000070467/downloads/20000070467.pdf"
+    },
+    "ltanH": {
+     "quote": "The descending nodal crossing was at 10:30 AM",
+     "place": "web page | eo-terra.txt | https://www.eoportal.org/satellite-missions/terra"
+    },
+    "areaM2": {
+     "quote": "The overall blanket area is 45m 2 and",
+     "place": "PDF p. 1 | terra-array-kurland-layout.txt | https://ntrs.nasa.gov/api/citations/20000118226/downloads/20000118226.pdf",
+     "also": [
+      {
+       "quote": "A large single-wing solar array (size of 9 m x 5 m = 45 m2)",
+       "place": "web page | eo-terra.txt | https://www.eoportal.org/satellite-missions/terra"
+      }
+     ]
+    },
+    "cell": {
+     "quote": "36,096 TECSTAR 18.3%, SJ GaAs/Ge",
+     "place": "PDF p. 2 | terra-array-kurland.txt | https://ntrs.nasa.gov/api/citations/20000118226/downloads/20000118226.pdf",
+     "also": [
+      {
+       "quote": "gallium arsenide/germanium (GaAs/Ge) solar cells sized",
+       "place": "PDF p. 1 | terra-array-kurland.txt | https://ntrs.nasa.gov/api/citations/20000118226/downloads/20000118226.pdf"
+      }
+     ]
+    },
+    "efficiency": {
+     "quote": "36,096 TECSTAR 18.3%, SJ GaAs/Ge",
+     "place": "PDF p. 2 | terra-array-kurland.txt | https://ntrs.nasa.gov/api/citations/20000118226/downloads/20000118226.pdf"
+    },
+    "years": {
+     "quote": "average orbit power delivery of 2,530 watts with a defined minimum lifetime of five years (EOL)",
+     "place": "PDF p. 2 | terra-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20000070467/downloads/20000070467.pdf"
+    },
+    "mount": {
+     "quote": "three-axis stabilized design with a single rotating solar array",
+     "place": "web page | eo-terra.txt | https://www.eoportal.org/satellite-missions/terra"
+    },
+    "regulation": {
+     "quote": "solar array sequential shunt unit (SSU)",
+     "place": "PDF p. 2 | terra-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20000070467/downloads/20000070467.pdf"
+    },
+    "packing": {
+     "quote": "the EOS TERRA project relies on 36, 096 high efficiency Gallium Arsenide (GaAs) on Germanium solar cells",
+     "place": "PDF p. 2 | terra-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20000070467/downloads/20000070467.pdf",
+     "also": [
+      {
+       "quote": "36096 cells x 0.024 m x 0.040 m = 34.65 m2 (cell size from the Kurland paper: \"24x40x0.14 mm in size\")",
+       "place": "closed file, 'power.cellArea' derivation of this entry (no source quote)"
+      },
+      {
+       "quote": "The overall blanket area is 45m 2 and",
+       "place": "PDF p. 1 | terra-array-kurland-layout.txt | https://ntrs.nasa.gov/api/citations/20000118226/downloads/20000118226.pdf"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "TRMM",
+   "launch": "1997",
+   "altitudeKm": 350,
+   "inclinationDeg": 35,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 18.1,
+   "areaKind": "panel",
+   "packing": 0.899,
+   "cell": "GaAs",
+   "cellBy": "year",
+   "efficiency": 0.181,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 2,
+   "regulation": "PPT",
+   "note": "Cell: 'GaAs/Ge' without a number of junctions, launched 1997. Packing: 4 panels x 34 strings x 68 cells x 4.0 x 4.4 cm, all printed, make 16.28 m2 over 18.1 m2; a stricter reading leaves it empty. The panels are canted 26.5 deg; the sheet uses a cant only with oneAxis (line 4), so the column is empty. The efficiency is that of the bare cell at the beginning of life. The end-of-life figure is missing, so the years are the mission's.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 1997",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "low-altitude (350km) circular orbit, at a 35 ° inclination",
+     "place": "PDF p. 1 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    },
+    "inclinationDeg": {
+     "quote": "low-altitude (350km) circular orbit, at a 35 ° inclination",
+     "place": "PDF p. 1 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    },
+    "areaM2": {
+     "quote": "Each solar panel is 2.13 x 2.13 m, providing a total solar panel area of 18.1 square meters",
+     "place": "PDF p. 2 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    },
+    "cell": {
+     "quote": "Tecstar GaAs/Ge solar cells, with a BOL bare cell efficiency of 18.1%, were used",
+     "place": "PDF p. 2 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    },
+    "efficiency": {
+     "quote": "Tecstar GaAs/Ge solar cells, with a BOL bare cell efficiency of 18.1%, were used",
+     "place": "PDF p. 2 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    },
+    "years": {
+     "quote": "1,100 watts of load capability to the observatory for a three-year mission",
+     "place": "PDF p. 1 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    },
+    "mount": {
+     "quote": "The solar array is driven about the Observatory Y-axis to track the sun",
+     "place": "PDF p. 2 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    },
+    "regulation": {
+     "quote": "performs peak power tracking of the solar array, battery charge control",
+     "place": "PDF p. 2 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+    },
+    "packing": {
+     "quote": "Each panel has 34 strings of 68 cells connected in series. The cells are 4.0 x 4.4 x .02 cm",
+     "place": "PDF p. 2 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf",
+     "also": [
+      {
+       "quote": "Each solar panel is 2.13 x 2.13 m, providing a total solar panel area of 18.1 square meters",
+       "place": "PDF p. 2 | trmm-iecec98.txt | https://ntrs.nasa.gov/api/citations/19980236695/downloads/19980236695.pdf"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "MSX (Midcourse Space Experiment)",
+   "launch": "1996",
+   "altitudeKm": 898,
+   "inclinationDeg": 99.23,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 10.83,
+   "areaKind": "panel",
+   "packing": 0.83,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.146,
+   "efficiencyBy": "published",
+   "temperatureC": 55,
+   "temperatureBy": "own",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 2,
+   "regulation": "DET",
+   "note": "The file does not say the orbit is Sun-synchronous and notes that its local time is not in the paper and that the time in shadow varies as the orbit precesses: read as not Sun-synchronous (line 2, no local time). Were it read as Sun-synchronous, the time would be 22.5 by default and the mount oneAxis. Area: 2 wings x 4 panels x 1.727 x 0.784 m. Packing: 4992 cells of nominally 3 x 6 cm make 8.99 m2 over 10.83 m2; a stricter reading leaves it empty. Temperature: middle of the 40 to 70 degC of 'various expected array temperatures' (figure 10); a stricter reading takes the class, 70.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 1996",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "small deviations in the altitude (898 km nominal) and inclination (99.23° nominal)",
+     "place": "PDF p. 3 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+    },
+    "inclinationDeg": {
+     "quote": "small deviations in the altitude (898 km nominal) and inclination (99.23° nominal)",
+     "place": "PDF p. 3 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+    },
+    "areaM2": {
+     "quote": "panel layout was redesigned to use the entire front surface",
+     "place": "PDF p. 5 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf",
+     "also": [
+      {
+       "quote": "The solar array consists of two wings, each comprising four solar panels",
+       "place": "PDF p. 4 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+      },
+      {
+       "quote": "two wings x four panels x 1.727 m x 0.784 m = 10.83 m2; the same sentence gives the panel as \"172.7 3 78.4 cm\" (the 3 is a multiplication sign lost in the text layer)",
+       "place": "closed file, 'power.arrayArea' derivation of this entry (no source quote)"
+      }
+     ]
+    },
+    "cell": {
+     "quote": "The solar panels are populated with silicon solar cells electrically connected into strings",
+     "place": "PDF p. 4 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+    },
+    "efficiency": {
+     "quote": "Their initial efficiency at 28°C is 14.6%",
+     "place": "PDF p. 5 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+    },
+    "years": {
+     "quote": "potentially cause a silicon solar array to degrade 21% by the spacecraft’s end of life at 5 years",
+     "place": "PDF p. 3 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+    },
+    "mount": {
+     "quote": "The SAD rotates the wings and electrically connects their solar cell circuitry",
+     "place": "PDF p. 4 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+    },
+    "regulation": {
+     "quote": "The MSX EPS uses an unregulated direct energy transfer topology",
+     "place": "PDF p. 4 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf"
+    },
+    "packing": {
+     "quote": "installed 4992 model K6700 cells",
+     "place": "PDF p. 5 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf",
+     "also": [
+      {
+       "quote": "4992 cells x 0.03 m x 0.06 m = 8.99 m2 (next sentence: nominally 3 x 6 cm silicon)",
+       "place": "closed file, 'power.cellArea' derivation of this entry (no source quote)"
+      }
+     ]
+    },
+    "temperatureC": {
+     "quote": "Solar power output at the spacecraft’s end of life for various expected array temperatures",
+     "place": "PDF p. 10 | msx-panneton.txt | https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V17-N01/17-01-Panneton.pdf",
+     "also": [
+      {
+       "quote": "Figure 10: 40 to 70 degC, 5 years; only the axis labels are in the text, the curves were not read off",
+       "place": "closed file, 'power.eolW' conditions of this entry (no source quote)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "TIMED",
+   "launch": "2001",
+   "altitudeKm": 625,
+   "inclinationDeg": 74.1,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 11.89,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "GaAs",
+   "cellBy": "year",
+   "efficiency": 0.18,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 2,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 2,
+   "regulation": "PPT",
+   "note": "Area: 2 wings, each 'approximately 4 ft wide and 16 ft long', the outline of a wing. No word on the cell in what was read: GaAs by the launch year 2001.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2001",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "625-km, 74.1° inclined orbit",
+     "place": "PDF p. 2 | timed-overview.txt | https://spdf.gsfc.nasa.gov/pub/data/timed/documentation/mdc/JHUAPL_TechDigest_2004_v24n2_TIMED-Kusnierkiewicz-SpacecraftOverview.pdf"
+    },
+    "inclinationDeg": {
+     "quote": "625-km, 74.1° inclined orbit",
+     "place": "PDF p. 2 | timed-overview.txt | https://spdf.gsfc.nasa.gov/pub/data/timed/documentation/mdc/JHUAPL_TechDigest_2004_v24n2_TIMED-Kusnierkiewicz-SpacecraftOverview.pdf"
+    },
+    "areaM2": {
+     "quote": "The solar arrays, each approximately 4 ft wide and 16",
+     "place": "PDF p. 2 | timed-overview.txt | https://spdf.gsfc.nasa.gov/pub/data/timed/documentation/mdc/JHUAPL_TechDigest_2004_v24n2_TIMED-Kusnierkiewicz-SpacecraftOverview.pdf",
+     "also": [
+      {
+       "quote": "2 wings x (4 ft x 0.3048) x (16 ft x 0.3048) = 11.89 m2; the source says \"approximately 4 ft wide and 16 ft long\", so the area is good to some 10 %",
+       "place": "closed file, 'power.arrayArea' derivation of this entry (no source quote)"
+      }
+     ]
+    },
+    "years": {
+     "quote": "mission design life = 2 years; S/C mass = 660 kg",
+     "place": "web page | eo-timed.txt | https://www.eoportal.org/satellite-missions/timed"
+    },
+    "mount": {
+     "quote": "Panel pointing is done through a one-axis, Moog-Schaeffer Type 2 actuator drive",
+     "place": "PDF p. 5 | timed-overview.txt | https://spdf.gsfc.nasa.gov/pub/data/timed/documentation/mdc/JHUAPL_TechDigest_2004_v24n2_TIMED-Kusnierkiewicz-SpacecraftOverview.pdf"
+    },
+    "regulation": {
+     "quote": "Power is managed through a peak power tracker, which minimizes the solar array area",
+     "place": "PDF p. 5 | timed-overview.txt | https://spdf.gsfc.nasa.gov/pub/data/timed/documentation/mdc/JHUAPL_TechDigest_2004_v24n2_TIMED-Kusnierkiewicz-SpacecraftOverview.pdf"
+    }
+   }
+  },
+  {
+   "name": "Hubble Space Telescope",
+   "variant": "third solar arrays (SA3), fitted 2002",
+   "launch": "2002",
+   "altitudeKm": 563,
+   "inclinationDeg": 28.5,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 36.8,
+   "areaKind": "panel",
+   "packing": 0.777,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 6,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "not published",
+   "note": "Launch: the file gives only the year these arrays were fitted (2002), not the telescope's launch; that year is taken and decides the cell. 'Gallium Arsenide on Germanium' without a number of junctions from 2002 is triple by the sheet; were a launch before 2002 used, it would be GaAs, 18 %. Area: 2 wings x 24.75 x 8.0 ft, the outline of a wing. Packing: 2 x 4 panels x 1000 cells x 6.5 x 5.5 cm make 28.6 m2 over 36.8 m2; a stricter reading leaves it empty. Mount: a telescope that points anywhere on the sky (line 1); line 2 would also give tracking. The table of output by blanket temperature is said to belong to an earlier array and is not used.",
+   "evidence": {
+    "launch": {
+     "quote": "third solar arrays (SA3), fitted 2002",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "304 nmi (563 km), inclined 28.5 degrees from equator",
+     "place": "PDF p. 19 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf"
+    },
+    "inclinationDeg": {
+     "quote": "304 nmi (563 km), inclined 28.5 degrees from equator",
+     "place": "PDF p. 19 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf"
+    },
+    "areaM2": {
+     "quote": "5270 W at      24.75 ft x 8.0 ft",
+     "place": "PDF p. 110 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf"
+    },
+    "cell": {
+     "quote": "Each of the four solar panels on an SA wing contains 1000 6.5- by 5.5-cm Gallium Arsenide on Germanium solar cells",
+     "place": "PDF p. 91 | hst-cargo.txt | https://ibiblio.org/apollo/Shuttle/Payload/Hubble/Cargo%20Systems%20Manual%20Hubble%20Space%20Telescope%20Rev%20A.pdf"
+    },
+    "years": {
+     "quote": "5270 W at 24.75 ft x 8.0 ft 640 lb",
+     "place": "PDF p. 85 | hst-sm3b.txt | https://asd.gsfc.nasa.gov/archive/sm3b/art/pdf/media-guide/media_composite.pdf",
+     "also": [
+      {
+       "quote": "the life the array power is quoted for (\"6 years (predicted)\" in the next lines of the table), not the telescope's life",
+       "place": "closed file, 'lifeYears' meaning of this entry (no source quote)"
+      }
+     ]
+    },
+    "mount": {
+     "quote": "electronics to allow positioning of the SA solar cell panels for optimum solar illumination",
+     "place": "PDF p. 89 | hst-cargo.txt | https://ibiblio.org/apollo/Shuttle/Payload/Hubble/Cargo%20Systems%20Manual%20Hubble%20Space%20Telescope%20Rev%20A.pdf"
+    },
+    "packing": {
+     "quote": "Each of the four solar panels on an SA wing contains 1000 6.5- by 5.5-cm Gallium Arsenide on Germanium solar cells",
+     "place": "PDF p. 91 | hst-cargo.txt | https://ibiblio.org/apollo/Shuttle/Payload/Hubble/Cargo%20Systems%20Manual%20Hubble%20Space%20Telescope%20Rev%20A.pdf",
+     "also": [
+      {
+       "quote": "5270 W at      24.75 ft x 8.0 ft",
+       "place": "PDF p. 110 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Hubble Space Telescope",
+   "variant": "second solar arrays (SA2), 1993 to 2002",
+   "launch": "1993",
+   "altitudeKm": 563,
+   "inclinationDeg": 28.5,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 71.9,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "year",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 6,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "not published",
+   "note": "Second entry of the same satellite: its power is written as not graded. Launch: the year these arrays were fitted (1993), the telescope's launch not being in the file. Area: 2 wings x 39.67 x 9.75 ft; the metric sizes of the same table give 79.9 m2. No word on the cell: Si by the year. Years: the age of the arrays when measured.",
+   "evidence": {
+    "launch": {
+     "quote": "second solar arrays (SA2), 1993 to 2002",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "304 nmi (563 km), inclined 28.5 degrees from equator",
+     "place": "PDF p. 19 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf"
+    },
+    "inclinationDeg": {
+     "quote": "304 nmi (563 km), inclined 28.5 degrees from equator",
+     "place": "PDF p. 19 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf"
+    },
+    "areaM2": {
+     "quote": "4600 W at 39.67 ft x 9.75 ft 339 lb",
+     "place": "PDF p. 110 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf"
+    },
+    "years": {
+     "quote": "4600 W at 39.67 ft x 9.75 ft 339 lb",
+     "place": "PDF p. 110 | hst-sm4.txt | https://www.nasa.gov/pdf/327688main_09_SM4_Media_Guide_rev1.pdf",
+     "also": [
+      {
+       "quote": "MEASURED in orbit at 6 years, winter solstice, December 2000, both wings",
+       "place": "closed file, 'power.eolW' conditions of this entry (no source quote)"
+      }
+     ]
+    },
+    "mount": {
+     "quote": "the Telescope turns the SAs toward the Sun",
+     "place": "PDF p. 77 | hst-sm3b.txt | https://asd.gsfc.nasa.gov/archive/sm3b/art/pdf/media-guide/media_composite.pdf"
+    }
+   }
+  },
+  {
+   "name": "COSMO-SkyMed (first generation, each of 4)",
+   "launch": "2007",
+   "altitudeKm": 619.6,
+   "inclinationDeg": 97.86,
+   "ltanH": 6,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 18.3,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "PPT",
+   "note": "Launch: the first of the four (2007 to 2010). Area: 'total area' of 'the solar arrays', kind not said. Mount not published, node at 06:00: sunSide by line 3. No count of cells or packing factor is printed.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2007 to 2010",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "sun-synchronous dawn-dusk orbit, with a nominal altitude of 619.6 km, an inclination of 97.86º",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    },
+    "inclinationDeg": {
+     "quote": "sun-synchronous dawn-dusk orbit, with a nominal altitude of 619.6 km, an inclination of 97.86º",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    },
+    "ltanH": {
+     "quote": "with LTAN (Local Time of Ascending Node) at 6:00 hours",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    },
+    "areaM2": {
+     "quote": "The solar arrays of the S/C (total area of 18.3 m2, built by Galileo Avionica)",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    },
+    "cell": {
+     "quote": "using triple-junction solar cells",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    },
+    "years": {
+     "quote": "provide a minimum power of 4 kW (BOL) and 3.6 kW (EOL, 5 years) using triple-junction solar cells",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    },
+    "regulation": {
+     "quote": "conditioned by the PCU (Power Control Unit) using a MPPT (Maximum Power Point Tracking) algorithm",
+     "place": "web page | eo-cosmo-skymed.txt | https://www.eoportal.org/satellite-missions/cosmo-skymed"
+    }
+   }
+  },
+  {
+   "name": "EarthCARE",
+   "launch": "2024",
+   "altitudeKm": 393.1,
+   "inclinationDeg": 97.05,
+   "ltanH": 2,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 21.5,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "PPT",
+   "note": "Local time: descending node 14:00, so 02:00. Years: 'minimum of three years'.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2024",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Mean semi-major axis altitude 393.1 km",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    },
+    "inclinationDeg": {
+     "quote": "mean altitude of 393.14 km, inclination = 97.05º, period = 92 minutes",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    },
+    "ltanH": {
+     "quote": "LTDN (Local equator crossing Time on Descending Node) of 14:00 hours",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    },
+    "areaM2": {
+     "quote": "Assembled from five identical panels, the SA provides an overall area of 21.5 m2",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    },
+    "cell": {
+     "quote": "The SA is based on GaAs triple junction solar cells",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    },
+    "years": {
+     "quote": "Minimum of three years",
+     "place": "web page | esa-earthcare.txt | https://www.esa.int/Applications/Observing_the_Earth/FutureEO/EarthCARE/Facts_and_figures"
+    },
+    "mount": {
+     "quote": "It is rotated by a SADM (Solar Array Drive Mechanism) for optimised sun illumination over the orbit",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    },
+    "regulation": {
+     "quote": "MPPT (Maximum Power Point Tracking) with 4500 W output power to the main bus",
+     "place": "web page | eo-earthcare.txt | https://www.eoportal.org/satellite-missions/earthcare"
+    }
+   }
+  },
+  {
+   "name": "Aeolus (ADM-Aeolus)",
+   "launch": "2018",
+   "altitudeKm": 320,
+   "inclinationDeg": 96.97,
+   "ltanH": 18,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 14.5,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "not published",
+   "note": "Area: 'solar wings of 14.5 m2 of total surface area'; the source says wings, so panel (the file itself calls the kind not said). Years: 3 in the detailed part, 'four years' elsewhere on the same page. Wings articulated toward the Sun, node at 18:00: tracking.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2018",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous orbit, altitude = 320 km (mean), inclination = 96.97º",
+     "place": "web page | eo-aeolus.txt | https://www.eoportal.org/satellite-missions/aeolus"
+    },
+    "inclinationDeg": {
+     "quote": "Sun-synchronous orbit, altitude = 320 km (mean), inclination = 96.97º",
+     "place": "web page | eo-aeolus.txt | https://www.eoportal.org/satellite-missions/aeolus"
+    },
+    "ltanH": {
+     "quote": "local equator crossing time at 18:00 (on ascending node) and at 06:00 hours (dawn-dusk orbit)",
+     "place": "web page | eo-aeolus.txt | https://www.eoportal.org/satellite-missions/aeolus"
+    },
+    "areaM2": {
+     "quote": "two deployable solar wings of 14.5 m2 of total surface area",
+     "place": "web page | eo-aeolus.txt | https://www.eoportal.org/satellite-missions/aeolus"
+    },
+    "cell": {
+     "quote": "The triple-junction GaAs cells of the solar arrays",
+     "place": "web page | eo-aeolus.txt | https://www.eoportal.org/satellite-missions/aeolus"
+    },
+    "years": {
+     "quote": "The design life was 3 years",
+     "place": "web page | eo-aeolus.txt | https://www.eoportal.org/satellite-missions/aeolus"
+    },
+    "mount": {
+     "quote": "The solar arrays were articulated toward the sun to optimize their power output",
+     "place": "web page | eo-aeolus.txt | https://www.eoportal.org/satellite-missions/aeolus"
+    }
+   }
+  },
+  {
+   "name": "Envisat",
+   "launch": "2002",
+   "altitudeKm": 800,
+   "inclinationDeg": 98.55,
+   "ltanH": 22,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 70,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Area: 5 m x 14 m, called the size of the solar panel, one wing. No word on this satellite's cell in the pages read: triple by the launch year 2002 (the file notes that MetOp's array, derived from this one, has BSR cells). Years: 5 with 6 months of commissioning in orbit.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2002",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Near-circular sun-synchronous orbit; altitude = 800 km",
+     "place": "web page | eo-envisat.txt | https://www.eoportal.org/satellite-missions/envisat"
+    },
+    "inclinationDeg": {
+     "quote": "sun-synchronous orbit at an altitude of 800 km and an inclination of 98.55°",
+     "place": "web page | eo-envisat.txt | https://www.eoportal.org/satellite-missions/envisat"
+    },
+    "ltanH": {
+     "quote": "LTDN (Local Time on Descending Node) = 10 hours",
+     "place": "web page | eo-envisat.txt | https://www.eoportal.org/satellite-missions/envisat"
+    },
+    "areaM2": {
+     "quote": "6.5 kW (EOL) with single sided solar arrays, size of solar panel: 5 m x 14 m",
+     "place": "web page | esa-envisat.txt | https://earth.esa.int/eogateway/missions/envisat/description"
+    },
+    "years": {
+     "quote": "with a nominal lifetime of 5 years (including 6-months commissioning phase)",
+     "place": "web page | eo-envisat.txt | https://www.eoportal.org/satellite-missions/envisat"
+    },
+    "mount": {
+     "quote": "solar array's rotation (1 rotation per orbit)",
+     "place": "web page | eo-envisat.txt | https://www.eoportal.org/satellite-missions/envisat"
+    }
+   }
+  },
+  {
+   "name": "MetOp-A/B/C (first generation)",
+   "launch": "2006",
+   "altitudeKm": 817,
+   "inclinationDeg": 98.704,
+   "ltanH": 21.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 40,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": 20,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Launch: the first of three (2006 to 2018). Cell: the source says only 'BSR type solar cells', which is neither a number of junctions, nor a model, nor a material; the sheet then leaves the launch year, so triple. The file's own reading is silicon. Unregulated bus: not published.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2006 to 2018",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "mean altitude = 817 km, inclination = 98.704º",
+     "place": "web page | eo-metop.txt | https://www.eoportal.org/satellite-missions/metop"
+    },
+    "inclinationDeg": {
+     "quote": "mean altitude = 817 km, inclination = 98.704º",
+     "place": "web page | eo-metop.txt | https://www.eoportal.org/satellite-missions/metop"
+    },
+    "ltanH": {
+     "quote": "Near-circular sun-synchronous polar morning orbit (local solar time at 9:30 hours on descending node)",
+     "place": "web page | eo-metop.txt | https://www.eoportal.org/satellite-missions/metop"
+    },
+    "areaM2": {
+     "quote": "It consists of eight hinged rigid solar cell panels (each 1 m x 5 m), equipped with BSR type solar cells",
+     "place": "web page | esa-metop-epw.txt | https://www.esa.int/Applications/Observing_the_Earth/Meteorological_missions/MetOp/Electrical_power2"
+    },
+    "cell": {
+     "quote": "It consists of eight hinged rigid solar cell panels (each 1 m x 5 m), equipped with BSR type solar cells",
+     "place": "web page | esa-metop-epw.txt | https://www.esa.int/Applications/Observing_the_Earth/Meteorological_missions/MetOp/Electrical_power2"
+    },
+    "years": {
+     "quote": "The mission design life is 5 years",
+     "place": "web page | eo-metop.txt | https://www.eoportal.org/satellite-missions/metop"
+    },
+    "mount": {
+     "quote": "The SADM rotates to hold the solar array correctly orientated towards the Sun",
+     "place": "web page | esa-metop-epw.txt | https://www.esa.int/Applications/Observing_the_Earth/Meteorological_missions/MetOp/Electrical_power2"
+    },
+    "cantDeg": {
+     "quote": "The solar array cant angle is 20° and the generated power capability is 3828 W end of life",
+     "place": "web page | esa-metop-epw.txt | https://www.esa.int/Applications/Observing_the_Earth/Meteorological_missions/MetOp/Electrical_power2"
+    }
+   }
+  },
+  {
+   "name": "SMOS (on the PROTEUS bus)",
+   "launch": "2009",
+   "altitudeKm": 758,
+   "inclinationDeg": 98.45,
+   "ltanH": 6,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 9.6,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "not published",
+   "note": "Area: 2 wings x 4 panels x 1.5 x 0.8 m; the size is that of the panels, which are 'covered with silicon cells', so panel and not laid.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2009",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous polar orbit, mean altitude = 758 km, inclination = 98.45º",
+     "place": "web page | eo-smos.txt | https://www.eoportal.org/satellite-missions/smos"
+    },
+    "inclinationDeg": {
+     "quote": "Sun-synchronous polar orbit, mean altitude = 758 km, inclination = 98.45º",
+     "place": "web page | eo-smos.txt | https://www.eoportal.org/satellite-missions/smos"
+    },
+    "ltanH": {
+     "quote": "local equator crossing time at 6:00 AM on ascending node",
+     "place": "web page | eo-smos.txt | https://www.eoportal.org/satellite-missions/smos"
+    },
+    "areaM2": {
+     "quote": "Each wing is composed of four deployable panels (1.5 m x 0.8 m) covered with silicon cells",
+     "place": "web page | eo-smos.txt | https://www.eoportal.org/satellite-missions/smos",
+     "also": [
+      {
+       "quote": "two symmetric wing arrays with single-axis step motors",
+       "place": "web page | eo-smos.txt | https://www.eoportal.org/satellite-missions/smos"
+      }
+     ]
+    },
+    "cell": {
+     "quote": "four deployable panels (1.5 m x 0.8 m) covered with silicon cells",
+     "place": "web page | eo-smos.txt | https://www.eoportal.org/satellite-missions/smos"
+    },
+    "years": {
+     "quote": "685 W orbital average after 3-year mission (EOL)",
+     "place": "web page | eo-smos.txt | https://www.eoportal.org/satellite-missions/smos"
+    },
+    "mount": {
+     "quote": "two symmetric wing arrays with single-axis step motors",
+     "place": "web page | eo-smos.txt | https://www.eoportal.org/satellite-missions/smos"
+    }
+   }
+  },
+  {
+   "name": "ResourceSat-2",
+   "launch": "2011",
+   "altitudeKm": 817,
+   "inclinationDeg": 98.78,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 15.12,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "No word on the cell: triple by the launch year. Years: the source says 'fuel for five years of operation'; read as the life, and the default would also be 5.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2011",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous orbit, altitude = 817 km, inclination = 98.78º",
+     "place": "web page | eo-resourcesat-2.txt | https://www.eoportal.org/satellite-missions/resourcesat-2"
+    },
+    "inclinationDeg": {
+     "quote": "Sun-synchronous orbit, altitude = 817 km, inclination = 98.78º",
+     "place": "web page | eo-resourcesat-2.txt | https://www.eoportal.org/satellite-missions/resourcesat-2"
+    },
+    "ltanH": {
+     "quote": "local time of equator crossing at 10:30 AM on descending node",
+     "place": "web page | eo-resourcesat-2.txt | https://www.eoportal.org/satellite-missions/resourcesat-2"
+    },
+    "areaM2": {
+     "quote": "6 Solar panels (1.4 x 1.8 m2 each) generate 1250 W of power at EOL",
+     "place": "web page | eo-resourcesat-2.txt | https://www.eoportal.org/satellite-missions/resourcesat-2"
+    },
+    "years": {
+     "quote": "including fuel for five years of operation",
+     "place": "web page | eo-resourcesat-2.txt | https://www.eoportal.org/satellite-missions/resourcesat-2"
+    },
+    "mount": {
+     "quote": "the array is articulated into the sun",
+     "place": "web page | eo-resourcesat-2.txt | https://www.eoportal.org/satellite-missions/resourcesat-2"
+    }
+   }
+  },
+  {
+   "name": "TOPEX/Poseidon",
+   "launch": "1992",
+   "altitudeKm": 1336,
+   "inclinationDeg": 66.039,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "leo",
+   "areaM2": 29.37,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "year",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 2,
+   "regulation": "not published",
+   "note": "Area: 'solar array size is 8.9 m x 3.3 m', an outline, so panel. No word on the cell: Si by the launch year. Mount not published: tracking by line 2. The power is called 'Spacecraft power' in the source.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 1992",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "1336 km altitude, period of 112.4 min, inclination of 66.039º",
+     "place": "web page | eo-topex-poseidon.txt | https://www.eoportal.org/satellite-missions/topex-poseidon"
+    },
+    "inclinationDeg": {
+     "quote": "1336 km altitude, period of 112.4 min, inclination of 66.039º",
+     "place": "web page | eo-topex-poseidon.txt | https://www.eoportal.org/satellite-missions/topex-poseidon"
+    },
+    "areaM2": {
+     "quote": "the solar array size is 8.9 m x 3.3 m",
+     "place": "web page | eo-topex-poseidon.txt | https://www.eoportal.org/satellite-missions/topex-poseidon"
+    },
+    "years": {
+     "quote": "Spacecraft power 3.4 kW (BOL), 2.1 kW (after 5 years)",
+     "place": "web page | eo-topex-poseidon.txt | https://www.eoportal.org/satellite-missions/topex-poseidon",
+     "also": [
+      {
+       "quote": "3 years for prime plus 2 for extended mission",
+       "place": "web page | eo-topex-poseidon.txt | https://www.eoportal.org/satellite-missions/topex-poseidon"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "ALOS (Daichi)",
+   "launch": "2006",
+   "altitudeKm": 691.65,
+   "inclinationDeg": 98.16,
+   "ltanH": 22.5,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 66,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 3,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "The file has no line saying Sun-synchronous, but gives a fixed local time of the descending node (10:30): read as Sun-synchronous. Area: array 22 m x 3 m, an outline, so panel; it may include the boom. No word on the cell: triple by the launch year. Years: design life 3, goal 5.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2006",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "altitude = 691.65 km, inclination = 98.16º",
+     "place": "web page | eo-alos.txt | https://www.eoportal.org/satellite-missions/alos"
+    },
+    "inclinationDeg": {
+     "quote": "altitude = 691.65 km, inclination = 98.16º",
+     "place": "web page | eo-alos.txt | https://www.eoportal.org/satellite-missions/alos"
+    },
+    "ltanH": {
+     "quote": "local time at descending node 10:30 AM (±15 min)",
+     "place": "web page | eo-alos.txt | https://www.eoportal.org/satellite-missions/alos"
+    },
+    "areaM2": {
+     "quote": "Its solar array (size 22 m x 3 m) generates power of 7 kW (EOL)",
+     "place": "web page | eo-alos.txt | https://www.eoportal.org/satellite-missions/alos"
+    },
+    "years": {
+     "quote": "The spacecraft design life is 3 years with a goal of 5 years",
+     "place": "web page | eo-alos.txt | https://www.eoportal.org/satellite-missions/alos"
+    },
+    "mount": {
+     "quote": "On orbit, a paddle drive rotates the solar array into the sun for maximum efficiency",
+     "place": "web page | eo-alos.txt | https://www.eoportal.org/satellite-missions/alos"
+    }
+   }
+  },
+  {
+   "name": "EO-1 (Earth Observing-1)",
+   "launch": "2000",
+   "altitudeKm": 705,
+   "inclinationDeg": 98.7,
+   "ltanH": 22.25,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 5.41,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.15,
+   "efficiencyBy": "published",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 1.5,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": 30,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Cells are mixed, shares not given: silicon of 15 % and GaAs (cascade) of 22 %. Silicon is the only one of the two that is a published type by the sheet, and the first named, so Si and 15 %; the other would be dual by the year, 22 %. Area: 3 panels x 1.26 x 1.43 m; the table of the same page has '5.25 m', whose unit is not an area. Years: mission design life 1.5; the same page has a spacecraft design life of 1.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2000",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous circular polar orbit, altitude = 705 km, inclination = 98.7º",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    },
+    "inclinationDeg": {
+     "quote": "Sun-synchronous circular polar orbit, altitude = 705 km, inclination = 98.7º",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    },
+    "ltanH": {
+     "quote": "period = 99 minutes, descending nodal crossing time of 10:15 AM",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    },
+    "areaM2": {
+     "quote": "Each panel is of size 1.26 m x 1.43 m",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1",
+     "also": [
+      {
+       "quote": "3 panels x 1.26 m x 1.43 m = 5.41 m2; the table of the same page says 5.25 (\"5.25 m\")",
+       "place": "closed file, 'power.arrayArea' derivation of this entry (no source quote)"
+      }
+     ]
+    },
+    "cell": {
+     "quote": "Two types of solar cells are used: Si cells of 15% efficiency and GaAs (cascade) cells of 22% efficiency",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    },
+    "years": {
+     "quote": "Mission design life 1.5 years, (nominal life = 1 year)",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    },
+    "mount": {
+     "quote": "The array is canted at 30º, and it utilizes a single-axis drive assembly to clock the array at an orbital rate",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    },
+    "efficiency": {
+     "quote": "Two types of solar cells are used: Si cells of 15% efficiency and GaAs (cascade) cells of 22% efficiency",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    },
+    "cantDeg": {
+     "quote": "The array is canted at 30º, and it utilizes a single-axis drive assembly to clock the array at an orbital rate",
+     "place": "web page | eo-eo-1.txt | https://www.eoportal.org/satellite-missions/eo-1"
+    }
+   }
+  },
+  {
+   "name": "RADARSAT-2",
+   "launch": "2007",
+   "altitudeKm": 798,
+   "inclinationDeg": 98.6,
+   "ltanH": 18,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 13.43,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 7,
+   "yearsBy": "published",
+   "mount": "sunSide",
+   "cantDeg": null,
+   "mountLine": 3,
+   "regulation": "not published",
+   "note": "No word on the cell: triple by the launch year. Mount not published, node at 18:00: sunSide by line 3. The file notes that a 2015 status note names a 'Sun tracking mode' used later; were the panels read as turning, the mount would be tracking.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2007",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous polar orbit, mean altitude = 798 km, inclination = 98.6º",
+     "place": "web page | eo-radarsat-2.txt | https://www.eoportal.org/satellite-missions/radarsat-2"
+    },
+    "inclinationDeg": {
+     "quote": "Sun-synchronous polar orbit, mean altitude = 798 km, inclination = 98.6º",
+     "place": "web page | eo-radarsat-2.txt | https://www.eoportal.org/satellite-missions/radarsat-2"
+    },
+    "ltanH": {
+     "quote": "LTAN (Local Time on Ascending Node) = 18:00 hrs ±15 min",
+     "place": "web page | eo-radarsat-2.txt | https://www.eoportal.org/satellite-missions/radarsat-2"
+    },
+    "areaM2": {
+     "quote": "power of 2.4 kW at EOL (two solar panels with dimensions: 3.73 m x 1.8 m, each)",
+     "place": "web page | eo-radarsat-2.txt | https://www.eoportal.org/satellite-missions/radarsat-2"
+    },
+    "years": {
+     "quote": "The S/C design life is seven years",
+     "place": "web page | eo-radarsat-2.txt | https://www.eoportal.org/satellite-missions/radarsat-2"
+    }
+   }
+  },
+  {
+   "name": "GIOVE-A",
+   "launch": "2005",
+   "altitudeKm": 23258,
+   "inclinationDeg": 56,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "meo",
+   "areaM2": 6.82,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 54,
+   "temperatureBy": "class",
+   "years": 2.25,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "not published",
+   "note": "Mount: the file says the body steers in yaw (line 1); line 2 would also give tracking. Years: 27 months.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2005 (a test satellite on another maker's bus, not one of the Galileo satellites the task excludes)",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "altitude = 23,258 km, inclination = 56º, period of 14 hours and 22 minutes",
+     "place": "web page | eo-giove-a.txt | https://www.eoportal.org/satellite-missions/giove-a"
+    },
+    "inclinationDeg": {
+     "quote": "altitude = 23,258 km, inclination = 56º, period of 14 hours and 22 minutes",
+     "place": "web page | eo-giove-a.txt | https://www.eoportal.org/satellite-missions/giove-a"
+    },
+    "areaM2": {
+     "quote": "2 wings of 2 panels each (0.98 m x 1.74 m) Si cells",
+     "place": "web page | eo-giove-a.txt | https://www.eoportal.org/satellite-missions/giove-a"
+    },
+    "cell": {
+     "quote": "2 wings of 2 panels each (0.98 m x 1.74 m) Si cells",
+     "place": "web page | eo-giove-a.txt | https://www.eoportal.org/satellite-missions/giove-a"
+    },
+    "years": {
+     "quote": "GIOVE-A had a design life of only 27 months",
+     "place": "web page | eo-giove-a.txt | https://www.eoportal.org/satellite-missions/giove-a"
+    },
+    "mount": {
+     "quote": "thus allowing the solar arrays to maintain normal solar incidence by a rotation of the panels",
+     "place": "web page | eo-giove-a.txt | https://www.eoportal.org/satellite-missions/giove-a",
+     "also": [
+      {
+       "quote": "one-axis wings (two), with yaw steering of the body",
+       "place": "closed file, 'power.mount' value of this entry (no source quote)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Unnamed medium-orbit satellite, launched May 2018 (Aerospace 2025, 12, 633)",
+   "launch": "2018-05",
+   "altitudeKm": 21000,
+   "inclinationDeg": null,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "meo",
+   "areaM2": 9.385,
+   "areaKind": "cell",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.3,
+   "efficiencyBy": "published",
+   "temperatureC": 54,
+   "temperatureBy": "class",
+   "years": 10,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "DET",
+   "note": "Inclination not in the paper. Area: the paper prints no area; it prints the count of cells (72 large and 6 small in parallel, 26 in series, two wings) and their sizes, which make 9.385 m2 of cells. The sheet refuses only an assumed cell, and these sizes are printed, so the area is taken; a stricter reading leaves it out, E2. Regulation read from 'shunt stages'.",
+   "evidence": {
+    "launch": {
+     "quote": "Unnamed medium-orbit satellite, launched May 2018 (Aerospace 2025, 12, 633)",
+     "place": "closed file, 'satellite' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "The satellite operates in a MEO orbit at an altitude of 21,000 km",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633"
+    },
+    "areaM2": {
+     "quote": "39.8 mm × 60.4 mm × 0.175 mm and 30.6 mm × 40.3 mm × 0.175 mm",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633",
+     "also": [
+      {
+       "quote": "A single-wing solar panel is connected with 72 large cells and 6 small cells in parallel",
+       "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633"
+      },
+      {
+       "quote": "2 wings x 26 cells in series x (72 x 3.98 x 6.04 cm2 + 6 x 3.06 x 4.03 cm2) = 9.385 m2 (72 large and 6 small cells in parallel in each wing)",
+       "place": "closed file, 'power.arrayArea' derivation of this entry (no source quote)"
+      }
+     ]
+    },
+    "cell": {
+     "quote": "adopt triple-junction gallium arsenide solar cells with an average photoelectric conversion efficiency of 30%",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633"
+    },
+    "efficiency": {
+     "quote": "adopt triple-junction gallium arsenide solar cells with an average photoelectric conversion efficiency of 30%",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633"
+    },
+    "years": {
+     "quote": "deliver an output power of no less than 2000 W at the 42 V bus voltage by the end of its 10-year design life",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633"
+    },
+    "mount": {
+     "quote": "uses yaw control to keep the solar array always oriented toward the sun",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633"
+    },
+    "regulation": {
+     "quote": "Sub-arrays 1 to 10 correspond to shunt stages 1 to 10 in sequence",
+     "place": "web page | mdpi-meo.txt | https://www.mdpi.com/2226-4310/12/7/633"
+    }
+   }
+  },
+  {
+   "name": "ACTS",
+   "launch": "1993-09-12",
+   "altitudeKm": 35786,
+   "inclinationDeg": null,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 13.38,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "year",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 10,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "DET",
+   "note": "Launch: the date the paper gives with the geostationary orbit. Altitude: geostationary height, no number in the paper; inclination not in the paper. Area: 144 ft2, 'four planar solar panels ... total area'. The source says only 'high-efficiency N-on-P' cells: no type, Si by the launch year. Years: 10, when the later figure was measured; the design life is 4. The wings are normally held about 35 deg off the Sun, and the published powers are already for a wing normal to the Sun: not a cant, column empty.",
+   "evidence": {
+    "launch": {
+     "quote": "geostationary orbit on September 12, 1993, and has accumulated over 10 years",
+     "place": "PDF p. 5 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+    },
+    "altitudeKm": {
+     "quote": "geostationary orbit on September 12, 1993, and has accumulated over 10 years",
+     "place": "PDF p. 5 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+    },
+    "areaM2": {
+     "quote": "spacecraft for a total area of 144 ft2",
+     "place": "PDF p. 8 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf",
+     "also": [
+      {
+       "quote": "four planar solar panels ... total area",
+       "place": "closed file, 'power.arrayArea' basis of this entry (no source quote)"
+      }
+     ]
+    },
+    "cell": {
+     "quote": "High-efficiency N-on-P, 2- by 4-cm solar cells are bonded",
+     "place": "PDF p. 8 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+    },
+    "years": {
+     "quote": "output power available normal to the Sun measured 1508 W in the year 2003",
+     "place": "PDF p. 9 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf",
+     "also": [
+      {
+       "quote": "MEASURED in orbit after 10 years (not the 4-year design life), day 266 (just after the autumn equinox); divided by the cosine of the 35 deg offset",
+       "place": "closed file, 'power.eolW' conditions of this entry (no source quote)"
+      },
+      {
+       "quote": "the spacecraft design life of 4 years by over 2.5 times",
+       "place": "PDF p. 12 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+      }
+     ]
+    },
+    "mount": {
+     "quote": "solar cells mounted on deployable panels that are oriented toward the Sun by the solar array drive (SAD)",
+     "place": "PDF p. 6 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+    },
+    "regulation": {
+     "quote": "The ACTS power subsystem (fig. 1) is a direct-energy-transfer configuration",
+     "place": "PDF p. 6 | acts-tm2005-213370.txt | https://ntrs.nasa.gov/api/citations/20050123576/downloads/20050123576.pdf"
+    }
+   }
+  },
+  {
+   "name": "GOES I-M (GOES-8 to GOES-12)",
+   "launch": "1994",
+   "altitudeKm": 35786,
+   "inclinationDeg": null,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 12.96,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "published",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "DET",
+   "note": "Launch: the first of the series (1994 to 2001). No inclination in the file (geostationary). Area: array size 4.8 m x 2.7 m, an outline, so panel. Regulation read from 'sequential shunt'.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 1994 to 2001 (older than and different from the GOES-R series the task excludes)",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "The satellites operated in a geostationary orbit at an altitude of 35,786 km above the equator",
+     "place": "web page | eo-goes-2nd-generation.txt | https://www.eoportal.org/satellite-missions/goes-2nd-generation"
+    },
+    "areaM2": {
+     "quote": "Solar array size 4.8 m x 2.7 m",
+     "place": "web page | eo-goes-2nd-generation.txt | https://www.eoportal.org/satellite-missions/goes-2nd-generation"
+    },
+    "cell": {
+     "quote": "A single-wing solar array (silicon cells) on the S/C rotates about the satellite pitch axis to track the sun",
+     "place": "web page | eo-goes-2nd-generation.txt | https://www.eoportal.org/satellite-missions/goes-2nd-generation"
+    },
+    "years": {
+     "quote": "5-year minimum lifetime with margin",
+     "place": "PDF p. 1 | goesim-db10.txt | https://webarchive.library.unt.edu/eot2008/20080916033419/http://rsd.gsfc.nasa.gov/goes/text/databook/section10.pdf"
+    },
+    "mount": {
+     "quote": "attached to the single-axis, sun-tracking, continuously rotating solar array drive",
+     "place": "PDF p. 1 | goesim-db10.txt | https://webarchive.library.unt.edu/eot2008/20080916033419/http://rsd.gsfc.nasa.gov/goes/text/databook/section10.pdf"
+    },
+    "regulation": {
+     "quote": "Sequential shunt limits sunlight voltage to",
+     "place": "PDF p. 1 | goesim-db10.txt | https://webarchive.library.unt.edu/eot2008/20080916033419/http://rsd.gsfc.nasa.gov/goes/text/databook/section10.pdf"
+    }
+   }
+  },
+  {
+   "name": "COMS-1 (Chollian)",
+   "launch": "2010",
+   "altitudeKm": 35786,
+   "inclinationDeg": null,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 12.11,
+   "areaKind": "panel",
+   "packing": 0.875,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 10,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "DET",
+   "note": "No inclination in the file (geostationary). Area: the technical paper of 2006 comes before eoPortal: 2 panels x 2.730 x 2.218 m, sizes printed on its drawing (typed by hand from a page image, preliminary design). Packing: eoPortal prints '10.6 m2 of GaAs cells' for the flown satellite, over 12.11 m2; the two numbers come from different documents and design states. Years: design life 10; 7.5 after the in-orbit test.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2010, with the budget of the 2006 preliminary design",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Geostationary orbit at the longitude of 128.2º E, altitude of ~ 35,786 km",
+     "place": "web page | eo-coms-1.txt | https://www.eoportal.org/satellite-missions/coms-1"
+    },
+    "areaM2": {
+     "quote": "two panels, dimension lines 2730 (panel width along the wing) and 2218 (panel height), in mm",
+     "place": "p. 96-97 (JAKO200642872173329) / p. 221 (CFKO200636035491055), page images | coms-2006-transcribed-by-eye.txt | https://koreascience.kr/article/JAKO200642872173329.pdf"
+    },
+    "cell": {
+     "quote": "One type of solar cells is selected as GaAs/Ge triple junction cells",
+     "place": "web page | coms-2006conf.txt | https://koreascience.kr/article/CFKO200636035491055.page?lang=ko"
+    },
+    "years": {
+     "quote": "≥ 7.5 years from the end of IOT (In-orbit Test), ≥ 10 years design life",
+     "place": "web page | eo-coms-1.txt | https://www.eoportal.org/satellite-missions/coms-1"
+    },
+    "mount": {
+     "quote": "a PRU(Pyrotechnic Unit), a SADM(Solar Array Drive Mechanism)",
+     "place": "web page | coms-2006conf.txt | https://koreascience.kr/article/CFKO200636035491055.page?lang=ko"
+    },
+    "regulation": {
+     "quote": "A regulated power bus (50 V) distributes power to the various onboard applications through the power shunt regulator",
+     "place": "web page | eo-coms-1.txt | https://www.eoportal.org/satellite-missions/coms-1"
+    },
+    "packing": {
+     "quote": "A single-winged solar array with 10.6 m2 of GaAs cells",
+     "place": "web page | eo-coms-1.txt | https://www.eoportal.org/satellite-missions/coms-1",
+     "also": [
+      {
+       "quote": "two panels, dimension lines 2730 (panel width along the wing) and 2218 (panel height), in mm",
+       "place": "p. 96-97 (JAKO200642872173329) / p. 221 (CFKO200636035491055), page images | coms-2006-transcribed-by-eye.txt | https://koreascience.kr/article/JAKO200642872173329.pdf"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "MTSAT-1R (Himawari-6)",
+   "launch": "2005",
+   "altitudeKm": 35786,
+   "inclinationDeg": null,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 18.72,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "year",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 10,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Altitude: geostationary height, no number on the page; no inclination in the file. 'GaAs' without a number of junctions, launched 2005: triple. Years: 10 for the aeronautical mission, 5 for the meteorological one; the longer, that of the platform, is taken.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2005",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Geostationary orbit (equator) located at 140º eastern longitude",
+     "place": "web page | eo-mtsat.txt | https://www.eoportal.org/satellite-missions/mtsat"
+    },
+    "areaM2": {
+     "quote": "The solar array, consisting of three panels (each 2.4 m x 2.6 m), uses GaAs cells",
+     "place": "web page | eo-mtsat.txt | https://www.eoportal.org/satellite-missions/mtsat"
+    },
+    "cell": {
+     "quote": "uses GaAs cells and continuously tracks the sun in order to maximize power output",
+     "place": "web page | eo-mtsat.txt | https://www.eoportal.org/satellite-missions/mtsat"
+    },
+    "years": {
+     "quote": "10 years for aeronautical mission",
+     "place": "web page | eo-mtsat.txt | https://www.eoportal.org/satellite-missions/mtsat"
+    },
+    "mount": {
+     "quote": "uses GaAs cells and continuously tracks the sun in order to maximize power output",
+     "place": "web page | eo-mtsat.txt | https://www.eoportal.org/satellite-missions/mtsat"
+    }
+   }
+  },
+  {
+   "name": "TDRS, first generation (F1 to F7)",
+   "launch": "1983",
+   "altitudeKm": 35786,
+   "inclinationDeg": null,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 29,
+   "areaKind": "unstated",
+   "packing": null,
+   "cell": "Si",
+   "cellBy": "year",
+   "efficiency": 0.145,
+   "efficiencyBy": "default",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 10,
+   "yearsBy": "published",
+   "mount": "oneAxis",
+   "cantDeg": null,
+   "mountLine": 4,
+   "regulation": "not published",
+   "note": "Launch: the first of the series (1983 to 1995). Altitude: geosynchronous height, no number in the sources; no inclination in the file. Area: 'two solar arrays with a total area of 29 m2', kind not said. No word on the cell: Si by the launch year. Years: 'original 10-year life expectancy'.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 1983 to 1995",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "three key items: 1) removal from the geosynchronous arc",
+     "place": "PDF p. 1 | tdrs1-eol.txt | https://ntrs.nasa.gov/api/citations/20110012816/downloads/20110012816.pdf"
+    },
+    "areaM2": {
+     "quote": "The electrical power subsystem consists of two solar arrays with a total area of 29 m2",
+     "place": "web page | eo-tdrs.txt | https://www.eoportal.org/satellite-missions/tdrs"
+    },
+    "years": {
+     "quote": "The satellite had well exceeded its original 10-year life expectancy",
+     "place": "web page | eo-tdrs.txt | https://www.eoportal.org/satellite-missions/tdrs"
+    },
+    "mount": {
+     "quote": "slewing the solar arrays to maintain Sun",
+     "place": "PDF p. 4 | tdrs1-eol.txt | https://ntrs.nasa.gov/api/citations/20110012816/downloads/20110012816.pdf"
+    }
+   }
+  },
+  {
+   "name": "Solar Dynamics Observatory (SDO)",
+   "launch": "2010",
+   "altitudeKm": 35788,
+   "inclinationDeg": 28.7,
+   "ltanH": null,
+   "ltanBy": null,
+   "orbit": "geo",
+   "areaM2": 6.6,
+   "areaKind": "panel",
+   "packing": 0.942,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.283,
+   "efficiencyBy": "published",
+   "temperatureC": 53,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": "tracking",
+   "cantDeg": null,
+   "mountLine": 1,
+   "regulation": "DET",
+   "note": "Area: the press kit's 6.6 m2 (the file reports that it says the solar panels cover it) and the technical paper's 6.22 m2 of cells ('collection area') are both printed, so the area is the panel's and the packing 6.22/6.6. By the order of documents alone the area would be 6.22, cell. Mount: fixed panels on a body that points at the Sun (line 1). Years: mission life 5; the power system had a goal of 10.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2010",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "an altitude of 35,788 km, longitude of 105 o W, and a 28.7 o angle of inclination",
+     "place": "PDF p. 4 | sdo-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20090027804/downloads/20090027804.pdf"
+    },
+    "inclinationDeg": {
+     "quote": "an altitude of 35,788 km, longitude of 105 o W, and a 28.7 o angle of inclination",
+     "place": "PDF p. 4 | sdo-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20090027804/downloads/20090027804.pdf"
+    },
+    "areaM2": {
+     "quote": "Total available power is 1,500 Watts (W) from 6.6 m2 of solar arrays",
+     "place": "PDF p. 8 | sdo-presskit.txt | https://www.nasa.gov/wp-content/uploads/2015/03/418329main_sdo_presskit_040810.pdf",
+     "also": [
+      {
+       "quote": "6.6: panel (\"the solar panels cover an area of\"); 6.22: \"collection area\", most likely cells; 6.5: not said",
+       "place": "closed file, 'power.arrayArea' basis of this entry (no source quote)"
+      }
+     ]
+    },
+    "cell": {
+     "quote": "The Ultra Triple Junction (UTJ) solar cells are manufactured by Spectrolab",
+     "place": "PDF p. 3 | sdo-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20090027804/downloads/20090027804.pdf"
+    },
+    "efficiency": {
+     "quote": "rating of 28.3% at 28 o C and 1 A M0 conditions",
+     "place": "PDF p. 3 | sdo-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20090027804/downloads/20090027804.pdf"
+    },
+    "years": {
+     "quote": "Although the mission life is 5 years",
+     "place": "PDF p. 4 | sdo-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20090027804/downloads/20090027804.pdf"
+    },
+    "mount": {
+     "quote": "The SDO remains sun-pointing throughout most of its mission",
+     "place": "web page | eo-sdo.txt | https://www.eoportal.org/satellite-missions/sdo"
+    },
+    "regulation": {
+     "quote": "The SDO EPS is a direct energy transfer system",
+     "place": "PDF p. 3 | sdo-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20090027804/downloads/20090027804.pdf"
+    },
+    "packing": {
+     "quote": "cells with a total collection area of 6.22 m2 containing 130 parallel solar array strings",
+     "place": "PDF p. 3 | sdo-eps-keys.txt | https://ntrs.nasa.gov/api/citations/20090027804/downloads/20090027804.pdf",
+     "also": [
+      {
+       "quote": "Total available power is 1,500 Watts (W) from 6.6 m2 of solar arrays",
+       "place": "PDF p. 8 | sdo-presskit.txt | https://www.nasa.gov/wp-content/uploads/2015/03/418329main_sdo_presskit_040810.pdf"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "EnMAP",
+   "launch": "2022",
+   "altitudeKm": 653,
+   "inclinationDeg": 98,
+   "ltanH": 23,
+   "ltanBy": "published",
+   "orbit": "leo",
+   "areaM2": 4.6,
+   "areaKind": "panel",
+   "packing": null,
+   "cell": "triple",
+   "cellBy": "published",
+   "efficiency": 0.28,
+   "efficiencyBy": "default",
+   "temperatureC": 70,
+   "temperatureBy": "class",
+   "years": 5,
+   "yearsBy": "published",
+   "mount": null,
+   "cantDeg": null,
+   "mountLine": 6,
+   "regulation": "not published",
+   "note": "Panel mounted on the body of a satellite whose node is at 23:00; the file does not say that the body turns to the Sun. Lines 1 to 5 do not fit: line 6, E3.",
+   "evidence": {
+    "launch": {
+     "quote": "as flown, launched 2022",
+     "place": "closed file, 'variant' of this entry (no source quote)"
+    },
+    "altitudeKm": {
+     "quote": "Sun-synchronous orbit, altitude = 653 km, inclination = 98º",
+     "place": "web page | eo-enmap.txt | https://www.eoportal.org/satellite-missions/enmap"
+    },
+    "inclinationDeg": {
+     "quote": "Sun-synchronous orbit, altitude = 653 km, inclination = 98º",
+     "place": "web page | eo-enmap.txt | https://www.eoportal.org/satellite-missions/enmap"
+    },
+    "ltanH": {
+     "quote": "LTDN (Local Time on Descending Node) at 11:00 hours ±18 min",
+     "place": "web page | eo-enmap.txt | https://www.eoportal.org/satellite-missions/enmap"
+    },
+    "areaM2": {
+     "quote": "The panel of the body-mounted SG (4.6 m2)",
+     "place": "web page | eo-enmap.txt | https://www.eoportal.org/satellite-missions/enmap"
+    },
+    "cell": {
+     "quote": "The SG uses triple-junction solar cells providing ~810 W of average power at EOL",
+     "place": "web page | eo-enmap.txt | https://www.eoportal.org/satellite-missions/enmap"
+    },
+    "years": {
+     "quote": "The spacecraft mass is < 970 kg, the design life is 5 years",
+     "place": "web page | eo-enmap.txt | https://www.eoportal.org/satellite-missions/enmap"
+    },
+    "mount": {
+     "quote": "The panel of the body-mounted SG (4.6 m2)",
+     "place": "web page | eo-enmap.txt | https://www.eoportal.org/satellite-missions/enmap"
+    }
+   }
+  }
+ ]
+}

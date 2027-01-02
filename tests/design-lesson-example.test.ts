@@ -42,8 +42,11 @@ describe('the example design lesson file (T01)', () => {
       expect(x.th ?? '').toMatch(/\p{Script=Thai}/u);
     }
     expect(l.hints).toHaveLength(3);
-    // NAPA-2 as it flew fails it (+6.8 %); the same with more cells, nothing locked moved, passes
+    // the design it starts from fails it (+3.8 %, "under 4 %" in the brief and "about 4 %" in the hint; +6.8 % until the
+    // array was sized on the hardest day of the year, S20 Phase 5); the same with more cells, nothing locked moved, passes
     const start = designLessonStart(l.start);
+    expect(keyFor(l, start).values['sat.powerMargin']!).toBeGreaterThan(3.5);
+    expect(keyFor(l, start).values['sat.powerMargin']!).toBeLessThan(4);
     const eclipse = keyFor(l, start).values['sat.eclipseMax']!;
     const answers = { [l.criteria.find((c) => c.kind === 'answer')!.id]: eclipse };
     expect(gradeDesign(l, keyFor(l, start), answers).verdict).toBe('fail');

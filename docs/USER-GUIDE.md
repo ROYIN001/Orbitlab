@@ -887,24 +887,34 @@ part of this section says what those estimates mean.
 
 ### Explore: design a satellite
 
-- **Where it starts.** Pick a template. Under "Thai satellites": **NAPA-2**, the Royal Thai Air
-  Force's 6U CubeSat (10 kg, on the orbit it flew), or a **THEOS-2-class** imager. Under "Classes
-  of satellite": communications and weather (in GEO), Earth observation, navigation and science,
-  each the Launch section's class with its typical mass, engine and size. **Start again from the
-  template** puts it back as it was.
+- **Where it starts.** Pick a satellite that flew. Under "Thai satellites": **NAPA-2**, the Royal
+  Thai Air Force's 6U CubeSat, **THEOS-2**, GISTDA's imager, or **Thaicom 8** (communications).
+  Under "Other satellites that flew": **Sentinel-2** (Earth observation), **GOES-16** (weather),
+  **Galileo** (navigation) and **SMAP** (science). Each has the figures its makers publish, and estimates
+  marked as such where they publish none, and says in a line what is expected to fall short.
+  **Start again from the template** puts it back as it was. A lesson, or a design saved before
+  2027, may start from one of the earlier teaching designs; the page then says so.
 - **What you change.** The orbit (perigee, apogee and inclination; with **Sun-synchronous** on,
-  the inclination follows the height), the design life, the dry mass, the loads, the cells' area and
-  how they are mounted (Sun-tracking wings, on the body, or on a spinning drum), the battery, the
-  propellant, the radio's power and data rate, and the camera's focal length and pixels. Each
-  number carries a mark: **sourced** (point at the mark to read the source, or see the sources at
-  the Engineer level), **estimate**, or **yours** once you have changed it.
+  the inclination follows the height), the design life, the dry mass, the loads, the solar panels' area and
+  how they are mounted (wings that track the Sun, that turn about one axis or that are fixed on the
+  sunlit side; panels on the body, looking straight up, or round a spinning drum), the battery, the
+  propellant, the radio's power and data rate, and the camera's focal length and pixels. At the
+  Engineer level, **Payload in the Earth's shadow** says whether the payload works there or rests, as
+  a camera that looks by day does. Each
+  number carries a mark beside its name: ≈ for an **estimate**, ✓ for a **sourced** one, ↦ for one
+  **from the requirements page** or for a Sun-synchronous inclination **worked out from the height** you
+  gave, or the word **yours** once you have changed it. Press a mark, by
+  mouse, finger or keyboard, and the reason opens under the box: what kind of estimate it is, and
+  what it rests on, with the sources as links. The line at the head of each group counts its
+  estimates and opens the reasons of them all.
 - **What it gives.** **At a glance** and **The figures** follow every change: the eclipse (on the
-  design date, and the year's longest), the array and battery that eclipse needs and the margin
-  you have, the Δv budget against what the tanks hold, the torques the satellite meets and the wheel
+  design date, and the year's longest), the array for the day of the year that asks the most of it,
+  the battery for the longest eclipse, and the margin you have, the Δv budget against what the tanks hold, the torques the satellite meets and the wheel
   they call for, the downlink's margin and highest data rate, and the camera's detail on the ground,
   its swath and the finest detail its aperture allows. **What works and what does not** says, in
-  words and numbers, what **Will not work**, each **Warning** and each **Note**, including what is
-  estimated.
+  words and numbers, what **Will not work** and each **Warning**, and the figure it is about carries
+  the same sign in **At a glance**. **What is an estimate** counts and names the starting values
+  that are estimates; under it each part of the method has a line that opens to its whole note.
 - **The design date.** The figures are worked out for one day, shown at the top of both levels:
   the Sun's angle to the orbit, and with it the eclipse and the power, change through the year. It
   is today on your own calendar unless you set it, and **Today** brings it back. It is kept with
@@ -925,7 +935,12 @@ checks accept the design.
 
 ### Fly it in the Launch section
 
-- **Launch vehicle:** the Launch section's current rocket first, then the fleet. The box
+- **Launch vehicle:** the Launch section's current rocket, then the fleet. Until you pick one, the
+  rocket that launched the real satellite is chosen where this app has it: Falcon 9 for NAPA-2 and
+  Thaicom 8, Soyuz-2.1b for Galileo. THEOS-2 and Sentinel-2 flew on Vega, which is not here, so
+  they begin with its successor, Vega-C, and the box says so. For GOES-16 and SMAP it names the real rocket, says that it is
+  not here and names the one that stands in its place, the Launch section's own, and that you must choose another:
+  Soyuz-2.1a cannot fly GOES-16 and may not bring SMAP all the way. The box
   says what will fly: the rocket and its launch site, the target orbit (a preset's name, or "a
   custom orbit of 520 × 540 km, sun-synchronous with the ascending node at 22:30"), the mass with
   full tanks, what the satellite's own engine will do, and whether it fits the fairing. That last is
@@ -935,9 +950,22 @@ checks accept the design.
 - **The verdict before you click.** The box shows the Launch section's own verdict on the mission
   it will open, with the same light and words as the Launch panel: **Ready to fly**, **Flyable,
   with a caution** or **Not flyable as set**, and the same sentence. When it says "Not flyable as
-  set", it lists the rockets in the menu that the same verdict lets fly your satellite; click one to
-  pick it. NAPA-2 on the Launch section's default Soyuz-2.1a, for one, is not flyable as set:
-  Soyuz-2.1a has no upper stage that can light again to finish its orbit. While you type a number
+  set", it lists the rockets in the menu that the same verdict lets fly your satellite, those that are
+  ready first and those that come with a caution under them; click one to
+  pick it and read its caution. Where the rocket has to turn the orbit's plane on the way, as most do
+  for a geostationary satellite, no sum tells whether it gets there. The app then flies the whole mission
+  ahead in the background, a second or two for a rocket, and the caution says that it arrives, or by how
+  much it misses; the rockets on which it misses stand after the others, under a line of their own. GOES-16 arrives on
+  Ariane 64, and on Atlas V 551 it ends about 2,000 km low on one side and 4° off the equator. The verdict does not
+  ask whether the satellite goes into the fairing. Rockets whose fairing is smaller than your satellite, by the same
+  estimate as above, therefore stand last in the list whatever their light, under a line that says so: for GOES-16
+  Proton-M, Angara-A5 and Long March 3B/E. You can still pick one. NAPA-2 on Soyuz-2.1a, for one, is not flyable as set:
+  Soyuz-2.1a has no upper stage that can light again to finish its orbit. A satellite with an engine of
+  its own has to finish it then. Sentinel-2 cannot: Soyuz-2.1a leaves it at about 200 × 811 km, its orbit is 786 km
+  high, and its 4 N would have to push for about 12 hours in all, which the burns of a flight do not give it. THEOS-2 comes close on that
+  rocket, and there the box warns that it can miss: flown, it ends at 594 × 620 km of 621 with its propellant gone. Before you have picked a
+  rocket the box says **Choose a rocket** instead, above the same list, where the one that stands in cannot
+  fly the satellite or may miss. While you type a number
   the verdict fades until it is worked out again. **Fly it** stays available on a failing verdict,
   as Launch itself lets you try.
 - **Fly it** opens the Launch section with your satellite as the mission's payload, flown point
@@ -966,18 +994,22 @@ The bench works on the design open in Explore (**Open it in Explore** goes back 
 tabs — **Power**, **Propulsion**, **Attitude**, **Radio**, **Camera** and **Lifetime** — and each
 gives **Its numbers** (every number of that subsystem, among them some Explore does not show: the
 ascending node of a plane that is not sun-synchronous, on Power, and the wavelength the
-diffraction limit is worked at, 0.55 µm unless you change it, an estimate, on Camera), **What they
-give**, and **Where these numbers come from**. **Solar activity for the air** chooses one of
+diffraction limit is worked at, 0.55 µm unless you change it, an estimate, on Camera), with the same
+marks and the same line at their head as in Explore, and **What they give**. **Solar activity for the air** chooses one of
 ECSS's fixed levels for the air's drag.
 
 Above the tabs, the satellite is drawn from the design itself: the bus to its edges, the array
-as two wings (tracking), cells on the body or round it (spinner), the dish and the camera's
-aperture, and an engine when it has one — nothing it does not have. Where the design gives no
-figure (how many wings, where each part sits), the drawing assumes and lists the assumption
-under it. The open tab's subsystem is highlighted; each part's button opens its tab. A design with
+on its wings, cells on the body or round it (spinner), the dish and the camera's
+aperture, and an engine when it has one — nothing it does not have. GOES-16 and Sentinel-2 have one
+wing; SMAP has three panels in a row, the middle one on a face of the body; a satellite whose sources
+do not count its wings is drawn with two. Wings that turn stand out to the sides of the flight, so such
+a satellite is drawn as seen along its flight. (An earlier teaching design whose wings track the Sun is
+still drawn from its side.)
+Where the design gives no figure (where each part sits, how many panels a wing folds into), the
+drawing assumes and lists the assumption under it. The open tab's subsystem is highlighted; each part's button opens its tab. A design with
 wings can be drawn **Deployed** or **Stowed for launch** — the wings folded flat against the bus's
-sides (the folds are an assumption, said under the picture) — and the corner shows the body axes:
-+Z at the Earth, +X along the velocity.
+sides (in the panels its sources count, or in as many as an assumption under the picture says) —
+and the corner shows the body axes: +Z at the Earth, +X along the velocity, +Y across it.
 
 Under the numbers of three tabs is a diagram drawn from those same numbers: on **Power**, the
 orbit seen from above with the arc it spends in the Earth's shadow on the design date (and, dashed,
@@ -1002,8 +1034,8 @@ its design orbit, it must come down within 25 years.
 the orbit and the satellite out from what the mission must do. **Back to the satellite bench**
 returns.
 
-- **Say what the mission needs.** A template with a camera (the THEOS-2 class, NAPA-2 or Earth
-  observation; its mass stays fixed, and is marked an estimate). The place to watch: Bangkok,
+- **Say what the mission needs.** A satellite with a camera to start from (Sentinel-2, THEOS-2 or
+  NAPA-2; its mass stays fixed). The place to watch: Bangkok,
   Chiang Mai, Hat Yai, Ubon Ratchathani, Saint Petersburg, Moscow, or your own coordinates. The
   coarsest detail on the ground (GSD), the longest wait between looks, and how far the camera may
   tilt. Daylight looks only, or not. Sun-synchronous at a local time (the descending node's time is
@@ -1025,9 +1057,10 @@ returns.
   satellite with an engine the Δv to hold the orbit (one with none "comes down within the life");
   the Δv to dispose of it, as a range; and **what binds**, the requirement nearest to failing, as a
   percentage of what is allowed or carried. Over 100 % is not met, and every unmet requirement is
-  listed. Above the table the page says how many orbits meet every requirement; **Only the orbits
-  that meet every requirement** filters the rest out, and when none does, the page says so (untick
-  it to see what binds each). The table shows 40 rows at a time; **Show 40 more of …** adds the
+  listed. Above the table the page says how many orbits meet every requirement. When any does, the
+  table begins with those alone, and a line says how many it leaves out: untick **Only the orbits
+  that meet every requirement** to see them and what binds each. When none does, the table shows them
+  all and says so. The table shows 40 rows at a time; **Show 40 more of …** adds the
   next. A row inside the lifetime search's bracket says "not proven to last". The GSD is met
   looking straight down; the row gives the coarser one at the largest tilt.
 - **The charts:** the lifetime against altitude, with the life asked and the life plus 25 years;
@@ -1036,8 +1069,8 @@ returns.
 - **Open a row.** **Open** puts the row's design on the bench (replacing the design there, without
   asking), where every figure is worked out again. Back on the page, the row stands beside the
   bench's figures, and each that differs says why: the eclipse (the table works it from a formula,
-  the bench by following the orbit), the array and the battery (the bench keeps every load on
-  through the shadow), and the highest rate (the table uses the template's transmitter, the bench
+  the bench by following the orbit), the array and the battery (sized by the same rule, each on its own eclipse),
+  and the highest rate (the table uses the template's transmitter, the bench
   the one the row sized). Run the bench's **Lifetime** to check the row's lifetime. If you change
   the design on the bench, the page says that its Bench column is the design as it was opened.
 - **What the page estimates:** the mass and bus stay the template's; the drag area is a tumbling
@@ -1047,21 +1080,43 @@ returns.
 
 ### What the satellite's estimates mean
 
-- **The class templates** carry their class's typical mass, engine and size, not any one
-  satellite's. **The THEOS-2 class** carries eoPortal's 425 kg, labelled an estimate, and an example
-  camera that gives THEOS-2's published 0.5 m and 10.3 km from 621 km, not its real design.
-  **NAPA-2** has its published mass, size and the orbit it flew; its radio is a CubeSat X-band
-  transceiver's and its camera one that gives its published 5 m: estimates, not its own.
-- **The ground station** that receives the downlink is NASA's 11.28 m dish, far larger than a
-  school's, so the data rates come out generous.
+- **The satellites it starts from** carry published figures where there are any, each with its
+  source, and estimates marked as such where there are none. Where the published load and the
+  published array do not go together, the load is the estimate. **NAPA-2** weighs 7.6 kg in its
+  builder's paper and 10 kg in another catalogue. **THEOS-2**'s array, battery and loads are not
+  published. **Thaicom 8** has the largest share of estimates, 30 of its 40 figures: its lift-off
+  mass, its life, the number of its panels, its transfer orbit and the signal it sends are published,
+  and much of the rest comes from satellites on the same bus. Its maker says that the payload uses
+  about 5 kW, and offers the bus for payloads of up to 5.55 kW after 15 years; the array worked out
+  here can give it 4.1 kW at the end of its life, beside 1 kW for the bus, so the payload has 4.1 kW in
+  this design. The gap comes from the estimate here; it does not
+  mean that the real satellite is short of power. Every estimate says what it rests on: a satellite on
+  the same bus, the array's rule, a published figure it is worked out from, the maker of the part, an
+  earlier teaching design of this site that it is kept from, or plainly that it was chosen. A satellite that shapes its beam over the Earth
+  has, here, the round dish with the same gain.
+- **The ground station** that receives the downlink is the satellite's own where it is published: 16.4 m
+  for GOES-16 and 11.3 m for SMAP. For Thaicom 8 (a 60 cm dish at home, in heavy rain) and Galileo (a
+  10 cm receiver) it is an estimate of what listens to them. For NAPA-2, THEOS-2 and Sentinel-2 it is NASA's 11.28 m dish, far
+  larger than a school's, so their data rates come out generous.
 - **The drag area** is the satellite tumbling: a quarter of the body's surface, plus half the
   wings'. The same area is what sunlight pushes on.
+- **How far off the solar array may be.** The calculation was tried twice on real satellites it was not
+  made with, and both times it missed the mark set beforehand, four fifths of them within 20 %. On the
+  first 19, many with cells guessed from their age, it gave 24 % too much power on average; 11 came
+  within 20 %, and the worst got 2.4 times the real figure. On the next 26, whose kind of cell is
+  published, it gave 2 % too little on average; 14 came within 20 %, and the worst got nearly twice the
+  real figure. Of the ten with triple-junction cells, the kind the page assumes, six did, and the worst
+  was 34 % off. So with those cells it is close on average and a first sketch for any one satellite.
+  Silicon cells lose more than the page counts; the trial allowed for that and the page does not, so it
+  gives them too much. The battery has not been tested this way.
 - **Sized for the worst case:** the torques (the gravity gradient at a 45° tilt, the magnetic field
-  over the pole), the loads (the same in sunlight and shadow), and a low orbit's end of life (a
-  controlled re-entry, the perigee lowered to 50 km).
-- **Some templates do not close, and say so:** the communications satellite's tanks are 668 m/s
-  short of its fifteen years in its slot, the weather satellite's 632 m/s short of its ten, and the
-  science class's 26 m/s short of its controlled re-entry. That is what their classes' propellant holds, not a fault in the designer.
+  over the pole), and a low orbit's end of life (a controlled re-entry, the perigee lowered to 50 km).
+- **The loads in the shadow** are the bus's alone where the payload rests there, as in NAPA-2, THEOS-2
+  and Sentinel-2, and the same as in sunlight elsewhere.
+- **Two of them do not close, and say so.** THEOS-2's and SMAP's fuel is some 35 and 13 m/s short of
+  the controlled re-entry the page counts, which no source says was planned for THEOS-2 and which
+  SMAP was never meant to make. SMAP's array comes out about 3 % short on the hardest day of the
+  year, which is less than this calculation can tell.
 - **Charge cycles a year** count an eclipse every revolution, so they read "at most".
 
 ## 0d. The Structure section: explore, assemble and modify (a pilot)
@@ -1263,10 +1318,10 @@ falls.
 reads *fail* (red) when the payload is over the vehicle's rated capability, the target orbit
 is not published for it, the inclination lies outside the launch site's range-safety
 corridor, or the stack cannot deliver the orbit at all — no restartable upper stage above a
-direct insertion that closes lower down, or less Δv than the ascent and the planned burns
-need. It reads *warn* (amber) when the inclination needs a plane change, the site was just
+direct insertion that closes lower down, less Δv than the ascent and the planned burns
+need, or a payload whose own engine has to finish the way and is too weak for it. It reads *warn* (amber) when the inclination needs a plane change, the site was just
 reassigned, the ascent stages are short on paper and an upper stage has to make the
-difference up, the margin is tight, or a failure is armed; an armed failure is always
+difference up, the payload's own engine has to finish the way and may miss, the margin is tight, or a failure is armed; an armed failure is always
 reported, alongside whatever else the verdict says. It reads *ok* (green) otherwise. It is
 computed from data and the mission plan, not by flying the mission first — so it can tell you
 a mission will not fly before you spend the time watching it try.
@@ -1274,24 +1329,35 @@ a mission will not fly before you spend the time watching it try.
 The rocket is prepared for the mission it flies. Soyuz-2.1b's Fregat is loaded with 2.5 of its 5.25 t of propellant for an orbit up to
 2,000 km that the site can launch into (the propellant readouts count from that load), and full for a higher one or where the plane has to be turned on the way (from Plesetsk to the station); its fairing goes at the time of its launch kits from Baikonur and Vostochny, which the fairing's card in Build lists.
 
-There is one exception, and it exists because of the one thing a static budget cannot see:
+There are two exceptions. The first exists because of the one thing a static budget cannot see:
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
-marginal — the ascent stages short of the orbit they are aimed at or with little to spare for the burns
-after it, as with a heavy payload to a high circle, or the payload at 85 % of the rating or above — and always
+marginal, with the ascent stages short of the orbit they are aimed at or with little to spare for the burns
+after it, as with a heavy payload to a high circle, or with the payload at 80 % of the rating or above; always
 for Falcon Heavy and Angara-A5, whose centre core is held back
-beside its strap-ons, where a slow last stage has the end of the ascent to fly (Soyuz-2.1b, Proton-M
-with all but light payloads, Vega-C and Electron with heavy ones) or where a kick stage cannot make the
-burns without the payload's own engine, and where no burn follows the
+beside its strap-ons; where a slow last stage has the end of the ascent to fly (Soyuz-2.1b, Proton-M
+with all but light payloads, Vega-C and Electron with heavy ones); where the payload's own engine has to finish the way, because the rocket
+cannot light again or a kick stage cannot make the burns alone; and where no burn follows the
 insertion, as to a circle of up to 300 km, the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
 whatever the budget says; an orbit that is not the one asked for, with too little left to
 correct it, or barely enough, or no burn to come that would, or with the rest of the way left to the payload's own engine, is amber, and so is the one asked for when the rocket has under 100 m/s left there, or when a kick stage as weak as Electron's had to finish the ascent. (A circle of up to 300 km
-ends with its lowest point 10 to 23 km too low on many rockets. Where the last stage can light again it corrects that by itself, mostly at once, some after most of a revolution; Long March 2D and the first R-7s burn once and cannot, unless the payload has an engine of its own.) The check takes a fraction of a second, on a phone from one to several seconds (an estimate). Where the plane has to be
+ends with its lowest point 10 to 23 km too low on many rockets. Where the last stage can light again it corrects that by itself, mostly at once, some after most of a revolution; Long March 2D and the first R-7s burn once and cannot, unless the payload has an engine of its own.) It is red
+where the payload's own engine is too weak to finish the way: a flight lights it at most 17 times, each time but the last for about an eighth of a revolution
+or an hour at the most, and before that it makes three burns at the most to trim the highest point, two where only a correction is left. The sentence then
+names the orbit the rocket leaves the payload in and how long the engine would have to burn. The check takes a fraction of a second, on a phone from one to several seconds (an estimate). Where the plane has to be
 turned on the way, a payload that leaves the stage less than those burns cost is refused as well (3.4 t to geostationary orbit on Proton-M), but amber where little is missing and Launch looks for an ascent of the mission's own first. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
 cannot close the gap before the trajectory falls back into the atmosphere) — two
 missions the Δv budget alone reads as the same amber note.
+
+The second is a turn of the plane. Where the site cannot launch into the orbit's plane, a last stage may spend over 1 km/s more on
+the turn than the plan has for it, and no margin tells which missions get there. So the panel has the whole mission flown in the
+background when you stop editing, a second or two of work, and says so meanwhile. Then the amber sentence says that it arrives, or
+that it misses, with the orbit it ends in beside the one you asked for. The light stays amber either way, and a mission that is red
+is not flown. On the seven rockets for which **Launch** on a computer or a tablet first looks for an ascent of the mission's own, the
+sentence speaks for the rocket's standard ascent, and the other one may arrive where this one misses. A mission set to fly as a rigid body is
+flown ahead as a point mass, and the sentence says that too. With a failure armed nothing is flown ahead.
 
 Press **Launch**. The mission starts on the pad, T‑10 s.
 

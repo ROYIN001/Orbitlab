@@ -1,0 +1,10 @@
+{
+  "note": "The overlap check of docs/development/plan/S20-P5-satellite.md, section 4.6 (as section 4.2, step 0), made on 2026-12-29 before the second closed set was opened, by the seat that joined the collectors' lists and did not write the rule. The names, with their other names, series and sister craft, were matched against the first closed set, the Phase 5 survey, the open sources and the repository's src/ and docs/. 'array' lists the satellites whose array area and array power stand there: TerraSAR-X in the survey, GOCE in the open source science.json. They are not counted. 'battery' lists Landsat 7, added by the author of the rule: its battery stands in src/orbit/power.ts, FLOWN_BATTERIES. Section 4.6 puts no bound on this set's batteries.",
+  "array": [
+    "GOCE",
+    "TerraSAR-X"
+  ],
+  "battery": [
+    "Landsat 7"
+  ]
+}

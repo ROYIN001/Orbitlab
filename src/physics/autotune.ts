@@ -8,7 +8,7 @@ import type { GuidanceParams, MissionConfig } from '../types';
 import { Simulation } from './simulation';
 import { orbitResiduals, LONGEST_MISSION, insertionFloor, ORBIT_INSERTION_FLOOR } from './mission';
 import type { OrbitMiss } from './mission';
-import { wrapPi } from './orbital';
+import { elementsFromState, wrapPi } from './orbital';
 import { DEG } from './constants';
 import { kickDurationFor, pointMassGuidance } from './defaults';
 import { missionVehicle, payloadVehicle } from '../data/vehicles';
@@ -267,7 +267,10 @@ export function autotune(cfg: MissionConfig, candidates?: number[], rates?: numb
  */
 export const INSERTION_PROBE_HORIZON = 2400;
 
-/** How long the probe follows the correction after a cut-off with no burn to come, s: three revolutions of a low orbit, for two corrections that each wait for their point. */
+/**
+ * How long the probe follows the correction after a cut-off with no burn to come, s: three revolutions of a low orbit, for two corrections
+ * that each wait for their point. So long at the most too for the payload's first burn to be set, which takes a minute or so.
+ */
 const CORRECTION_HORIZON = 16200;
 
 export interface InsertionProbe {
@@ -309,6 +312,27 @@ export interface InsertionProbe {
    * The node is left out: it is the launch time's, and the verdict names it.
    */
   onTarget: boolean | null;
+  /**
+   * Where nothing in the rocket lights again and the payload has an engine of
+   * its own: what the rocket leaves it with. null for any other mission.
+   */
+  handover: Handover | null;
+}
+
+/** The orbit a rocket leaves its payload in when the payload's own engine flies the rest, and that engine's first burn. */
+export interface Handover {
+  /** the orbit's lowest and highest points as the flight judges an orbit (`judgedElements`), m */
+  perigee: number;
+  apogee: number;
+  /**
+   * The first burn, if it is aimed at a height in the field and not split into
+   * passes: how long one may last, s, and whether a burn is planned after it
+   * (`ahead`: the trim of the highest point, before the lowest is lifted) or it
+   * is all there is to do. When its time is up the sequencer makes it again, a
+   * few times (src/config/own-engine.ts). null for a burn that it takes up
+   * again on the next revolution.
+   */
+  trim: { longest: number; ahead: boolean } | null;
 }
 
 /**
@@ -338,6 +362,8 @@ export interface InsertionProbe {
  * 0.1 to 0.5 s. Where the plan has no burn after the insertion it flies on
  * through the correction that the cut-off may get (`Simulation.finishAscent`),
  * and says whether the mission's own orbit came of it (`onTarget`).
+ * Where the payload's own engine flies the burns it flies on until the first of
+ * them is set, and says from which orbit (`handover`).
  *
  * Failure injection is deliberately disarmed: the probe asks whether the STACK
  * can reach orbit, and an armed failure is reported by the verdict separately
@@ -356,9 +382,19 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
   let tInsertion = -1;
   let guard = 0, seen = 0, aborted = false;
   const stepBudget = cfg.dynamics?.model === 'sixDof' ? Math.ceil((horizon + 10) / 0.01) + 1000 : 200000;
+  const finishes = payloadFinishes(sim);
+  // By the plan as it is before the launch. Where the cut-off leaves a mission without a burn far enough off, the flight has planned
+  // new ones by the insertion, and whether they bring it to its orbit is what the check is asked.
+  const planned = sim.plan.burns.length > 0;
+  let burnsFollow = false, handover: Handover | null = null;
   while (!sim.done && sim.state.t < (tInsertion < 0 ? horizon : tInsertion + CORRECTION_HORIZON) && guard++ < stepBudget) {
     sim.step(sim.suggestedDt());
-    if (tInsertion >= 0) continue; // only the correction after the cut-off is left to fly
+    if (tInsertion >= 0) {
+      // left to fly: the correction after a cut-off that nothing follows, or the way to the payload's first burn
+      if (finishes) handover ??= handoverNow(sim);
+      if (burnsFollow && handover) break;
+      continue;
+    }
     const el = sim.state.elements;
     // Only once the powered ascent is over: an osculating perigee during the
     // ascent means nothing (it is a thousand kilometres inside the Earth for
@@ -373,8 +409,11 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
     if (tInsertion < 0 && el.periapsisAlt >= floor) {
       tInsertion = sim.state.t;
       // The answer is yes, and nothing later can change it. Where the plan has no burn after the cut-off, the correction
-      // that `Simulation.finishAscent` flies then says whether the mission's orbit comes of it.
-      if (sim.plan.burns.some((b) => !b.done)) break;
+      // that `Simulation.finishAscent` flies then says whether the mission's orbit comes of it. And where the payload's own
+      // engine flies the burns, the orbit that it starts from is the one it is left in, a little later.
+      burnsFollow = planned && sim.plan.burns.some((b) => !b.done);
+      if (finishes) handover = handoverNow(sim);
+      if (burnsFollow && (!finishes || handover)) break;
     }
     // a crew that has left its rocket on the way up is in no orbit, and its descent takes longer to fly than the ascent
     for (; seen < sim.events.length; seen++) aborted ||= sim.events[seen].key === 'evt.abort';
@@ -389,6 +428,25 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
     endedWith: aborted ? 'evt.abort' : sim.state.status === 'failed' && last ? last.key : '',
     dvLeft: sim.vehicle.deltaVRemaining(),
     onTarget: sim.events.some((e) => e.key === 'evt.targetOrbit') || (sim.events.some((e) => e.key === 'evt.offTargetOrbit') ? offByNodeOnly(sim) : null),
+    handover,
+  };
+}
+
+/** Whether nothing in the rocket lights again after the ascent and the payload's own engine flies what is left. */
+function payloadFinishes(sim: Simulation): boolean {
+  const stages = sim.vehicle.stages, launcher = stages.filter((st) => !st.spec.isSpacecraft);
+  return launcher.length < stages.length && !sim.plan.weakFinalStage && !launcher[launcher.length - 1]?.spec.restartable;
+}
+
+/** `InsertionProbe.handover`, at the moment when the payload's first burn is set; null before. */
+function handoverNow(sim: Simulation): Handover | null {
+  const burn = sim.state.status === 'coast' && sim.vehicle.active?.spec.isSpacecraft ? sim.state.currentBurn : null;
+  if (!burn) return null;
+  const aimed = burn.physicalApoapsis !== undefined || burn.physicalObjective !== undefined;
+  const orbit = sim.burns.judgedElements(elementsFromState(sim.state.r, sim.state.v));
+  return {
+    perigee: orbit.periapsisAlt, apogee: orbit.apoapsisAlt,
+    trim: aimed && burn.maxDuration !== undefined ? { longest: burn.maxDuration, ahead: sim.plan.burns.some((b) => !b.done && b !== burn) } : null,
   };
 }
 
@@ -406,7 +464,7 @@ export function probeForVerdict(cfg: MissionConfig, whole = false): InsertionPro
 }
 
 /** `cfg` flown as a point mass, on the point mass's guidance (`pointMassGuidance`). */
-function asPointMass(cfg: MissionConfig): MissionConfig {
+export function asPointMass(cfg: MissionConfig): MissionConfig {
   const satellite = missionSatellite(cfg);
   const guidance = cfg.dynamics?.model !== 'sixDof' || !cfg.guidanceResolved ? cfg.guidance
     : pointMassGuidance(cfg.guidance, payloadVehicle(missionVehicle(cfg), satellite), cfg.payloadMassOverride ?? satellite.mass);

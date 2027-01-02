@@ -51,7 +51,7 @@ import type { MissionRequirements } from './requirements';
 import {
   REQUIREMENTS, designFromRow, lifetimeRequest, repeatCycles, type RepeatCycle, type Requirement, type TradeOptions, type TradeRow,
 } from './requirement-trades';
-import { designFigures, designFromTemplate, fieldByPath, type Fig, type SatelliteFigures } from './satellite-model';
+import { designFigures, designFromTemplate, fieldByPath, readAt, type Fig, type SatelliteFigures } from './satellite-model';
 import { wetMass } from './satellite-area';
 import type { SatelliteDesign } from './satellite-spec';
 
@@ -95,10 +95,16 @@ export interface RequirementsForm {
   maxDays: number | null;
 }
 
-/** A form to start from: the THEOS-2-class imager over Bangkok, sun-synchronous with the descending node at 10:15, as THEOS-2 flies. */
+/**
+ * A form to start from: Sentinel-2 over Bangkok, sun-synchronous with the
+ * descending node at 10:30, as it flies. Of the satellites offered it is the
+ * one whose own orbits, some of them, meet what the form asks: THEOS-2's 0.5 m
+ * mirror is short of the 0.5 m its pixels take (a diffraction limit of 0.83 m
+ * from 621 km), and its fuel of a controlled re-entry.
+ */
 export const DEFAULT_FORM: Readonly<RequirementsForm> = {
-  template: 'theos2', target: 'bangkok', lat: 13.7563, lon: 100.5018,
-  gsd: 0.5, revisitDays: 5, daylightOnly: true, sso: true, ltan: 22.25, inclination: 51.6,
+  template: 'sentinel2', target: 'bangkok', lat: 13.7563, lon: 100.5018,
+  gsd: 10, revisitDays: 5, daylightOnly: true, sso: true, ltan: 22.5, inclination: 51.6,
   lifeYears: 5, activity: 'moderate', dataGbit: 100, stations: ['bangkok'], minElDeg: 10, disposal: '25y',
   tiltDeg: 30, minDays: 1, maxDays: null,
 };
@@ -195,6 +201,17 @@ export function missionRequirements(f: RequirementsForm): MissionRequirements {
 /** The node's local time at the other side of the orbit, h: a descending node at 10:15 is an ascending one at 22:15. */
 export const otherNode = (ltan: number): number => (((ltan + 12) % 24) + 24) % 24;
 
+/** The satellites that took the invented templates' places (S20 Phase 5): a form kept before then starts from its satellite's successor. */
+const SUCCESSOR: Readonly<Record<string, string>> = { napa2: 'rtaf-napa2', theos2: 'gistda-theos2', earthObs: 'sentinel2' };
+
+/** The template a form kept before then starts from instead of its own, or null where it names none that was replaced: the page says so, as its table is another. */
+export function movedTemplate(text: string | null): string | null {
+  let raw: unknown;
+  try { raw = JSON.parse(text ?? ''); } catch { return null; }
+  const was = (raw as { template?: unknown } | null)?.template;
+  return typeof was === 'string' && Object.hasOwn(SUCCESSOR, was) ? SUCCESSOR[was] : null;
+}
+
 /**
  * Restore a form kept in this browser (a convenience: anything unreadable
  * gives the default back, field by field).
@@ -209,7 +226,10 @@ export function restoreForm(text: string | null): RequirementsForm {
   const num = (k: keyof RequirementsForm): void => { if (r[k] === null) (out as unknown as Record<string, unknown>)[k] = Number.NaN; else if (typeof r[k] === 'number' && Number.isFinite(r[k])) (out as unknown as Record<string, unknown>)[k] = r[k]; };
   for (const k of ['lat', 'lon', 'gsd', 'revisitDays', 'ltan', 'inclination', 'lifeYears', 'dataGbit', 'minElDeg', 'tiltDeg', 'minDays'] as const) num(k);
   if (r.maxDays === null || (typeof r.maxDays === 'number' && Number.isFinite(r.maxDays))) out.maxDays = r.maxDays as number | null;
-  if (typeof r.template === 'string' && REQ_TEMPLATES.includes(r.template)) out.template = r.template;
+  if (typeof r.template === 'string') {
+    const id = Object.hasOwn(SUCCESSOR, r.template) ? SUCCESSOR[r.template] : r.template;
+    if (REQ_TEMPLATES.includes(id)) out.template = id;
+  }
   if (typeof r.target === 'string' && (REQ_TARGETS as readonly string[]).includes(r.target)) out.target = r.target as TargetId;
   for (const k of ['daylightOnly', 'sso'] as const) if (typeof r[k] === 'boolean') out[k] = r[k] as boolean;
   if (typeof r.activity === 'string' && (DESIGN_ACTIVITY_LEVELS as readonly string[]).includes(r.activity)) out.activity = r.activity as EcssLevel;
@@ -480,11 +500,17 @@ export type BenchDesign =
   | { ok: true; design: SatelliteDesign; figures: SatelliteFigures; txRaised: boolean }
   | { ok: false; key: string; field?: string };
 
+/** What a row and the requirements behind it set in the design they open (`designFromRow`), by path; the transmitter and its rate too, where data is asked. */
+const ROW_SETS = [
+  'orbit.perigee', 'orbit.apogee', 'orbit.inclination', 'orbit.ltan', 'orbit.raan', 'lifeYears', 'power.arrayArea', 'power.batteryWh', 'power.payloadInEclipse',
+  'comms.station', 'comms.minElDeg', 'payload.focalLength', 'payload.aperture',
+] as const;
+
 /**
  * The design a row opens on the D06 bench (map §3, "Output"): `designFromRow`
  * — the row's orbit, the life asked, the camera for the GSD, the transmitter
  * and rate for the data — then, with D06's figures for it, the array and the
- * battery the bench itself says the longest eclipse needs (`areaNeeded`,
+ * battery the bench itself says the design needs over the year (`areaNeeded`,
  * `batteryNeeded`), so the bench shows them met. A transmitter below the
  * bench's smallest (1 mW) is raised to it, which only adds link margin. A
  * figure still outside the bench's bounds (a focal length past 100 m, an
@@ -509,10 +535,14 @@ export function benchDesign(template: SatelliteDesign, row: TradeRow, req: Missi
   };
   const first = refused();
   if (first) return first;
-  const sized = designFigures(d, jd, { level });
-  d.power = { ...d.power, arrayArea: sized.power.areaNeeded.value, batteryWh: sized.power.batteryNeeded.value / 3600 };
+  // the array first: a battery behind cells on the top face follows the array carried (`sizePowerOverYear`)
+  d.power.arrayArea = designFigures(d, jd, { level }).power.areaNeeded.value;
+  d.power.batteryWh = designFigures(d, jd, { level }).power.batteryNeeded.value / 3600;
   const second = refused();
   if (second) return second;
+  // the bench marks these as this page's until the student changes them (`fieldOrigin`)
+  const set = [...ROW_SETS, ...(row.requiredRate > 0 ? ['comms.txPowerW', 'comms.dataRate'] : [])];
+  d.required = Object.fromEntries(set.map((path) => [path, readAt(d, path) as number | string | boolean | undefined]).filter(([, v]) => v !== undefined));
   return { ok: true, design: d, figures: designFigures(d, jd, { level }), txRaised };
 }
 
@@ -540,8 +570,8 @@ export const sameFigure = (a: number, b: number): boolean => a === b || Math.abs
  * differs differs:
  * - the longest eclipse: the row's closed form at the worst β against the
  *   bench's sampled orbit (0.1 % or so);
- * - the array and the battery: sized again by the bench (`benchDesign`), for
- *   its eclipse and its loads, the same in sunlight and shadow;
+ * - the array and the battery: sized again by the bench (`benchDesign`), by
+ *   the same rule on its sampled eclipses;
  * - the highest rate at the margin: the row's with the template's
  *   transmitter, the bench's with the design's, sized for the data asked;
  * - the link margin, where the transmitter was raised to the bench's

@@ -40,7 +40,7 @@ import { TEMPLATE_TEXT, newSatelliteId, type Fig } from '../../design/satellite-
 import { wetMass } from '../../design/satellite-area';
 import {
   MAX_ROWS, REQ_TARGETS, REQ_TEMPLATES, apertureCrossing, aperturePoints, benchDesign, benchNow, candidateCycles, compareWithBench, cycleRange, cycleText, disposalState,
-  errorKey, lifeState, lifetimeKey, lifetimePoints, lifetimeRequestFor, limitsOf, missionRequirements, otherNode, requirementsProblems,
+  errorKey, lifeState, lifetimeKey, lifetimePoints, lifetimeRequestFor, limitsOf, missionRequirements, movedTemplate, otherNode, requirementsProblems,
   restoreForm, revisitWindowOf, runCost, standing, templateDesign, tradeOptionsFor, type CompareLine, type ReqIssue, type ReqNumberField, type RequirementsForm,
   type Standing, type TargetId,
 } from '../../design/requirements-page';
@@ -131,7 +131,7 @@ const COLUMNS: readonly Column[] = [
   { key: 'build.req.col.maxRate', cell: (r) => fig(r.maxRate, 'bit/s'), num: true },
   { key: 'build.req.col.data', cell: (r) => fig(r.dataPerDay, 'bit'), num: true },
   { key: 'build.req.col.eclipse', cell: (r) => fig(r.power.eclipse, 's'), num: true },
-  { key: 'build.req.col.array', cell: (r) => fig(r.power.arrayArea, 'm2'), num: true },
+  { key: 'build.req.col.array', cell: (r) => (r.power.unfit ? t('build.req.arrayUnfit') : fig(r.power.arrayArea, 'm2')), num: true },
   { key: 'build.req.col.battery', cell: (r) => fig(r.power.batteryWh * 3600, 'J'), num: true },
   {
     key: 'build.req.col.life', words: true, cell: (r, x) => {
@@ -155,13 +155,14 @@ const COLUMNS: readonly Column[] = [
   {
     key: 'build.req.col.binds', cell: (r, x) => {
       const box = el('span', 'brq-binds');
-      const bind = el('span', 'brq-bind', `${t(REQ_KEY[r.binds])}: ${standingText(standing(r, r.binds, x.lifetime))}`);
+      const bind = el('span', 'brq-bind', keepUnits(`${t(REQ_KEY[r.binds])}: ${standingText(standing(r, r.binds, x.lifetime))}`));
       box.append(bind);
       if (r.meets) box.append(el('span', 'brq-meets', `✓ ${t('build.req.meets')}`));
       else {
-        box.append(el('span', 'brq-unmet', `✕ ${t('build.req.unmet', {
-          list: r.unmet.map((k) => (Number.isFinite(r.ratios[k]) ? t(REQ_KEY[k]) : `${t(REQ_KEY[k])} (${standingText(standing(r, k, x.lifetime))})`)).join(', '),
-        })}`));
+        box.append(el('span', 'brq-unmet', keepUnits(`✕ ${t('build.req.unmet', {
+          list: [...r.unmet.map((k) => (Number.isFinite(r.ratios[k]) ? t(REQ_KEY[k]) : `${t(REQ_KEY[k])} (${standingText(standing(r, k, x.lifetime))})`)),
+            ...(r.power.unfit ? [t('build.req.unmetPower')] : [])].join(', '),
+        })}`)));
       }
       return box;
     },
@@ -216,11 +217,14 @@ export class RequirementsPage {
   private readonly ro: ResizeObserver | null;
   private drawQueued = 0;
   private formPending = false;
+  /** the satellite a kept form was moved to from an earlier teaching design, until another is chosen */
+  private moved: string | null = null;
 
   constructor(private readonly ws: SatelliteWorkspace, private readonly host: RequirementsPageHost) {
     let kept: string | null = null;
     try { kept = workspaceStorage().getItem(FORM_KEY); } catch { /* storage blocked: the default form */ }
     this.form = restoreForm(kept);
+    this.moved = movedTemplate(kept);
     registerWorkspaceFlush(() => this.keepForm(true));
     this.results.setAttribute('aria-labelledby', 'brq-results-title');
     this.charts.setAttribute('aria-labelledby', 'brq-charts-title');
@@ -310,7 +314,8 @@ export class RequirementsPage {
 
     // where it starts from, and what stays the template's
     const start = el('div', 'bsat-fields');
-    const tpl = select(`${P}template`, REQ_TEMPLATES.map((id) => ({ value: id, label: t(TEMPLATE_TEXT[id]?.name ?? id) })), f.template,
+    const nameOf = (id: string): string => t(TEMPLATE_TEXT[id]?.name ?? id);
+    const tpl = select(`${P}template`, REQ_TEMPLATES.map((id) => ({ value: id, label: nameOf(id) })), f.template,
       (v) => this.set({ template: v }, true));
     // the templates' names are long ("Съёмочный спутник класса THEOS-2"): the menu takes the group's width, as the life's do
     start.append(field(t('build.req.f.template'), tpl, 'bx-field bsat-field brq-wide'));
@@ -326,7 +331,7 @@ export class RequirementsPage {
     const mass = wetMass(templateDesign(f.template));
     const note = el('p', 'bx-note small');
     note.append(t('build.req.massNote', { mass: fig(mass, 'kg') }), ' ', el('em', 'bs-est', t('build.stat.estimate')));
-    group('build.req.form.start', start, note);
+    group('build.req.form.start', start, ...(this.moved === f.template ? [el('p', 'bx-note small', t('build.req.moved', { name: nameOf(f.template) }))] : []), note);
 
     // what the camera must do
     const see = el('div', 'bsat-fields');
@@ -555,6 +560,8 @@ export class RequirementsPage {
       const opts = tradeOptionsFor(form, jd, lifetime);
       const rows = await runTradesJob({ req, template, opts }, controller.signal, (f) => this.progress('table', f));
       this.result = { formKey, req, template, jd, lifetime, rows };
+      // the answer first: the orbits that meet everything, and all of them where none does
+      this.onlyMeeting = rows.some((x) => x.meets);
       this.shown = PAGE_ROWS;
       this.opened = null;
       this.refused = null;
@@ -598,6 +605,9 @@ export class RequirementsPage {
     if (this.opened) parts.push(this.compareBox(this.opened));
     parts.push(toggle(`${P}only`, 'build.req.table.only', this.onlyMeeting, (on) => { this.onlyMeeting = on; this.shown = PAGE_ROWS; this.renderResults(); }));
     const rows = this.onlyMeeting ? r.rows.filter((x) => x.meets) : r.rows;
+    if (this.onlyMeeting && rows.length && rows.length < r.rows.length) {
+      parts.push(el('p', 'bx-note brq-hidden', keepUnits(t('build.req.table.hidden', { orbits: tCount('build.req.n.orbits', r.rows.length - rows.length) }))));
+    } else if (rows.length && !meeting) parts.push(el('p', 'bx-note', t('build.req.table.allFail', { column: t('build.req.col.binds') })));
     if (!rows.length) {
       const none = el('p', 'bx-note');
       none.append(r.rows.length ? t('build.req.table.noneMeet') : phrase('build.req.noRows', searched()));
@@ -757,14 +767,16 @@ export class RequirementsPage {
     thead.append(head);
     const body = el('tbody');
     for (const l of o.lines) {
-      const tr = el('tr', l.same ? 'same' : 'differs');
+      // as the bench writes the same figure: an inclination to 0.01°, the rest in their unit's own digits
+      const digits = l.row.unit === 'rad' ? 2 : undefined, row = sayFig(l.row, digits), bench = sayFig(l.bench, digits);
+      // two that read the same are not marked as different: what parts them is under the digits shown
+      const same = l.same || row === bench;
+      const tr = el('tr', same ? 'same' : 'differs');
       const th = el('th', undefined, t(l.key));
       th.scope = 'row';
-      if (!l.same && l.why) th.append(el('small', 'brq-why', t(l.why)));
-      // as the bench writes the same figure: an inclination to 0.01°, the rest in their unit's own digits
-      const digits = l.row.unit === 'rad' ? 2 : undefined;
-      const rowCell = el('td', 'num', sayFig(l.row, digits));
-      const benchCell = el('td', 'num', `${sayFig(l.bench, digits)}${l.same ? ' =' : ' ≠'}`);
+      if (!same && l.why) th.append(el('small', 'brq-why', t(l.why)));
+      const rowCell = el('td', 'num', row);
+      const benchCell = el('td', 'num', `${bench}${same ? ' =' : ' ≠'}`);
       // a phone shows each line as its name, then the two figures each beside its column's name
       rowCell.dataset.label = t('build.req.cmp.row');
       benchCell.dataset.label = t('build.req.cmp.bench');

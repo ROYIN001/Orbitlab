@@ -6,9 +6,10 @@
  * still there — then send it to the Orbit section, where the lifetime
  * dialog takes the design's own mass and drag area (the body's tumbling
  * area plus half the wings, 0.111075 m² here, not a class's), and last "Fly
- * it": before the click the box gives the Launch section's verdict on the
- * Launch section's own Soyuz-2.1a ("Not flyable as set", task I2) and offers
- * the rockets that can fly it; Electron is chosen among them, and the Launch
+ * it": the box begins on Falcon 9, which launched the real NAPA-2; Soyuz-2.1a
+ * is picked, and before the click the box gives the Launch section's verdict
+ * on it ("Not flyable as set", task I2) and offers the rockets that can fly
+ * it; Electron is chosen among them, and the Launch
  * section flies the design as the mission's own satellite, point mass, to
  * payload separation.
  *
@@ -36,12 +37,19 @@ export default async function satellite(t) {
   if (!t.check(await page.waitForSelector(`${grid} .bsat-summary`, { timeout: 60_000 }).catch(() => null), 'the satellite designer did not open')) return;
 
   // start from NAPA-2 (from another template first, so the pick is a change)
-  await page.selectOption(`${grid} [data-k="sx:template"]`, 'theos2');
-  await page.selectOption(`${grid} [data-k="sx:template"]`, 'napa2');
+  await page.selectOption(`${grid} [data-k="sx:template"]`, 'gistda-theos2');
+  await page.selectOption(`${grid} [data-k="sx:template"]`, 'rtaf-napa2');
   await page.fill(`${grid} [data-k="sx:name"]`, 'Journey NAPA-2');
   const glance = async () => page.locator(`${grid} .bsat-summary`).innerText();
   const before = await glance();
-  t.check(/10\.0\s*kg/.test(before), `NAPA-2's glance does not show its 10 kg: ${before}`);
+  t.check(/7\.6\d?\s*kg/.test(before), `NAPA-2's glance does not show its 7.6 kg: ${before}`);
+
+  // the life emptied and typed again brings the figures back: the yearly loss that follows it is not the student's to mend (S20 Phase 5, review)
+  const lifeBox = page.locator(`${grid} [data-k="sx:lifeYears"]`), years = await lifeBox.inputValue();
+  await lifeBox.fill('');
+  t.check(await t.until(async () => (await page.locator(`${grid} .bsat-checks li`).count()) === 1), 'an empty life is not the one thing named');
+  await lifeBox.fill(years);
+  t.check(await t.until(async () => (await glance()) === before && !(await page.$(`${grid} .bsat-glance.stale`)), { timeoutMs: 10_000 }), 'the figures did not come back with the life');
 
   // the array: cells on wings that track the Sun, 0.1 m² of them
   await page.selectOption(`${grid} [data-k="sx:mount"]`, 'tracking');
@@ -89,17 +97,23 @@ export default async function satellite(t) {
     const shown = Number((await area.inputValue()).replace(',', '.'));
     t.check(Math.abs(shown - AREA) < 1e-9, `the lifetime dialog took ${shown} m², not the design's ${AREA}`);
     const values = await page.evaluate(() => [...document.querySelectorAll('.life-settings input')].map((i) => `${i.getAttribute('aria-label')}=${i.value}`));
-    t.check(values.some((v) => /=10$/.test(v)), `the lifetime dialog does not fly the design's 10 kg: ${values.join(' ')}`);
+    t.check(values.some((v) => /=7[.,]6$/.test(v)), `the lifetime dialog does not fly the design's 7.6 kg: ${values.join(' ')}`);
   }
   await page.keyboard.press('Escape');
 
   // Fly it on Electron, point mass, to payload separation
   await page.evaluate(() => { location.hash = '#/build/explore'; });
   if (!t.check(await page.waitForSelector(`${grid} [data-k="sx:fly"]`, { timeout: 30_000 }).catch(() => null), 'no Fly it in the satellite designer')) return;
-  // before the click (task I2): the Launch section's verdict on its own Soyuz-2.1a, in the setup panel's words —
-  // not flyable as set, since with no restartable upper stage its insertion is final — and the rockets that can fly it
   const verdictOf = () => page.$eval(`${grid} .bsat-fly-verdict`, (e) => `${e.dataset.verdict} ${e.dataset.cause}`).catch(() => null);
-  const verdictBefore = await t.until(verdictOf, { timeoutMs: 15_000 });
+  // it begins with the rocket that launched the real satellite, says so, and that one can
+  t.check(await page.inputValue(`${grid} [data-k="sx:flyVehicle"]`) === 'falcon9' && /real satellite was launched on Falcon/.test(await page.locator(`${grid} .bsat-fly`).innerText()),
+    `Fly it does not begin with NAPA-2's own Falcon 9: ${await page.inputValue(`${grid} [data-k="sx:flyVehicle"]`)}`);
+  t.check(await t.until(async () => (await verdictOf()) === 'ok ready', { timeoutMs: 15_000 }), `the verdict on Falcon 9 is ${await verdictOf()}, not ready`);
+  // before the click (task I2): the Launch section's verdict on a Soyuz-2.1a the student picks, in the setup panel's words —
+  // not flyable as set, since with no restartable upper stage its insertion is final — and the rockets that can fly it
+  await page.selectOption(`${grid} [data-k="sx:flyVehicle"]`, 'soyuz21a');
+  await t.until(async () => (await verdictOf()) === 'fail noRestart', { timeoutMs: 15_000 });
+  const verdictBefore = await verdictOf();
   t.check(verdictBefore === 'fail noRestart', `Fly it does not say NAPA-2 on Soyuz-2.1a is not flyable as set: ${verdictBefore}`);
   t.check((await page.locator(`${grid} .bsat-fly-verdict .status-title`).innerText().catch(() => '')).includes('Not flyable as set'),
     'the verdict is not in the setup panel\'s words');
@@ -112,7 +126,9 @@ export default async function satellite(t) {
   t.check(await t.until(async () => (await verdictOf()) === 'ok ready'), `the verdict on Electron is ${await verdictOf()}, not ready`);
   const fit = await page.getAttribute(`${grid} .bsat-fly [data-fairing-fit]`, 'data-fairing-fit');
   t.check(fit === 'fits', `the fairing note on Electron says ${fit}`);
-  const saidBefore = await page.locator(`${grid} .bsat-fly-verdict .status-text`).innerText().catch(() => '');
+  // the box keeps each figure with its unit on a line (no-break spaces, word joiners); the words are the panel's
+  const words = (s) => (s ?? '').replace(/\u2060/g, '').replace(/\s+/g, ' ').trim();
+  const saidBefore = words(await page.locator(`${grid} .bsat-fly-verdict .status-text`).innerText().catch(() => ''));
   await page.click(`${grid} [data-k="sx:fly"]`);
   t.check(await t.until(async () => (await page.evaluate(() => location.hash)) === '#/launch/explore'), 'Fly it did not open the Launch section');
   // what was said before the click is what the Launch section's own panel says of the mission it opened (the review's check)
@@ -121,7 +137,7 @@ export default async function satellite(t) {
     const text = n?.querySelector('.status-text')?.textContent;
     return text ? { level: n.className.replace('status-note', '').trim(), text } : null;
   }), { timeoutMs: 30_000 });
-  t.check(panelSays?.level === 'ok' && panelSays.text === saidBefore,
+  t.check(panelSays?.level === 'ok' && words(panelSays.text) === saidBefore,
     `the Launch section's verdict (${panelSays?.level}: ${panelSays?.text}) is not the one Fly it gave (ok: ${saidBefore})`);
   const stored = await workspaceValue(page, 'orbitlab.mission');
   t.check(stored?.version === 3 && stored.mission.vehicleId === 'electron' && stored.mission.satelliteSpec?.name === 'Journey NAPA-2',

@@ -85,14 +85,15 @@ from a payload and an orbit (D05). The figures are the launch physics' own, and 
 labelled as such; the known gaps are under "Known limitations" below.
 
 Since Phase 4, Build designs satellites too (D06, D07): a switch above the level turns Explore
-and Engineer to **Satellite**. Explore designs one from NAPA-2, a THEOS-2-class imager or one of
-five classes of the catalogue, and works out every figure as it is typed — the eclipse, the array and
-battery, the Δv budget, the torques and the wheel, the downlink, the camera — for a design date,
-saying in words what fails and what is an estimate. **Send to Orbit** puts the satellite in its
-orbit in the Orbit section with no launch; **Fly it** flies it to its orbit on a rocket in Launch,
-as the mission's own satellite, with the Launch section's verdict before the click. Engineer is the
-satellite bench, a tab for each subsystem and the lifetime against the 25-year rule, and **Start
-from requirements** works the orbit and the satellite out from what a mission must do. The
+and Engineer to **Satellite**. Explore starts a design from one of seven satellites that flew (NAPA-2,
+THEOS-2, Thaicom 8, Sentinel-2, GOES-16, Galileo and SMAP; the seven teaching designs it began with
+stay for the lessons, worksheets and old drafts that name them), and works out every figure as it is
+typed: the eclipse, the array and battery, the Δv budget, the torques and the wheel, the downlink,
+the camera, for a design date, saying in words what fails and what is an estimate. **Send to Orbit**
+puts the satellite in its orbit in the Orbit section with no launch; **Fly it** flies it to its orbit
+on a rocket in Launch, as the mission's own satellite, with the Launch section's verdict before the
+click. Engineer is the satellite bench, a tab for each subsystem and the lifetime against the
+25-year rule, and **Start from requirements** works the orbit and the satellite out from what a mission must do. The
 **lessons** page gained two pages for teachers (T01, T02): a scenario writer that makes a flight or
 a design lesson and hands it out as a file or a link, and a check that flies a class's results
 again on the teacher's own computer. Five lesson packs matched to Thai and Russian curricula (T03)
@@ -300,12 +301,18 @@ moves only with the physics' wind; the calm default leaves it where it was made.
   and the cohort each is for wait for the owner's review; each pack says so on its page (not
   shown since 2026-10-17; held back, above). The naming was answered on 2026-10-05 (D-42): a
   neutral name for the cadet pack, and NAPA-1 and NAPA-2 kept as the satellites' names.
-- **A satellite's figures are sizing estimates** (D06, D07), each marked on screen: the class
-  templates carry their class's typical mass, engine and size, not any satellite's; the THEOS-2
-  class carries eoPortal's 425 kg, labelled an estimate; NAPA-2's radio is a CubeSat X-band
-  transceiver's (Palo et al.) and its camera one that gives its published 5 m, neither its own; the
-  drag area is a tumbling mean; the receiving station is NASA's 11.28 m dish; whether a satellite
-  fits its fairing is an estimate, a note that does not stop a launch.
+- **A satellite's figures are sizing estimates** (D06, D07), each marked on screen. The seven
+  satellites a design starts from carry the figures that are published of them, but their loads are
+  mostly estimates, and so are THEOS-2's array and battery, most of Thaicom 8's figures and NAPA-2's loads,
+  battery and radio. **The solar array's power is outside class C**: it was examined on 19 real
+  satellites kept closed until the rule was written. The ten read as having triple-junction cells,
+  the only cells the designer knows, came out 48.4 % too high on average, 4 of them within 20 %; all
+  19 came out 23.6 % too high, 11 of them within 20 %. On a second closed set of 26, whose cells are
+  published, the mean is right and the spread is not: −1.7 %, 14 within 20 %, the largest 95 %; the
+  ten with triple-junction cells −2.3 %, 6 within 20 % where the bound was 8, the largest 34 %
+  ([VALIDATION.md](VALIDATION.md) §9). There is no third set.
+  The drag area is a tumbling mean; whether a satellite fits its fairing is an estimate, a note that
+  does not stop a launch.
 
 ## How it is tested
 
@@ -528,7 +535,7 @@ the page since 2026-10-17 (above).
 
 | Item | |
 |---|---|
-| D06 satellite subsystems | done, at Explore and Engineer: **Design a satellite** starts from NAPA-2, a THEOS-2-class imager or one of five classes (communications, Earth observation, weather, navigation, science) and works out, as the student types and for a design date, the eclipse and β, the array and battery for the year's longest eclipse, the Δv budget (insertion, drag make-up or station keeping, disposal), the disturbance torques and the wheel and torquer they call for, the downlink's design control table, and the camera's sample, swath and diffraction limit; each number is marked sourced, estimate or the student's own. The **satellite bench** (Engineer) shows each subsystem in a tab with its sources and runs the lifetime against the 25-year rule. Designs are kept in the browser and as `.orbitlab.json` files. **Send to Orbit** hands the satellite to the Orbit section with no launch (its mass, drag area, C_D, C_R and engine); **Fly it** flies it in Launch as the mission's own satellite (a mission file of version 3), from a site whose corridor reaches its plane, with the Launch section's verdict shown before the click and the rockets that can fly it offered. Each core is held to published worked examples (TU Delft's reader, Rickman, Starin & Eterno, MarCO, Palo et al., ITU-R P.525, Sentinel-2, Landsat 8, TM-113111, Hull, IADC): all met but TM-113111's arcjet row (0.11 kg), and the slips found in the sources are recorded. Copies of catalogue satellites fly their flights exactly, point mass and six-DOF ([VALIDATION.md](VALIDATION.md) §9) |
+| D06 satellite subsystems | done, at Explore and Engineer: **Design a satellite** starts from one of seven satellites that flew (NAPA-2, THEOS-2, Thaicom 8, Sentinel-2, GOES-16, Galileo, SMAP; the seven teaching designs stay for lessons, worksheets and old drafts) and works out, as the student types and for a design date, the eclipse and β, the array and battery for the year's longest eclipse, the Δv budget (insertion, drag make-up or station keeping, disposal), the disturbance torques and the wheel and torquer they call for, the downlink's design control table, and the camera's sample, swath and diffraction limit; each number is marked sourced, estimate or the student's own. The **satellite bench** (Engineer) shows each subsystem in a tab with its sources and runs the lifetime against the 25-year rule. Designs are kept in the browser and as `.orbitlab.json` files. **Send to Orbit** hands the satellite to the Orbit section with no launch (its mass, drag area, C_D, C_R and engine); **Fly it** flies it in Launch as the mission's own satellite (a mission file of version 3), from a site whose corridor reaches its plane, with the Launch section's verdict shown before the click, which since S20 Phase 5 also holds the satellite's own engine against what a flight lets it do, and the rockets that can fly it offered, those ready and those with a caution apart. Where the plane has to be turned on the way the mission is flown ahead in a worker, so that the caution says whether it arrives, and the rockets on which it misses stand last. Each core is held to published worked examples (TU Delft's reader, Rickman, Starin & Eterno, MarCO, Palo et al., ITU-R P.525, Sentinel-2, Landsat 8, TM-113111, Hull, IADC): all met but TM-113111's arcjet row (0.11 kg), and the slips found in the sources are recorded. Copies of catalogue satellites fly their flights exactly, point mass and six-DOF ([VALIDATION.md](VALIDATION.md) §9) |
 | D07 requirements-driven design | done, at Engineer: **Start from requirements** on the bench (`#/build/engineer/requirements`). A place, the coarsest GSD, the longest wait between looks, a tilt, daylight or not, the plane, a life, a fixed solar-activity level, the 25-year rule, the data a day and the stations give a table of the repeat-ground-track orbits from 150 to 5 000 km: what each asks of the satellite (focal length, aperture, transmitter, array, battery, Δv), what it gives (the revisit by brute force, contact, the longest eclipse, the lifetime from a search over P07 in a worker), which requirement binds and every one unmet; two charts; and **Open**, which puts a row's design on the bench, where every figure is worked out again and set beside the row's. Held to D06 and O04 to 1e-9 but the eclipse (0.12 %), to the published repeat cycles of Landsat 8, Sentinel-2 and Sentinel-1, and to TU Delft's data-volume example ([VALIDATION.md](VALIDATION.md) §9) |
 | T01 instructor scenarios | done: **Write a scenario** (`#/lessons/author`) makes a lesson from the mission on the setup panel (a rocket or a satellite of one's own included) or from the satellite design open in Build: its texts in any of the three languages, what students may not change, and criteria for a flight (how it ends, a number within bounds, a number worked out, an event) or for a design (one of 13 figures within bounds, or worked out; the 14th, the longest wait between looks, needs the mission's place, which a lesson file can carry but the writer does not write). It saves the lesson as a file, makes a `?scenario=` link (up to 8 000 characters) that opens and starts it in any browser, or tries it at once. A design lesson is graded on the satellite model's figures at the date and solar activity it fixes, on the lesson's desk in the designer; an example is `public/lessons/napa2-power.orbitlab-lesson.json`. A teacher's lessons are numbered 9.1, 9.2… in the order of the file. A lesson file is written at the lowest version that can fly it: 1 for flights, 2 for a case or a rocket of one's own, 3 for a satellite of one's own or a design, and reads back to the same lessons. Each kind of flight criterion passes and fails on constructed flights, and each of the 14 design measures on constructed designs ([VALIDATION.md](VALIDATION.md) §9) |
 | T02 checking a student's file | done: **Check results** (`#/lessons/check`) opens a class's results files and the teacher's lesson file, flies each point-mass record again in a worker to the time it was graded at, its journaled commands at the same step boundaries, or works a design record's figures out again at its date and solar activity, and says Match, Borderline, Differs or Cannot re-fly with the reason and whether the file changed after it was saved; the check can be saved as CSV. A results file now keeps a flight's grading time, the instant on screen, its commands and the app's build, and a design lesson's design. Underneath, a live point-mass flight is the headless flight bit for bit at any frame rate and warp ([PHYSICS.md](PHYSICS.md) §2n), and a lesson grades the orbit where the flight ended, however late the page grades it. Node and Chromium agree within 1.4e-12 s of grading time and 1.4e-11 m/s on flights and 5.4e-15 relative on designs, against tolerances fixed before the first comparison ([VALIDATION.md](VALIDATION.md) §9) |
@@ -722,13 +729,11 @@ end at a gate; PROGRESS's register holds each package's state.
   Russian at 360 px its five tabs take five rows; at 1440 px the sizing drawing cuts off "Rutherford
   Vacu…".
 - The satellite builder (D06), each left open by a review ([VALIDATION.md](VALIDATION.md) §9):
-  - The propagator's Sun is 0.45° from the orbit tools', so its sunlight-pressure shadow edges move by up to 11 s; not changed.
-  - Power reads 1 361 W/m² and the propagator's sunlight pressure 1 367 W/m²; the owner chose 1 361 everywhere, in the model re-baseline (D-41, 2026-10-05; R4.5), not done yet.
   - Charge cycles a year assume an eclipse every revolution, an upper bound, and are shown as "at most".
   - The off-nadir sample, the diffraction limit and the pointing loss have no published worked example to be held to.
   - The ground speed leaves out the Earth's turning: about 1 % low on a sun-synchronous track, 6.6 % high on the equator.
   - The torques are sized with the field over the pole (the smallest torquer) and the gravity gradient at a 45° tilt.
-  - The loads are the same in sunlight and in shadow, and a geostationary camera gets no data rate.
+  - A payload either works through the shadow or rests in it, and the bus draws the same in both; a geostationary camera gets no data rate.
   - A low orbit's end of life is always budgeted as a controlled re-entry; the Δv budget has no "decay within 25 years".
   - The drag make-up holds the Sun and the season at the design date (±30 % over a year) and averages the indices, not the density.
   - TM-113111's arcjet row is missed by 0.11 kg, unexplained; Hull's 25-year curve is checked from one side only.
@@ -741,18 +746,19 @@ end at a gate; PROGRESS's register holds each package's state.
   - The Orbit section tells a design's hand-off from a flight's by its having no mission and no vehicle: a heuristic.
   - The pointing loss holds inside the main beam only, and the design lets the pointing error run to 180°.
   - Some bad inputs to the cores are taken quietly: an infinite β gives no eclipse, and a tiny step can hold a page.
-  - Launch aims a node's local time at the true Sun and the designer at the mean Sun, so a flown node is up to about 16 min off.
   - A crew-kind satellite of one's own flies a rendezvous with the Soyuz MS's engine and inertia, not its own.
   - An electric engine flies in Launch without its engine, its propellant still in the mass; Send to Orbit keeps the engine.
-  - Fly it offers other rockets only when the verdict fails, not on a caution, and one insertion probe can hold the page 0.5 s.
-  - The fairing fit is a note, not part of the verdict; NAPA-2's template lays its 0.34 m side across, so it reads 0.39 × 0.10 m.
+  - Fly it offers other rockets only when the verdict fails, when the rocket that stands in for the real one may miss, or when the flight flown ahead shows that the rocket in the menu misses; not on any other caution. One insertion probe can hold the page for 0.7 s, and for 3 s in Chromium slowed four times; where the mission is refused without it, it is not flown.
+  - Where the plane has to be turned the caution speaks for the rocket's standard ascent, which the app flies ahead. An ascent that Launch looks for itself may arrive where the standard one misses, as GOES-16's on Falcon 9 does, and the page says so. Without a worker nothing is flown ahead and the caution only says that such a flight can miss (VALIDATION §9).
+  - "Ready to fly" can still miss on an orbit 100 km or more out of round, on a rocket whose last stage cannot light again (Soyuz-2.1a, Long March 2D, Angara-A5 for low orbit): of 359 made-up satellites called ready there 6 run dry in a burn that the point mass does not end (18 of 358 before Phase 5's fix set was under it). None of the app's own 3,207 missions does (VALIDATION §9).
+  - The fairing fit is a note, not part of the verdict, in the Launch section too. In "Fly it" the rockets whose fairing is smaller than the satellite by that note's estimate stand last in the list, under a line that says so, and can still be picked; "may not fit" moves none. NAPA-2's template lays its 0.34 m side across, so it reads 0.39 × 0.10 m.
   - On a phone the current rocket's entry in Fly it's rocket menu can be cut, as the font allows: with DejaVu Sans in English and Russian at 360 px and Russian at 375 px; an earlier walk saw it in Thai.
   - The solar torque counts nothing when the Sun is behind a surface, so a two-sided array lit from behind is understated.
   - The ground speed and the longest pass assume a circular orbit; the off-nadir sample tilts the camera across the track only.
   - With a craft of one's own picked in the playground, a design without an engine handed on keeps that craft's mass beside the design's area, as a flight's hand-off does.
   - A weather satellite on Ariane 64, designed or from the catalogue, separates only when the recorder steps 20 s (at T+47 439 s), not 5 s: Launch's behaviour, unchanged.
 - Requirements (D07), each left open by a review:
-  - D07 sizes the array and battery with the closed-form eclipse and, for daylight looks, the payload off in the shadow; the bench keeps every load on (THEOS-2: 18.9 % more array, 60.2 % more battery).
+  - D07 sizes the array and battery with the closed-form eclipse, the bench with the sampled one (THEOS-2: the battery 0.12 % apart, the array 0.0002 %).
   - D07 lets an orbit that lasts its life by drag take life + 25 years; D06 gives a satellite with an engine 25 from its design orbit (THEOS-2's rows from about 645 to 663 km disagree).
   - The lifetime search flies the template's mass and drag area; a row's resized wings change the area (THEOS-2: 3.85 → 3.575 m²).
   - A daylight revisit holds for the season of the start date only (a dawn–dusk orbit over Tromsø sees nothing in December).

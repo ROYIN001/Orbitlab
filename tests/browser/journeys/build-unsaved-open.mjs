@@ -15,11 +15,12 @@
  * is the one kept (review of f00b288). Then the question in Thai and Russian,
  * each with a screenshot for the owner.
  *
- * FX-1 s5: a new start asks the same question, in "Your designs". The
+ * FX-1 s5: a new start asks the same question. The
  * rocket designer's "Start again" over the renamed parts design: asked, and
  * "Save it, then open" keeps the new name in its record; its vehicle picker
  * over a stretched remix: asked, and Cancel keeps the stretch. The satellite
- * designer's template picker over a changed array: asked, Escape keeps it;
+ * designer's template picker over a changed array: asked in the head, beside
+ * the picker, Escape keeps it and puts the keyboard back on the picker;
  * "Start again from the template": asked, "Open without saving" starts again.
  */
 import { workspaceValue } from '../workspace-storage.mjs';
@@ -72,7 +73,7 @@ export default async function buildUnsavedOpen(t) {
   const a = (await t.until(async () => (await kept(page))[0], { timeoutMs: 30_000 }));
   if (!t.check(a, 'Save kept nothing')) return;
   // B: THEOS-2, saved, then changed
-  await page.selectOption(`${SAT} [data-k="sx:template"]`, 'theos2');
+  await page.selectOption(`${SAT} [data-k="sx:template"]`, 'gistda-theos2');
   await page.click(`${SAT} [data-k="store:save"]`);
   const b = await t.until(async () => (await kept(page)).find((d) => d.id !== a.id), { timeoutMs: 30_000 });
   if (!t.check(b, 'the second design was not saved')) return;
@@ -146,7 +147,7 @@ export default async function buildUnsavedOpen(t) {
 
   // FX-1 s5: "Start again" over the renamed parts design asks; "Save it, then open" keeps the name, then starts again
   const rocketName = page.locator(`${ROCKET} [data-k="name"]`);
-  const headAsk = page.locator(`${ROCKET} .bx-store [role="alert"]`);
+  const headAsk = page.locator(`${ROCKET} [role="alert"]`, { hasText: 'not saved' });
   await page.click(`${ROCKET} [data-k="mode:parts"]`);
   await rocketName.fill('Parts, once more');
   await page.click(`${ROCKET} [data-k="new"]`);
@@ -180,10 +181,10 @@ export default async function buildUnsavedOpen(t) {
   await area.waitFor({ timeout: 30_000 });
   await area.fill('0.55');
   await area.press('Tab');
-  const satHeadAsk = page.locator(`${SAT} .bx-store [role="alert"]`);
+  const satHeadAsk = page.locator(`${SAT} .bsat-head [role="alert"]`);
   const template = page.locator(`${SAT} [data-k="sx:template"]`);
   const was = await template.inputValue();
-  await template.selectOption(was === 'napa2' ? 'theos2' : 'napa2');
+  await template.selectOption(was === 'rtaf-napa2' ? 'gistda-theos2' : 'rtaf-napa2');
   const tplAsked = await satHeadAsk.waitFor({ timeout: 5_000 }).then(() => true, () => false);
   t.check(tplAsked, 'the template picker over unsaved changes did not ask');
   t.check(await area.inputValue() === '0.55', `the template picker replaced the design without asking: array ${await area.inputValue()}`);
@@ -191,6 +192,7 @@ export default async function buildUnsavedOpen(t) {
     t.check(await focusKey(page) === 'new:save', `the keyboard is not on "Save it, then open": ${await focusKey(page)}`);
     await page.keyboard.press('Escape');
     t.check(await satHeadAsk.count() === 0, 'Escape did not close the question');
+    t.check(await focusKey(page) === 'sx:template', `after Escape the keyboard is not back on the picker: ${await focusKey(page)}`);
     t.check(await area.inputValue() === '0.55' && await template.inputValue() === was, `Escape lost the change: array ${await area.inputValue()}, template ${await template.inputValue()}`);
   }
   await page.click(`${SAT} [data-k="sx:again"]`);
@@ -200,6 +202,7 @@ export default async function buildUnsavedOpen(t) {
   if (againAsked) {
     await page.click(`${SAT} [data-k="new:open"]`);
     t.check(await t.until(async () => (await area.inputValue()) !== '0.55', { timeoutMs: 10_000 }), '"Open without saving" did not start again');
+    t.check(await focusKey(page) === 'sx:again', `after the answer the keyboard is not back on "Start again": ${await focusKey(page)}`);
   }
   app.checkErrors();
 

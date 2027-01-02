@@ -16,8 +16,9 @@
  * graph is the static imports and re-exports that survive type erasure.
  *
  * The modules with no inline run (the orchestrating session's ruling on R4) are named in `NO_INLINE_RUN`, each with
- * its reason: src/physics/monte-carlo-job.ts and src/physics/tune-job.ts. When their worker cannot be had, the set or
- * the tuning fails; nothing flies on the main thread, so an `import()` of the flight's data there would be code with
+ * its reason: src/physics/monte-carlo-job.ts, src/physics/tune-job.ts and, since 2027-01-01,
+ * src/ui/build/missions-ahead.ts. When their worker cannot be had, the set or the tuning fails, and the verdict does
+ * without the mission flown ahead; nothing flies on the main thread, so an `import()` of the flight's data there would be code with
  * no use. The case holds two things: (b) every module in that list is still found as a constructor of a flying
  * worker, so that an entry gone stale fails the case; (a) every other module that constructs a flying worker loads
  * the flight's data by `import()`, itself or through a module its static graph reaches. There is no structural rule
@@ -172,6 +173,8 @@ const NO_INLINE_RUN: Record<string, string> = {
   'src/physics/monte-carlo-job.ts': 'a worker that cannot be built or sent its first run makes the constructor throw (the set '
     + 'fails; src/ui/monte-carlo.ts `start` returns the message), and a worker lost later ends the set failed (`workerLost`)',
   'src/physics/tune-job.ts': '`runTuneJob` rejects and src/ui/panel.ts `autotune` shows `setup.tune.error`',
+  'src/ui/build/missions-ahead.ts': 'every mission asked for is settled as not known (`fail`), and the verdict then says that such a flight '
+    + 'can miss (tests/verdict-ahead.test.ts, "leaves the verdict without a flight where no worker can be made")',
 };
 
 describe('astro-wl: the data\'s reach, inline (W-L Task 3, review fix R4)', () => {

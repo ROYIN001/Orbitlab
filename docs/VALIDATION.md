@@ -61,8 +61,8 @@ Status on 2026-10-01:
 | Six-DOF for a vehicle of one's own (D03) | The point-mass thrust; slender-body theory; the thick-walled tube; the 21 six-DOF fingerprints | Four fixes and two found in review, each with a test that failed first; the catalogue unchanged; still experimental (§8), 2026-09-28 |
 | Sizing (D05) | The planner's own ascent cost; sanity bounds from launchers of the class; point-mass flights | The design Δv is the planner's exactly; the 1 t launcher plausible; but none of the sized launchers tried reaches orbit at its design Δv (a finding) (§8), 2026-09-28 |
 | Satellite subsystems (D06) | SMAD's tables and worked examples as the TU Delft reader gives them; Rickman (TFAWS 2023); Starin & Eterno and Hull (NTRS, chapters of the New SMAD); MarCO (JPL DESCANSO 18), Palo et al. 2014, ITU-R P.525-5; ESA, NASA and eoPortal for Sentinel-2, Landsat 8 and THEOS-2; NASA TM-113111; IADC-02-01 Rev. 4 | All met but one, recorded (TM-113111's arcjet row, 0.11 kg under); five slips in Starin & Eterno, four in Palo and three in Valispace recorded; the propagator's Sun 0.45° from the orbit tools' (a finding); four bugs found in review fixed (§9), 2026-10-01 |
-| The satellite model, and a designed satellite in Orbit and Launch (D06) | The cores themselves; the catalogue satellites' own flights; the design's orbit | Every figure the cores' own; copies of catalogue satellites fly their recordings exactly, point mass and six-DOF; NAPA-2 and THEOS-2 designs reach their orbits within 3.0 km and 0.001°, the node 2.6° off by the true and the mean Sun (a finding); the communications, weather and science templates short of Δv (findings) (§9), 2026-10-01 |
-| Requirements to an orbit and a satellite (D07) | D06 and O04; USGS's and ESA's repeat cycles; TU Delft's data-volume example | All met; D07's closed-form eclipse 0.12 % from D06's sampled one, its array and battery sized with the payload off in the shadow; a repeat cycle off a sun-synchronous plane found not to be whole days (fixed) (§9), 2026-10-01 |
+| The satellite model, and a designed satellite in Orbit and Launch (D06) | The cores themselves; the catalogue satellites' own flights; the design's orbit | Every figure the cores' own; copies of catalogue satellites fly their recordings exactly, point mass and six-DOF; NAPA-2 and THEOS-2 designs reach their orbits within 3.0 km and 0.001°, the node 2.6° off by the true and the mean Sun (a finding, closed by W-L: both aim at the true Sun); since S20 Phase 5 the designer starts from seven satellites that flew, one of every kind closing (§9), 2026-10-01 and 2026-12-29 |
+| Requirements to an orbit and a satellite (D07) | D06 and O04; USGS's and ESA's repeat cycles; TU Delft's data-volume example | All met; D07's closed-form eclipse 0.12 % from D06's sampled one, and since S20 Phase 5 its array and battery by D06's own rule, within 0.13 %; a repeat cycle off a sun-synchronous plane found not to be whole days (fixed) (§9), 2026-10-01 |
 | The instructor's re-check (T01, T02) | Node and Chromium on the same recorded inputs | W-L agrees on the six results for each dataset within the per-field tolerances, but exceeds the 2026-09-30 maxima for time and Δv. The classroom page is held. See §9 and §10. |
 | Lesson packs (T03) | The owner's review, not yet done; the worked solutions flown and graded | 17 lessons in five packs, drafts; two tolerances set after a flight, said so (§9), 2026-10-01 |
 
@@ -1961,7 +1961,7 @@ called 32 to 36 t to 500 km ready with its boosters coming home, where the fligh
 Checked on 601 missions of the three vehicles flown to their end (circles of 200 to 800 km, 200 × 1,000 km, the app's presets, an inert payload, the crew ship and four satellites with engines, both pads, Falcon Heavy with and without its boosters
 coming home): all 255 called ready arrive, and of the 146 refused none does but three over the published rating. On a grid of 0.8 % of the rating, 15,488 missions of Angara-A5 / Briz-M and Falcon Heavy, the 80 called ready with less than 220 m/s over the least way were flown, and all arrive; of 1,148 of `angaraa5leo` called ready,
 inert and with the catalogue's spacecraft, 1,145 do, and three with a satellite's own engine end a few kilometres off. Beside these, two were found that are called ready and do not arrive: `angaraa5leo` from Plesetsk to 500 km with 4 t under the weather satellite's engine, 2 km under the band, and Falcon Heavy with its boosters
-coming home and 21.7 t to 200 km, on 190 × 211 km with 1,235 m/s left. And Soyuz-2.1a is not check-flown under 90 % of its rating, so the panel calls the Earth-observation satellite to the sun-synchronous orbit ready on it, and it misses, as before. (It says since 2026-12-31 that the satellite's own engine has to finish the way: §10, "A low circle is corrected after the cut-off, and what the setup panel calls ready".)
+coming home and 21.7 t to 200 km, on 190 × 211 km with 1,235 m/s left. And Soyuz-2.1a is not check-flown under 90 % of its rating, so the panel calls the Earth-observation satellite to the sun-synchronous orbit ready on it, and it misses, as before. (Since 2026-12-31 the rocket that cannot burn again is check-flown there, and the panel says that the satellite's own engine has to finish the way and can miss it, or that it is too weak for it: §9, *The verdict on a satellite's own engine*, and §10, *A low circle is corrected after the cut-off, and what the setup panel calls ready*.)
 
 *Seen on the way.* Angara's kerosene engines had the plume of Proton's hypergolic ones, because the drawing told them apart by a specific impulse under 340 s and the RD-191 has 337. The line is at 330 s now, between Proton's 327 and Angara's 337.
 In six-DOF the URM-2 has jets for roll only, as before, so after its cut-off nothing holds its nose. Left as it was, on eight of the fifteen vehicles with strap-ons: for the last 0.7 to 3 s before they
@@ -4894,8 +4894,8 @@ form uses the same cylinder. `tests/eclipse.test.ts`:
   0.626° by 2036; a test explains it to 0.01°). `sunPosition` uses the J2000 equinox: 0.37° is the
   precession of the equinox since 2000, and the rest its series holding the perihelion at its
   J2000 longitude. The propagator's sunlight-pressure shadow edges therefore move by up to 11 s in
-  low orbit. Recorded, not changed: a fix would change the P07 Cowell lifetimes, and needs its own
-  task.
+  low orbit. Recorded then; closed by W-O (2026-12): the propagator and the tools read one Sun, the
+  astro base's.
 - **A bug found in review, fixed.** `worstEclipse` joined the tail of one eclipse to the head of
   the next when a revolution began in the shadow. At GEO, where the revolution is locked to the
   day, it gave 3 951.7 s where the eclipse is 4 175 s: 5 % short, the unsafe side for sizing a
@@ -4934,8 +4934,202 @@ works uses 688.5 W; it divides by a battery "efficiency" of 1.045, above 1, whic
 the inherent degradation as 0.9548 and the Sun angle as "1.0 h", where its own numbers imply 0.77
 and 23.5°, which the test uses and labels inferred. MIT's battery code turns the eclipse into
 minutes and calls the result watt-hours: it is watt-minutes, 60 times too large. TU Delft p. 133
-rounds 1/cos 23.5° to 1.09. The two solar constants, 1 361 here and the propagator's 1 367, are a
-question for the owner.
+rounds 1/cos 23.5° to 1.09. The two solar constants, 1 361 here and the propagator's 1 367, were a
+question for the owner, who chose 1 361 everywhere (D-41); W-O did it.
+
+### The solar array of a real satellite (S20 Phase 5)
+
+The rule is [PHYSICS.md §9.4](PHYSICS.md)'s; the brief, its bounds and the order of the work are in
+[S20-P5-satellite.md](development/plan/S20-P5-satellite.md). Until 2026-12-29 the designer took
+SMAD's 0.77, 0.5 % a year and the full Sun, and gave 16 to 57 % more power than six of seven real
+arrays make.
+
+**Held to its sources** (`tests/satellite-array.test.ts`, 40 tests by an author who did not write
+the rule, bounds written first): the parts of the loss, the cells' data sheets, the fluence, each
+mount against a sampled revolution, the day of the year that asks the most, and the energy that a
+face looking straight up leaves to the battery. That battery is held to a year walked a quarter of a
+degree at a time as well (`tests/d06-satellite-model.test.ts`, 1e-4). All met.
+
+**The open set** was seen while the rule was made, so it is no validation. One grade a satellite,
+six satellites (GOES-R, Galileo, Sentinel-2, SMAP, Sentinel-3, Pleiades): mean −4.7 %, root mean
+square 9.3 %, the largest −18.9 % (`scripts/satellite-array-exam.ts --open`; the brief's own program
+gives −4.6, 9.3 and −18.8 %). The examination's readers read these satellites too. Their table could
+not be graded: the files they were given print no launch or orbit for Sentinel-3 and Pleiades. They
+read Sentinel-2's cells at the default 28 % where its paper prints 27.5 %, which would make the mean
+−4.3 % and the root mean square 9.5 %.
+
+**The first examination: outside class C.** 26 satellites were collected by a reader who did not
+know the rule. The rule was frozen in code first (`8ba5850b`), two readers then read the published
+figures alone, a third settled the 6 of 888 cells that differed, and the grader ran once on the
+committed tables ([verdict.md](../tests/fixtures/satellites/array-exam/verdict.md) has every row).
+Class C asked for a mean within ±10 %, four fifths of the satellites within ±20 % and none beyond
+±35 %, a root mean square of at most 20 %, and published packings of 0.67 to 0.81 on average.
+
+| satellites counted | n | mean error | within ±20 % | largest | root mean square | the rule before it |
+| --- | --- | --- | --- | --- | --- | --- |
+| all | 19 | +23.6 % | 11 | +136.5 % | 54.3 % | +84.4 %, 112.7 % |
+| read as triple-junction | 10 | +48.4 % | 4 | +136.5 % | 71.7 % | +116.2 %, 140.9 % |
+| of these, the cells' type published | 3 | −6.3 % | 3 | −17.1 % | 10.2 % | +28.5 %, 33.2 % |
+
+Five of the 26 were left out for a reason written before the file was opened, one satellite had been
+seen, and one is a second array of a satellite already counted. The published packings came to 0.849
+on average, which failed too; the batteries could not be examined. Nothing in the rule was changed
+for this result, and `tests/satellite-array-exam-result.test.ts` grades the settled table again on
+every run, so a later change of the rule shows against it.
+
+- **The nine satellites with older cells were graded kindly.** Silicon and gallium arsenide lose more
+  than triple-junction cells, so the brief had fixed yearly losses and a temperature figure for them
+  beforehand. The designer has neither: with its own rule on every row the nineteen give +30.3 % and
+  a root mean square of 56.0 %, nine of them within ±20 %.
+- **Seen after the grade, on three satellites, so it is evidence of nothing:** seven of the ten had no
+  published cell type and were read as triple-junction from their launch year, and the four errors
+  above +80 % are among them. The three whose type is published had the default 28 % for their
+  efficiency. A published type is no promise either: GIOVE-A, published as silicon, came out 47.3 %
+  too low. Worked out again on 2026-12-31: those guessed cells hold two thirds of all the squared error
+  of this set and the next one together. Both official results stay as they are, since the cleaned
+  figures were made after the answers were seen.
+
+**The second examination, 2026-12-30: outside class C again, by the spread and no longer by the
+mean.** The first had left a narrower question open, how far off the array is when the cells are
+known, so section 4.6 of the brief fixed one more set, the same rule and the same bounds, before
+anything was collected, and said that there would be no third. Forty-two satellites collected as
+printing the array's area, its labelled power and the kind of its cells (thirteen did not, by the
+sheet), closed under a digest committed before anyone read them; two readers, a third seat for the 23
+of 1 456 cells that differed, the tables committed (`45880cb3`), one run of the grader
+([verdict.md](../tests/fixtures/satellites/array-exam-2/verdict.md)).
+
+| satellites counted | n | mean error | within ±20 % | largest | root mean square | the rule before it |
+| --- | --- | --- | --- | --- | --- | --- |
+| all, the cells published | 26 | −1.7 % | 14 | +94.9 % | 28.8 % | +53.5 %, 70.4 % |
+| triple-junction cells | 10 | −2.3 % | 6 | +34.1 % | 19.2 % | +42.5 %, 48.0 % |
+
+- **What passed and what did not.** For triple-junction cells the mean (±10 %), the largest error
+  (±35 %) and the root mean square (20 %) are inside their bounds, and the count is not: eight of the
+  ten had to come within ±20 % and six did. A bound is a bound, so the class is not claimed, for
+  these cells or for all. Only two satellites print a packing and none a battery that can be graded,
+  so those two bounds were not tested.
+- **Who was left out:** thirteen for reasons in the sheet (no labelled power, no area, no mount of
+  the list, cells known only by their age), and KOMPSAT-6, whose source says it had not been launched:
+  the admission asks for a launched satellite. That was the one ruling the rule's author made, before
+  the grade. GOCE and TerraSAR-X had been seen and are printed, not counted (+4.1 % and −10.7 %).
+- **No single reading decides it.** Of the doubts the readers left open, 25 were listed before the
+  grader was run, and the grade was made with each of them read the other way, one at a time
+  ([other-readings.md](../tests/fixtures/satellites/array-exam-2/other-readings.md)): every one is
+  outside class C, with a mean between −5.4 and +1.6 % for all the cells and between −6.6 and +0.2 %
+  for the triple-junction ones. The largest error, Jason-1's, is a doubt of this kind: +94.9 %
+  against the 450 W its encyclopedia page labels, −2.6 % against the 900 W of its press kit. Worked
+  out in review, after the grade, so it binds nothing: any two of SAOCOM-1A's, KOMPSAT-5's and
+  ASTRO-H's read the other way would bring the triple-junction ones to eight of ten, and class C for
+  those cells only.
+- **The sixteen with older cells were graded kindly here too,** fifteen on silicon and one on
+  dual-junction cells: the brief's own yearly losses and temperature figure stood for them, and the
+  designer has neither. With its own rule on every row the 26 give +9.0 %, a root mean square of 34.9 %,
+  fourteen within ±20 % and the largest +131.6 %; the sixteen alone +16.1 % and 41.8 %. The page says
+  that it gives silicon cells too much.
+- **What it says for the designer:** with triple-junction cells, the kind the page assumes, the array is
+  right on average and may be a third off for one satellite; among all 26 five were beyond 35 %, the
+  largest +94.9 %. The page gives both results beside the array, and says that both missed the mark set
+  beforehand.
+- **Changed after this grade:** when the page says that a mount does not suit an orbit. It now looks
+  at every day of the year, not only at the day the array is sized on (the review's finding, held
+  back until the rule had been graded). No area and no power moved.
+
+
+**The seven satellites a design starts from** (`src/data/flown-satellites.ts`,
+`tests/flown-satellites.test.ts`), each figure published, worked out from published ones, or marked
+an estimate; where the published figures give no load that the array carries, the load is the
+estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
+
+| satellite | array, its hardest day | battery drawn to | Δv margin | link margin |
+| --- | --- | --- | --- | --- |
+| NAPA-2 | +9.1 %, 2027-05-25 | 8.6 % | no engine | 22.0 dB |
+| THEOS-2 | +1.7 %, 2027-06-27 | 13.2 % | −35.6 m/s | 22.6 dB |
+| Thaicom 8 | +1.2 %, 2027-06-23 | 67.9 % | +574.2 m/s | 3.1 dB |
+| Sentinel-2 | +1.8 %, 2027-06-27 | 17.2 % | +52.5 m/s | 10.2 dB |
+| GOES-16 | +5.3 %, 2027-06-23 | 39.3 % | +161.4 m/s | 14.7 dB |
+| Galileo | +24.2 %, 2027-09-07 | 36.3 % | +192.0 m/s | 27.2 dB |
+| SMAP | −3.3 %, 2027-06-23 | 16.9 % | −12.6 m/s | 10.1 dB |
+
+- **One of every kind closes (D-47),** whatever month of the year it starts in: Earth observation by
+  Sentinel-2, science by NAPA-2, and the others by the one satellite of their kind. NAPA-2 and
+  Sentinel-2 close on loads chosen to fit their arrays: NAPA-2 on 4.5 W where its builder's paper has
+  7.8 W, Sentinel-2 on 0.93 kW where ESA's SP-1322/2 prints 1.4 kW at work, and so does Thaicom 8, on
+  5.1 kW of which the payload has 4.1 kW, where its maker prints about 5 kW for the payload; the text
+  beside each says so. THEOS-2 and SMAP
+  are short of the Δv of a controlled re-entry, which their sources do not say is planned, and SMAP
+  of 3 % of its array; the text beside each says so.
+- **The reasons beside the estimates were written after the numbers, and no number moved**
+  (`tests/satellite-kept-figures.test.ts`). Each of the 189 was held against the history of the file:
+  41 are figures of an earlier design of this site, most of them of its teaching designs, and say that
+  they are kept from it or the same as in it; what another satellite has stands beside them for
+  comparison, and is not where they came from.
+- **A check compares what it prints.** The checks on the link's margin, the battery's depth, the array,
+  the Δv, the wheel and the camera's aperture read both figures with the decimals the page shows, halves
+  rounded as the page rounds them. Before, a design opened from the requirements page, whose transmitter is sized to a margin
+  of 3 dB, could come back 1.4e-14 dB under it and be warned of, and one brought a kilometre lower was
+  told in red that its array gives 1,829 W where the loads need 1,829 W, or that its lens cannot reach the
+  9.99 m of its pixels because it blurs what is finer than 9.99 m. What is really short stays so, word for
+  word: SMAP's array, 1,541 W of 1,593 W, the Δv of SMAP and THEOS-2, and THEOS-2's lens, 0.83 m of 0.50 m. The design lessons
+  still hold the unrounded figure to their bounds, and show as many decimals as tell the two apart: read
+  as printed, a power margin of 9.96 % would pass a floor of 10 % that it has failed until now
+  (`tests/design-lessons.test.ts`), and a record handed in with it would no longer agree with its re-check.
+- **NAPA-2's mass:** the template has the 7.6 kg of its builder's paper; GCAT's catalogue has 10 kg,
+  which the case study and the earlier template keep. With the Sun as measured, 7.6 kg comes down
+  16 % before the date it did and 10 kg 18 % after (±25 % allowed, both met).
+- **Its power against its builder's paper:** 25 W at the peak gives 6.85 W round the orbit at its
+  node of 2021-07-25, 14 % under the paper's 8.0 W (bound ±20 %). **Met.** It assumes the cells look
+  straight up, which the paper does not say.
+- **Fuel against a published figure (B8),** asked of every template whose sources print a Δv or a
+  burn in the mass it flew with, the burn within ±5 %:
+
+  | satellite | published | by the template's engine | result |
+  | --- | --- | --- | --- |
+  | GOES-16 | 1 426 kg burnt to the ring; 1 005 m/s from the orbits before and after | 1 407 kg at 324 s | met, −1.3 %. The data book's own plan, 1 169 m/s from another transfer orbit, would take 1 598 kg (+12 %) |
+  | SMAP | 112.6 m/s | not compared: it is of a design of 1 160 kg in 2012, not of the 944 kg flown | not tested |
+  | the other five | no total and no burn | | not tested |
+
+  GSAT-10 stood in Thaicom 8's place until 2026-12-31, when the owner chose Thaicom 8. It had **missed
+  this bound as written**: 362 kg is printed for its first burn, where the thrust and the time printed
+  beside it give 983 kg and the orbits before and after it 928 kg. That was set aside as a misprint,
+  since 362 kg would need an engine of 855 s.
+- **Thaicom 8 is the least published of the seven.** Of it are published its life, its mass at
+  lift-off, about 5 kW for the payload, two wings of four panels and the kind of their cells, the
+  orbit it was left in, and a signal it sends. The rest is estimated by a rule written before the
+  design was on the bench ([brief §5.1](development/plan/S20-P5-satellite.md)): first from its sister
+  satellites on the same bus, then from the maker's figures for the bus or the part, and last from this
+  site's own earlier designs of a satellite of this kind (the wheels, the magnetic dipole, the centre of
+  pressure, the regulator).
+  - **The packing of its cells, 0.89,** was not in that rule's table. It had stood at the array rule's
+    default, 0.74, and the payload then came out at 3.2 kW. It is counted on the drawing of the
+    satellite in its maker's sheet, by two seats apart and by a third who checked them: 24 rows of about
+    52 cells on a panel, less about 25, are 3.25 m² of the panel's 3.64 m² if each is the smaller cell of
+    Spectrolab's sheet, 26.62 cm². The range is 0.87 to 0.92. The count uses no power figure, but it was
+    made after the shortfall had been seen, so it is no blind estimate. It is this satellite's own:
+    Galaxy XII and 14, Horizons-2 and Telkom 2, with fewer panels a wing, fit less.
+  - **Power.** The launch kits of seven sisters with four panels a wing print 6.0 to 7.0 kW at the end
+    of life. Four more print 4.0 to 5.1 kW and were not used: Optus D2's 4.0 kW is the power of its
+    transmitters' tubes on its maker's sheet, and the others look like a payload's or a battery's
+    figure. This calculation gives 6.07 kW at the array on the hardest day, from 1 % more to 13 % less,
+    and 5.16 kW at the loads, 14 to 26 % less; the kits do not say which of the two they print, nor for
+    which season. Square to the Sun after 15 years it is 6.84 kW, 5 % over the seven's mean of 6.50 kW,
+    where the default packing gave 12 % under it. Galaxy XII, whose drawing gave the panels' size and
+    whose cells its maker calls only multi-junction, is printed with 2.64 kW on four of them, 660 W each,
+    where this calculation gives 855 W square to the Sun and 759 W on the hardest day, 30 and 15 % more.
+    The seven sisters above print 750 to 875 W each.
+  - **The payload's 4.1 kW** is the rule's round figure and no measure of precision: the most is 4.16 kW,
+    and on the published 5 kW the array is 14 % short and would need 33.8 m². With the 27.6 % of the cell
+    maker's larger cells it would be 4.0 kW; 3.6 kW with the mean of the four sisters' bus loads,
+    1.56 kW; 3.8 kW with peak-power tracking; 4.0 to 4.3 kW over the packing's range; and 3.5 to 4.4 kW
+    over the panels' range of 25.6 to 31 m². Its maker offers the bus for payloads of up to 5.55 kW after
+    15 years.
+  - **Fuel.** The Δv margin counts all of it at 326 s. If all that is left once it is in the ring is
+    burnt in hydrazine thrusters of 223 s (NASA TM-113111, Table III), for the 15 years in place, the
+    last raise and the margin itself, the margin is about 170 m/s.
+  - **Link.** The EIRP of 55 dBW is a judgement, good to about 3 dB: one sister's map gives 55.9 dBW and
+    another's 52.5 (its tubes of 140 W brought to 120 W), if the outline that Thaicom draws is the same kind of line. The margin of 3.1 dB is
+    0.1 dB above the line at which the page warns. That is with no loss counted for the receiver
+    itself, at the 10° elevation at which the page reads every link; at Bangkok, which sees the
+    satellite 59.9° up, it is 4.0 dB. The real link may be under the line or well over it.
 
 ### Attitude (D06)
 
@@ -5084,11 +5278,14 @@ code (−0.10 dB) and Palo's convolutional code (5.52 dB): CCSDS 130.1-G could n
 ### The satellite model and its templates (D06)
 
 `src/design/satellite-model.ts` works out every figure the designer and the bench show;
-`src/data/satellite-templates.ts` holds the seven places a design starts from.
+`src/data/satellite-templates.ts` holds the places a design starts from: since S20 Phase 5 the seven
+satellites that flew of the next section, while the seven designs this section measured on 2026-10-01
+are kept for the lessons and drafts that started from them (`EARLIER_TEMPLATES`).
 `tests/d06-satellite-model.test.ts`, `d06-satellite-templates.test.ts`, `d06-satellite-design.test.ts`
 and `d06-satellite-spec.test.ts`, every bound written before the first run:
 
-- **One number, one way.** For all seven templates, every figure `designFigures` returns is the
+- **One number, one way.** For all the templates (seven at first; the seven flown satellites and the
+  seven earlier designs since S20 Phase 5), every figure `designFigures` returns is the
   core's own answer for the design's inputs, identical (`toBe`), for the eclipse, power, Δv,
   attitude, link and camera cores and the drag area. This shows that the model calls the cores, not
   that the cores are right; the sections above do that.
@@ -5114,8 +5311,9 @@ and `d06-satellite-spec.test.ts`, every bound written before the first run:
   a 10.33 km swath; NAPA-2's magnetic torque is 9.5e-7 N·m. 250 random designs the checker accepts
   never made the model throw, each worked out in under 3 s.
 
-**Findings, recorded, not tuned away** (the templates on 2026-10-01 at ECSS moderate, as the model
-gives them):
+**Findings, recorded, not tuned away** (the earlier templates on 2026-10-01 at ECSS moderate, as the
+model gave them; under the array rule of S20 Phase 5 NAPA-2's margin is +3.8 % on that date, +7.2 %
+just before it, and the Δv's are as they were):
 
 | template | finding |
 | --- | --- |
@@ -5133,7 +5331,8 @@ gives them):
   TU Delft's 45.5 m/s a year; no free source gives a default), east–west keeping 1.33 m/s a year;
   the receiving station is Palo's 11.28 m NASA dish at 57 %, far larger than a school's; the
   satellite's dish 55 % efficient; the beamwidth 21/(f·D)° (MIT lecture 21); the sunlit
-  reflectance 0.6 (Starin and Eterno); the same loads in sunlight and shadow; a low orbit's end of
+  reflectance 0.6 (Starin and Eterno); the same loads in sunlight and shadow (since S20 Phase 5 a
+  payload may rest in the shadow); a low orbit's end of
   life always budgeted as a controlled re-entry, the cautious case.
 - **The design date.** The figures are worked out for the design's date, not the Launch section's
   clock (a finding in review: the bench's lifetime ran from 2026-10-17 after Launch's time moved).
@@ -5214,7 +5413,8 @@ before **Fly it**. A mission file is version 3 only when it carries such a satel
   moved by the equation of time, within 0.3°: −0.147° for NAPA-2 (offset 2.622°) and −0.197° for
   THEOS-2 (2.633°). The bound was written after NAPA-2's residual had been seen and before
   THEOS-2's was run. Changing the Launch side would change built-in flights, so it was documented,
-  not changed.
+  not changed. Closed by W-L (M-PHYSICS-028, the owner's "3.ข" of 2026-12-01): every part of the app
+  aims at the true Sun.
 - **The launch site** (found in review): **Fly it** took the Launch section's site without its
   range-safety corridor, so every sun-synchronous design on the default Soyuz-2.1a opened with a
   failing corridor, and on Falcon 9 flew from the Cape. A site whose corridor reaches the plane is
@@ -5229,21 +5429,283 @@ before **Fly it**. A mission file is version 3 only when it carries such a satel
   Soyuz-2.1a from Baikonur, Electron and Falcon 9, `designVerdict` equals, exactly (level, cause,
   off-window flag, text), the Launch panel's recipe applied to the mission document read back
   through its own parser. The states below were read from a probe (launch 2026-10-01 12:00 UTC)
-  before the test was written; they are a record, not a tolerance:
+  before the test was written; they are a record, not a tolerance (the earlier templates'; the test
+  now pins the seven satellites that flew as well). The Soyuz-2.1a column of THEOS-2, Earth observation
+  and science read "ready" until 2027-01-01, and the flights miss (the next section). Since #378 was joined the first two
+  are a caution there, and on #378's flight, which trims the highest point up to three times, Earth observation arrives and THEOS-2 ends on 556 × 606 km of 621
+  ([The two verdicts joined](#the-two-verdicts-joined-s20-phase-5-2027-01-01)):
 
   | template | Soyuz-2.1a | Electron | Falcon 9 |
   | --- | --- | --- | --- |
   | NAPA-2 | fails: no restart (from Plesetsk) | ready | ready |
-  | THEOS-2 class, Earth observation, science | ready | fails: over capacity | ready |
+  | THEOS-2 class, Earth observation | caution: its own engine has to finish and can miss | fails: over capacity | ready |
+  | science | fails: its own engine too weak | fails: over capacity | ready |
   | communications, weather | fails: no rating | fails: no rating | caution: inclination |
   | navigation | fails: burn budget | fails: over capacity | ready |
 
   In Chromium the verdict shown before the click and the Launch panel's after it were equal, level
   and sentence, for five cases (NAPA-2 on Soyuz-2.1a, Earth observation on Vega-C with its probe
   flown, communications on Falcon 9, THEOS-2 on Electron, navigation on Soyuz-2.1a); the satellite
-  journey checks it on Electron. A verdict takes under 2 ms a rocket unless the insertion probe
-  flies (30–565 ms); the whole fleet 0.1–1.1 s a design in Node. 17 designs on 21 rockets in review:
+  journey checks it on Electron. A verdict took under 2 ms a rocket unless the insertion probe
+  flew (30–565 ms); the whole fleet 0.1–1.1 s a design in Node (what it takes now is below). 17 designs on 21 rockets in review:
   nothing threw, and no rocket offered was one the mission checks refuse.
+
+### The verdict on a satellite's own engine (S20 Phase 5, 2027-01-01)
+
+Called "Ready to fly" on the page's first rocket, Soyuz-2.1a, THEOS-2 ended on 196 × 610 km and Sentinel-2 on 197 × 787 km; an
+independent reader found it and these are that reader's figures. Causes, rule and bounds were written before the code ([brief §7](development/plan/S20-P5-satellite.md)).
+The figures of this subsection and the next are of this change before Phase 5's fix set was under it; [the two joined](#the-two-verdicts-joined-s20-phase-5-2027-01-01) come after them.
+521 pairs were flown whole, as a point mass and to the app's own limit of 110 hours: the seven satellites that flew and the seven
+teaching designs by the page's "Fly it", and the seven satellites of the catalogue with an engine of their own, on the 22 rockets on
+offer and the 4 historical ones.
+
+| verdict | before: arrive | before: miss | now: arrive | now: miss |
+| --- | --- | --- | --- | --- |
+| Ready to fly | 133 | 18 | 130 | 0 |
+| With a caution | 63 | 25 | 66 | 24 |
+| Not flyable as set | 103 | 179 | 103 | 198 |
+
+The 103 that are refused and would arrive are refused for the site's corridor, for a rating that is not published or for a payload
+over it, as before. Of the 43 that were not refused and miss, in 18 nothing in the rocket lights again and the satellite's first burn,
+a trim of the highest point, needs longer than the burn sequencer gives one burn (THEOS-2's 4 N: 717 s for 6 m/s, and 556 s allowed);
+in 2 the sequencer's 17 burns run out; 9 are turns of the plane toward the equator, on which it gives up; in 12 the satellite runs out
+of propellant because the last stage had less left than the plan asks; 1 is not over after 110 hours; and 1 (SMAP on Soyuz-2.1a) ends
+17 km high. For none of the 18 called ready did the budget on paper show a shortage, so no check flight was flown for them.
+
+The check flight is now also flown where the payload's own engine has to finish the way or may have to, and the verdict holds what that
+engine has to do against what the sequencer lets it do, with the sequencer's own limits (`src/config/own-engine.ts`). No flight changed:
+`src/physics/sim` is untouched.
+
+| bound, written before the code | result on the 521 pairs |
+| --- | --- |
+| V1: nothing called ready misses | met: 0 of 130 |
+| V2: nothing refused by the new rule arrives | met: 0 of 19 |
+| V3: nothing that arrives is newly refused, and at most 5 % of the arrivals called ready turn to a caution | met: 0, and 3 of 133 (2.3 %): SMAP on Long March 2D, the science satellite on PSLV-XL (the teaching design and the catalogue's) |
+| V4: the first rocket offered for each of the seven arrives, or the page says to choose | met: Falcon 9 (NAPA-2, Thaicom 8), Vega-C (THEOS-2 on 613 × 624 km for 621, Sentinel-2 on 782 × 789 km for 786) and Soyuz-2.1b (Galileo) arrive; for GOES-16 and SMAP the page says to choose |
+| V5: the Launch section's default missions keep their level unless they miss | **missed by one of 344**: the science satellite on PSLV-XL, 796 × 805 km, arrives and has a caution now. Of the other seven whose level changed all miss, and of the eight whose text alone grew six do |
+
+The passing of V1 to V4 is no blind test, because the set was flown to find the causes. Three sets that the rule had not seen were flown after it was frozen:
+
+| set | ready | miss | refused by the new rule | arrive |
+| --- | --- | --- | --- | --- |
+| the same pairs, launched from 2027-03-20 | 130 | 0 | 19 | 0 |
+| 148 made-up satellites of 2 to 600 mm/s² on the five rockets that cannot light again | 45 | **1** | 37 | 0 |
+| made-up satellites of 20 and 200 mm/s², 615 missions each, on every rocket and orbit on offer | 542 | 0 | 21 | 0 |
+
+The one is 76 kg for 678 × 953 km on Long March 2D: 349 m/s aboard for a way of 131, and a second burn that ran the tank dry ends it at
+694 × 901 km. The rule was not changed for it. In the third set 151 more missions miss under the sentence that they leave outside the
+launch window of their plane, which is another matter.
+
+*Payloads with no engine* gain too. On 615 missions at 25, 50 and 75 % of the rating, to every orbit of the menu, 39 of the 297 called ready missed, among them
+half of Falcon 9's rating to GPS, which ends at 160 × 16,181 km. Each of the 39 has a caution now, and so do two of the 258 that arrive.
+
+*What this rule does not say.* Where the plane is turned it cannot tell which missions arrive: GOES-16 on Atlas V 551 ends
+at 33,810 × 35,695 km. And of the cautions "can miss it", 21 of 35 on the 521 pairs do, and 14 arrive. The turns are settled by a
+flight since the same day ([below](#a-turn-of-the-plane-flown-before-it-is-spoken-of-s20-phase-5-2027-01-01)), 24 of the 35 among them; of the other 11, 5 arrive, 5 miss and 1 is not over after 110 hours.
+
+*Read again by another author* (2027-01-01, the rule as in `728144bc`, the same flights and the same limit of 110 hours). Another 829 missions called
+ready were flown whole, made-up satellites with engines from 1 N up and the page's own at other masses, heights and thrusts:
+
+| target and rocket | ready | miss |
+| --- | --- | --- |
+| any orbit, a rocket whose last stage lights again | 262 | 0 |
+| highest and lowest point within 100 km, one of the three on offer that cannot (Soyuz-2.1a, Long March 2D, Angara-A5 for low orbit) | 209 | 0 |
+| 100 to 500 km between them, on the same three | 358 | **18** |
+
+The 76 kg above is of that last kind. The 18 run dry in the burn that lifts the lowest point. The point mass ends such a burn when the Δv to go grows by 2 % from
+one step to the next (`checkBurn`, `src/physics/sim/burns.ts`), and under 40 m/s to go nothing else ends it. Where the burn is long, 7 to 19 % of a revolution
+in the cases with a set length, its Δv to go creeps past the least, and the engine burns on, past the time the sequencer gave it, and takes the highest point down.
+The six-DOF flight compares with the least since ignition; with that one test in the point mass, on a scratch copy, 14 of the 18 arrive, and of the 521 pairs 17
+end on other figures and none changes from arriving to missing or back. No flight code was changed. All 71 missions of the same sets that the rule calls too weak miss.
+
+A turn of the plane to the equator costs the flight more than the plan has for it. On 57 missions of payloads with no engine to geostationary orbit,
+12 rockets at 15 to 75 % of their transfer rating, 35 arrive, and their last stages spend 104 to 221 m/s over the plan with a Briz-M, 236 to 246 from Kourou and 824 to
+1,165 on the others. The verdict adds "can miss it" to that caution only where the last stage has under 100 m/s to spare over the plan, and only for a payload with an engine:
+GOES-16 on Atlas V 551 has 148, and the 22 that miss here have 19 to 1,070 and, by this rule alone, a caution that named only the turn.
+
+All of these flights are on the standard ascent. On seven rockets the Launch section looks for an ascent of the mission's own first, and 90 missions
+were flown on the ones it finds, in Node: all 62 called ready arrive, and so do six with a caution that miss on the standard ascent, among them
+GOES-16 on Falcon 9 and the science satellite on Vega-C. That flights did not change was looked at again on 155 pairs, 34 of the 521 and 121 at the edges of the rule:
+orbit, time, mass and number of events are those of `8e4f9968` on all of them.
+
+*Main with [#381](https://github.com/ROYIN001/Orbitlab/pull/381) under it* (2027-01-01). #381 gives Falcon 9 and Falcon Heavy the propellant that the FAA prints. Every set of this section that flies one of the two was
+flown again on the merged tree with the same scripts, and the figures above are the merged tree's. Of the 521 pairs 40 end on other figures, 20 on each of the two rockets, and none changes between
+arriving and missing; the other 481 are the same to the last bit. On the page's first rocket NAPA-2 ends at 517 × 537 km (519 × 535 before) and Thaicom 8 at 35,650 × 35,653 km (35,658 × 35,661).
+V3 and V5 ask what the verdict was before this change, on the same flights: the code of `8e4f9968`, with the same main merged into it, was asked about the merged flights, and it flies all 521 as the merged tree does,
+to the last bit. No count in the tables and the text above moved, V5's one miss included.
+
+*Cost*, on the merged tree, in Node on the shared 4-core machine, warm, median of three rounds (the quieter of two runs), 14 templates on 22 rockets: a verdict takes under 2 ms, and 99 to
+636 ms where the check flight is flown. The rule asks for that flight on 163 of the 308 pairs (103 before). On 94 of them the mission is refused before the flight is read, for no rating, a payload over it, a plane outside the corridor
+or burns that nothing can make, and since the last reading the page and the Launch section leave it out there, with the same verdict. So it flies for 69 pairs, and looking the whole fleet through for one design takes
+0.7 to 2.4 s (1.3 to 5.2 with all 163, the same day); the page does that a rocket at a time between frames.
+
+### A turn of the plane, flown before it is spoken of (S20 Phase 5, 2027-01-01)
+
+"A plane change is scheduled at apogee" stood over missions that arrive and over missions that miss alike. Where the plane has to be
+turned, the verdict is no failure and no fault is armed, the page and the Launch panel now have the whole mission flown in a worker (`src/config/mission-ahead.ts`,
+`src/ui/build/missions-ahead.ts`) and the caution says what it came to. Rule and bounds were written before the code
+([brief §7.4](development/plan/S20-P5-satellite.md)). Each caution was held against a flight that the harness made with the options of the Launch section's own, to 110 hours:
+
+| set | cautions for a turn | arrive | miss | wrongly said |
+| --- | --- | --- | --- | --- |
+| the 521 pairs above | 66 | 50 | 16 | 0 |
+| 57 payloads with no engine to geostationary orbit (12 rockets at 15 to 75 % of their transfer rating), and Thaicom 8 on Falcon 9 with 1, 20 and 400 N | 60 | 36 | 24 | 0 |
+| 100 missions drawn for this (seed 20270101, 17 rockets), half to geostationary orbit, half to 400 to 36,000 km at 2° to 25° below the site's lowest inclination | 100 | 50 | 50 | 0 |
+
+Of the 50 drawn that miss 9 are not over after 110 hours, which the sentence says, and 5 have the height and the inclination but not the node asked for. Before this change 15 of the 16
+in the first row said "can miss it", and so did 9 of the 50 that arrive; in the second row all 60 said only that the plane is turned. Thaicom 8 with 1 N ends at 31,070 × 35,684 km and 15.6°,
+with 20 N at 31,036 × 35,682 km and 14.7°, and with 400 N it arrives.
+
+| bound, written before the code | result |
+| --- | --- |
+| T1: no caution that says "arrives" belongs to a mission that misses | met: 0 of 136 |
+| T2: no caution that says "misses" belongs to a mission that arrives | met: 0 of 90 |
+| T3: the result moves no level, and lets nothing through that was refused | met: on the 521 pairs every level and cause is the one before, and all 226 stay cautions |
+| T4: at most 2.5 s a mission in Node and 4 s in Chromium over the 44 pairs of the satellites that flew and the catalogue's; the picked rocket's result within 5 s, GOES-16's list within 30 s, no task over 50 ms from it | met: 0.24 to 1.83 s in Node (median 0.56), 0.17 to 1.72 s in the built worker in Chromium (median 0.43); 0.6 to 1.9 s after the verdict; 10.3 to 11.6 s after the list stands; no long task once the list stands |
+| T5: in the list those that miss stand last, and page and panel say the same | met: GOES-16 in Chromium has Proton-M, Angara-A5, Falcon Heavy, Vulcan, Ariane 64 and Long March 5, which arrive, before Falcon 9, Atlas V 551, Long March 3B/E and Starship, which miss; the journey `satellite-answers` reads it, and the same words in the Launch section. So it stood on that day; the three whose fairing is smaller than the satellite stand last since (*Which rockets stand last*, below) |
+
+T1 and T2 are as good as the flight is the app's own: what the worker flies is the mission as Launch flies it, and the orbits of the two are equal to the last bit on all 226. They would break if a mission
+were changed on its way to the worker or kept under another one's name. Chromium's arithmetic is not Node's to the last digit: over the 44 pairs the ends agree in every outcome, and the orbits
+to within 64 m. The times were taken on the shared 4-core machine while another program used two of its cores.
+
+*Read again by another author* (2027-01-01, on `21db9de2`, and once more after that reading's mends, with the same verdicts and the same flights). Another 347 missions, 107 chosen at the edges of both rules and 240 drawn (seed 424242):
+the seven satellites lighter and heavier, with their own engine, with 1, 20 and 400 N and with none, on the 22 rockets from 16 sites, 251 to 35,786 km high and at other inclinations, 8 of them with settings of the Launch panel's (wind, a booster that comes back, another payload mass, a kick of
+one's own, a node asked for). The page's code and the panel's say the same on the other 339. Each mission was then flown as Launch flies it. 107 have a caution for a turn: 81 arrive and 26 miss, and each caution says which. None that is refused for what the rocket or the payload's engine can do arrives.
+Of the 85 called ready 84 arrive. The one is NAPA-2 without its engine, 2.3 kg, to 520 × 540 km at 27.7° on PSLV-XL, which ends at 510 × 528 km, 1.2 km outside the app's band of 10.8 km. So 80 more were flown on that rocket, NAPA-2 at 2.3 to 1,000 kg with and without its engine, at 20° to 70°, to 520 × 540 and to 600 × 600 km: all are
+called ready, and 4 miss, all to 520 × 540 km at 20° or 27.7° with 30 kg or less. Main `a9fd3989` says and flies the same on all 80: it is no matter of these two rules, and nothing was changed for it.
+
+*For which flight it speaks.* On seven rockets a computer or a tablet first searches for an ascent of the mission's own. That takes half a minute to minutes and is not done here, and the sentence says
+that it speaks for the standard ascent. Of the 90 missions flown on searched ascents (above) 21 turn the plane: all 21 arrive, and 5 of them miss on the standard ascent, GOES-16 and the communications satellite on
+Falcon 9 among them. So where the standard ascent misses, the page adds that Launch looks for another that may arrive. A rigid body flies a little differently from the point mass that is flown ahead. Six missions were flown as both, and each ends the same way: GOES-16 on
+Atlas V 551 (33,648 × 35,693 km and 4.5° as a rigid body, 33,810 × 35,695 km and 4.1° as a point mass) and the communications satellite on Falcon 9 (9.4° and 10.4°) miss, Thaicom 8 on Falcon 9 and on H-IIA, and GOES-16 on
+Vulcan and on Proton-M arrive. Six are no proof for the rest, and the sentence says that it was a point mass.
+
+*What is still only an estimate.* "Can miss it" from the margin stays where no plane is turned, on 11 of the 521 pairs. The flight readiness review (D04) gives the verdict without this flight, so for a turn of the plane it says that such a flight
+can miss. Without a worker in the browser nothing is flown ahead, and the page and the panel say the same. The word "arrives" is the flight's own, by the acceptance bands that end it.
+
+*Which rockets stand last* (2027-01-01, [brief §7.5](development/plan/S20-P5-satellite.md), its bounds written before the code). The verdict does not ask whether the satellite goes into the
+fairing. A rocket whose fairing is smaller than the satellite by the page's own estimate (`fairingFit`'s "too big", not its "tight") now stands last in "Fly it"'s list, whatever its verdict, under a line that says so.
+The page was asked in Node with the Launch section as it opens and with each of the 22 rockets picked, for each of the fourteen designs: 322 boxes and 366 drawings, 177 of the boxes with a list, each held against the page of `06276443`
+on the same results. No rocket too small stands before one that is large enough, at the first drawing, after any result or at the end; no rocket left or joined a list, and no verdict, word or mission flown ahead differs.
+The order differs for one design: GOES-16, whose Proton-M, Angara-A5 and Long March 3B/E (shells of 4.35, 4.35 and 4.2 m, for a box 4.72 m across) now stand after Starship. The science design has Vega-C and PSLV-XL last, where they stood, under the new line; the other twelve have none
+in their lists. In Chromium the buttons of GOES-16's list change place 10 times instead of 24 at 1440 px until all its missions are flown, and 15 times instead of 30 at 390 px. The estimate costs 0.01 to 0.02 ms for a list. It is a round share of the shell and no published envelope, so it orders the list and refuses nothing. `tests/fairing-in-the-list.test.ts`, written from the brief by another author (an AI review), holds the order on the fourteen designs with every rocket picked.
+
+### The two verdicts joined (S20 Phase 5, 2027-01-01)
+
+The two subsections above were measured on the satellite designer's branch before Phase 5's fix set ([#378](https://github.com/ROYIN001/Orbitlab/pull/378)) was under it, and what [§10](#a-low-circle-is-corrected-after-the-cut-off-and-what-the-setup-panel-calls-ready-2026-12-31)
+says of the setup panel is of #378 alone. Both changed the same verdict, and #378 changes the flight as well: a burn that runs out of its time no longer ends the mission, a trim of the highest point
+is made up to three times and a last correction twice, and every engine left corrects the orbit after a cut-off. The flights of this subsection are #378's (head `1c947c81`), with nothing added. The joined rule, place by place, and its bounds J1 to J6
+were written and committed before the merge ([brief §7.6](development/plan/S20-P5-satellite.md)). "Before" is the verdict of #378's head on the same flights, as a point mass and to 110 hours.
+
+The 521 pairs of the first table above, flown again:
+
+| verdict | before: arrive | before: miss | joined: arrive | joined: miss |
+| --- | --- | --- | --- | --- |
+| Ready to fly | 130 | 0 | 130 | 0 |
+| With a caution | 74 | 35 | 74 | 24 |
+| Not flyable as set | 112 | 170 | 112 | 181 |
+
+316 of them arrive, 17 more than on the flights of this branch alone and none fewer. The 112 that are refused and would arrive are refused for the corridor (91), for a rating that is not published (12) or for a payload over it (9).
+
+| bound, written before the merge | result |
+| --- | --- |
+| J1: of the app's own missions (3,207, the set of §10) none that is called ready misses | met: 0 of 1,484, every one flown to its end. 549 are cautions and 1,174 refused (1,482, 595 and 1,130 before) |
+| J2: V1 to V4 on the 521 pairs | met: 0 of 130 ready miss; 0 of 11 refused as too weak arrive; none that arrives is newly refused, and 0 of 130 turn to a caution; the first rocket of each of the seven arrives or the page asks to choose |
+| J3: V5, the Launch section's default missions | met: of 344 four changed their level, the science satellite on Soyuz-2.1a, Angara-A5 for low orbit, Vostok 8K72K and Vostok-K, from a caution to refused, and all four miss (508 × 800 to 806 km). The one that V5 missed above, PSLV-XL's, has its caution on #378 too |
+| J4: T1, T2, T3 and T5 where the plane is turned | met: 66 missions, 50 said to arrive do, 16 said to miss do, and no level or cause moves; the order of the list and the words by `tests/turn-flown-ahead.test.ts` |
+| J5: the page and the Launch panel say the same | met by the tests that hold them together (`tests/d06-satellite-verdict.test.ts`, `tests/verdict-own-engine-rule.test.ts`, `tests/turn-flown-ahead.test.ts`) |
+| J6: nothing that #378 calls ready and that arrives is refused, and at most 5 % of it turns to a caution | met: 0 and 0 of 1,482 |
+
+*What moved against #378.* On the app's own missions 44 cautions are refusals: 23 that turn the plane and cannot pay for it, and 21 whose own engine is too weak. All 44 were flown, and none arrives. Two cautions are ready, the communications satellite on Soyuz-2.1a from Baikonur and from Vostochny to the Starlink shell,
+which ends on 542 × 556 km.
+
+*What moved against the subsections above.* THEOS-2 on Soyuz-2.1a was refused, because its first burn, 717 s of trim, was over what one burn may last and the mission ended there. With three trims it reaches 594 × 620 km of 621 with its propellant gone, so it is a caution that says it can miss, and so are the two Earth-observation satellites
+of the teaching designs and the catalogue, which arrive there. Sentinel-2 on it stays refused: its twelve hours of burning do not fit into the burns that a flight gives it, and it ends on 215 × 796 km. Without a turn of the plane 19 of the 521 pairs "can miss it" now: 13 arrive, 5 miss and 1 is not over after 110 hours.
+The burn that ran the tank dry, which the other author found above, is mended by #378 in two cases of three (`tests/last-burn.test.ts`; flown again below).
+
+*Satellites that the joined rule had not seen*, made up for it, 2 to 600 mm/s² on the five rockets that cannot light again (seed 20270102): of 224 missions 57 are ready and arrive, 54 are refused as too weak and miss, and of 113 cautions 100 arrive.
+Drawn again at the weak end, 2 to 30 mm/s² (seed 20270103): of 338 missions 162 are refused as too weak and miss, none is ready, and of 176 cautions 130 arrive.
+
+*The check flights.* On the 521 pairs the joined rule asks for 128, #378's alone for 207 and this branch's alone for 104; on the app's own missions for 1,149, where #378's asks for 1,275. The gate itself holds on 317 and 1,673. The rest are left out because nothing that they can show would change a word:
+they were flown all the same, and no verdict changed. All verdicts of the 3,207 took 338 s in Node, 356 s with #378's rule; one with its check flight takes 0.27 s (a median) and about 1 s at the most. None of this was timed in a browser.
+
+*Measured a second time* (2027-01-01, on `69922d92`, whose code is the merge's, with a harness written anew from the texts of this section and of §10). Every rocket, each of its own pads, the eleven preset orbits and the satellites of the catalogue that the rocket may carry, inside the rating for the orbit,
+give 3,207 missions again, and #378's head calls 1,482 of them ready, 595 a caution and 1,130 refused, as it says. All 3,207 were flown to their end on the joined tree, those that are refused or carry a caution too:
+
+| verdict | before: arrive | before: miss | joined: arrive | joined: miss |
+| --- | --- | --- | --- | --- |
+| Ready to fly | 1,482 | 0 | 1,484 | 0 |
+| With a caution | 406 | 189 | 404 | 145 |
+| Not flyable as set | 570 | 560 | 570 | 604 |
+
+The 570 that are refused and would arrive lie outside the corridor of their pad, all of them. None of the 22 whose engine is called too weak arrives. Of the 262 whose plane is turned, and which the app flies ahead, 197 are said to arrive and do and 65 are said to miss and do; no level moved. "Can miss it" without a turn stands over 145, and 57 of them miss.
+No caution is silent about a miss: each of the 145 that miss says that it can, that it does, or that the standard ascent ends beside this orbit or in none. J1, J2, J3, J4 and J6 came out as in the table above, J2 and J4 on 541 pairs as well, with Ariane 5G's 20 among them.
+
+*Whose flights these are.* 160 of the app's own missions and 54 of the pairs, every twentieth and every tenth, were flown on #378's head too: the state, the time and the events are the same to the last bit on all 214. Against this branch alone (`06276443`) 462 of the 521 pairs are the same to the last bit and 59 end on other figures, 50 of them by more than 1 km.
+
+*The sets that the earlier rule had not seen*, flown again:
+
+| set | ready, before the join: miss | ready, joined: miss |
+| --- | --- | --- |
+| the 521 pairs, launched from 2027-03-20 | 0 of 130 | 0 of 130 |
+| 148 made-up satellites of 2 to 600 mm/s² on the five rockets that cannot light again | 1 of 45 | 0 of 45 |
+| made-up satellites of 20 and 200 mm/s², 615 missions each | 0 of 542 | 0 of 542 |
+| payloads with no engine, 615 missions at 25, 50 and 75 % of the rating | 0 of 256 | 0 of 256 |
+| the other author's: a rocket whose last stage lights again | 0 of 262 | 0 of 261 |
+| highest and lowest point within 100 km, on one of the three rockets on offer that cannot | 0 of 209 | 0 of 210 |
+| 100 to 500 km between them, on the same three | 18 of 358 | **6 of 359** |
+
+Of the missions of these sets that are refused as too weak 135 were flown, and none arrives. The cautions for a turn of the plane are right on all 160 of the two other sets of T1 and T2, 86 that arrive and 74 that miss, 11 of them not over after 110 hours. Of the two draws for the joined rule (seeds 20270102 and 20270103) 168 and 252 missions were drawn and flown again: no ready one misses and no refused one arrives.
+The 76 kg satellite on Long March 2D arrives, on 650 × 947 km. Not flown again on the joined tree are the 347 missions of the third reader and that reader's 80 on PSLV-XL, the 90 on ascents that Launch looks for, and the six flown as a rigid body too.
+
+*What is left of the burn that runs dry.* Six missions are still called ready and miss, on the figures they had before the join: one of 227 kg and two of 300 and 800 kg on Soyuz-2.1a, one of 300 kg on Long March 2D and two of 800 kg on Angara-A5 for low orbit, to orbits 180 to 500 km out of round, with engines of 88 to 264 mm/s². Each runs its tank dry in the burn that lifts the lowest point and ends with the highest 30 to 59 km low.
+#378 ends such a burn once its Δv to go has risen by a tenth and 0.5 m/s over the least since ignition. In five of these it passes a least of 31 to 37 m/s, rises by 0.1 to 1.7 m/s, where 3.6 to 4.2 are asked, and falls again while the burn takes the highest point down; in the sixth it never rises. The time that the sequencer gives the burn, 11 to 12 minutes here,
+is only asked for above 40 m/s to go (`checkBurn`), and the burn is under that after 4 to 10 minutes, so it goes on for 21 to 47. That is flight code, which this join does not touch, and no check flight sees it, because the check flight stops before the satellite's own burn. None of the app's own missions, of the 521 pairs or of the default missions is of that kind.
+
+*What it costs in Node*, one process alone on the 4-core machine, each mission's median of three warm rounds after a first that is not counted (one round for the default missions), each tree asked two or three times; the range is that of the runs. The one run of the joined tree beside which other work ran, 29.1 s in place of the 21.8 and 22.8, is left out:
+
+| asked | #378's rule | this branch alone | joined |
+| --- | --- | --- | --- |
+| the page's 14 designs on 22 rockets, 308 pairs | 121 check flights, 28.7 to 31.8 s | 69, 19.3 to 20.0 s | 87, 21.8 to 22.8 s |
+| GOES-16's list, 22 rockets | 11, 3.6 to 4.1 s | 7, 1.9 to 2.0 s | 9, 2.4 to 2.5 s |
+| one design, the whole fleet | 1.5 to 4.2 s | 0.7 to 2.7 s | 0.9 to 2.6 s |
+| the Launch panel's 344 default missions | 172, 47.0 to 52.8 s | 58, 16.6 to 18.4 s | 68, 21.4 to 21.8 s |
+
+A verdict takes under 2 ms, and 0.1 to 0.8 s where the check flight is flown (a median of 0.2 to 0.3); the panel's opening mission, which has it on all three, 0.2 to 0.3 s. In Chromium none of this was timed on the joined tree: its steps are the same check flights, 9 for GOES-16's list where this branch alone has 7.
+
+*Read by an independent reader (an AI review)*, 2027-01-01, on `6140c156`, with a harness and a draw of its own (seed 20270717): 640 satellites designed on the page, 220 of them with engines of 0.3 to 50 mm/s² on the rockets that cannot light again, and 1,060 missions of the Launch section, circles of 160 to 300 km, 80 to 100 % of the rating, kick stages, the historical rockets, orbits under the pad's latitude, and transfer and high orbits. Each was judged by #378's head, by this branch alone and by the joined tree, and flown to its end on the joined tree:
+
+| verdict | #378: arrive | #378: miss | joined: arrive | joined: miss |
+| --- | --- | --- | --- | --- |
+| Ready to fly | 580 | 0 | 586 | 0 |
+| With a caution | 360 | 235 | 354 | 128 |
+| Not flyable as set | 34 | 491 | 34 | 598 |
+
+The 34 that are refused and arrive are refused for the corridor. For each of the 640 satellites the Launch section's own code, from the document that Fly it hands over, gave the page's verdict, word for word.
+
+*At the edges*, found by halving the payload or the thrust: the heaviest payload that is ready, with and without a check flight, 258 missions, and all arrive; the strongest engine that is refused as too weak, and nine tenths of it, 340 missions, and none arrives; the weakest engine that is ready, and a stronger one, 120 missions, and **one missed**; the lightest payload that is refused where the plane is turned, and 4 % more, 180 missions, and **one arrives**.
+
+*The one that missed* is 769 kg with 4 N on Soyuz-2.1a from Plesetsk to 235 km at 65.6°. It ended at 234 × 255 km, called ready on all three trees. The plan of a mission to such an orbit has no burn, and the check flight was to go on through the correction. But where the cut-off leaves the orbit far enough off, the flight plans new burns at once, and the check flight took those for burns of the plan and stopped. It reads the plan as it is before the launch now (brief §7.6, the second addition, with its bounds and committed before the code). Held against those bounds, on the 1,700 missions, 598 of those at the edges and 400 more without a burn in their plan that were drawn after them (seed 20270718):
+
+| bound | result |
+| --- | --- |
+| none that is called ready misses | met: 0 of 1,298 (2 before, the one above and 48 kg on Sputnik's 8K71PS to 273 km) |
+| none that arrives is newly refused | met: 0 |
+| of those that were ready and arrive at most 5 % turn to a caution | met: 0 of 1,295 |
+| no verdict moves of a mission whose plan has a burn | met: 0 of 1,601 |
+
+Three cautions became ready, and the three arrive. Of the 146 missions of the two draws whose check flight used to stop there, 114 are followed to the end of their correction now, and 32 as far as 16,200 s after the insertion, as before. The check flight of such a mission took 0.3 to 0.4 s in place of 0.1 to 0.3 (medians of the two draws, with other runs on the machine), and 2 s at the most. None of the app's own missions and none of the page's 14 designs on a rocket has a plan without a burn, so the tables above stand.
+
+*The one that arrives* is Saturn V with 59.9 t to 9,966 km at 28.2°, refused for 1 m/s. Of 40 more orbits, 0.3 to 3° under the lowest inclination of the pad, one has such a mission too, Vulcan with 12.6 t to 11,003 km at 51.7°, up to 9 m/s short. The plan's burns go to the middle of the bands, and the flight is over at their edge. So a refusal of a turn for its burns can be wrong within some 10 m/s, under half a percent of the payload. #378's head has a caution there. The rule was not changed for it.
+
+*Two faults older than the join*, the same on all three trees and left as they are. The check flight stops 2,400 s after the launch where it holds no orbit by then. 48 missions of the draw and of a search made for it (1,729 more, on rockets whose last stage ends the ascent slowly) were of that kind and not refused. Two of them, Angara-A5 from Vostochny with 7,317 kg to 397 × 8,341 km and with 7,190 kg to 168 km at 51.7°, have a caution that the upper stage has to make up the difference, with no word that it can miss, and fall back within five minutes of that. Every other caution on a mission that misses says that it can, or that it is not over in 110 hours. Flown to 4,800 s in place of 2,400 the check flight refuses both, and the verdict on the other 46 stays what it was.
+And "ends in an orbit beside this one" stood over five missions of Proton-M and Angara-A5 to circles of 182 to 235 km that end with their lowest point 71 to 90 km high, which is no orbit.
+
+*One sentence mended* (brief §7.6, the first addition): on three of the 1,700 missions the caution said that no burn follows where the satellite's own engine had flown both of its corrections. And one kept (the third addition): Angara-A5 without an upper stage with 23.8 t to 200 km is followed to its end now, and would have been told that the stack reaches the orbit with 0 m/s left, where the satellite's engine lifts it from 161 × 200 km. A test of #378's side noticed it. It is told as before that the rocket is 20 m/s short and the payload's own engine has to make up the difference; so are 19 more of the 112 missions from 23.5 to 24.05 t there, and no level, cause or mark moves.
+
+The places where the two rules met have tests that were written from the brief (`tests/verdict-joined-rule.test.ts`, 25 tests). Twelve breaks of the joined rule were also put to eight test files of the two sides, and eight of them went unnoticed there: 85 % for 80 %; the caution from paper, and the one of a last stage that came there dry, without their mark; the Δv of a dropped stage counted for the satellite's engine; three corrections allowed where the flight makes two, and any number of them; and a turn of the plane or a change of site said before an engine that is too weak. The new file notices all eight.
+
+*Asked again with everything in* (2027-01-01, on `159c6413`: the reader's three additions, the list's last group and main `13d102dd`, whose tree is #378's head's but for one line of a change note). On the app's own 3,207 missions, the 521 pairs, the 344 default missions and the 33 on Ariane 5G every verdict has the level, the cause, the words and the marks that it had when it was measured above, and asks for the same check flights. The flight code is the same as then, so the flights are the same, and J1 to J6 stand. The sets that the rule had not seen stand too: of their missions only the other author's hold orbits at 300 km and about, and the twelve of those, asked and flown again, give the same words and end at the same second. The ratings that the Build section computes (D03) read the same check flight, and for a circle of 200 km it goes on further now: for the 27 rockets both ratings are the same to the kilogram, by the same 386 flights, in 207 s where it took 203 (with other runs on the machine).
 
 ### Requirements to an orbit and a satellite (D07)
 
@@ -5316,7 +5778,8 @@ a closed-form eclipse of 2 070.62 s against D06's sampled 2 073.16 s: −0.122 %
 closed forms, 0.5 % for what depends on the eclipse): since integration the table reads the
 antenna, the receiver and the camera's wavelength from the design itself, so the GSD, diffraction
 limit, swath, link margin and the rate at it, the orbit and the Δv available equal D06's to 1e-9.
-The eclipse differs by 0.122 %, the array by 0.002 % and the battery by 0.122 %. Landsat's and
+The eclipse differs by 0.122 %, the array by 0.002 % (0.00001 % since S20 Phase 5) and the battery
+by 0.122 %. Landsat's and
 Sentinel-2's revisits through a row meet 16 and 10 days; a design made from a row gives the
 requirements back within 1e-9 and its revisit within 2 ms; the lifetime and disposal verdicts agree
 with P07 at the rows either side of the brackets. **A bug found in review, fixed:** a mission that
@@ -5342,9 +5805,13 @@ a 30° tilt, from 2026-09-30):
   a Δv margin of +35.5 m/s;
 - the row beside the bench: every figure both give equal to 1e-9 but four, each with its reason:
   the eclipse (2 070.6 s closed form against 2 073.2 s sampled), the array (2.481 against
-  2.950 m²) and the battery (533 against 853 Wh), because the bench sizes them with every load on
+  2.950 m²) and the battery (533 against 853 Wh), because the bench sized them with every load on
   through the shadow, and the highest rate (28.4 Gbit/s with the template's transmitter against
-  87.1 Mbit/s with the design's).
+  87.1 Mbit/s with the design's);
+- **since S20 Phase 5 (M-ORBIT-046) both pages size with one function,** `sizePowerOverYear`, and a
+  payload that works by day rests in the shadow on both. On THEOS-2 as it flew, the same request and
+  date: the array 3.44312 against 3.44311 m² (2e-6 apart), the battery 529.1 against 529.8 Wh
+  (0.12 %, the closed form's eclipse against the sampled one). Bound, fixed first: 1 %. **Met.**
 
 **Changed after the first run (a premise):** the row does not claim the GSD met with the template's
 camera: its 16.1 m gives 0.5014 m from 621.07 km, a camera ratio of 1.0030, so the row asks for
@@ -5512,9 +5979,14 @@ a fail for each measure; `tests/recheck-design.test.ts` and the journey re-check
   forms (the plan's); 2e-4 min for the sampled eclipse (edges bisected to 1 ms, ten edges' worth);
   1e-7 day for the revisit (a look refined to 1 ms, kept to the Julian date's 40 µs); 1e-6 relative
   for the data a day; 0.1 % for the lifetime (the plan's); the 25-year flag exact.
-- **Node against Chromium:** 0 on every design measure of the fixtures' designs (two lessons with
-  their design date 2026-10-05; a pass, a fail, and a borderline record whose array is the need ×
-  (1.1 + 2e-11), on its 10 % bound). In review, 8 more designs on all 14 measures in the production
+- **Node against Chromium, measured in October 2026:** 0 on every design measure of the fixtures'
+  designs (two lessons with their design date 2026-10-05: a pass, a fail, and a borderline record
+  whose array is the need × (1.1 + 2e-11), on its 10 % bound). S20 Phase 5 changed the array's rule
+  and built the pass and the fail again in Node. The journey that repeats them in Chromium is held with
+  the teaching tools; on 2026-12-30 the built app's re-check worker was run on them in Chromium instead
+  (`tests/browser/t1/worker-digests.mjs --wl`) and gave 0 on the two designs again (and 4.2e-15 relative
+  on the third design's lifetime).
+  In review, 8 more designs on all 14 measures in the production
   build: 0 for the revisit, the data a day, the eclipse, mass, power, battery, link, GSD, wheel and
   torquer; at most 2.2e-15 relative for the swath, 5.4e-15 for the lifetime and 9.6e-16 for the Δv
   margin. The implementer's "0 on every measure" therefore held for the fixtures' designs only. The
@@ -5529,6 +6001,8 @@ a fail for each measure; `tests/recheck-design.test.ts` and the journey re-check
   the margin is 25.7 %. Its first hint said the margin grows in proportion to the cells' area; it
   does not ((1 + margin)/area is 15.708 per m² at every area, so 10 % needs 0.07003 m²: 0.0701 m²
   gives 10.11 % and 0.0700 m² 9.96 %), and the hint was corrected in all three languages in review.
+  Since S20 Phase 5 the same design starts at +3.8 % and needs 0.0721 m² for 10 %; the brief and the
+  hint say "under 4 %" and "about 4 %", and the test holds the start between 3.5 and 4 %.
 
 ### Grading the orbit at the flight's end (T01, T03)
 
@@ -5639,7 +6113,7 @@ wrong change and a lock-breaking change fail:
 | --- | --- | --- | --- |
 | 11.4 (B6) | a communications satellite at 119.5° E: link margin ≥ 3 dB | 20 W: −3.10 dB | 100 W: 3.89 dB (81.5 W is the least that passes) |
 | 13.3 (P5) | NAPA-2's torquer dipole at most a third of an example coil's 0.06 A·m² | 0.0243 A·m² | a 0.01 A·m² residual dipole: 0.0143 A·m² |
-| 13.4 (P6) | THEOS-2 class with a 550 W payload: margin ≥ 0 %, depth ≤ 30 % | 3.5 m², 1 200 Wh: −40.7 %, 42.7 % | 6.5 m², 1 800 Wh: +10.2 %, 28.4 % |
+| 13.4 (P6) | THEOS-2 class with a 550 W payload: margin ≥ 0 %, depth ≤ 30 % | 3.5 m², 1 200 Wh: −40.7 %, 42.7 % (−42.3 %, 42.4 % since S20 Phase 5) | 6.5 m², 1 800 Wh: +10.2 %, 28.4 % (+7.2 %, 28.2 %) |
 | 14.3 (R6) | a 6U with a 1 mN·m·s wheel and a 50 Mbit/s downlink: wheel over need ≥ 1, link ≥ 3 dB | 0.86, 2.41 dB | a 0.01 A·m² dipole and a 10 cm dish: 1.46, 18.66 dB |
 | 15.4 (S6) | the Earth-observation class: wheel over need between 1 and 2, from 4, 8, 16, 32 N·m·s | 25 N·m·s: 4.17 | 8 N·m·s: 1.34 (only 8 passes) |
 
@@ -5900,6 +6374,7 @@ The 60 of now are payloads over the published rating for the sun-synchronous orb
 
 *The cost.* On the app's own missions the panel flies 1,274 of 3,207 where it flew 974. On the low circles it flies nearly all, 2,821 of 2,891 where it was 1,364. One check takes 0.1 to 0.3 s of a processor here (0.5 for Vulcan), like that of the app's default mission, which was checked before this too;
 in a browser slowed four and six times, on a machine shared with other work, 1.6 to 3.6 and 2.3 to 5.8 s at best, and up to 7 s the first time. A payload's own engine that flies on for hours takes up to 1 s.
+Since 2027-01-01 the satellite designer's verdict and this one are one rule ([§9](#the-two-verdicts-joined-s20-phase-5-2027-01-01)). The check flight is flown from 80 % of the rating now, and left out where nothing that it can show would change a word: on the app's own missions 1,149 are flown, and 1,484 are ready, which all arrive. (Counted again on the head of this work it is 1,275 and not 1,274.)
 
 *In six degrees of freedom*, which the app sets for every rocket unless told otherwise, the check still flies the point mass: one in six would take half a minute. Of 111 of these circles and ellipses, chosen where the check is narrowest, 103 were ready and 3 of them missed. One came to its orbit with 1 m/s left in the point mass (Soyuz-2.1b with 6,503 kg to 300 km at 82.7°, 270 × 300 km in six): a flight that arrives with under 100 m/s is a caution now, because six spends up to 70 m/s more.
 One ended with its perigee in the air and a full second stage (Long March 5 with 6,250 kg to 180 km at 19.5°), for want of a burn at once there, which both models fly now. The third is left: Long March 2D burns once, and with 875 kg, a quarter of its rating, it pulls 10 g at the cut-off, comes there 2.6 km higher in six, and ends on 195 × 233 km of 200 where the point mass has 197 × 209.

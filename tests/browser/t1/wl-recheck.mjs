@@ -15,19 +15,27 @@ import { createHash } from 'node:crypto';
 // October flights (T+3240 s and T+560 s) neither of today's is over: its goals are pending and its verdict open.
 // And for Soyuz-2.1a's programme read in its own frame (2026-12-25, VALIDATION.md §10): the peak load the re-check of the
 // abort expects moves by 5e-7 g, and nothing else (a6407617… and 666550b2… before; the requests as they were).
+// And for S20 Phase 5's solar array (2026-12-30, docs/development/reports/S20-P5-satellite.md §3): the array is sized for
+// the day of the year that asks the most of it, so the power margins of the two satellite designs fall (1359ed7b… and
+// ec4e395c… before; recheck-wl's request, with those two results built again, 2ccf4b16…), and nothing else moves. The
+// October file's first design was handed in at 10.0 % against a floor of 10 %, re-checked at 10.4 % before this and at
+// 6.9 % after it: it differs, and its verdict turns to fail.
 // And for the propellant the FAA prints for Falcon 9 and its own kick of 3.2° (2026-12-30, VALIDATION.md §10): its two flights move (1359ed7b… and
 // ec4e395c… before; recheck-wl's request, with the results built again, 2ccf4b16…).
+// The last two came on two branches, and each had its own pair of digests: 8c066a0e… and b8436a46… for the array alone, faa14d3b… and
+// 9f633417… for Falcon 9 alone (recheck-wl's requests 3af9b0b5… and cdef616d…). These are of the tree that holds both (2027-01-01),
+// measured on its own build: the two flights move as the one says, the two power margins as the other, and nothing else.
 const pins = {
   recheck: {
     input: '16b08d6a2cc4c93bec9b833c7c866003ff762f02aa2996fa8c7af3af6cea2109',
-    output: 'faa14d3b846d1869f59e0344977184d75da031cd5eeaf5633945c02978833565',
+    output: 'b32d4adf3b5d661a71954f73ca6c69bf8703520efe1947412f24fbb4ff29b680',
     states: ['differs', 'differs', 'differs', 'differs', 'differs', 'differs'],
-    open: [0, 1],
+    verdicts: { 0: 'open', 1: 'open', 3: 'fail' }, // where today's is not the recorded one
   },
   'recheck-wl': {
-    input: 'cdef616dd8a152511c08621f0e0ef388f61364d89e5d664eb87fe3e166ebeedc',
-    output: '9f633417c88dcb19e8e1540fc97359886c60074387741353440f57ab5eebf1f9',
-    states: ['borderline', 'match', 'match', 'differs', 'differs', 'differs'],
+    input: 'ad0fb03326bcd4c0b5b6b51470c73e38e501fa871de126acc079cc1738f51036',
+    output: '881dfca6a9b89fd44134ceb6f1289267cb15d331557c0bb5343228552111d9a7',
+    states: ['borderline', 'match', 'match', 'borderline', 'match', 'differs'],
   },
 };
 
@@ -37,7 +45,7 @@ export function wlCondition(row, messages, reply, records) {
   const statuses = records?.map(r => r.status);
   const holds = messages.length === 1 && input === pin.input && reply === pin.output
     && records?.length === 6 && records.every((r, i) => r.status === pin.states[i]
-      && r.recheckedVerdict === (r.status === 'cannotRefly' ? null : pin.open?.includes(i) ? 'open' : r.recordedVerdict) && r.missing.length === 0);
+      && r.recheckedVerdict === (r.status === 'cannotRefly' ? null : pin.verdicts?.[i] ?? r.recordedVerdict) && r.missing.length === 0);
   return { what: 'W-L ' + row + ' exact request and all replies, verdicts as pinned', input, statuses, holds };
 }
 

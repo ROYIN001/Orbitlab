@@ -17,9 +17,10 @@
  * - the EIRP that closes the downlink at a margin (`designControlTable`,
  *   src/orbit/link.ts), and the transmitter power that gives it (`eirp`);
  * - the highest rate a link carries at a margin (`maxDataRate`);
- * - the array and the battery (src/orbit/power.ts) for the longest eclipse
- *   of the year, at the β angle nearest zero (src/orbit/eclipse.ts) — for a
- *   sun-synchronous orbit, the one its local time of the node allows.
+ * - the array on the day of the year that asks the most of it and the
+ *   battery for the longest eclipse, at the β angle nearest zero
+ *   (src/orbit/power.ts, eclipse.ts) — for a sun-synchronous orbit, the one
+ *   its local time of the node allows.
  *
  * MODEL CHOICES are the D06 cores' own (map risk R7): the Sun is
  * `sunDirectionEci`, the Earth the sphere of radius `R_EARTH`, the eclipse
@@ -41,7 +42,7 @@ import { DEG, R_EARTH } from '../physics/constants';
 import { betaAngle, circularPeriod, eclipseDuration } from '../orbit/eclipse';
 import type { Orbit } from '../orbit/kepler';
 import { designControlTable, maxDataRate, slantRange } from '../orbit/link';
-import { PATH_EFFICIENCY, SOLAR_FLUX_1AU, WORST_SUN_ANGLE, arrayArea, arrayPowerRequired, batteryCapacity } from '../orbit/power';
+import { sizePowerOverYear, solarFlux, type ArrayDay } from '../orbit/power';
 import type { ArrayArea, ArrayMount, DesignControlInput, PowerRegulation } from '../orbit/satellite-cores';
 import { cameraWavelength, designDownlink } from './satellite-link';
 import type { SatelliteDesign } from './satellite-spec';
@@ -231,24 +232,24 @@ export interface PowerSizingInput {
   degPerYear: number;
   years: number;
   mount: ArrayMount;
-  /** the worst angle of the Sun off the array, rad (default: 0 for a wing that tracks it, 23.5° for body panels and spinners, `WORST_SUN_ANGLE`) */
-  sunAngle?: number;
-  /** W/m² (default `SOLAR_FLUX_1AU`, 1361) */
-  flux?: number;
   /** the depth of discharge allowed and the battery-to-load efficiency, 0–1 */
   dod: number;
   batteryEff: number;
 }
 
 export interface PowerSizing {
-  /** the worst β, rad, and when, Julian date */
+  /** the worst β, rad, and when, Julian date: the longest eclipse, which sizes the battery */
   beta: number;
   jd: number;
   /** the two-body period, and in it the eclipse and the daylight at that β, s */
   period: number;
   eclipse: number;
   daylight: number;
-  /** what the array must give in daylight, W */
+  /** the day that asks the most of the array, what the mount gets of its Sun, and whether on some day of the year that is too little for the mount to suit the orbit (`sizeArrayOverYear`) */
+  arrayDay: ArrayDay;
+  sun: number;
+  unfit: boolean;
+  /** what the array must give in that day's daylight, W */
   arrayPower: number;
   /** the array (`arrayArea`): per m² at beginning and end of life, and the area, m² */
   array: ArrayArea;
@@ -258,28 +259,26 @@ export interface PowerSizing {
 }
 
 /**
- * The array and the battery for the longest eclipse of the year (D07, map §3
- * item 4): the worst β (`worstBeta`), the closed-form eclipse there
- * (`eclipseDuration`), then D06's `arrayPowerRequired`, `arrayArea` and
- * `batteryCapacity` with the regulation's path efficiencies
- * (`PATH_EFFICIENCY`). Circular orbits only: an ellipse's eclipse depends on
- * where its perigee is, which D06's sampled eclipse follows.
+ * The array and the battery for a year in orbit (D07, map §3 item 4), by the
+ * bench's own rule (`sizePowerOverYear`, src/orbit/power.ts; M-ORBIT-046): the
+ * array on the day that asks the most of it, the battery for the longest
+ * eclipse, at the worst β (`worstBeta`). The eclipses are the closed form's
+ * (`eclipseDuration`), a day at a time. Circular orbits only: an ellipse's
+ * eclipse depends on where its perigee is, which D06's sampled eclipse
+ * follows.
  */
 export function powerAtWorstBeta(i: PowerSizingInput): PowerSizing {
   if (!(i.orbit.e < 1e-3)) throw new RangeError(`a circular orbit only (e = ${i.orbit.e}); an ellipse's eclipse is the D06 bench's sampled one`);
-  if (!Object.hasOwn(PATH_EFFICIENCY, i.regulation)) throw new RangeError(`not a regulation: ${String(i.regulation)}`);
-  const h = i.orbit.a - R_EARTH;
-  const { beta, jd } = worstBeta(i.orbit, i.orbit.jd0, i.days ?? 365.25);
+  const h = i.orbit.a - R_EARTH, jd0 = i.orbit.jd0, span = i.days ?? 365.25;
   const period = circularPeriod(h);
-  const eclipse = eclipseDuration(h, beta);
-  const daylight = period - eclipse;
-  const { Xd, Xe } = PATH_EFFICIENCY[i.regulation];
-  const arrayPower = arrayPowerRequired({ dayLoad: i.dayLoad, eclipseLoad: i.eclipseLoad, Td: daylight, Te: eclipse, Xd, Xe });
-  const array = arrayArea({
-    Psa: arrayPower, flux: i.flux ?? SOLAR_FLUX_1AU, cellEff: i.cellEff, Id: i.Id,
-    sunAngle: i.sunAngle ?? (i.mount === 'tracking' ? 0 : WORST_SUN_ANGLE),
-    degPerYear: i.degPerYear, years: i.years, mount: i.mount,
-  });
-  const battery = batteryCapacity({ eclipseLoad: i.eclipseLoad, Te: eclipse, dod: i.dod, eff: i.batteryEff });
-  return { beta, jd, period, eclipse, daylight, arrayPower, array, battery, batteryWh: battery / 3600 };
+  const dayAt = (jd: number, beta: number): ArrayDay => ({ jd, beta, eclipse: eclipseDuration(h, beta), period, flux: solarFlux(jd) });
+  const { beta, jd } = worstBeta(i.orbit, jd0, span);
+  const worst = dayAt(jd, beta);
+  const n = Math.max(1, Math.ceil(span));
+  const days = Array.from({ length: n + 1 }, (_, k) => jd0 + (span * k) / n).map((d) => dayAt(d, betaAngle(i.orbit, d, true)));
+  const s = sizePowerOverYear({ ...i, days, worst, area: undefined });
+  return {
+    beta, jd, period, eclipse: worst.eclipse, daylight: period - worst.eclipse,
+    arrayDay: s.day, sun: s.k, unfit: s.unfit, arrayPower: s.power, array: s.array, battery: s.battery, batteryWh: s.battery / 3600,
+  };
 }

@@ -8,7 +8,9 @@
  */
 import { getLang, t } from '../../i18n';
 import type { EclipseDiagram, FootprintDiagram, LinkDiagram } from '../../design/satellite-diagrams';
+import { printed } from '../../design/satellite-model';
 import { RAD } from '../../physics/constants';
+import { keepUnits } from '../keep-units';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -25,6 +27,8 @@ const num = (v: number, digits = 0): string => {
 };
 const minutes = (s: number): string => num(s / 60, 1);
 const km = (m: number): string => num(m / 1000, m < 100_000 ? 1 : 0);
+/** A detail on the ground, m, read as the check on the aperture reads it (`printed`). */
+const metres = (m: number): string => { const p = printed({ value: m, unit: 'm' }); return num(p.shown, p.exponent ? 0 : p.digits); };
 const deg = (rad: number): string => num(rad * RAD, rad * RAD < 10 ? 1 : 0);
 
 function frame(kind: string, root: SVGSVGElement, caption: string): HTMLElement {
@@ -32,7 +36,7 @@ function frame(kind: string, root: SVGSVGElement, caption: string): HTMLElement 
   fig.className = `sdg sdg-fig-${kind}`;
   root.setAttribute('aria-hidden', 'true');
   const cap = document.createElement('figcaption');
-  cap.textContent = caption;
+  cap.textContent = keepUnits(caption);
   fig.append(root, cap);
   return fig;
 }
@@ -88,7 +92,8 @@ export function linkFigure(l: LinkDiagram): HTMLElement {
   } else root.append(svg('circle', { cx: sx, cy: sy, r: 26 }, `sdg-beam${l.closes ? '' : ' short'}`));
   root.append(svg('line', { x1: sx, y1: sy, x2: gx, y2: gy }, 'sdg-range'));
   root.append(svg('rect', { x: sx - 7, y: sy - 5, width: 14, height: 10, rx: 1 }, 'sdg-sat'));
-  const range = svg('text', { x: f1((sx + gx) / 2 + 8), y: f1((sy + gy) / 2 - 6) }, 'sdg-label');
+  // under the beam, clear of it
+  const range = svg('text', { x: f1((sx + gx) / 2 + 14), y: f1((sy + gy) / 2 + 12) }, 'sdg-label');
   range.textContent = `${km(l.range)} ${t('u.km')}`;
   root.append(range);
   const beam = l.beamwidth !== null ? t('build.sat.diagram.beam', { w: deg(l.beamwidth) }) : t('build.sat.diagram.wideBeam');
@@ -113,7 +118,7 @@ export function footprintFigure(c: FootprintDiagram): HTMLElement {
   const parts = [c.swath !== null
     ? t('build.sat.diagram.footprint', { h: km(c.altitude), fov: deg(c.fov), swath: km(c.swath) })
     : t('build.sat.diagram.footprintLimb', { h: km(c.altitude), fov: deg(c.fov) }),
-  t(c.limitedBy === 'aperture' ? 'build.sat.diagram.gsdAperture' : 'build.sat.diagram.gsdPixels', { gsd: num(c.gsd, c.gsd < 10 ? 2 : 1), diff: num(c.diffraction, c.diffraction < 10 ? 2 : 1) })];
+  t(c.limitedBy === 'aperture' ? 'build.sat.diagram.gsdAperture' : 'build.sat.diagram.gsdPixels', { gsd: metres(c.gsd), diff: metres(c.diffraction) })];
   if (wanted > maxHalf) parts.push(t('build.sat.diagram.wider'));
   else parts.push(t('build.sat.diagram.toScale'));
   return frame('footprint', root, parts.join(' '));
