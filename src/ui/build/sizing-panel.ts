@@ -13,7 +13,7 @@
  * The page says what the design Δv is, and is not: it allows for what the
  * fleet usually loses on the way up, and a small vehicle may
  * lose more — the sizing's own finding, a 1 t launcher that ran out of
- * propellant short of orbit and needed about +220 m/s, a third of it for the
+ * propellant short of orbit and needed about +320 m/s, part of it for the
  * fairing it carries into its second burn (tests/design-sizing.test.ts). The
  * page starts on that very launcher, and "Check readiness" flies it; "Extra
  * Δv" is there to add the difference. "Open in the builder" hands the sized

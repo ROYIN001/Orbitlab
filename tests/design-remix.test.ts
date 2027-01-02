@@ -184,10 +184,11 @@ describe('D02 remix: the mass rules', () => {
         const m0 = ph.m0 + atIgnition;
         const mf = ph.mf + atBurnout;
         if (ph.dv === 0) return 0;
-        // a mass the stage drops on its way (Electron's batteries, after 234 s at its first thrust level) leaves between two logarithms
+        // a mass the stage drops on its way (Electron's batteries, 234 s after its ignition) leaves between two logarithms, when the thrust of each step up to then has burnt its share
         const flown = v.stages[ph.stageIndex], drop = flown.jettisons?.find((j) => j.part === 'batteries');
         if (!drop) return ph.ve * Math.log(m0 / mf);
-        const then = m0 - drop.t * flown.engineEvents![0].mixture!.thrustVac / ph.ve;
+        const steps = flown.engineEvents!, until = (n: number) => Math.min(drop.t, steps[n + 1]?.t ?? Infinity);
+        const then = m0 - steps.reduce((sum, { t, mixture }, n) => sum + Math.max(0, until(n) - t) * mixture!.thrustVac, 0) / ph.ve;
         return ph.ve * (Math.log(m0 / then) + Math.log((then - drop.mass) / mf));
       });
       const r = remix(v, [{ op: 'stretch', target: { stage }, factor: k }], `${id}-s`, id);
@@ -277,9 +278,11 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
   });
 
   it('pitches over more gently than its origin, whose kick is chosen for its own thrust and mass', () => {
-    const stretched = (id: string) => remix(vehicleById(id), [{ op: 'stretch', target: { stage: 0 }, factor: 1.2 }], 'custom-r', 'R').spec.guidanceDefaults!;
-    const { kickDuration: _own, ...electron } = vehicleById('electron').guidanceDefaults!;
-    expect(stretched('electron')).toEqual({ ...electron, kickAngle: REMIX_KICK, maxTurnRate: REMIX_TURN_RATE });
+    const stretched = (id: string, factor = 1.2) => remix(vehicleById(id), [{ op: 'stretch', target: { stage: 0 }, factor }], 'custom-r', 'R').spec.guidanceDefaults!;
+    // Electron's 12° is held to the limit, without the time the wider kick took; a fifth more propellant takes it below the limit by itself, and it keeps that time
+    const electron = vehicleById('electron').guidanceDefaults!, { kickDuration: _own, ...limited } = electron;
+    expect(stretched('electron', 1.1)).toEqual({ ...limited, kickAngle: REMIX_KICK, maxTurnRate: REMIX_TURN_RATE });
+    expect(stretched('electron')).toEqual({ ...electron, kickAngle: expect.closeTo(6.94, 1), maxTurnRate: REMIX_TURN_RATE });
     // a narrow kick falls with the climb the stack has left off the pad, a fifth more propellant taking half of a Falcon 9's
     expect(stretched('falcon9')).toEqual({ ...vehicleById('falcon9').guidanceDefaults, kickAngle: expect.closeTo(1.64, 1), maxTurnRate: REMIX_TURN_RATE });
     // and not at all on a stack made lighter
@@ -296,11 +299,13 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
     const flown = (factor: number, from = electron) => remix(from, [{ op: 'stretch', target: { stage: 0 }, factor }], 'custom-t', 'T').spec.boostThrottle!;
     expect(flown(1)).toEqual(points);
     expect(flown(0.9)).toEqual(points);
-    // a fifth more propellant and tank is some 16 % more on the pad
-    const longer = flown(1.2);
+    // a fifth more propellant and tank is some 16 % more on the pad, as far as full thrust allows: the programme leaves the pad on 90 % of it
+    const longer = flown(1.2), raised = longer.filter(([, level]) => level < 1);
     expect(longer.map(([t]) => t)).toEqual(points.map(([t]) => t));
-    longer.forEach(([, level], i) => { expect(level / points[i][1]).toBeGreaterThan(1.14); expect(level / points[i][1]).toBeLessThan(1.18); });
+    expect(raised.length).toBeGreaterThan(points.length / 2);
+    longer.forEach(([, level], i) => { expect(level / points[i][1]).toBeLessThan(1.18); if (level < 1) expect(level / points[i][1]).toBeGreaterThan(1.14); });
     // no more than full thrust, and undone with the change
+    expect(Math.max(...longer.map(([, level]) => level))).toBe(1);
     expect(Math.max(...flown(1.5).map(([, level]) => level))).toBe(1);
     expect(flown(1 / 1.2, remix(electron, [{ op: 'stretch', target: { stage: 0 }, factor: 1.2 }], 'custom-u', 'U').spec)).toEqual(points);
     expect(remix(vehicleById('falcon9'), [{ op: 'stretch', target: { stage: 0 }, factor: 1.2 }], 'custom-v', 'V').spec.boostThrottle).toBeUndefined();

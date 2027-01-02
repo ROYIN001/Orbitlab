@@ -4852,36 +4852,36 @@ split optimally, and the stages' masses, engine counts and lengths follow.
 | split | — | 4 199 / 4 851 m/s |
 | liftoff mass | 20–80 t | 37.4 t |
 | payload fraction | 1–5 % | 2.67 % |
-| engines | first stage ≤ 33 | 20 + 2 |
-| T/W at ignition | 1.3–2.6; upper stage 0.7–2.6 | 1.357; 0.750 |
+| engines | first stage ≤ 33 | 23 + 2 |
+| T/W at ignition | 1.3–2.6; upper stage 0.7–2.6 | 1.323; 0.750 |
 | height | 15–60 m | 24.23 m |
 
-  All **met**. (Since 2026-12-30, with 311 s as Rutherford's vacuum value and not 343: 31.6 t on 17 + 2 engines before, F7.) Whole engines overshoot the T/W target (0.750 against 0.7 on the upper stage). The
+  All **met**. (Since 2026-12-30, with 311 s as Rutherford's vacuum value and not 343: 31.6 t on 17 + 2 engines before, F7. Since 2027-01-02, with 21.1 kN at sea level and not 24.9: 20 + 2 and 1.357 before.) Whole engines overshoot the T/W target (0.750 against 0.7 on the upper stage). The
   lengths come from the propellant's volume plus the catalogue's median length beyond the tanks,
   a recorded value: 1.466 diameters when it was written, 1.4648 since F11 filled Falcon Heavy's
   core fuller, 1.4445 since the Soyuz-2 cores and strap-ons took their published loads (§3), 1.4434 since F21 and F22.
 
 **Finding: the design Δv is not enough.** The plan expected a sized launcher to pass the readiness
 review at its design Δv. It does not. Flown point mass, the 1 t launcher runs out of propellant
-short of orbit; with +220 m/s it reaches
-orbit (at T+489 s, 145 km up at its perigee; +200 was enough while Rutherford had 343 s, F7). A third of the shortfall is the fairing:
+short of orbit; with +320 m/s it reaches
+orbit (at T+491 s, 142 km up at its perigee; +220 was enough while Rutherford had its vacuum thrust at sea level, and +200 while it had 343 s, F7). Part of the shortfall is the fairing:
 "the narrowest that fits" gives the 1.8 m stage Vostok's 800 kg shroud, which the design Δv drops
 at the first staging (as the planner counts it) but the flight carries to 115 km, well into the
-second burn. In review, the extra Δv each launcher needs to reach orbit, in steps of 100 m/s (of 10 in the rows of 2026-12-30), on
+second burn. In review, the extra Δv each launcher needs to reach orbit, in steps of 100 m/s (of 2 to 10 in the rows of Rutherford), on
 the review's mission:
 
 | launcher | extra Δv to reach orbit |
 | --- | --- |
-| 1 t, Rutherford, fairing chosen by the sizing | +220 m/s (+200 until 2026-12-30, F7; +500 before the ascent was planned on the whole burn, §10) |
-| 1 t, Rutherford, no fairing | +140 m/s (+100 until 2026-12-30) |
+| 1 t, Rutherford, fairing chosen by the sizing | from +316 m/s on (+220 until 2027-01-02, +200 until 2026-12-30, F7; +500 before the ascent was planned on the whole burn, §10). With 26 engines on the first stage +300 is enough, and the 27th, from +304 on, costs more than it gives at first |
+| 1 t, Rutherford, no fairing | from +310 m/s on, and +250 to +280 with one engine fewer (+140 until 2027-01-02, +100 until 2026-12-30) |
 | 10 t, Merlin 1D and Merlin Vacuum, Cape, fairing chosen | +300 m/s (measured before that) |
 | 10 t, Merlin 1D and Merlin Vacuum, Cape, no fairing | +200 m/s (before that) |
 | 5 t, RD-180 and RL10C-1, Baikonur, the station's orbit | before that, not reached up to +1 000 m/s (lost in flight up to +700, then out of propellant) |
 
 Nothing was tuned: `extraDvMps` lets the user ask for more, and the
 page says why. Charging the fairing to the second stage, or choosing fairings otherwise, is a
-design decision left to the owner. With +500 m/s the 1 t launcher's computed ratings are 1 181 kg
-to LEO and 205 kg to GTO (18 flights; 1 171 and 275 until 2026-12-30), and the review then says ready.
+design decision left to the owner. With +500 m/s the 1 t launcher's computed ratings are 1 125 kg
+to LEO and 188 kg to GTO (1 181 and 205 until 2027-01-02, 1 171 and 275 until 2026-12-30), and the review then says ready.
 
 ### The screens (Watch, Explore, Engineer)
 

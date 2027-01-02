@@ -1,0 +1,107 @@
+[
+ {
+  "key": "F19",
+  "kg": 115,
+  "pe": 550,
+  "ap": 550,
+  "inc": 45.01,
+  "site": "mahia",
+  "source": {
+   "kg": "GCAT, the satellites one by one: BlackSky Global-9 55 kg, Centauri 3, RAAF M2 A and B 10 kg each (?), Myriota 7 5 kg, Gunsmoke-J 3 4 kg, Veery Hatchling 1 kg, and Photon Pathstone 20 kg (?) over the kick stage it is built on",
+   "orbit": "Rocket Lab press kit of the flight, target orbit",
+   "inc": "GCAT, inclination of the second stage (Electron 19 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026); Rocket Lab prints 45 deg"
+  },
+  "group": "guessed",
+  "note": "\"They Go Up So Fast\", 22 Mar 2021. Doubtful mass: Pathstone took the place of the kick stage, and nobody prints what it weighed more than one. The recording ends before the second cut-off."
+ },
+ {
+  "key": "F21",
+  "kg": 20,
+  "pe": 600,
+  "ap": 600,
+  "inc": 37.02,
+  "site": "mahia",
+  "source": {
+   "kg": "GCAT, Monolith 20 kg, with a question mark",
+   "orbit": "Rocket Lab press kit of the flight, target orbit",
+   "inc": "GCAT, inclination of the second stage (Electron 21 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026); Rocket Lab prints 37 deg"
+  },
+  "group": "known",
+  "note": "\"It's a Little Chile Up Here\", 29 Jul 2021. One small satellite; what it weighs hardly matters beside what the rocket can lift there. Its plane lies 2 deg nearer the equator than the pad."
+ },
+ {
+  "key": "F27",
+  "kg": 240,
+  "pe": 165,
+  "ap": 165,
+  "inc": 39.11,
+  "site": "mahia",
+  "source": {
+   "kg": "Rocket Lab press kit of the flight, p. 2 (copy at destination-orbite.net): total lift mass with Lunar Photon ~300 kg, CAPSTONE among it; less the 60 kg of the app's kick stage, whose place Lunar Photon took",
+   "orbit": "the same, p. 7: an initial low Earth orbit at 165 km",
+   "inc": "GCAT, inclination of the second stage (Electron 27 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "group": "known",
+  "note": "CAPSTONE on Lunar Photon, 28 Jun 2022. Graded as far as the second cut-off, which is the insertion. GCAT has 325 kg with the satellite counted twice."
+ },
+ {
+  "key": "F41",
+  "kg": 165,
+  "pe": 635,
+  "ap": 635,
+  "inc": 53.0,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (165 kg), as on F40 and F52; GCAT has 180 kg with a question mark",
+   "orbit": "Rocket Lab press kit of the flight, target orbit",
+   "inc": "the press kit, 53 deg"
+  },
+  "group": "known",
+  "note": "\"We Will Never Desert You\", 19 Sep 2023. The flight was lost at the second stage's ignition: graded on the first stage alone. The same kind of satellite as on F40 and F52."
+ },
+ {
+  "key": "F54",
+  "kg": 100,
+  "pe": 643,
+  "ap": 643,
+  "inc": 97.92,
+  "site": "mahia",
+  "source": {
+   "kg": "GCAT, Protosat-1 100 kg, with a question mark; it has 150 kg for the launch",
+   "orbit": "Wikipedia, List of Electron launches (28 Dec 2026)",
+   "inc": "GCAT, inclination of the second stage (Electron 54 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "group": "guessed",
+  "note": "\"Changes In Latitudes, Changes In Attitudes\", a satellite of E-Space, 5 Nov 2024. Mass not published."
+ },
+ {
+  "key": "F56",
+  "kg": 150,
+  "pe": 643,
+  "ap": 643,
+  "inc": 97.96,
+  "site": "mahia",
+  "source": {
+   "kg": "as on F53: five satellites, 150 kg in all (Kineis); Wikipedia 150 kg; GCAT five of 28 kg, 140 kg",
+   "orbit": "Rocket Lab press kit of the flight, target orbit",
+   "inc": "GCAT, inclination of the second stage (Electron 56 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026); Rocket Lab prints 98 deg"
+  },
+  "group": "known",
+  "note": "\"Ice AIS Baby\", Kineis, 25 Nov 2024; the same payload as F50, F53, F59 and F62."
+ },
+ {
+  "key": "F90",
+  "kg": 100,
+  "pe": 347,
+  "ap": 461,
+  "inc": 97.44,
+  "site": "mahia",
+  "source": {
+   "kg": "GCAT, VICTUS HAZE Puma 100 kg, with a question mark; it has 150 kg for the launch, and nextspaceflight.com 190 kg",
+   "orbit": "the orbit in which the satellite is catalogued; no target was published",
+   "inc": "GCAT, inclination of the second stage (Electron 90 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "group": "guessed",
+  "note": "A responsive launch for the US Space Force, 2026. Mass and target not published."
+ }
+]

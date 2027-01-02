@@ -96,7 +96,7 @@ const ELECTRON = {
  * what 42 flights gain. All of them fly the published full thrust, then about three quarters of it through the speed of sound, 93.5 % after it, and 95.5 % from
  * T+110 s (94.5 and 96.5 % on the heavier second stage flown until 2026-12-29). The payload moves only the bucket: it comes later, and is shorter, the heavier the payload is. The overlay's speed is read as 3 s late (S20-LV §18).
  * Electron's is worked out from the speed on its own overlay. It leaves the pad on nine tenths of its nine engines' thrust and then flies one of several programmes, which all burn the same
- * propellant: the longer the thrust is held, the earlier the cut-off (T+145 s on the first of `ELECTRON`, 151 and 157 s on the others). Rocket Lab plans them: a press kit prints the cut-off before the
+ * propellant: the longer the thrust is held, the earlier the cut-off (T+145 s on the first of `ELECTRON`, 151 and 157 s on the others). Rocket Lab plans them: the cut-off is printed before the
  * flight, and 27 of 28 flights met it within 1.1 s. Why a mission gets the one it gets no document says. Here what its ascent has to spare decides, which is what sorts the flights to orbits near the poles and
  * most of the others, but not all: satellites of one kind have gone to one orbit on all three. Ten flights since December 2025 come down to 0.7 of the thrust at the speed of sound; no row does.
  */
@@ -273,7 +273,7 @@ export const INSERTION_SOURCES = {
   },
   BOOST_THROTTLE: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay, first stage, once a second)',
-    electron: 'Rocket Lab’s webcast overlays of 26 flights since December 2023, a still every 10 or 20 s (docs/VALIDATION.md §3), on the nine engines’ 190 kN at lift-off and 224 kN at the peak: the mean of those that fly each programme. That it is planned: the cut-off in the press kits of 28 flights, F42 to F99, met within 1.1 s on 27',
+    electron: 'Rocket Lab’s webcast overlays of 26 flights since December 2023, a still every 10 or 20 s (docs/VALIDATION.md §3), on the nine engines’ 190 kN at lift-off and 224 kN at the peak: the mean of those that fly each programme. That it is planned: the cut-off printed before the flight for 28 of them, F42 to F99 (19 press kits, and 9 launch pages as Launch Library 2 copied them), was met within 1.1 s on 27',
   },
   PAYLOAD_PRACTICE: {
     falcon9: 'webcast overlays (flightreplay) of GPS III SV09 and SV10, and of Crew-10, Crew-12 and Fram2, 2025 and 2026',
@@ -297,6 +297,6 @@ export const INSERTION_SOURCES = {
     electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends 203 to 210 km over the ground on 13 of the 15 flights to 500 to 650 km in near-polar planes (96 to 98°) that show it (223 km on F44 and F48), where the model’s ends at 214 with 200 km above the equatorial radius, from which the app counts, and at 204 with 190; at 550 km, their own height, on F36 and F37, whose plane lies 6.3° nearer the equator than the pad (`TURNS_IN`), and not on F94, F96, F97 and F101, at 0.9 to 1.2°. `higher`: 310 and 334 km on the two read flights to 750 and 1 200 km (F31, F18; 67 and 65 km at T+140 s), where the fit ends at 298 and passes 67; 229 to 331 km, 266 in the middle, on ten to 550 to 575 km in planes of 40.5 to 42° (56 to 63 km at T+140 s), where the fit ends at 260 and passes 61. Nine of the ten are at 42°; the one at 40.5°, F33, from Wallops, is the 331 km. Three to 430 and 470 km in the planes of 42° end at 190 to 212 km, and seven to 543 to 575 km in planes of 38 and of 43 to 50° at 185 to 220. F39 (99.45°), which went to 575 km and then to 1 000, ended it at 229 and flies the ordinary way. Rocket Lab gives no reason',
   },
   TURNS_IN: {
-    electron: 'Jonathan McDowell’s GCAT (planet4589.org, read 2027-01-02): the second stages of F36 and F37 were left in orbits of 538 × 562 km at 35.49° and 523 × 559 km at 35.46°, and their satellites at 32.73°: the ascent turned 3.6° of the 6.3 from a plane over Mahia (39.07° from the Earth’s centre), and the kick stage the other 2.7. No flight read has turned further. `headingPerDeg` is the model’s: the heading that leaves the second stage the most to planes of 36 and 38°',
+    electron: 'Jonathan McDowell’s GCAT (planet4589.org, read 2027-01-02): the second stages of F36 and F37 were left in orbits of 538 × 562 km at 35.49° and 523 × 559 km at 35.46°, and their satellites at 32.73°: the ascent turned 3.6° of the 6.3 from a plane over Mahia (39.07° from the Earth’s centre), and the kick stage the other 2.7. F21’s was left in its target’s plane, at 37.02°. No flight read has turned further. `headingPerDeg` is the model’s: the heading that leaves the second stage the most to planes of 36 and 38°',
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;

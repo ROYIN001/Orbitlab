@@ -832,8 +832,8 @@ on the drawing.
   thrust-to-weight. You get the design Δv and where it comes from, each stage (engines, T/W, mass,
   length), a drawing to scale, the figures, the warnings, and everything that is an estimate or a
   default. The design Δv is the planner's allowance, and real rockets may need more: the 1 t
-  launcher the page starts on runs out of propellant short of orbit and needs about +220 m/s,
-  a third of it because of the 800 kg fairing "the narrowest that fits" gives it. **Check readiness**
+  launcher the page starts on runs out of propellant short of orbit and needs about +320 m/s,
+  part of it because of the 800 kg fairing "the narrowest that fits" gives it. **Check readiness**
   reviews the launcher for its mission. **Open in the builder** loads it into Explore's parts
   builder, where you can change, save and fly it; there its lengths and fairing are no longer
   marked as estimates, but they still are.

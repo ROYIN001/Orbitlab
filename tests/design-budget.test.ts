@@ -124,19 +124,20 @@ describe('each phase against the rocket equation worked by hand from the spec', 
         const tank = st.dropTank ?? { propellant: 0, mass: 0 }, load = st.propellantMass - tank.propellant;
         m0 -= tank.propellant + tank.mass;
         let mf = m0 - load, dv = G0 * st.engine.ispVac * Math.log(m0 / mf), time = load / (st.engine.count * st.engine.thrustVac / (G0 * st.engine.ispVac));
-        // Electron's second stage burns at 17.9 kN, drops 30 kg of batteries after 234 s, and burns the rest at 15.1 kN (VALIDATION.md, F7)
+        // Electron's second stage comes down from 18.7 to 15 kN in six steps, and drops 30 kg of batteries after 234 s, as the fourth begins (VALIDATION.md, F7)
         if (st.id === 'e2') {
-          const flow = (thrust: number): number => thrust / (G0 * 343), burnt = 234 * flow(17900), lighter = m0 - burnt - 30;
+          const flow = (thrust: number): number => thrust / (G0 * 343), burnt = 140 * flow(18700) + 45 * flow(18100) + 49 * flow(17300), lighter = m0 - burnt - 30;
           mf -= 30;
           dv = G0 * 343 * (Math.log(m0 / (m0 - burnt)) + Math.log(lighter / mf));
-          time = 234 + (load - burnt) / flow(15100);
+          time = 345 + (load - burnt - 56 * flow(16200) - 55 * flow(15800)) / flow(15000);
+          expect(time).toBeCloseTo(389.7, 1);
         }
-        // and its first stage on the throttle its flights show, straight between its points and 58 % from T+150 s to the end
+        // and its first stage on the throttle its flights show, straight between its points, 61 % from T+150 s to the end
         if (st.id === 'e1') {
-          const points = v.boostThrottle!, flow = 9 * 27470 / (G0 * 311);
+          const points = v.boostThrottle!.filter(([t]) => t <= 150), flow = 9 * 24910 / (G0 * 311);
           const burnt = flow * points.slice(1).reduce((sum, [t, level], k) => sum + (t - points[k][0]) * (level + points[k][1]) / 2, 0);
-          time = 150 + (load - burnt) / (0.58 * flow);
-          expect(time).toBeCloseTo(157.7, 1);
+          time = 150 + (load - burnt) / (0.61 * flow);
+          expect(time).toBeCloseTo(156.95, 1);
         }
         const p = phases.find((x) => x.stageIndex === i && x.phase === 'serial');
         expect(p, `${v.id} stage ${i}`).toBeDefined();
