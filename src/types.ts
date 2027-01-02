@@ -624,8 +624,8 @@ export interface AscentDesign {
   throttle?: number;
   /** the mission time that burn is throttled from, s, at full thrust before it; absent, throttled throughout */
   throttleFrom?: number;
-  /** once the dynamic pressure has fallen below `belowQ`, Pa, the first stage flies its nose this far above the airflow, deg, and brings it back over its last 6 s, before the cut-off */
-  noseUp?: { deg: number; belowQ: number };
+  /** once the dynamic pressure has fallen below `belowQ`, Pa, the first stage flies its nose this far above the airflow, deg, and brings it back over its last 6 s, before the cut-off, to what `atStaging` allows, deg (to the airflow without it) */
+  noseUp?: { deg: number; belowQ: number; atStaging?: number };
   /** the first stage brings a nose that the closed loop holds off the airflow back to it over its last 6 s, as `noseUp` does with its own */
   noseDown?: boolean;
   /**
@@ -652,6 +652,8 @@ export interface AscentDesign {
   apogeeAim?: number;
   /** the launch azimuth, deg, flown as `OrbitSpec.flightAzimuth` is: the one the site's vehicles leave on for such an orbit (src/data/launch-azimuths.ts); `OrbitSpec.flightAzimuth` goes first */
   azimuthDeg?: number;
+  /** inclination of a plane nearer the equator than the pad, deg, that the ascent's own stages turn into from `azimuthDeg` on, where it comes closest to the pad (`MissionPlan.plane`): the last stage turns in orbit only what the target's plane is off it */
+  planeDeg?: number;
   /** how far east of the plane under the site the flight's node comes out, deg: a flight that leaves on `azimuthDeg` turns into its plane later, so its launch windows open that much earlier */
   nodeShiftDeg?: number;
 }

@@ -448,9 +448,13 @@ describe('the turn of a stack that has lost an engine', () => {
   }, 60_000);
 
   it('does not take a kick stage with more in it down through the air, though the plan is first made at 20 km', () => {
-    // An Electron with 35 kg in the kick stage and 304 kg: the first line sank to 22 km, those after it to 59 and 67, and it was lost where 303 kg reached orbit
-    const spec = structuredClone(vehicleById('electron'));
-    spec.id = 'custom-kick'; spec.stages[2].propellantMass = 35;
+    // An Electron with 35 kg in the kick stage and 304 kg: the first line sank to 22 km, those after it to 59 and 67, and it was lost where 303 kg reached orbit.
+    // On its thrust of before 2027-01-02, with which that was found: with today's its plan sinks at no payload tried
+    const spec = structuredClone(vehicleById('electron')), [first, second, kick] = spec.stages;
+    spec.id = 'custom-kick'; kick.propellantMass = 35; kick.engine.ispVac = 320;
+    Object.assign(first.engine, { thrustSL: 24910, thrustVac: 27470, ispSL: 282, ispVac: 311 });
+    second.engineEvents = [[0, 17900, 12500], [234, 15100, 10500]].map(([t, thrustVac, thrustSL]) => ({ t, mixture: { thrustVac, thrustSL, ispVac: 343, ispSL: 260 } }));
+    spec.boostThrottle = [[0, 0.77], [20, 0.77], [40, 0.78], [60, 0.79], [80, 0.795], [100, 0.78], [110, 0.755], [120, 0.72], [130, 0.67], [140, 0.625], [150, 0.58]];
     const sim = new Simulation({ vehicleId: spec.id, vehicleSpec: spec, satelliteId: 'cubesats', siteId: 'mahia', orbit: { ...orbitById('custom'), raanMode: 'free', perigee: 180e3, apogee: 500e3, inclination: 52 }, launchTime: LAUNCH_TIME,
       guidance: guidanceForVehicle(vehicleById('electron'), undefined, 'pointMass', 304), guidanceResolved: true, failure: DEFAULT_FAILURE, boosterRecovery: false, payloadMassOverride: 304, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true });
     let guard = 0;

@@ -50,7 +50,7 @@ function ascentDesignValid(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const d = value as Record<string, unknown>;
   const within = (v: unknown, min: number, max: number) => typeof v === 'number' && v >= min && v <= max;
-  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'throttleFrom' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'upperThrottle' || k === 'turnPitch' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp' || k === 'noseDown' || k === 'apogeeAim')
+  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'throttleFrom' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'planeDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'upperThrottle' || k === 'turnPitch' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp' || k === 'noseDown' || k === 'apogeeAim')
     && within(d.handoverQ, 1, 4000)
     && (d.direct === undefined || typeof d.direct === 'boolean')
     && (d.parking === undefined || typeof d.parking === 'boolean')
@@ -60,6 +60,7 @@ function ascentDesignValid(value: unknown): boolean {
     && (d.cutoffAnomalyDeg === undefined || within(d.cutoffAnomalyDeg, 0, 90))
     && (d.coreLeft === undefined || within(d.coreLeft, 0, 0.5))
     && (d.azimuthDeg === undefined || within(d.azimuthDeg, 0, 360))
+    && (d.planeDeg === undefined || within(d.planeDeg, 0, 90))
     && (d.nodeShiftDeg === undefined || within(d.nodeShiftDeg, -30, 30))
     && (d.boostThrottle === undefined || throttlePointsValid(d.boostThrottle))
     && (d.upperThrottle === undefined || throttlePointsValid(d.upperThrottle))
@@ -83,8 +84,8 @@ function pointsValid(value: unknown, most: number, end: number, low: number, hig
 
 function noseUpValid(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-  const { deg, belowQ, ...rest } = value as Record<string, unknown>;
-  return Object.keys(rest).length === 0 && typeof deg === 'number' && deg >= 0 && deg <= 20 && typeof belowQ === 'number' && belowQ >= 0 && belowQ <= 40e3;
+  const { deg, belowQ, atStaging, ...rest } = value as Record<string, unknown>, angle = (v: unknown): boolean => typeof v === 'number' && v >= 0 && v <= 20;
+  return Object.keys(rest).length === 0 && angle(deg) && (atStaging === undefined || angle(atStaging)) && typeof belowQ === 'number' && belowQ >= 0 && belowQ <= 40e3;
 }
 
 /** Whether a vehicle's own guidance figure in a mission file (`closedLoopStart`, `pitchProgram`, `design`) is well formed; false for any other key. */

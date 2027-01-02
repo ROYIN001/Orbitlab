@@ -754,18 +754,18 @@ export const VEHICLES: VehicleSpec[] = [
     fairing: fairingSpec('electron', { sepAltitude: 105e3, sepTime: 184, color: '#111' }),
     stages: [
       stageSpec('e1', { color: '#111', accentColor: '#333' }),
-      // The webcasts show two levels: 17.9 kN (69 %) on the first two batteries and 15.1 kN (59 %) on the third, once they have dropped off, near T+385 s
-      // (VALIDATION.md, F7). The guide's 2 000 kg burn 402 s so; its own example flight has 373 s, 70 % of the rated thrust on average.
-      // The batteries' 30 kg are an estimate: no document prints a mass. They are part of the stage's 160 kg empty.
+      // The webcasts show its thrust falling through the burn, alike on the 22 flights read since February 2025: from 18.7 kN (72 % of the rated) at the ignition to
+      // 16.2 once the first two batteries have dropped off, near T+385 s, and 15.0 in the last minute (VALIDATION.md, F7). The guide's 2 000 kg burn 390 s so; its own
+      // example flight has 373 s. The batteries' 30 kg are an estimate: no document prints a mass. They are part of the stage's 160 kg empty.
       stageSpec('e2', { sepDelay: 4, ignitionDelay: 3, color: '#111',
-        engineEvents: [{ t: 0, mixture: { thrustVac: 17900, thrustSL: 12500, ispVac: 343, ispSL: 260 } }, { t: 234, mixture: { thrustVac: 15100, thrustSL: 10500, ispVac: 343, ispSL: 260 } }],
+        engineEvents: ([[0, 18700], [140, 18100], [185, 17300], [234, 16200], [290, 15800], [345, 15000]] as const).map(([t, thrustVac]) => ({ t, mixture: { thrustVac, thrustSL: 0.7 * thrustVac, ispVac: 343, ispSL: 260 } })),
         jettisons: [{ t: 234, mass: 30, part: 'batteries' }] }),
       stageSpec('curie', { restartable: true, sepDelay: 4, ignitionDelay: 3, color: '#222' }),
     ],
     sites: ['mahia', 'wallops'], maxQ: 50e3, maxAccel: 60,
-    // Its flights hold the first stage at 58 to 80 % of the rated thrust all the way up: `BOOST_THROTTLE`'s row for 150 kg and more, here for a flight whose
-    // ascent is not designed. The kick is the one that takes it along their path then, 58 to 62 km at T+140 s with 50 to 300 kg (VALIDATION.md §3).
-    boostThrottle: [[0, 0.77], [20, 0.77], [40, 0.78], [60, 0.79], [80, 0.795], [100, 0.78], [110, 0.755], [120, 0.72], [130, 0.67], [140, 0.625], [150, 0.58]],
+    // Its flights never fly the first stage at the rated thrust. This is the programme of those that hold it longest (`BOOST_THROTTLE`), here for a flight whose
+    // ascent is not designed. The kick is the one that takes it along their path then, 57 to 61 km at T+140 s with 50 to 300 kg (VALIDATION.md §3).
+    boostThrottle: [[0, 0.902], [20, 0.895], [40, 0.877], [50, 0.867], [60, 0.857], [70, 0.858], [80, 0.859], [90, 0.849], [100, 0.838], [110, 0.824], [120, 0.796], [130, 0.747], [140, 0.692], [150, 0.61], [160, 0.61]],
     guidanceDefaults: { kickAngle: 12, kickDuration: 28, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Small carbon-composite launcher with electric-pump Rutherford engines and a Curie kick stage.',
   },

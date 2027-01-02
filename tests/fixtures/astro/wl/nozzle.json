@@ -1,7 +1,7 @@
 {
  "generator": "tests/fixtures/astro/wl/make_nozzle.py",
  "libraries": "mpmath 1.4.1 at 30 digits; Python 3.13.18",
- "engines": "engines.json (record_engines.test.ts.txt at 54f8f7817bdb2c2fb56b25185a5b676ff60f8027)",
+ "engines": "engines.json (record_engines.test.ts.txt at 6a2ba742c9a3fab15c6366dd194448fad75207c5)",
  "p0": 101325,
  "raptor2": {
   "faaExitRadiusInches": 25.718,
@@ -1025,29 +1025,29 @@
    "family": "kerolox",
    "vacuumOnly": false,
    "inputs": {
-    "thrustVac": 27470,
-    "thrustSL": 24910
+    "thrustVac": 24910,
+    "thrustSL": 21110
    },
    "minThrottle": 0.5,
    "record": {
     "family": "kerolox",
-    "expansionRatio": 15
+    "expansionRatio": 14
    },
    "geometry": {
     "basis": "pair",
-    "exitArea": 0.025265235627929927,
-    "expansionRatio": 15.0,
-    "chamberPressure": 9184721.450090393,
+    "exitArea": 0.03750308413520849,
+    "expansionRatio": 14.0,
+    "chamberPressure": 5258351.222066247,
     "gamma": 1.22,
-    "exitMach": 3.632752431085649,
-    "exitPressure": 63581.967451945064,
+    "exitMach": 3.582378231337289,
+    "exitPressure": 39876.35494659738,
     "wallFactor": 1.0
    },
-   "seaLevel": 24910.0,
+   "seaLevel": 21110.0,
    "seaLevelSeparated": false,
-   "seaLevelMinThrottle": 11220.395562986598,
+   "seaLevelMinThrottle": 9642.952597190462,
    "seaLevelMinThrottleSeparated": true,
-   "vacuum": 27470.0
+   "vacuum": 24910.0
   },
   {
    "name": "Rutherford Vacuum",
@@ -1060,22 +1060,22 @@
    "minThrottle": 0.5,
    "record": {
     "family": "kerolox",
-    "expansionRatio": 60,
-    "chamberPressure": 12300000
+    "expansionRatio": 100,
+    "chamberPressure": 5300000
    },
    "geometry": {
     "basis": "area ratio and chamber pressure",
-    "exitArea": 0.06647945067956985,
-    "expansionRatio": 60.0,
-    "chamberPressure": 12300000.0,
+    "exitArea": 0.25275982154295323,
+    "expansionRatio": 100.0,
+    "chamberPressure": 5300000.0,
     "gamma": 1.22,
-    "exitMach": 4.661656737813108,
-    "exitPressure": 14106.26777998774,
+    "exitMach": 5.056602064685739,
+    "exitPressure": 3170.5207822435873,
     "wallFactor": 1.0
    },
-   "seaLevel": 21405.090254116763,
+   "seaLevel": 19689.49979105292,
    "seaLevelSeparated": true,
-   "seaLevelMinThrottle": 10146.464468603053,
+   "seaLevelMinThrottle": 9179.018951843722,
    "seaLevelMinThrottleSeparated": true,
    "vacuum": 25800.0
   },

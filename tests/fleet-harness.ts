@@ -11,7 +11,7 @@ import { Simulation } from '../src/physics/simulation';
 import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
-import { boostThrottleFor } from '../src/data/insertion-practice';
+import { boostThrottleFor, NOSE_UP } from '../src/data/insertion-practice';
 import { VEHICLES } from '../src/data/vehicles';
 import type { DynamicsConfig, MissionConfig, VehicleSpec } from '../src/types';
 import type { DesignSettings } from '../src/config/designed-ascent';
@@ -543,14 +543,13 @@ export const KNOWN_GUIDANCE_FAILURES: Record<string, string> = {};
 // (docs/PHYSICS.md §5.1, §5.2) their own guidance reaches every one of them again,
 // so they are accepted rows; `the rows of the designed ascents` keeps flying
 // what that search finds for them (searched again on the plan, 2026-12-24; Electron's on
-// the throttle, the masses and the heights of its webcasts, 2026-12-30, 33, 16.2 and 33° before;
-// the path above 225 kg came down on the 31st: the rows of leo/90 and iss/90 are left as found on the 30th, the search finds 2.47 and 2.44° since).
+// its webcasts' masses, throttles and heights, 2027-01-02, 33, 16.2 and 33° before).
 // ---------------------------------------------------------------------------
 const designed = (kickAngle: number): DesignSettings => ({
   guidance: { kickAngle, kickDuration: kickAngle, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 const electronDesigned = (kickAngle: number, coreLeft: number): DesignSettings => ({
-  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, parkingAltitude: 190e3, design: { handoverQ: 500, coreLeft, noseDown: true, boostThrottle: boostThrottleFor('electron', 150, false) } }, explicitGuidance: { law: 'peg', cycleS: 4 },
+  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, parkingAltitude: 190e3, design: { handoverQ: 500, coreLeft, noseUp: NOSE_UP.electron, boostThrottle: boostThrottleFor('electron', { kg: 270 }) } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/leo/90': designed(12.02),
@@ -558,9 +557,9 @@ export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/iss/90': designed(12.44),
   'ariane64/sso/50': designed(13.79),
   'ariane64/sso/90': designed(13.55),
-  'electron/leo/90': electronDesigned(2.28, 0),
-  'electron/iss/90': electronDesigned(2.25, 0),
-  'electron/sso/90': electronDesigned(2.34, 0.02),
+  'electron/leo/90': electronDesigned(2.71, 0),
+  'electron/iss/90': electronDesigned(2.7, 0),
+  'electron/sso/90': electronDesigned(2.55, 0.01),
   'h2a202/iss/90': designed(8.39),
 };
 

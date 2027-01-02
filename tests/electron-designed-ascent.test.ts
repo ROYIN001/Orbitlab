@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { MissionConfig } from '../src/types';
 import { GUIDANCE_FIELDS } from '../src/config/validation';
-import { BOOST_PATH, boostThrottleFor, CORE_LEFT, LOW_INSERTION } from '../src/data/insertion-practice';
-import * as practice from '../src/data/insertion-practice';
+import { BOOST_PATH, boostThrottleFor, CORE_LEFT, LOW_INSERTION, TURNS_IN } from '../src/data/insertion-practice';
 import { ALL_VEHICLES, vehicleById } from '../src/data/vehicles';
 import { designAscent } from '../src/physics/ascent-design';
 import { flyToTarget } from '../src/physics/autotune';
 import { R_EARTH } from '../src/physics/constants';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
-import { throttleAt } from '../src/physics/guidance';
 import { Simulation } from '../src/physics/simulation';
 import { norm } from '../src/physics/vec3';
 import { NoseWatch } from './nose-swing';
@@ -17,7 +15,7 @@ import { mission, toInsertion } from './designed-mission';
 // Beside tests/ascent-design.test.ts and not in it: together they took one of the three unit shards past CI's time limit on a slow runner.
 describe('S20-LV: Electron\'s designed ascent', () => {
   it('leaves in Electron\'s first stage what lets the second reach the orbit by itself with 100 m/s to spare, and stores the turn where the first remainders do not', () => {
-    // with 5 % left the second stage carries 150 kg there alone, but not 180: the kick stage would have to end the climb
+    // with 4.5 % left the second stage carries 150 kg there with 276 m/s to spare, and 180 with too little: 2 % leaves it 181
     const heavy = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 180));
     expect(heavy.best).toMatchObject({ onTarget: true, reserve: 1 });
     expect(heavy.best!.spare).toBeGreaterThan(100);
@@ -28,10 +26,10 @@ describe('S20-LV: Electron\'s designed ascent', () => {
     expect(high.config!.guidance.design!.turnPitch!.length).toBeGreaterThan(20);
   }, 120_000);
 
-  it('gives Electron\'s own guidance the throttle of its designed ascent with 150 kg and more', () => {
+  it('gives Electron\'s own guidance the throttle of its designed ascent with least to spare', () => {
     const own = vehicleById('electron').boostThrottle;
-    expect(own).toEqual(practice.boostThrottleFor('electron', 150, false));
-    expect(own).toEqual(practice.boostThrottleFor('electron', 300, false));
+    expect(own).toEqual(boostThrottleFor('electron', { kg: 300 }));
+    expect(own).toEqual(boostThrottleFor('electron', { kg: 150, spare: 751, inclination: 97.4 }));
     expect(ALL_VEHICLES.filter((v) => v.boostThrottle).map((v) => v.id)).toEqual(['electron']);
   });
 
@@ -42,8 +40,8 @@ describe('S20-LV: Electron\'s designed ascent', () => {
     expect(circle.best).toMatchObject({ onTarget: true, reason: 'ok', direct: false, reserve: 1 });
     expect(circle.config!.guidance.design!.turnPitch!.length).toBeGreaterThan(20);
     expect(flyToTarget(circle.config!, circle.config!.guidance).onOrbit).toBe(true);
-    // 170 kg to 1350 km: an insertion higher up was flown and its mission never was, for four flights already known to miss were looked at in its place
-    const { best, config } = designAscent(mission('electron', 'mahia', { perigee: 1350e3, apogee: 1350e3, inclination: 45 }, 170, { satelliteId: 'cubesats' }));
+    // 165 kg to 1350 km: an insertion higher up was flown and its mission never was, for four flights already known to miss were looked at in its place
+    const { best, config } = designAscent(mission('electron', 'mahia', { perigee: 1350e3, apogee: 1350e3, inclination: 45 }, 165, { satelliteId: 'cubesats' }));
     expect(best).toMatchObject({ onTarget: true, reserve: 1, lowAltitude: LOW_INSERTION.electron.higher![0].altitude });
     expect(config!.guidance.design!.coreLeft).toBeGreaterThanOrEqual(0.02);
     expect(flyToTarget(config!, config!.guidance).onOrbit).toBe(true);
@@ -55,7 +53,7 @@ describe('S20-LV: Electron\'s designed ascent', () => {
 
   it('goes on to a smaller remainder where the insertion higher up arrives with too little to spare, and to the next height where one is out of reach', () => {
     // 112 kg to 1900 km: from 285 km the mission arrived with less than 100 m/s to spare, the search fell back on 190 km, which misses, and took that for the one that had arrived
-    // 180 kg to 1400 km: 300 km is not enough and 400 km on its path out of reach, and the launch ended 160 km low; on the path to 190 km the nose swung by 17 deg on the way to 400
+    // 180 kg to 1400 km: neither 300 nor 350 km is enough, and the launch ended 160 km low where 400 km was out of reach, on a path that passed 75 km at T+140 s for 70.5; on the path to 190 km the nose swung by 17 deg on the way to 400
     for (const [payload, height, inclination] of [[112, 1900e3, 80], [180, 1400e3, 42]] as const) {
       const { config, best } = designAscent(mission('electron', 'mahia', { perigee: height, apogee: height, inclination }, payload, { satelliteId: 'cubesats' }));
       expect(best).toMatchObject({ onTarget: true, reserve: 1, direct: false });
@@ -145,10 +143,10 @@ describe('S20-LV: Electron\'s designed ascent', () => {
   }, 120_000);
 
   it('judges a flight that ran dry in its last burn as the launch does: on its target inside the band, off it outside', () => {
-    // 230 kg is the most that goes to 500 km: the last trim, of 7 m/s, takes the last 0.4 kg and leaves 499 x 508 km, inside the band
-    const { best, config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 230, { satelliteId: 'cubesats' }));
+    // 223 kg is the most that goes to 500 km: the last trim, of 7 m/s, takes the last 0.6 kg and leaves 498 x 503 km, inside the band
+    const { best, config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 223, { satelliteId: 'cubesats' }));
     expect(best).toMatchObject({ reason: 'ok', onTarget: true, lastResort: true });
-    for (const [payload, on] of [[230, true], [232, false]] as const) {
+    for (const [payload, on] of [[223, true], [224, false]] as const) {
       const cfg = { ...config!, payloadMassOverride: payload }, sim = new Simulation(cfg, { headless: true, equations: false });
       while (!sim.done && sim.state.t < 5 * 3600) sim.step(sim.suggestedDt());
       expect(sim.vehicle.deltaVRemaining()).toBeLessThan(1);
@@ -162,16 +160,16 @@ describe('S20-LV: Electron\'s designed ascent', () => {
   }, 300_000);
 
   it('takes an ascent that leaves its kick stage empty only where no other arrives', () => {
-    // 198 kg to 1166 km from Wallops: from 190 km with 2 % left the kick stage ran dry just inside the band, and half of sixty flights in other wind and thrust missed; from 285 km it keeps 23 m/s, and all sixty arrive
+    // 198 kg to 1166 km from Wallops: a kick stage that ran dry just inside the band, from 190 km, missed in half of sixty flights in other wind and thrust; from 285 km it keeps 9 m/s, and all of twelve arrive
     const wallops = designAscent(mission('electron', 'wallops', { perigee: 1166e3, apogee: 1166e3, inclination: 49.8 }, 198, { satelliteId: 'cubesats' }));
     expect(wallops.best).toMatchObject({ onTarget: true, lowAltitude: LOW_INSERTION.electron.higher![0].altitude });
     expect(wallops.best!.lastResort).toBeUndefined();
     const sim = new Simulation(wallops.config!, { headless: true, equations: false });
     while (!sim.done && sim.state.t < 5 * 3600) sim.step(sim.suggestedDt());
-    expect(sim.events.find((e) => e.key === 'evt.targetOrbit')!.params!.dv).toBeGreaterThan(15);
-    // 167 kg is the most that goes to 1600 km at 45 deg, and only so: from 400 km, with nothing left in either stage
-    const most = designAscent(mission('electron', 'mahia', { perigee: 1600e3, apogee: 1600e3, inclination: 45 }, 167, { satelliteId: 'cubesats' }));
-    expect(most.best).toMatchObject({ onTarget: true, lastResort: true, lowAltitude: 400e3 });
+    expect(sim.events.find((e) => e.key === 'evt.targetOrbit')!.params!.dv).toBeGreaterThan(5);
+    // 209 kg is the most that goes to 1200 km at 40 deg (the guide's curve ends there, at 214), and only so: from 300 km, with nothing left in the first stage or the last
+    const most = designAscent(mission('electron', 'mahia', { perigee: 1200e3, apogee: 1200e3, inclination: 40 }, 209, { satelliteId: 'cubesats' }));
+    expect(most.best).toMatchObject({ onTarget: true, lastResort: true, lowAltitude: 300e3 });
     expect(flyToTarget(most.config!, most.config!.guidance)).toMatchObject({ onOrbit: true, dry: true });
   }, 300_000);
 
@@ -186,7 +184,7 @@ describe('S20-LV: Electron\'s designed ascent', () => {
   });
 
   it('takes Electron straight to its height where the kick stage has a plane to turn to', () => {
-    // as its flights 36 and 37 went, to 550 km at 32.7 deg from 39 deg south; 1.3 deg are turned from the low insertion, as on flights 94 to 101
+    // as its flights 36 and 37 went, to 550 km at 32.7 deg from 39 deg south; flights 94 to 101, whose planes lie a degree nearer the equator than the pad, went by the low insertion
     const to = (inclination: number, payload: number) => designAscent(mission('electron', 'mahia', { perigee: 550e3, apogee: 550e3, inclination }, payload, { satelliteId: 'cubesats' }));
     const { config, best } = to(32.7, 11), { path } = LOW_INSERTION.electron.straightWhereTurned!;
     expect(best).toMatchObject({ direct: true, onTarget: true });
@@ -200,6 +198,24 @@ describe('S20-LV: Electron\'s designed ascent', () => {
     expect(nose!.swings()).toHaveLength(1);
     expect(nose!.swings()[0].deg).toBeLessThan(2);
     expect(to(38, 100).best).toMatchObject({ direct: false, onTarget: true, lowAltitude: LOW_INSERTION.electron.altitudes[0] });
+  }, 120_000);
+
+  it('turns on the way up into a plane nearer the equator than the pad, by 3.6 deg at most, and leaves the kick stage the rest', () => {
+    // flights 36 and 37 left their second stages at 35.5 deg and their satellites at 32.7; the pad is at 39.07 deg from the Earth's centre. The kick stage alone could turn no payload to speak of
+    const turned = (inclination: number, payload: number, height: number) => {
+      const { config, best } = designAscent(mission('electron', 'mahia', { perigee: height, apogee: height, inclination }, payload, { satelliteId: 'cubesats' }));
+      expect(best).toMatchObject({ onTarget: true });
+      return { design: config!.guidance.design!, reached: toInsertion(config!).state.elements.i * 180 / Math.PI };
+    };
+    const near = turned(36.1, 200, 500e3), far = turned(32.7, 11, 550e3);
+    expect(near.design.planeDeg).toBe(36.1);
+    expect(far.design.planeDeg).toBeCloseTo(39.07 - TURNS_IN.electron.upTo, 1);
+    for (const { design, reached } of [near, far]) expect(Math.abs(reached - design.planeDeg!)).toBeLessThan(0.1);
+    // by a heading north of east, the further the more
+    expect(near.design.azimuthDeg).toBeLessThan(80);
+    expect(far.design.azimuthDeg).toBeLessThan(near.design.azimuthDeg!);
+    const level = turned(39.3, 200, 500e3);
+    expect(level.design.planeDeg ?? level.design.azimuthDeg).toBeUndefined();
   }, 120_000);
 
   it('burns more of Electron\'s first stage for a payload that does not reach its orbit with the published remainder', () => {
@@ -218,13 +234,12 @@ describe('S20-LV: Electron\'s designed ascent', () => {
     expect(rated.best!.spare).toBeGreaterThan(100);
   }, 600_000);
 
-  it('takes a heavier Electron up on a higher path, as its flights go, so that no engine has to lift the nose again after the first stage', () => {
-    const { t, altitude, byPayload } = BOOST_PATH.electron, [low] = LOW_INSERTION.electron.altitudes, heavy = throttleAt(byPayload!, 150);
-    expect(heavy).toBeGreaterThan(altitude);
-    // with 150 kg on the light flights' 60 km, and the second stage's burn ending 10 km higher, the nose fell and rose again by 10.6 deg
+  it('takes Electron up on the path of its flights with as much to spare, so that no engine has to lift the nose again after the first stage', () => {
+    const { t } = BOOST_PATH.electron, [low] = LOW_INSERTION.electron.altitudes;
+    // what the ascent has to spare: 1 460 m/s with 80 kg, 990 with 125 and 750 with 150 to the near-polar 500 km, 810 to 300 km, and 1 600 with 100 kg at 45 deg
+    // with 150 kg on a light flight's 58 km, and the second stage's burn ending 10 km higher, the nose fell and rose again by 10.6 deg
     // a circle of 300 km and an ellipse from there go that way too: straight in, the climb to 300 km lifted the nose by 8 to 11 deg
-    for (const [payload, perigee, apogee, height] of [[80, 500e3, 500e3, altitude], [125, 500e3, 500e3, (altitude + heavy) / 2], [150, 500e3, 500e3, heavy],
-      [150, 300e3, 300e3, heavy], [100, 300e3, 600e3, altitude]] as const) {
+    for (const [payload, perigee, apogee, height] of [[80, 500e3, 500e3, 58.3e3], [125, 500e3, 500e3, 62e3], [150, 500e3, 500e3, 62e3], [150, 300e3, 300e3, 62e3], [100, 300e3, 600e3, 55.5e3]] as const) {
       const { config } = designAscent(mission('electron', 'mahia', { perigee, apogee, inclination: apogee > perigee ? 45 : 97.4 }, payload));
       expect(config!.guidance.parkingAltitude).toBe(low);
       let at = 0, nose: NoseWatch | undefined;
@@ -250,9 +265,9 @@ describe('S20-LV: Electron\'s designed ascent', () => {
       expect(nose.watch!.swings()[0].deg).toBeLessThan(7);
       return { ends: config!.guidance.parkingAltitude, throttle: config!.guidance.design!.boostThrottle, left: config!.guidance.design!.coreLeft };
     };
-    // F31 (118 kg to 750 km) and F18 (50 kg to 1 200 km) on the programme of a heavy payload; ten flights with 90 to 100 kg to 550 to 575 km at 40.5 to 42 deg
-    expect(at(118, 750e3, 98.34)).toEqual({ ends: far.altitude, throttle: boostThrottleFor('electron', 150, false), left: CORE_LEFT.electron.share });
-    expect(at(100, 575e3, 42)).toMatchObject({ ends: east.altitude, throttle: boostThrottleFor('electron', 100, false) });
+    // F31 (118 kg to 750 km) and F18 (50 kg to 1 200 km) on the programme that holds the thrust longest; ten flights with 90 to 100 kg to 550 to 575 km at 40.5 to 42 deg
+    expect(at(118, 750e3, 98.34)).toEqual({ ends: far.altitude, throttle: boostThrottleFor('electron', { kg: 118, spare: 0, inclination: 98.34 }), left: CORE_LEFT.electron.share });
+    expect(at(100, 575e3, 42)).toMatchObject({ ends: east.altitude, throttle: boostThrottleFor('electron', { kg: 100, spare: 1626, inclination: 42 }) });
     // F22 and F83 went lower at that inclination, F51 and F84 at the next ones, and F53 just under 700 km
     for (const [height, inclination] of [[470e3, 42], [543e3, 42.96], [643e3, 98.02]] as const) expect(at(100, height, inclination).ends).toBe(low);
     // near its limit a payload keeps what the climb to there would take

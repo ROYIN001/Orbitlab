@@ -2268,47 +2268,63 @@
   "boostThrottle": [
    [
     0,
-    0.77
+    0.902
    ],
    [
     20,
-    0.77
+    0.895
    ],
    [
     40,
-    0.78
+    0.877
+   ],
+   [
+    50,
+    0.867
    ],
    [
     60,
-    0.79
+    0.857
+   ],
+   [
+    70,
+    0.858
    ],
    [
     80,
-    0.795
+    0.859
+   ],
+   [
+    90,
+    0.849
    ],
    [
     100,
-    0.78
+    0.838
    ],
    [
     110,
-    0.755
+    0.824
    ],
    [
     120,
-    0.72
+    0.796
    ],
    [
     130,
-    0.67
+    0.747
    ],
    [
     140,
-    0.625
+    0.692
    ],
    [
     150,
-    0.58
+    0.61
+   ],
+   [
+    160,
+    0.61
    ]
   ],
   "country": "NZ/US",
@@ -2348,12 +2364,12 @@
     "dryMass": 1100,
     "engine": {
      "count": 9,
-     "ispSL": 282,
+     "ispSL": 263.6,
      "ispVac": 311,
      "minThrottle": 0.5,
      "name": "Rutherford",
-     "thrustSL": 24910,
-     "thrustVac": 27470
+     "thrustSL": 21110,
+     "thrustVac": 24910
     },
     "id": "e1",
     "length": 12.1,
@@ -2379,8 +2395,8 @@
       "mixture": {
        "ispSL": 260,
        "ispVac": 343,
-       "thrustSL": 12500,
-       "thrustVac": 17900
+       "thrustSL": 13090,
+       "thrustVac": 18700
       },
       "t": 0
      },
@@ -2388,10 +2404,46 @@
       "mixture": {
        "ispSL": 260,
        "ispVac": 343,
-       "thrustSL": 10500,
-       "thrustVac": 15100
+       "thrustSL": 12670,
+       "thrustVac": 18100
+      },
+      "t": 140
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 12110,
+       "thrustVac": 17300
+      },
+      "t": 185
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 11340,
+       "thrustVac": 16200
       },
       "t": 234
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 11060,
+       "thrustVac": 15800
+      },
+      "t": 290
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 10500,
+       "thrustVac": 15000
+      },
+      "t": 345
      }
     ],
     "id": "e2",
@@ -2415,7 +2467,7 @@
     "engine": {
      "count": 1,
      "ispSL": 250,
-     "ispVac": 320,
+     "ispVac": 303,
      "name": "Curie",
      "thrustSL": 100,
      "thrustVac": 120,

@@ -195,11 +195,12 @@ describe('S20-LV: an ascent designed for its mission', () => {
     }
     expect(ok({ throttle: 0.64, throttleFrom: 350 })).toBe(true);
     for (const more of [{ throttleFrom: 350 }, { throttle: 0.64, throttleFrom: -1 }, { throttle: 0.64, throttleFrom: 2001 }, { throttle: 0.64, throttleFrom: '350' }]) expect(ok(more), JSON.stringify(more)).toBe(false);
-    expect(ok({ boostMaxAccel: 37.3, recoveryLeft: 0.076, noseDown: true })).toBe(true);
+    expect(ok({ boostMaxAccel: 37.3, recoveryLeft: 0.076, noseDown: true, noseUp: { deg: 2.5, belowQ: 12e3, atStaging: 4 }, azimuthDeg: 66, planeDeg: 35.5 })).toBe(true);
     expect(ok({ noseDown: 6 })).toBe(false);
+    for (const planeDeg of [-1, 91, '36', NaN]) expect(ok({ planeDeg }), String(planeDeg)).toBe(false);
     for (const boostMaxAccel of [14, 101, '37', NaN]) expect(ok({ boostMaxAccel }), String(boostMaxAccel)).toBe(false);
     for (const recoveryLeft of [-0.1, 0.6, '0.1', NaN]) expect(ok({ recoveryLeft }), String(recoveryLeft)).toBe(false);
-    for (const noseUp of [8, null, [], { deg: 8 }, { belowQ: 12e3 }, { deg: -1, belowQ: 12e3 }, { deg: 21, belowQ: 12e3 }, { deg: 8, belowQ: 50e3 }, { deg: 8, belowQ: 12e3, more: 1 }]) {
+    for (const noseUp of [8, null, [], { deg: 8 }, { belowQ: 12e3 }, { deg: -1, belowQ: 12e3 }, { deg: 21, belowQ: 12e3 }, { deg: 8, belowQ: 50e3 }, { deg: 8, belowQ: 12e3, more: 1 }, { deg: 8, belowQ: 12e3, atStaging: 21 }, { deg: 8, belowQ: 12e3, atStaging: '4' }]) {
       expect(ok({ noseUp }), JSON.stringify(noseUp)).toBe(false);
     }
   });
@@ -514,16 +515,18 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(Math.abs(flownTurn(config, design, drawnRun(config, 1, 6)).height - nominal.height)).toBeLessThan(5e3);
   }, 120_000);
 
-  it('lets Electron\'s nose go in the airflow: no engine steers it from the cut-off to the second stage, and 3.5° off it the air swung it through 27°', () => {
-    const { config } = designAscent(mission('electron', 'mahia', { perigee: 585e3, apogee: 585e3, inclination: 97.55 }, 50));
+  it('leaves Electron\'s nose near the airflow at the cut-off: no engine steers it from there to the second stage, and 8° off it the air swings it through 27°', () => {
+    const { config } = designAscent(mission('electron', 'mahia', { perigee: 585e3, apogee: 585e3, inclination: 97.55 }, 50)), design = config!.guidance.design!;
     const rigid: MissionConfig = { ...config!, dynamics: { ...config!.dynamics!, model: 'sixDof' } }, sim = new Simulation(rigid, { headless: true, equations: false });
     while (!sim.events.some((e) => e.key === 'evt.meco')) sim.step(sim.suggestedDt());
     expect(sim.state.q).toBeGreaterThan(100);
-    expect(offAirflow(sim.state) * 180 / Math.PI).toBeLessThan(1.5);
-    // up from the airflow to the second stage's own pitch, once: 54° in all before
-    const flown = flownTurn(config!, config!.guidance.design!, rigid.dynamics);
+    // 4° are kept (`atStaging`), for the second stage wants more: brought back to the airflow, the nose fell and rose again by 8°
+    expect(offAirflow(sim.state) * 180 / Math.PI).toBeLessThan(7);
+    // up from there to the second stage's own pitch, by 20° in all; twice as far where the nose is not brought back at all
+    const flown = flownTurn(config!, design, rigid.dynamics), { deg, belowQ } = design.noseUp!;
     expect(flown.lived).toBe(true);
-    expect(flown.turned).toBeLessThan(18);
+    expect(flown.turned).toBeLessThan(25);
+    expect(flownTurn(config!, { ...design, noseUp: { deg, belowQ } }, rigid.dynamics).turned).toBeGreaterThan(30);
   }, 120_000);
 
   it('finds the ascent of a vehicle that stores its turn in still air, and flies it in the mission\'s wind', () => {
@@ -605,6 +608,11 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const late = flown({ handoverQ: 1, boostThrottle: [[0, 1]], noseUp: { deg: 5, belowQ: 12e3 } }), off = late.cutoff();
     expect(late.angle(off - 12)).toBeGreaterThan(3);
     for (const t of [off - 0.2, off + 2]) expect(Math.abs(late.angle(t)), `T+${t} s`).toBeLessThan(0.6);
+    // or as far above it as a design allows at the staging, and never more than it was held
+    for (const [atStaging, held] of [[3, 3], [9, 5]]) {
+      const kept = flown({ handoverQ: 1, boostThrottle: [[0, 1]], noseUp: { deg: 5, belowQ: 12e3, atStaging } }), end = kept.cutoff();
+      for (const t of [end - 0.2, end + 2]) expect(Math.abs(kept.angle(t) - held), `${atStaging} deg, T+${t} s`).toBeLessThan(0.6);
+    }
   }, 60_000);
 
   it('holds the last stage at the design\'s throttle all the way up, and no stage before it', () => {

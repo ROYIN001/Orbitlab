@@ -491,8 +491,8 @@ export class AscentGuidance {
           planned = true;
           dir = aside ? turnLimited(vDir, cl, Infinity, up, w) : normalize(add(scale(vDir, 1 - w), scale(cl, w)));
         } else {
-          const lift = p.design?.noseUp;
-          dir = lift && inp.t > 60 && inp.q < lift.belowQ ? slerpLimited(vDir, up, lift.deg * DEG * (inp.isFirstStage ? Math.min(1, burnLeft(inp.burnAhead()) / NOSE_DOWN_TIME) : 1)) : vDir;
+          const lift = p.design?.noseUp, kept = lift && inp.isFirstStage ? Math.min(lift.deg, lift.atStaging ?? 0) : 0;
+          dir = lift && inp.t > 60 && inp.q < lift.belowQ ? slerpLimited(vDir, up, (kept + (lift.deg - kept) * (inp.isFirstStage ? Math.min(1, burnLeft(inp.burnAhead()) / NOSE_DOWN_TIME) : 1)) * DEG) : vDir;
         }
         pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, nP)))) / DEG;
         pitchUp = nP;
@@ -508,11 +508,12 @@ export class AscentGuidance {
 
     // A turn that is blended into the closed loop ends with the nose off the airflow: that goes back to nothing before the engine cuts off, and stays so
     // until one steers again, or the air is too thin to matter. Electron with 50 kg swung through 27° in that gap, 3.5° off the airflow at its start (six-DOF, S20-LV §19).
-    if (p.design?.noseDown && (this.phase === 'gravityTurn' || this.phase === 'closedLoop') && inp.t > 60 && inp.q > NOSE_FREE_Q && inp.q < 12000) {
+    const atStaging = p.design?.noseDown ? 0 : p.design?.noseUp?.atStaging;
+    if (atStaging !== undefined && (this.phase === 'gravityTurn' || this.phase === 'closedLoop') && inp.t > 60 && inp.q > NOSE_FREE_Q && inp.q < 12000) {
       const share = burnLeft(inp.burnAhead()) / NOSE_DOWN_TIME, speed = norm(inp.vAir);
       if (share < 1 && speed > 30) {
-        const flow = scale(inp.vAir, 1 / speed);
-        dir = slerpLimited(flow, dir, share * Math.acos(Math.max(-1, Math.min(1, dot(flow, dir)))));
+        const flow = scale(inp.vAir, 1 / speed), off = Math.acos(Math.max(-1, Math.min(1, dot(flow, dir)))), kept = Math.min(off, atStaging * DEG);
+        dir = slerpLimited(flow, dir, kept + share * (off - kept));
         pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, pitchUp)))) / DEG;
       }
     }

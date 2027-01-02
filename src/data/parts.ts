@@ -244,6 +244,9 @@ const STARSEM = 'https://www.starsem.com/services/images/soyuz_users_manual_1904
 const RSW = 'https://www.russianspaceweb.com/';
 const KBKHA = 'https://kbkha.ru/deyatel-nost/raketnye-dvigateli-dlya-kosmicheskoy-otrasli/raketnye-dvigateli-ao-kbha/';
 const GCAT_STAGES = 'https://planet4589.org/space/gcat/tsv/tables/stages.tsv';
+const GCAT_ENGINES = 'https://planet4589.org/space/gcat/tsv/tables/engines.tsv';
+/** Rocket Lab's page on Electron, as arquivo.pt keeps it of 24 April 2025. */
+const ELECTRON_PAGE = 'https://arquivo.pt/noFrame/replay/20250424230626id_/https://www.rocketlabusa.com/launch/electron/';
 /** SpaceX, Falcon User's Guide (2025). */
 const F9_EA = 'propellant: FAA, Final Environmental Assessment for SpaceX Falcon Launches (June 2020), https://www.faa.gov/sites/faa.gov/files/space/environmental/nepa_docs/SpaceX_Falcon_Program_Final_EA_and_FONSI.pdf';
 const F9_GUIDE = 'https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf';
@@ -495,21 +498,20 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://www.lpsc.gov.in/propulsionsystems.html', 'http://www.astronautix.com/p/pslv-4.html', 'https://web.archive.org/web/20150924115759/http://www.spaceflight101.com/pslv-launch-vehicle-information.html'],
       note: 'Not published: LPSC gives thrust, burn time and propellant load, and astronautix and Spaceflight101 only the stage’s 920 kg inert mass.' } },
   // --- Electron
-  // Rutherford: the guide gives 5 600 lbf (24.9 kN) at sea level and 311 s, without
-  // saying at what pressure. It is taken as the vacuum value (since 2026-12-29; as the
-  // sea-level one before, with the vacuum version's 343 s for the vacuum): the two versions
-  // differ by the nozzle alone, the guide says, and it prints 343 s for the one with the large
-  // nozzle; by a nozzle calculation from those 343 s the small one gives 302 to 332 s in vacuum, and
-  // with 343 s in vacuum 0.8 to 1 t would stay unburnt on the flights the webcasts show.
-  // The sea-level value follows from the thrust: 311 s times 24.91 over 27.47 kN, 282 s; those
-  // 27.47 kN are themselves an estimate, 5 600 lbf times 343 / 311. The nine burn 9.5 t in 117 s at full thrust, against a cut-off at T+144 s (No Time
+  // Rutherford: Rocket Lab's page on the vehicle gives the nine engines 190 kN at lift-off and 224 kN
+  // at the peak. The guide gives one engine 5 600 lbf "Sea Level", and nine times that are those 224 kN:
+  // they are its thrust in vacuum (since 2027-01-02; at sea level before, as the guide has it, with an
+  // estimate of 27.47 kN for the vacuum). So are the guide's 311 s, which say nothing of the pressure: the two
+  // versions differ by the nozzle alone, the guide says, and it prints 343 s for the one with the large
+  // nozzle, where 311 s at sea level would make 367 s in vacuum with the small one. The sea-level value
+  // follows from the thrusts: 311 s times 21.11 over 24.91 kN, 263.6 s. The nine burn 9.5 t in 129 s at full thrust, against a cut-off at T+144 s (No Time
   // Toulouse press kit) and T+155 s with the separation (the guide's example): the stage
-  // throttles. No throttle is published; the webcasts show 58 to 80 % (2026-12-29),
+  // throttles. No throttle is published; the webcasts show nine tenths from the pad on and about 65 % at the cut-off,
   // and the vehicle flies that, on the ascent searched for a mission (`BOOST_THROTTLE`,
   // src/data/insertion-practice.ts) and on its own guidance (`boostThrottle`). The engine
   // here keeps its full thrust.
-  { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 24.91 * kN, thrustVac: 27.47 * kN, ispSL: 282, ispVac: 311, minThrottle: 0.5,
-    source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf at sea level, and 311 s, taken as the vacuum value); the same 311 s as the sea-level value: ${W}Rutherford_(rocket_engine) ; vacuum thrust, sea-level specific impulse and the lowest throttle are estimates`,
+  { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 21.11 * kN, thrustVac: 24.91 * kN, ispSL: 263.6, ispVac: 311, minThrottle: 0.5,
+    source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf, which it prints for sea level, and 311 s, both taken as the vacuum values); 190 kN at lift-off and 224 kN at the peak for the nine: ${ELECTRON_PAGE} ; the same 311 s as the sea-level value: ${W}Rutherford_(rocket_engine) ; sea-level specific impulse and the lowest throttle are estimates`,
     mass: { kg: 35, basis: 'published', what: 'one Rutherford (“Weighing just 35 kg each”); whether the battery is included is not said, taken as the engine alone',
       sources: ['https://web.archive.org/web/20250405081142id_/https://www.rocketlabusa.com/updates/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://spacenews.com/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://en.wikipedia.org/w/index.php?title=Rutherford_(rocket_engine)&action=raw'],
       note: 'Rocket Lab’s own release (Wayback copy); SpaceNews and the Wikipedia infobox agree.' } },
@@ -518,8 +520,11 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
     mass: { kg: 35, basis: 'inferred', what: 'Rocket Lab’s one family-wide Rutherford figure, applied to the vacuum version: a lower bound',
       sources: ['https://web.archive.org/web/20250405081142id_/https://www.rocketlabusa.com/updates/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://en.wikipedia.org/w/index.php?title=Rutherford_(rocket_engine)&action=raw'],
       note: 'INFERRED: no mass is published for the vacuum version, whose larger nozzle makes it heavier by an unpublished amount.' } },
-  { id: 'curie', kind: 'engine', family: 'hypergolic', name: 'Curie', thrustSL: 0.1 * kN, thrustVac: 0.12 * kN, ispSL: 250, ispVac: 320, vacuumOnly: true,
-    source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (120 N); specific impulse: ${W}Curie_(rocket_engine)`,
+  // Curie: the guide prints the thrust and no specific impulse. Wikipedia's 320 s, which the app had until
+  // 2027-01-02, credit a release of Rocket Lab's that holds no such figure; GCAT gives those 320 s to
+  // HyperCurie, the larger engine of Rocket Lab's Photon, and 303 s to Curie.
+  { id: 'curie', kind: 'engine', family: 'hypergolic', name: 'Curie', thrustSL: 0.1 * kN, thrustVac: 0.12 * kN, ispSL: 250, ispVac: 303, vacuumOnly: true,
+    source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (120 N); specific impulse: ${GCAT_ENGINES}`,
     mass: { kg: null, basis: 'unpublished', what: 'one Curie kick-stage engine',
       sources: ['https://en.wikipedia.org/w/index.php?title=Curie_(rocket_engine)&action=raw', 'https://en.wikipedia.org/w/index.php?title=Rocket_Lab_Electron&action=raw'],
       note: 'No published mass: the Curie infobox’s dry-weight field is empty and the Electron article gives none. The “35 kg” of web-search summaries confuses Curie with Rutherford.' } },

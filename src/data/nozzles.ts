@@ -158,8 +158,8 @@ export const NOZZLES: Readonly<Record<string, NozzleRecord>> = {
   'HPS3': { family: 'solid', expansionRatio: 50 },
   'L-2-5': { family: 'hypergolic', expansionRatio: 60, chamberPressure: 0.9 * MPa },
   // --- Electron
-  'Rutherford': { family: 'kerolox', expansionRatio: 15 },
-  'Rutherford Vacuum': { family: 'kerolox', expansionRatio: 60, chamberPressure: 12.3 * MPa },
+  'Rutherford': { family: 'kerolox', expansionRatio: 14 },
+  'Rutherford Vacuum': { family: 'kerolox', expansionRatio: 100, chamberPressure: 5.3 * MPa },
   'Curie': { family: 'hypergolic', expansionRatio: 60, chamberPressure: 1 * MPa },
   // --- Starship
   'Raptor 2': { family: 'methalox', expansionRatio: 34.34, chamberPressure: 30 * MPa, exitDiameter: { value: 2 * 25.718 * INCH, nozzles: 1 } },
@@ -391,11 +391,11 @@ export const NOZZLE_SOURCES: Readonly<Record<string, NozzleProvenance>> = {
   },
   // --- Electron
   'Rutherford': {
-    expansionRatio: { estimate: 'not published: a sea-level kerolox bell, the Merlin 1D’s 16 or a little less' },
+    expansionRatio: { source: 'J. P. Soares, master’s thesis, Instituto Superior Técnico, Lisbon, 2021, p. 52: 14, crediting Rocket Lab’s chief executive (April 2018). With the engine’s two thrusts it closes at 5.3 MPa' },
   },
   'Rutherford Vacuum': {
-    expansionRatio: { estimate: 'nothing published: a small vacuum engine of this class, ε in the tens' },
-    chamberPressure: { estimate: 'not published: the sea-level Rutherford’s chamber, since Rocket Lab says the two engines are identical but for the nozzle (rocketlabusa.com, “Rocket Lab qualifies second stage of Electron launch vehicle”, 2016); 12.3 MPa is what the sea-level engine’s ε 15 closed at with its former thrusts, 24 and 25.8 kN (9.2 MPa with 24.91 and 27.47 kN, since 2026-12-24); this engine is lit above 60 km, where its exit area changes nothing' },
+    expansionRatio: { estimate: 'not published: with one chamber for both versions, 100 beside the sea-level engine’s 14 gives the ratio of their specific impulses, 343 to 311 s, and an exit of 0.57 m; the one in the National Air and Space Museum (A20220292000) is 0.60 m wide over all' },
+    chamberPressure: { estimate: 'not published: the sea-level Rutherford’s chamber, since Rocket Lab says the two engines are identical but for the nozzle (rocketlabusa.com, “Rocket Lab qualifies second stage of Electron launch vehicle”, 2016); 5.3 MPa is what that engine closes at with ε 14 and its thrusts of 21.11 and 24.91 kN; this engine is lit above 60 km, where its exit area changes nothing' },
   },
   'Curie': {
     expansionRatio: { estimate: 'nothing published: a small vacuum engine of this class, ε in the tens' },

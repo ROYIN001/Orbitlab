@@ -305,8 +305,8 @@ export class Simulation {
     this.plan = planMission(cfg, this.site, this.vehicleSpec, data);
     this.vehicle = new VehicleModel(dispersion ? dispersedVehicle(this.vehicleSpec, dispersion.vehicle) : this.vehicleSpec,
       this.payloadMass, cfg.boosterRecovery, this.satellite, cfg.recoveryPlan);
-    const fixedPlane = this.vehicleSpec.targetPlane && this.plan.target.raan !== null && !this.plan.suborbitalAim
-      ? planeNormal(this.plan.target.inclination, this.plan.target.raan) : undefined;
+    const fixedPlane = this.plan.plane ?? (this.vehicleSpec.targetPlane && this.plan.target.raan !== null && !this.plan.suborbitalAim
+      ? planeNormal(this.plan.target.inclination, this.plan.target.raan) : undefined);
     // an operator's own pitch-over replaces the vehicle's stored programme
     const flown = programmeOverridden(cfg.guidance, this.vehicleSpec, cfg.dynamics?.model, this.payloadMass)
       ? { ...cfg.guidance, pitchProgram: undefined } : cfg.guidance;
@@ -1088,7 +1088,7 @@ export class Simulation {
       // the standard law flies whenever it cannot (the stages left short of the target).
       const explicit = this.explicitGuidance;
       if (explicit) {
-        const iy = planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
+        const iy = this.plan.plane ?? planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
         const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb, nose: this.steered?.dir, swingRate: ASCENT_COMMAND_RATE,
           ready: explicitReady({ closedLoop: cmd.phase === 'closedLoop', burning: s.thrust > 0, activeIndex: active?.index ?? 0, q, altitude: known.height }),
           profile: () => burnProfile(this.vehicle, s.t, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel, last: held }) });

@@ -139,6 +139,12 @@ export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = c
 }
 
 /**
+ * The share of its load with which the last engine aboard counts as run dry. In other wind, thrust and mass Electron's kick stage has 0.1 kg of its 20 more or less
+ * left at the end of a mission (one sigma, 12 flights each to 1 166 and 1 350 km): one that is to leave less than 0.3, some 4 m/s, may leave none.
+ */
+const DRY_SHARE = 0.015;
+
+/**
  * Fly a tuning candidate to completion and report whether the MISSION — not the
  * ascent — succeeded.
  *
@@ -159,6 +165,7 @@ export function flyToTarget(
   const hit = sim.events.find((e) => e.key === 'evt.targetOrbit');
   const res = orbitResiduals(sim.plan.target, sim.state.elements, true);
   const corrected = sim.plan.burns.length > 0 && sim.plan.burns.every((b) => b.id.startsWith('physical-'));
+  const last = sim.vehicle.active;
   // A candidate can also fail by never getting far enough to have a residual at
   // all (it broke up, or it is still climbing at the horizon). That used to be
   // reported as a fabricated `ended <status>` entry in the residual list, which
@@ -172,8 +179,8 @@ export function flyToTarget(
     onOrbit: !!hit || offByNodeOnly(sim),
     // its ascent was to end on the target and did not: it took a correction after the cut-off, by whatever could still light
     corrected,
-    // the engine that flew last, a stage's or the satellite's own, has nothing left to burn
-    dry: !sim.vehicle.active || !(sim.vehicle.usablePropellant(sim.vehicle.active) > 0),
+    // the engine that flew last, a stage's or the satellite's own, has nothing left to burn; from the rocket's last stage on, next to nothing
+    dry: !last || !(sim.vehicle.usablePropellant(last) > (last.index < sim.vehicle.lastLauncherIndex ? 0 : DRY_SHARE * last.spec.propellantMass)),
     // the flown node against the one the launch time was to give
     nodeShiftDeg: wrapPi(sim.state.elements.raan - sim.plan.raanExpected) / DEG,
     // of the orbit the ascent itself left, where a correction followed it; a flight that ran dry has lost its apogee to that

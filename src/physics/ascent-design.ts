@@ -11,16 +11,18 @@
  * and a six-DOF mission's choice must also reach orbit in six-DOF. Nothing calls the search unless asked.
  */
 import type { AscentDesign, DynamicsConfig, GuidanceParams, MissionConfig } from '../types';
-import { BOOST_MAX_ACCEL, RECOVERY_LEFT, BOOST_PATH, boostThrottleFor, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, NOSE_UP, ONE_BURN_FIRST, ONE_BURN_HEAVIEST, ONE_BURN_INCLINATION, ONE_BURN_NOT_WITH, ONE_BURN_RESERVE, parkingCutoff, PAYLOAD_PRACTICE, payloadPractice, STORED_TURN, TRANSFER_PARKING, TWO_BURN_INSERTION, upperThrottleFor } from '../data/insertion-practice';
+import { BOOST_MAX_ACCEL, RECOVERY_LEFT, BOOST_PATH, boostPathBySpare, boostThrottleFor, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, NOSE_UP, ONE_BURN_FIRST, ONE_BURN_HEAVIEST, ONE_BURN_INCLINATION, ONE_BURN_NOT_WITH, ONE_BURN_RESERVE, parkingCutoff, PAYLOAD_PRACTICE, payloadPractice, STORED_TURN, TRANSFER_PARKING, TURNS_IN, TWO_BURN_INSERTION, upperThrottleFor } from '../data/insertion-practice';
 import { publishedAzimuth } from '../data/launch-azimuths';
 import { missionSatellite } from '../data/satellites';
+import { siteById } from '../data/sites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
 import { DEG, G0, MU_EARTH, R_EARTH, SIDEREAL_DAY } from './constants';
 import { flyToTarget } from './autotune';
 import { DEFAULT_GUIDANCE, guidanceForVehicle } from './defaults';
 import { throttleAt } from './guidance';
 import type { OrbitalElements } from './orbital';
-import { LONGEST_MISSION } from './mission';
+import { ascentCost, azimuthInWindow, LONGEST_MISSION, PLANE_PLAN_TOLERANCE, type MissionPlan } from './mission';
+import { padPlaneLatitude } from './flight-earth';
 import { Simulation } from './simulation';
 import { dot } from './vec3';
 
@@ -72,12 +74,21 @@ const REMAINDER_RESERVE = 100;
 const affords = (c: Pick<DesignCandidate, 'spare' | 'reserve'>, kickStage?: boolean): boolean => (c.spare ?? 0) >= REMAINDER_RESERVE && (!kickStage || c.reserve === 1);
 /**
  * The low insertions tried where a vehicle's kick stage (`CORE_LEFT`) cannot pay for the burns from the plan's own, the lowest first: `altitude`, m, and the height, m, its
- * first stage then passes at `BOOST_PATH`'s time. On the path to the plan's own the second stage has to lift the nose to come so high, and drops it at the staging before
- * (by 7 to 17 deg on Electron with 150 to 214 kg to 1200 to 1600 km, 6 at the most on these). A much higher path leaves some payloads short of the insertion.
+ * first stage then passes at `BOOST_PATH`'s time: the lowest from which the second stage climbs there without lifting the nose by more than a degree or so at the staging
+ * (by 5 to 13 deg from the path to the plan's own, on Electron with 120 to 210 kg to 1200 to 2000 km). Each km higher takes some 15 m/s from what it has to spare.
  */
-const KICK_STAGE_LOW = [{ altitude: 300e3, path: 67e3 }, { altitude: 350e3, path: 71e3 }, { altitude: 400e3, path: 75e3 }] as const;
+const KICK_STAGE_LOW = [{ altitude: 300e3, path: 64e3 }, { altitude: 350e3, path: 68e3 }, { altitude: 400e3, path: 70.5e3 }] as const;
 /** An upper stage that cannot hold its height at this acceleration, m/s², gains from coasting up first. */
 const WEAK_STAGE = 4.8;
+
+/** The low orbit `ascentSpare` is counted from, m. */
+const SPARE_LOW = 200e3;
+/**
+ * What the stages that fly the ascent have to spare, m/s, where they end on an ellipse from `SPARE_LOW`, or the target's perigee where that is lower, up to the target's apogee, as
+ * the plan counts it. Its own `ascentMargin` is against the target orbit itself, whose speed falls with its height: 120 kg to 2 000 km on Electron would have 2 200 m/s to spare so, and has 890.
+ */
+export const ascentSpare = ({ ascentMargin, target }: Pick<MissionPlan, 'ascentMargin' | 'target'>): number =>
+  ascentMargin + ascentCost(target.perigee, target.apogee, 0) - ascentCost(Math.min(target.perigee, SPARE_LOW), target.apogee, 0);
 
 /** What a mission that names no dynamics flies. */
 const POINT_MASS = { model: 'pointMass', wind: 'calm', seed: 0 } as const;
@@ -96,7 +107,7 @@ export interface DesignCandidate {
   throttleFrom?: number;
   /** its pitch-over is the one that takes it along the vehicle's published path (`BOOST_PATH`) */
   published?: boolean;
-  /** the payload, kg, whose throttle programme its first stage flies, when not its own (`LOW_INSERTION`'s `higher`) */
+  /** what a flight has to spare, m/s, whose throttle programme its first stage flies, when not its own (`LOW_INSERTION`'s `higher`) */
   boostAs?: number;
   /** the apogee its burn is aimed at, m, when not the target's (`AscentDesign.apogeeAim`) */
   apogeeAim?: number;
@@ -289,21 +300,26 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   }
   const reachable: Apsides | undefined = target.apogee <= DIRECT_CEILING ? { periapsisAlt: target.perigee, apoapsisAlt: target.apogee } : undefined;
   const parking = !reachable && vehicleDataId(vehicle) in TRANSFER_PARKING;
-  const azimuthDeg = cfg.orbit.flightAzimuth === undefined ? publishedAzimuth(cfg.siteId, vehicleDataId(vehicle), target.inclination / DEG) : undefined;
+  // A target's plane nearer the equator than the pad: the ascent turns into it, or as far toward it as the vehicle's flights have gone.
+  const site = siteById(cfg.siteId), pad = Math.abs(padPlaneLatitude(site)) / DEG, below = TURNS_IN[vehicleDataId(vehicle)];
+  const planeDeg = below && cfg.orbit.flightAzimuth === undefined && probe.plan.ascentInclination - target.inclination > PLANE_PLAN_TOLERANCE && azimuthInWindow(site, Math.PI / 2)
+    ? Math.max(target.inclination / DEG, pad - below.upTo) : undefined;
+  const azimuthDeg = cfg.orbit.flightAzimuth !== undefined ? undefined : planeDeg !== undefined ? 90 + Math.sign(site.latitude) * Math.round(below.headingPerDeg * Math.max(0, pad - planeDeg) * 10) / 10
+    : publishedAzimuth(cfg.siteId, vehicleDataId(vehicle), target.inclination / DEG);
   const stages = vehicle.stages, last = stages[stages.length - 1], before = stages[stages.length - 2];
   const lastAccel = last.engine.count * last.engine.thrustVac / (last.dryMass + last.propellantMass + probe.payloadMass);
   const coasts: (number | undefined)[] = before?.engine.solid && !last.engine.solid && lastAccel < WEAK_STAGE && !weakFinalStage ? [...DESIGN_COASTS] : [undefined];
 
   const core = cfg.boosterRecovery ? cfg.recoveryPlan?.core?.kind : undefined, returns = core === 'landingZone';
-  const id = vehicleDataId(vehicle), practice = payloadPractice(id, satellite.kind, returns), boostMaxAccel = practice?.maxAccel ?? BOOST_MAX_ACCEL[id]?.accel, rise = NOSE_UP[id];
+  const id = vehicleDataId(vehicle), practice = payloadPractice(id, satellite.kind, returns), boostMaxAccel = practice?.maxAccel ?? BOOST_MAX_ACCEL[id]?.accel, rise = NOSE_UP[id], spare = ascentSpare(probe.plan);
   const upperThrottle = practice?.upper ?? upperThrottleFor(id, probe.payloadMass);
   const recoveryLeft = core === 'droneShip' ? practice?.shipLeft ?? RECOVERY_LEFT[id]?.ship : returns ? practice?.returnLeft : undefined;
   const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle, throttleFrom, boostAs, apogeeAim }: DesignChoice): GuidanceParams => {
-    const boostThrottle = practice?.throttle ?? boostThrottleFor(id, boostAs ?? probe.payloadMass, returns);
+    const boostThrottle = practice?.throttle ?? boostThrottleFor(id, { kg: probe.payloadMass, returns, spare: boostAs ?? spare, inclination: target.inclination / DEG });
     const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}), ...(throttleFrom !== undefined ? { throttleFrom } : {}),
       ...(coastS !== undefined ? { coastS } : {}), ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(coreLeft !== undefined ? { coreLeft } : {}),
-      ...(boostThrottle ? { boostThrottle } : {}), ...(upperThrottle ? { upperThrottle } : {}), ...(boostMaxAccel !== undefined ? { boostMaxAccel } : {}), ...(recoveryLeft !== undefined ? { recoveryLeft } : {}), ...(rise ? { noseUp: { deg: rise.deg, belowQ: rise.belowQ } } : stores ? { noseDown: true } : {}),
-      ...(apogeeAim !== undefined ? { apogeeAim } : {}), ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
+      ...(boostThrottle ? { boostThrottle } : {}), ...(upperThrottle ? { upperThrottle } : {}), ...(boostMaxAccel !== undefined ? { boostMaxAccel } : {}), ...(recoveryLeft !== undefined ? { recoveryLeft } : {}), ...(rise ? { noseUp: { ...rise } } : stores ? { noseDown: true } : {}),
+      ...(apogeeAim !== undefined ? { apogeeAim } : {}), ...(azimuthDeg !== undefined ? { azimuthDeg } : {}), ...(planeDeg !== undefined ? { planeDeg } : {}) };
     const insertion = !direct ? lowAltitude : parking ? lowAltitude ?? parkingCutoff(id, target.perigee) : target.perigee;
     // the vehicle's own duration is its own kick's
     return { ...own, ...designedPitchOver(DEFAULT_GUIDANCE, kickAngle, id),
@@ -335,8 +351,8 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     return { c, near };
   };
   // Where the vehicle's published flights leave the atmosphere on one path (on Electron a higher one with more on board), the pitch-over is the one that takes this payload along it.
-  const boost = BOOST_PATH[id];
-  const leaves = (returns ? practice?.returnAltitude ?? boost?.returnAltitude : practice?.altitude) ?? (reachable ? undefined : boost?.transferAltitude) ?? (boost?.byPayload ? throttleAt(boost.byPayload, probe.payloadMass) : boost?.altitude);
+  const boost = BOOST_PATH[id], bySpare = boostPathBySpare(id, target.inclination / DEG);
+  const leaves = (returns ? practice?.returnAltitude ?? boost?.returnAltitude : practice?.altitude) ?? (reachable ? undefined : boost?.transferAltitude) ?? (bySpare ? throttleAt(bySpare, spare) : boost?.altitude);
   const alongBoostPath = (choice: Omit<DesignChoice, 'kickAngle'>, path = leaves): number | undefined => {
     if (!boost || path === undefined) return undefined;
     const over = (kickAngle: number): number => (onPath(steered(nominal, nominal.dynamics!, { ...choice, kickAngle }), boost.t)?.altitude ?? 0) - path;
