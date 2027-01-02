@@ -104,6 +104,19 @@ export function planeNormalThrough(rHat: Vec3, inc: number, currentNormal: Vec3)
   return dot(n1, currentNormal) >= dot(n2, currentNormal) ? n1 : n2;
 }
 
+/** How near a flight has to come to the plane it turns into, rad from the Earth's centre, before the place it is at no longer counts (`planeAhead`). */
+const PLANE_NEAR = 0.15 * DEG;
+/**
+ * The normal of the plane an ascent steers into where it turns into one that its pad does not lie in (`AscentDesign.planeDeg`): `plane`, its normal, until the
+ * flight has come within `PLANE_NEAR` of it, some minute before the second stage is empty, and from there on that plane leant until it holds the place the flight
+ * is at, so that only the speed across it is left to take away. A law that brings both the place and the speed to nothing at the end of the burn
+ * counts on the kick stage's eight minutes for it where the second stage falls a little short, and the second stage left it with 90 m/s across the plane.
+ */
+export function planeAhead(rHat: Vec3, plane: Vec3): Vec3 {
+  const off = dot(rHat, plane);
+  return Math.abs(off) > PLANE_NEAR ? plane : normalize(add(plane, scale(rHat, -off)));
+}
+
 /**
  * How long before the first stage's cut-off a nose held above the airflow (`AscentDesign.noseUp`), or left off it by the closed loop (`noseDown`), starts back to it, s of
  * burn at full thrust (some 10 s of flight at the 60 to 65 % that Electron flies there). No engine steers between the cut-off
@@ -360,7 +373,8 @@ export class AscentGuidance {
       const rm = norm(inp.r);
       const vz = dot(inp.v, up);
       const vh = norm(add(inp.v, scale(up, -vz)));
-      const nDes = this.plane ?? planeNormalThrough(up, this.ascentInclination, normalize(cross(inp.r, inp.v)));
+      const nDes = this.plane ? p.design?.planeDeg !== undefined ? planeAhead(up, this.plane) : this.plane : planeNormalThrough(up, this.ascentInclination, normalize(cross(inp.r, inp.v)));
+      const fixed = nDes === this.plane;
       const hDir = normalize(cross(nDes, up));
       // The plan (src/physics/ascent-plan.ts): the burn of every stage left, flown to the insertion orbit's perigee, or
       // for a suborbital target to its ellipse at the height it is cut off at, still climbing. Made anew every
@@ -404,8 +418,8 @@ export class AscentGuidance {
       // end, where the gains would otherwise run away). Its share of the thrust is taken on the speed the burn ahead
       // gives over that time, not on the thrust of the moment, which is nothing between two stages.
       const vOut = dot(inp.v, nDes);
-      const T = Math.max(1, plan.t0 + plan.line.span - inp.t), Ty = this.plane ? Math.max(T, 60) : Math.min(T, 90);
-      const aLat = this.plane ? -(6 * dot(inp.r, nDes) / (Ty * Ty) + 4 * vOut / Ty) : -vOut / Ty;
+      const T = Math.max(1, plan.t0 + plan.line.span - inp.t), Ty = fixed ? Math.max(T, 60) : Math.min(T, 90);
+      const aLat = fixed ? -(6 * dot(inp.r, nDes) / (Ty * Ty) + 4 * vOut / Ty) : -vOut / Ty;
       const mean = speedAhead(this.burn, inp.t - plan.t0, Math.min(T, Ty)) / Math.min(T, Ty);
       const lat = Math.max(-0.35, Math.min(0.35, aLat / Math.max(1, mean)));
       const inPlane = add(scale(hDir, Math.cos(pitch)), scale(up, Math.sin(pitch)));
@@ -457,7 +471,9 @@ export class AscentGuidance {
         // by 0.8° calm and up to 2.1° in the reference winds (0.1° held). A closed loop that will fly into the target
         // plane (`this.plane`) steers it out itself; the point mass has neither wind
         // nor an attitude loop (six-DOF only, `requireDownrangeKick`).
-        if (fixedHandover && !this.plane && inp.requireDownrangeKick) {
+        // An ascent designed to turn into a plane that its pad does not lie in (`planeDeg`) has such a plane too, and is to leave on the heading
+        // it was designed for, in both models: left to the wind, which has more than the 2.7° of its kick to say there, 16 m/s turned it by 116°.
+        if (p.design?.planeDeg !== undefined || (fixedHandover && !this.plane && inp.requireDownrangeKick)) {
           const climb = Math.max(-1, Math.min(1, dot(vDir, nP)));
           vDir = normalize(add(scale(nP, climb), scale(hP, Math.sqrt(1 - climb * climb))));
         }

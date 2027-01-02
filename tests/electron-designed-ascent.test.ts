@@ -5,12 +5,15 @@ import { BOOST_PATH, boostThrottleFor, CORE_LEFT, LOW_INSERTION, TURNS_IN } from
 import { ALL_VEHICLES, vehicleById } from '../src/data/vehicles';
 import { designAscent } from '../src/physics/ascent-design';
 import { flyToTarget } from '../src/physics/autotune';
-import { R_EARTH } from '../src/physics/constants';
+import { OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { Simulation } from '../src/physics/simulation';
-import { norm } from '../src/physics/vec3';
+import { cross, dot, norm, normalize, sub, v3 } from '../src/physics/vec3';
 import { NoseWatch } from './nose-swing';
 import { mission, toInsertion } from './designed-mission';
+
+/** One flight of a Monte Carlo set, in six-DOF as the app flies it: drawn wind, air, thrust and masses. */
+const drawn = (config: MissionConfig, run: number): MissionConfig => ({ ...config, dynamics: { ...config.dynamics!, model: 'sixDof', wind: 'calm', seed: 20260919, dispersion: { seed: 1, run } } });
 
 // Beside tests/ascent-design.test.ts and not in it: together they took one of the three unit shards past CI's time limit on a slow runner.
 describe('S20-LV: Electron\'s designed ascent', () => {
@@ -216,6 +219,48 @@ describe('S20-LV: Electron\'s designed ascent', () => {
     expect(far.design.azimuthDeg).toBeLessThan(near.design.azimuthDeg!);
     const level = turned(39.3, 200, 500e3);
     expect(level.design.planeDeg ?? level.design.azimuthDeg).toBeUndefined();
+  }, 120_000);
+
+  it('counts the part of a turn that it leaves to the kick stage against what the ascent has to spare', () => {
+    // 34.5 deg is a degree past the 3.6 that the ascent turns, and takes 130 m/s of the kick stage's 250. Not counted, 180 kg went with 2 % left in the first stage, and four of twelve dispersed flights ran the kick stage dry just short of the plane;
+    // counted, but with the 100 m/s to spare that do for an ascent without a turn, one of twelve still did
+    const { config, best } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 34.5 }, 180, { satelliteId: 'cubesats' }));
+    expect(best).toMatchObject({ direct: false, onTarget: true });
+    expect(config!.guidance.design!.coreLeft).toBeLessThan(0.02);
+    expect(best!.spare).toBeGreaterThan(150);
+  }, 120_000);
+
+  it('takes what the turn costs from what the ascent has to spare, and flies the programme and the path of what is left', () => {
+    // 240 kg have 457 m/s to spare on the way to 500 km without the 3 deg to 36.1, and 153 with them. On the path of the 457 the kick stage ran dry, and the wide pitch-over that the search took for it swung the nose by 11 deg
+    const { config, best } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 36.1 }, 240, { satelliteId: 'cubesats' }));
+    expect(best).toMatchObject({ direct: false, onTarget: true, published: true });
+    const sim = new Simulation(config!, { headless: true, equations: false }), nose = new NoseWatch(sim);
+    while (sim.state.t < 260) { sim.step(sim.suggestedDt()); nose.sample(); }
+    expect(nose.swings()[0].deg).toBeLessThan(2);
+  }, 120_000);
+
+  it('keeps to the heading of a turned ascent in wind, and leaves the kick stage no speed across the plane', () => {
+    // 200 kg to 36.1 deg in 16 m/s of wind, six-DOF: the turn had the heading of a first stage that leans 2.7 deg left to the wind, which took this one to -49 deg for 67,
+    // and the second stage, a little short, left 90 m/s across the plane for the kick stage's eight minutes. One of seven such flights arrived; the twelve flown since all do
+    const { config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 36.1 }, 200, { satelliteId: 'cubesats' })), { azimuthDeg, planeDeg } = config!.guidance.design!;
+    const heading = ({ r, v }: Simulation['state']): number => {
+      const over = sub(v, cross(v3(0, 0, OMEGA_EARTH), r)), east = normalize(v3(-r.y, r.x, 0)), north = cross(normalize(r), east);
+      return Math.atan2(dot(over, east), dot(over, north)) * 180 / Math.PI;
+    };
+    let kept = NaN;
+    const flown = toInsertion(drawn(config!, 2), ({ state }) => { if (state.t < 140) kept = heading(state); });
+    expect(Math.abs(kept - azimuthDeg!)).toBeLessThan(3);
+    expect(flown.events.some((e) => e.key === 'evt.parkingOrbit')).toBe(true);
+    expect(Math.abs(flown.state.elements.i * 180 / Math.PI - planeDeg!)).toBeLessThan(0.1);
+  }, 300_000);
+
+  it('does not let the air lift the nose of a light second stage before its engine lights', () => {
+    // six-DOF: held 4 deg above the airflow through the cut-off, the nose rose by 8 deg in the 3.5 s that no engine steers, and by 12 in this wind; that of 300 kg to 180 x 500 km by 8 and 9
+    const { config } = designAscent(mission('electron', 'mahia', { perigee: 550e3, apogee: 550e3, inclination: 45 }, 11, { satelliteId: 'cubesats' }));
+    const sim = new Simulation(drawn(config!, 0), { headless: true, equations: false }), nose = new NoseWatch(sim);
+    while (sim.state.t < 260) { sim.step(sim.suggestedDt()); nose.sample(); }
+    expect(nose.swings()).toHaveLength(1);
+    expect(nose.swings()[0].deg).toBeLessThan(6);
   }, 120_000);
 
   it('burns more of Electron\'s first stage for a payload that does not reach its orbit with the published remainder', () => {

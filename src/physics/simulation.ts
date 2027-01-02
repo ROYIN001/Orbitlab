@@ -54,7 +54,7 @@ import { rk4Step } from './integrator';
 import { propagateCoast } from './rigid/orbit-prediction';
 import { type OrbitalElements, elementsFromState, geodeticOfEci, groundPointEci, groundVelocityEci, julianDate, planeNormal, wrapPi } from './orbital';
 import { VehicleModel, StageState, engineMassFlow, type SeparatedEngine } from './vehicle';
-import { AscentGuidance, planeNormalThrough, throttleAt } from './guidance';
+import { AscentGuidance, planeAhead, planeNormalThrough, throttleAt } from './guidance';
 import { burnAhead } from './ascent-plan';
 import { ExplicitGuidance, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
 import { MissionPlan, planMission, RAAN_TOLERANCE } from './mission';
@@ -1088,7 +1088,9 @@ export class Simulation {
       // the standard law flies whenever it cannot (the stages left short of the target).
       const explicit = this.explicitGuidance;
       if (explicit) {
-        const iy = this.plan.plane ?? planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
+        // PEG takes the place and the speed across a plane it was given away together, and keeps the one it took over in: the leant one (`planeAhead`) is the standard
+        // law's, which flies where the stages fall short, and PEG's where it takes over from it that near the plane.
+        const iy = this.plan.plane ? explicit.engaged ? explicit.plane! : planeAhead(normalize(known.r), this.plan.plane) : planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
         const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb, nose: this.steered?.dir, swingRate: ASCENT_COMMAND_RATE,
           ready: explicitReady({ closedLoop: cmd.phase === 'closedLoop', burning: s.thrust > 0, activeIndex: active?.index ?? 0, q, altitude: known.height }),
           profile: () => burnProfile(this.vehicle, s.t, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel, last: held }) });

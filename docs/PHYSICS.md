@@ -1737,16 +1737,18 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
 
 - **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
-  `src/data/insertion-practice.ts`), and Electron at one time and a height set by its payload. The pitch-over is the one that takes this payload through that
+  `src/data/insertion-practice.ts`), and Electron at one time and a height set by what its second stage would have to spare. The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
-  vehicles without such a path. Electron passes 60 km at T+140 s with 100 kg and less and 62 km
-  with 150 to 225 kg, the most that a flight read carried; above that the path comes down again, to 58.5 km with 300 kg and 57 with 310, for the propellant it saves the kick stage. Falcon 9 has two paths, a steeper one when the booster flies back to the
+  vehicles without such a path. What Electron has to spare (`ascentSpare`) is the ideal speed its first two stages have left on an ellipse from 200 km up to the target's height, as the plan counts it.
+  With 520 to 1050 m/s of it the rocket passes 61 km at T+140 s, with 1140 and more 55.5 km, and to near-polar orbits 62 and 58.3 km, as its flights do; with less than 520, where none was read, the path comes down
+  to 57 km at the limit, for the propellant it saves the kick stage. Falcon 9 has two paths, a steeper one when the booster flies back to the
   launch site; its design also carries the throttle read from its webcasts, with a bucket that comes later
   the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
   holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`),
-  back on the airflow at the cut-off, because no engine steers from there to the next ignition
-  (Electron's nose, which the closed loop has left off the airflow, goes back so too: `AscentDesign.noseDown`).
+  back on the airflow at the cut-off, because no engine steers from there to the next ignition.
+  Electron's is held 2.5° up, and 2° of it through the cut-off (`atStaging`): its second stage wants the nose higher still, one brought back to the airflow first falls and rises again, and one left 4° up the air
+  lifts further in those seconds, by up to 13° with a light payload.
   This design and Electron's store the turn of their nominal flight, the pitch against the speed over the ground every 80 m/s
   (`STORED_TURN`, `AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
   and in dispersed air Falcon 9 staged low and turned over, and Electron broke up or ran dry ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
@@ -1758,12 +1760,12 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   at T+117 s and 8.7 % of the load is left for the ship. With Crew Dragon the bucket lasts to T+68 s, the first stage holds 3.2 g, the second gives 97.0 % of its thrust, 12 % of the load is left for a landing on land, and on the
   way to a circle above 260 km the first burn ends at 200 km. Crew Dragon is the one crewed spacecraft an ascent is designed for. A rideshare dispenser always takes two burns.
   The first stage's throttle is a share of the whole stage's thrust: with an engine out the others make it up, as far as full thrust.
-- **What the first stage leaves.** Electron's design carries the throttle read from its own webcasts, 58 to 80 % of full thrust from the pad on, one table for
-  100 kg and one for 150, and cuts the first stage off with 5 % of its load left, as the speed it gains on them asks (`CORE_LEFT`). Where the mission does not end on its
+- **What the first stage leaves.** Electron's design carries the throttle read from its own webcasts: from 90 % of the nine engines' rated thrust on the pad down to 61 to 64 %. Of its three programmes the one that
+  holds the thrust longest is for missions with little to spare, the one that comes down soonest for those with the most (`BOOST_THROTTLE`, `ascentSpare`). It cuts the first stage off with 4.5 % of its load left, as the speed it gains on them asks (`CORE_LEFT`). Where the mission does not end on its
   target so, has less than 100 m/s to spare after the burns it owes (three standard deviations of what drawn flights have), or needs the kick stage's engine to end the
   climb, the search is made again with 4, 3, 2, 1 and 0 %, and the one with the most to spare is kept where none has that much. The kick stage ended the climb on none of the
   flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes to 300 km first, or to 350 or 400 where that is not enough, on
-  an ellipse that touches the target's height, its first stage on a path through 67, 71 or 75 km at T+140 s, so that no engine has to lift the nose for it, and into the whole of one that reaches above 2000 km.
+  an ellipse that touches the target's height, its first stage on a path through 64, 68 or 70.5 km at T+140 s, so that no engine has to lift the nose for it, and into the whole of one that reaches above 2000 km.
   The kick stage's burn at the apoapsis is planned while the spent stage below is still on, and is timed for the stage that flies it
   (`burnTimeFor`), so that half of it lies before the apoapsis; six-DOF plans it again once that stage is off.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
@@ -1780,6 +1782,10 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   horizon, and the shortest way between two such directions climbs above both: it lifted the nose of H-IIA and H3 by up to 20°
   halfway. A flight with a published azimuth therefore turns its elevation and its heading side by side (`turnLimited`,
   `src/physics/vec3.ts`), at the same 1 °/s and within the same q·α.
+- **A plane nearer the equator than the pad.** An ascent from Mahia, 39.07° from the equator as seen from the Earth's centre, cannot end in a plane of 36° without turning on the way. Flights 36 and 37 turned: they left
+  their second stages at 35.5° and their satellites at 32.7°. Electron's design turns by up to those 3.6° and leaves its kick stage the rest (`TURNS_IN`, `AscentDesign.planeDeg`). The turn takes 34.5 m/s times the square of its degrees from what the ascent has to spare, 447 m/s for the whole of it, and its programme and its path go by what is left. It leaves the pad on a heading 6.7° to
+  the equator's side of east for each of them, and holds that heading through the gravity turn in both models: after a pitch-over of 2.7° a wind of 16 m/s would say more about it than the flight does. From the closed loop on
+  it steers into that one plane. PEG takes the place and the speed across it away together by the end of the burn; the standard law, which flies where the stages fall short, leaves the last 0.15° and takes the speed alone (`planeAhead`).
 - **How steep the plan may be.** On those flights, and on one that burns straight to its orbit, the closed loop holds the
   nose at up to 60° where the vehicle's own limit is 35 or 36°. That limit had pressed the nose down just before PEG,
   which may climb steeper, raised it: H-IIA with 5 t straight to 420 km waited at 35.5° for 25 s and then rose to 46°, and
@@ -1790,7 +1796,7 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   ends more than 60 km off is dropped. The low orbit is the plan's 200 km (§6), or the height the operator's flights show (`LOW_INSERTION`): 190 km on Electron
   (for every target above 200 km, an ellipse too, whose perigee its kick stage raises; a circle to whose plane the kick stage must turn by more than 5° is tried
   straight first, as F36 and F37 flew, on their first-stage path through 71 km), 160 on Falcon 9, 276 or 231 on Vega-C. On the way to some circles Electron's flights end that burn higher, and so does the design where the payload can pay
-  for it with 100 m/s to spare (`higher`): at 285 km, on a first-stage path through 69 km, to 700 km and more, and at 250 km, through 62, to 510 km and more in a plane of 39.5 to 42.5°.
+  for it with 100 m/s to spare (`higher`): at 285 km, on a first-stage path through 67 km, to 700 km and more, and at 250 km, through 61, to 510 km and more in a plane of 39.5 to 42.5°.
   They show no such height on the way anywhere else, and Rocket Lab does not say why there.
   An ellipse from 200 km or lower Electron's second stage enters straight. Where the field then moves the apogee out of the band, as it does by 13 to 17 km over the poles, the burn is flown
   again for an apogee as far to the other side (`AscentDesign.apogeeAim`). Straight to a circle the engine stops when the middle of the next
@@ -2758,7 +2764,8 @@ Inertial launch azimuth from spherical trigonometry: sin β = cos i / cos φ (no
 southbound solution); the rotating-frame azimuth corrects for the Earth's velocity. A site
 cannot reach inclinations below its latitude directly (nor below its range-safety minimum),
 so the ascent uses the lowest reachable inclination and a plane change is scheduled at
-apogee.
+apogee. An ascent searched for a mission of Electron turns toward such a plane on the way up
+(§5.3, "A plane nearer the equator than the pad").
 
 **Which solution is flown** is decided by the site's range-safety corridor
 (`launchDirection` in `src/physics/mission.ts`), evaluated at a 300 km reference orbit like

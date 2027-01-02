@@ -7,7 +7,7 @@ import type { MissionConfig, OrbitSpec, SatelliteSpec, VehicleSpec } from '../ty
 import type { SiteExtra } from '../data/sites';
 import { missionSatellite } from '../data/satellites';
 import { rendezvousAvailable, soyuzShipInsertion } from './rendezvous/profiles';
-import { OWN_LOW_INSERTION, parkingCutoff } from '../data/insertion-heights';
+import { OWN_LOW_INSERTION, parkingCutoff, TURNS_IN } from '../data/insertion-heights';
 import { vehicleById, vehicleDataId } from '../data/vehicles';
 import { DEG, R_EARTH, MU_EARTH, OMEGA_EARTH, SIDEREAL_DAY } from './constants';
 import { VehicleModel, coreLevelBeside } from './vehicle';
@@ -810,6 +810,16 @@ export const T_PLANE = 200;
  * cannot steer out and a node burn cannot close.
  */
 export const PLANE_PLAN_TOLERANCE = (2 / 3) * INCLINATION_TOLERANCE;
+
+/**
+ * The inclination, deg, of the plane into which an ascent searched for a mission turns on its way up, where the target's lies nearer the equator than the pad
+ * (`TURNS_IN`): the target's, or as far toward it as the vehicle's flights have gone. Undefined where it does not turn.
+ */
+export function turnedPlane(vehicle: VehicleSpec, site: SiteExtra, orbit: OrbitSpec, { ascentInclination, target }: Pick<MissionPlan, 'ascentInclination' | 'target'>): number | undefined {
+  const turn = TURNS_IN[vehicleDataId(vehicle)];
+  return turn && orbit.flightAzimuth === undefined && ascentInclination - target.inclination > PLANE_PLAN_TOLERANCE && azimuthInWindow(site, Math.PI / 2)
+    ? Math.max(target.inclination / DEG, Math.abs(padPlaneLatitude(site)) / DEG - turn.upTo) : undefined;
+}
 
 /**
  * As `PLANE_PLAN_TOLERANCE`, for `replanBurns`: five sixths of the acceptance

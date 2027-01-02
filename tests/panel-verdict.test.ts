@@ -589,16 +589,17 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
   /**
    * Ready, by the sum and by a check flight that arrives, and Electron's kick stage has some 200 m/s of the ascent to fly at 0.04 g. With
    * the propellant it had until its webcasts were read it had 300 to 500 m/s of it, and sank back in six degrees of freedom; these arrive.
+   * (250 and 254 kg until 2027-01-02, when Rutherford's rating went from 27.5 to 24.9 kN.)
    */
   it('warns where the kick stage had to finish the ascent', () => {
-    for (const kg of [250, 254]) {
+    for (const kg of [240, 244]) {
       const { plan, insertion, verdict } = verdictFor('electron', 'mahia', circleAt(281, 79.6), 'science', kg);
       expect(plan.ascentMargin).toBeGreaterThan(200);
       expect(insertion!.onTarget).toBe(true);
       expect(verdict).toMatchObject({ level: 'warn', cause: 'margin' });
       expect(verdict.text).toContain(t('setup.verdict.ascentShort', { dv: '@' }).split('@')[1]);
     }
-    expect(verdictFor('electron', 'mahia', circleAt(281, 79.6), 'science', 240).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
+    expect(verdictFor('electron', 'mahia', circleAt(281, 79.6), 'science', 225).verdict).toMatchObject({ level: 'ok', cause: 'ready' });
   });
 
   /** Every mission of the fleet matrix, and one for each branch of the gate that it does not reach. */
@@ -683,6 +684,24 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(own.text).toContain('does not end in this orbit with this payload');
     // 994 m/s short: the ascent that Launch finds misses too
     expect(verdictFor('ariane64', 'kourou', 'geo', 'cubesats', 11500, { designable: true }).verdict).toMatchObject({ level: 'fail', cause: 'burnBudget' });
+  });
+
+  /** The standard ascent leaves the whole turn to the kick stage, 433 m/s of burns where it has 238; the ascent that Launch searches for arrives with up to 245 kg (docs/VALIDATION.md §3). */
+  it('does not refuse Electron a plane that an ascent of the mission\'s own turns toward on the way up', () => {
+    const below = (inclination: number, mass: number, extra?: Partial<VerdictInput>) => verdictFor('electron', 'mahia', circleAt(500, inclination), 'cubesats', mass, extra).verdict;
+    expect(below(36.1, 200)).toMatchObject({ level: 'fail', cause: 'burnBudget' });
+    const own = below(36.1, 200, { designable: true });
+    expect(own, own.text).toMatchObject({ level: 'warn', cause: 'inclination', standardMisses: true });
+    expect(own.text).toContain('turns toward it on the way up');
+    // 3.6 degrees at the most: of the way to 30 the last 5.5 are left, and the kick stage cannot turn 60 kg so far
+    const far = below(30, 60, { designable: true });
+    expect(far, far.text).toMatchObject({ level: 'fail', cause: 'burnBudget' });
+    // and with such an ascent found the panel says the same of the plane
+    const { site, spec, satellite, payloadMass, orbit, cfg } = missionOf('electron', 'mahia', circleAt(500, 36.1), 'cubesats', 200);
+    const plan = planMission({ ...cfg, guidance: { ...cfg.guidance, design: { handoverQ: 500, planeDeg: 36.1 } } }, site, spec);
+    const set = missionVerdict({ spec, site, orbit, satellite, payloadMass, inclinationDeg: 36.1, plan, failureMode: 'none', siteReassigned: false });
+    expect(set, set.text).toMatchObject({ level: 'warn', cause: 'inclination' });
+    expect(set.text).toContain('turns toward it on the way up');
   });
 
   it('offers the site that needs no turn beside a lighter payload: Soyuz-2.1b from Plesetsk to the station with 5.2 t', () => {

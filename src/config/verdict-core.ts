@@ -7,7 +7,7 @@ import type { FailureMode, OrbitSpec, SatelliteSpec, VehicleSpec } from '../type
 import { lowestInclinationDeg, type SiteExtra } from '../data/sites';
 import { VehicleModel } from '../physics/vehicle';
 import {
-  inclinationCorridor, maxInclinationFor, canBurnAfterAscent, apsisTolerance, perigeeTolerance,
+  inclinationCorridor, maxInclinationFor, canBurnAfterAscent, apsisTolerance, perigeeTolerance, planBurns, turnedPlane,
   ASCENT_MARGIN_REQUIRED, INCLINATION_TOLERANCE, RAAN_TOLERANCE, type MissionPlan,
 } from '../physics/mission';
 import { visViva, wrapPi } from '../physics/orbital';
@@ -326,6 +326,13 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     }));
   }
   const capability = i.plan ? missionCapability(i.spec, i.satellite, i.payloadMass, i.plan) : null;
+  // The ascent that Launch would look for may turn toward such a plane on the way up (`turnedPlane`), which leaves the last stage less to do than after the standard one: `eased`, m/s.
+  const planeDeg = i.plan && i.designable ? turnedPlane(i.spec, i.site, i.orbit, i.plan) : undefined;
+  const eased = i.plan && planeDeg !== undefined
+    ? i.plan.dvEstimateBurns - planBurns(i.plan.target, planeDeg * DEG, i.plan.insertionAltitude, i.plan.insertionApoapsis).reduce((sum, b) => sum + b.dvEstimate, 0) : 0;
+  const turn = message(planeDeg !== undefined || i.plan?.plane ? 'setup.verdict.inclinationTurned' : 'setup.verdict.inclination',
+    { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) });
+  const standardBeside = (): VerdictAssessment => ({ ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true });
   // What the check flight leaves the rocket for the burns. It stops at the cut-off, and what a stage under the kick stage still holds
   // there goes with that stage: Ariane 5G with the crew ship of 7,150 kg to 7,000 km had 2,672 m/s then and 2,183 once its core had
   // gone, for burns of 2,256, and was called ready.
@@ -350,8 +357,9 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
       }));
     }
     if (capability.burnShortfall > 0) {
+      if (capability.burnShortfall <= eased) return standardBeside();
       return say('fail', 'burnBudget', message('setup.verdict.burnBudget', {
-        dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.round(i.plan.dvEstimateBurns - capability.burnShortfall)),
+        dv: num(Math.round(i.plan.dvEstimateBurns - eased)), have: num(Math.round(i.plan.dvEstimateBurns - capability.burnShortfall)),
       }));
     }
   }
@@ -371,10 +379,9 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     // The plane is turned on the way, which `orbitGap` leaves out; the plan's burns have it. What the check flight has left for
     // them is less than the stage's whole Δv when it finished the ascent (Proton-M with 3.4 t to geostationary orbit). Where
     // Launch looks for the mission's own ascent a little too little is the standard one's (H-IIA with 9.35 t to 28 degrees).
-    const turn = message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) });
     const short = capability?.relights && i.plan && i.insertion ? i.plan.dvEstimateBurns - stageDv - capability.spacecraftDv : 0;
     if (short > 0 && capability && i.plan && i.insertion) {
-      if (i.designable && short <= DESIGN_MAKES_UP) return { ...say('warn', 'inclination', message('setup.verdict.standardBeside', { vehicle: i.spec.name }), turn), standardMisses: true };
+      if (i.designable && short <= DESIGN_MAKES_UP + eased) return standardBeside();
       return say('fail', 'burnBudget', message('setup.verdict.burnBudget', {
         dv: num(Math.round(i.plan.dvEstimateBurns)), have: num(Math.floor(stageDv + capability.spacecraftDv)),
       }), turn);

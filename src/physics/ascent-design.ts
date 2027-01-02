@@ -21,7 +21,7 @@ import { flyToTarget } from './autotune';
 import { DEFAULT_GUIDANCE, guidanceForVehicle } from './defaults';
 import { throttleAt } from './guidance';
 import type { OrbitalElements } from './orbital';
-import { ascentCost, azimuthInWindow, LONGEST_MISSION, PLANE_PLAN_TOLERANCE, type MissionPlan } from './mission';
+import { ascentCost, LONGEST_MISSION, turnedPlane, type MissionPlan } from './mission';
 import { padPlaneLatitude } from './flight-earth';
 import { Simulation } from './simulation';
 import { dot } from './vec3';
@@ -70,8 +70,10 @@ const PATH_TOLERANCE = 0.02;
  * What the stage that cut off has left counts too: it pays for that stage's own shortfall, and is dropped before the burns after it.
  */
 const REMAINDER_RESERVE = 100;
+/** The same for an ascent that turns into its plane (`TURNS_IN`): with the 53 to 68 m/s that three of four such missions of Electron spread by, 109 m/s to spare lost one flight in twelve. */
+const TURNED_RESERVE = 150;
 /** Whether a flight with a published remainder has enough left for it, m/s, and, on a vehicle with a kick stage, came to its orbit without that stage's engine (`CORE_LEFT`). */
-const affords = (c: Pick<DesignCandidate, 'spare' | 'reserve'>, kickStage?: boolean): boolean => (c.spare ?? 0) >= REMAINDER_RESERVE && (!kickStage || c.reserve === 1);
+const affords = (c: Pick<DesignCandidate, 'spare' | 'reserve' | 'turned'>, kickStage?: boolean): boolean => (c.spare ?? 0) >= (c.turned ? TURNED_RESERVE : REMAINDER_RESERVE) && (!kickStage || c.reserve === 1);
 /**
  * The low insertions tried where a vehicle's kick stage (`CORE_LEFT`) cannot pay for the burns from the plan's own, the lowest first: `altitude`, m, and the height, m, its
  * first stage then passes at `BOOST_PATH`'s time: the lowest from which the second stage climbs there without lifting the nose by more than a degree or so at the staging
@@ -123,6 +125,8 @@ export interface DesignCandidate {
   reserve: number;
   /** the Δv its stages had left at the cut-off beyond the burns still owed, m/s: with what stays in the stage that cut off, and with nothing owed to a target above `DIRECT_CEILING` */
   spare?: number;
+  /** it turned on the way up toward a plane below its pad's (`TURNS_IN`) */
+  turned?: true;
   /** 'ok', or why it cannot be kept */
   reason: 'ok' | 'failed' | 'noOrbit' | 'maxQ' | 'offTarget';
   /** set on a finalist: whether the mission it starts ends on its target */
@@ -238,8 +242,11 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
   for (let n = 0; n < 1000 && sim.state.status !== 'failed' && sim.vehicle.inTransient(sim.state.t); n++) step();
   const el = sim.state.elements, orbit = el.e < 1 && el.periapsisAlt > 100e3;
   const isp = sim.vehicle.active?.spec.engine.ispVac ?? 330;
-  const owed = target && orbit ? owedTo(el, target) : 0;
-  const base = { perigee: el.periapsisAlt, apogee: el.apoapsisAlt, maxQ: sim.state.maxQ.value, ...(orbit ? { spare: sim.vehicle.deltaVRemaining() - owed } : {}), reserve: last.propellant / last.spec.propellantMass, mass: mass * Math.exp(-owed / (G0 * isp)) };
+  // an ascent that turns toward a plane below its pad's (`TURNS_IN`) leaves the rest of that turn as well
+  const turned = cfg.guidance.design?.planeDeg !== undefined;
+  const turn = target && turned ? 2 * Math.sin(Math.abs(el.i - sim.plan.target.inclination) / 2) * Math.sqrt(MU_EARTH / (R_EARTH + (target.periapsisAlt + target.apoapsisAlt) / 2)) : 0;
+  const owed = target && orbit ? owedTo(el, target) + turn : 0;
+  const base = { perigee: el.periapsisAlt, apogee: el.apoapsisAlt, maxQ: sim.state.maxQ.value, ...(orbit ? { spare: sim.vehicle.deltaVRemaining() - owed } : {}), reserve: last.propellant / last.spec.propellantMass, mass: mass * Math.exp(-owed / (G0 * isp)), ...(turned ? { turned } : {}) };
   const near = (target === undefined && !cfg.guidance.design?.parking && cfg.guidance.design?.cutoffAnomalyDeg === undefined)
     || nearInsertion(el, { periapsisAlt: sim.plan.insertionAltitude, apoapsisAlt: sim.plan.insertionApoapsis }, rigid && cfg.guidance.design?.throttle === undefined);
   const reason = over || sim.state.status === 'failed' ? 'failed' : !inserted() || !orbit ? 'noOrbit' : cfg.guidance.design?.direct && !near ? 'offTarget' : 'ok';
@@ -302,8 +309,7 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   const parking = !reachable && vehicleDataId(vehicle) in TRANSFER_PARKING;
   // A target's plane nearer the equator than the pad: the ascent turns into it, or as far toward it as the vehicle's flights have gone.
   const site = siteById(cfg.siteId), pad = Math.abs(padPlaneLatitude(site)) / DEG, below = TURNS_IN[vehicleDataId(vehicle)];
-  const planeDeg = below && cfg.orbit.flightAzimuth === undefined && probe.plan.ascentInclination - target.inclination > PLANE_PLAN_TOLERANCE && azimuthInWindow(site, Math.PI / 2)
-    ? Math.max(target.inclination / DEG, pad - below.upTo) : undefined;
+  const planeDeg = turnedPlane(vehicle, site, cfg.orbit, probe.plan);
   const azimuthDeg = cfg.orbit.flightAzimuth !== undefined ? undefined : planeDeg !== undefined ? 90 + Math.sign(site.latitude) * Math.round(below.headingPerDeg * Math.max(0, pad - planeDeg) * 10) / 10
     : publishedAzimuth(cfg.siteId, vehicleDataId(vehicle), target.inclination / DEG);
   const stages = vehicle.stages, last = stages[stages.length - 1], before = stages[stages.length - 2];
@@ -311,7 +317,9 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   const coasts: (number | undefined)[] = before?.engine.solid && !last.engine.solid && lastAccel < WEAK_STAGE && !weakFinalStage ? [...DESIGN_COASTS] : [undefined];
 
   const core = cfg.boosterRecovery ? cfg.recoveryPlan?.core?.kind : undefined, returns = core === 'landingZone';
-  const id = vehicleDataId(vehicle), practice = payloadPractice(id, satellite.kind, returns), boostMaxAccel = practice?.maxAccel ?? BOOST_MAX_ACCEL[id]?.accel, rise = NOSE_UP[id], spare = ascentSpare(probe.plan);
+  const id = vehicleDataId(vehicle), practice = payloadPractice(id, satellite.kind, returns), boostMaxAccel = practice?.maxAccel ?? BOOST_MAX_ACCEL[id]?.accel, rise = NOSE_UP[id];
+  // what the ascent has to spare once its turn is paid for
+  const spare = ascentSpare(probe.plan) - (planeDeg !== undefined ? below.cost * Math.max(0, pad - planeDeg) ** 2 : 0);
   const upperThrottle = practice?.upper ?? upperThrottleFor(id, probe.payloadMass);
   const recoveryLeft = core === 'droneShip' ? practice?.shipLeft ?? RECOVERY_LEFT[id]?.ship : returns ? practice?.returnLeft : undefined;
   const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle, throttleFrom, boostAs, apogeeAim }: DesignChoice): GuidanceParams => {

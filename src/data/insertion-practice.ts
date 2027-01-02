@@ -1,6 +1,6 @@
 import type { AscentDesign, SatelliteKind } from '../types';
 import { LOW_TARGET } from './insertion-heights';
-export { OWN_LOW_INSERTION, parkingCutoff } from './insertion-heights';
+export { OWN_LOW_INSERTION, parkingCutoff, TURNS_IN } from './insertion-heights';
 
 /**
  * The launch vehicles whose operators give two burns as the way into a low circular orbit: up to an ellipse that only
@@ -204,12 +204,12 @@ export const BOOST_MAX_ACCEL: Readonly<Record<string, { accel: number }>> = {
 /**
  * How far above the airflow a first stage flies its nose once the air is thin, deg, and the dynamic pressure, Pa, below which it does. Falcon 9's flights turn over more slowly than
  * gravity alone would have them from T+90 s to the cut-off (10 deg against 14 from T+90 to T+120 s): the angle is the one with which the model, on
- * `BOOST_THROTTLE`, keeps to their heights through the second stage's burn as well. Electron's is found the same way, and it keeps its nose there through the cut-off (`atStaging`): the second
- * stage wants it higher still, and a nose brought back to the airflow first fell and rose by up to 15 deg near the payload limit.
+ * `BOOST_THROTTLE`, keeps to their heights through the second stage's burn as well. Electron's is found the same way, and it keeps most of it through the cut-off (`atStaging`): the second
+ * stage wants it higher still, and a nose brought back to the airflow first falls and rises again. Held further up, the air lifts it more in the seconds that no engine steers, most of all with a light payload.
  */
 export const NOSE_UP: Readonly<Record<string, NonNullable<AscentDesign['noseUp']>>> = {
   falcon9: { deg: 4, belowQ: 12e3 },
-  electron: { deg: 2.5, belowQ: 12e3, atStaging: 4 },
+  electron: { deg: 2.5, belowQ: 12e3, atStaging: 2 },
 };
 
 /**
@@ -226,15 +226,6 @@ export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number
   vegac: { altitudes: [276e3, 231e3], heaviest: [1800] },
   falcon9: { altitudes: [160e3], ...LOW_TARGET.falcon9 },
   electron: { altitudes: [190e3], straightBelow: 200e3, straightWhereTurned: { deg: 5, path: 71e3 }, higher: [{ from: 700e3, altitude: 285e3, path: 67e3, boostAs: 0 }, { from: 510e3, inclination: [39.5, 42.5], altitude: 250e3, path: 61e3 }] },
-};
-
-/**
- * Vehicles whose ascent turns into a plane that lies nearer the equator than the pad, by `upTo` deg at most, where a small kick stage has not the propellant to turn
- * it in orbit: the flight leaves `headingPerDeg` deg from due east toward the equator for each of those, its second stage steers into the plane, and the kick stage
- * turns what is left.
- */
-export const TURNS_IN: Readonly<Record<string, { upTo: number; headingPerDeg: number }>> = {
-  electron: { upTo: 3.6, headingPerDeg: 6.7 },
 };
 
 /** Where each table's rows come from. Nothing in the app reads it, so the build leaves it out; `tests/ascent-design.test.ts` checks that every row has one. */
@@ -289,7 +280,7 @@ export const INSERTION_SOURCES = {
   },
   NOSE_UP: {
     falcon9: 'fitted to 44 of the webcast overlays of 2025 and 2026 (flightreplay)',
-    electron: '`deg` fitted to the same 26 of Rocket Lab’s webcast overlays: with 2 and 2.5 deg the model is off by 2.2 % in height on the 16 since February 2025, with 1.5 and 3 by 2.4 and 2.5. `atStaging` is no reading but what steadies the model’s nose: 300 kg to 180 × 500 km move it by 0.4 deg at the staging in the six-DOF, 14.7 when it came back to the airflow first',
+    electron: '`deg` fitted to the same 26 of Rocket Lab’s webcast overlays: with 2 and 2.5 deg the model is off by 2.2 % in height on the 16 since February 2025, with 1.5 and 3 by 2.4 and 2.5. `atStaging` is no reading but what steadies the model’s nose: at the first staging of some twenty missions of 11 to 300 kg in the six-DOF, in still air and in wind, it falls and rises by 5.7 deg at most with 2, by 6.8 with 0 and with 2.5, and by 13.5 with 4',
   },
   LOW_INSERTION: {
     vegac: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)',
@@ -297,6 +288,6 @@ export const INSERTION_SOURCES = {
     electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends 203 to 210 km over the ground on 13 of the 15 flights to 500 to 650 km in near-polar planes (96 to 98°) that show it (223 km on F44 and F48), where the model’s ends at 214 with 200 km above the equatorial radius, from which the app counts, and at 204 with 190; at 550 km, their own height, on F36 and F37, whose plane lies 6.3° nearer the equator than the pad (`TURNS_IN`), and not on F94, F96, F97 and F101, at 0.9 to 1.2°. `higher`: 310 and 334 km on the two read flights to 750 and 1 200 km (F31, F18; 67 and 65 km at T+140 s), where the fit ends at 298 and passes 67; 229 to 331 km, 266 in the middle, on ten to 550 to 575 km in planes of 40.5 to 42° (56 to 63 km at T+140 s), where the fit ends at 260 and passes 61. Nine of the ten are at 42°; the one at 40.5°, F33, from Wallops, is the 331 km. Three to 430 and 470 km in the planes of 42° end at 190 to 212 km, and seven to 543 to 575 km in planes of 38 and of 43 to 50° at 185 to 220. F39 (99.45°), which went to 575 km and then to 1 000, ended it at 229 and flies the ordinary way. Rocket Lab gives no reason',
   },
   TURNS_IN: {
-    electron: 'Jonathan McDowell’s GCAT (planet4589.org, read 2027-01-02): the second stages of F36 and F37 were left in orbits of 538 × 562 km at 35.49° and 523 × 559 km at 35.46°, and their satellites at 32.73°: the ascent turned 3.6° of the 6.3 from a plane over Mahia (39.07° from the Earth’s centre), and the kick stage the other 2.7. F21’s was left in its target’s plane, at 37.02°. No flight read has turned further. `headingPerDeg` is the model’s: the heading that leaves the second stage the most to planes of 36 and 38°',
+    electron: 'Jonathan McDowell’s GCAT (planet4589.org, read 2027-01-02): the second stages of F36 and F37 were left in orbits of 538 × 562 km at 35.49° and 523 × 559 km at 35.46°, and their satellites at 32.73°: the ascent turned 3.6° of the 6.3 from a plane over Mahia (39.07° from the Earth’s centre), and the kick stage the other 2.7. F21’s was left in its target’s plane, at 37.02°. No flight read has turned further. `headingPerDeg` is the model’s: the heading that leaves the second stage the most to planes of 36 and 38°. So is `cost`: 150 kg to 500 km have 4 to 418 m/s less to spare with 0.5 to 3.5° to turn, as the square of it',
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;

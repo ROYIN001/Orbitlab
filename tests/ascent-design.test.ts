@@ -520,7 +520,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const rigid: MissionConfig = { ...config!, dynamics: { ...config!.dynamics!, model: 'sixDof' } }, sim = new Simulation(rigid, { headless: true, equations: false });
     while (!sim.events.some((e) => e.key === 'evt.meco')) sim.step(sim.suggestedDt());
     expect(sim.state.q).toBeGreaterThan(100);
-    // 4° are kept (`atStaging`), for the second stage wants more: brought back to the airflow, the nose fell and rose again by 8°
+    // 2° are kept (`atStaging`), for the second stage wants more: brought back to the airflow the nose falls and rises again, and 4° up the air lifts it further
     expect(offAirflow(sim.state) * 180 / Math.PI).toBeLessThan(7);
     // up from there to the second stage's own pitch, by 20° in all; twice as far where the nose is not brought back at all
     const flown = flownTurn(config!, design, rigid.dynamics), { deg, belowQ } = design.noseUp!;
