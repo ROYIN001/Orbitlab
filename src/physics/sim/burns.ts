@@ -88,6 +88,8 @@ export class BurnSequencer {
   finalCorrections = 0;
   /** the burn in flight raises the perigee of an ellipse whose plane was right when it began: it pushes along the path (`perigeeRaise`) */
   private alongPath = false;
+  /** such a burn lost its stage on the way: the satellite's engine, which goes on with it, pushes along the path as well */
+  private takenOver = false;
   /** a circle came out of round about the right mean height, for which a correction of the mean does nothing: the corrections started over, aimed at the point that misses first */
   private outOfRound = false;
   /** How many times `apexOf` has asked the field for a raise burn's apex in this flight. */
@@ -774,6 +776,7 @@ export class BurnSequencer {
     this.rigidTransfer = null;
     s.burnPlaneNormal = null;
     this.alongPath = this.onlyRaisesPerigee(burn, elementsFromState(s.r, s.v));
+    this.takenOver = false;
     if (burn.kind === 'shapeAtApoapsis' && burn.targetInclination !== undefined) {
       const turn = this.nodeKeepingPlane(burn, s);
       if (turn) {
@@ -802,6 +805,7 @@ export class BurnSequencer {
     if ((s.status !== 'coast' && s.status !== 'burn') || !s.currentBurn || !flies
       || (flies.engineFraction > 0 && !flies.burnedOut && !(gone && s.status === 'burn'))) return;
     this.sim.pending = this.sim.pending.filter((action) => action.label !== 'burnStart');
+    this.takenOver = s.status === 'burn' && this.alongPath;
     if (s.status === 'burn' && this.sim.vehicle.active) this.sim.vehicle.cutoffStage(this.sim.vehicle.active, s.t);
     s.currentBurn = null; s.nextBurnTime = -1; s.burnDvRemaining = 0; s.burnPlaneNormal = null;
     s.status = 'coast'; s.note = 'coast';
@@ -1241,11 +1245,12 @@ export class BurnSequencer {
 
   /**
    * Whether a burn from orbit `el` has an ellipse's perigee to raise and nothing else: the plane is right, and the stage is in orbit already.
-   * A satellite's own engine is left out: on 22 N it burns for revolutions, and its passes are paced by the whole velocity to be gained.
+   * A satellite's own engine is left out: on 22 N it burns for revolutions, and its passes are paced by the whole velocity to be gained. Not so
+   * where it goes on with a raise whose stage was lost (`takenOver`), some minutes of it: three satellites of 75 to 214 kg ran dry there.
    */
   private onlyRaisesPerigee(b: BurnPlan, el: OrbitalElements): boolean {
     const pe = b.kind === 'shapeAtApoapsis' ? b.targetPeriapsis : undefined;
-    return !this.sim.vehicle.active?.spec.isSpacecraft && pe !== undefined && pe < el.apoapsisAlt - 50e3 && el.periapsisAlt > 120e3 && el.periapsisAlt < pe - apsisTolerance(pe)
+    return (!this.sim.vehicle.active?.spec.isSpacecraft || this.takenOver) && pe !== undefined && pe < el.apoapsisAlt - 50e3 && el.periapsisAlt > 120e3 && el.periapsisAlt < pe - apsisTolerance(pe)
       && Math.abs(el.i - (b.targetInclination ?? el.i)) < 0.5 * INCLINATION_TOLERANCE;
   }
 

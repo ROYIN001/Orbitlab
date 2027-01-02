@@ -7,7 +7,7 @@ import { ALL_VEHICLES, vehicleById } from '../src/data/vehicles';
 import { designAscent } from '../src/physics/ascent-design';
 import { flyToTarget } from '../src/physics/autotune';
 import { R_EARTH } from '../src/physics/constants';
-import { guidanceForVehicle } from '../src/physics/defaults';
+import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { throttleAt } from '../src/physics/guidance';
 import { Simulation } from '../src/physics/simulation';
 import { norm } from '../src/physics/vec3';
@@ -147,7 +147,7 @@ describe('S20-LV: Electron\'s designed ascent', () => {
   it('judges a flight that ran dry in its last burn as the launch does: on its target inside the band, off it outside', () => {
     // 230 kg is the most that goes to 500 km: the last trim, of 7 m/s, takes the last 0.4 kg and leaves 499 x 508 km, inside the band
     const { best, config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 230, { satelliteId: 'cubesats' }));
-    expect(best).toMatchObject({ reason: 'ok', onTarget: true });
+    expect(best).toMatchObject({ reason: 'ok', onTarget: true, lastResort: true });
     for (const [payload, on] of [[230, true], [232, false]] as const) {
       const cfg = { ...config!, payloadMassOverride: payload }, sim = new Simulation(cfg, { headless: true, equations: false });
       while (!sim.done && sim.state.t < 5 * 3600) sim.step(sim.suggestedDt());
@@ -160,6 +160,30 @@ describe('S20-LV: Electron\'s designed ascent', () => {
       expect(elsewhere).toMatchObject({ onTarget: false, onOrbit: on });
     }
   }, 300_000);
+
+  it('takes an ascent that leaves its kick stage empty only where no other arrives', () => {
+    // 198 kg to 1166 km from Wallops: from 190 km with 2 % left the kick stage ran dry just inside the band, and half of sixty flights in other wind and thrust missed; from 285 km it keeps 23 m/s, and all sixty arrive
+    const wallops = designAscent(mission('electron', 'wallops', { perigee: 1166e3, apogee: 1166e3, inclination: 49.8 }, 198, { satelliteId: 'cubesats' }));
+    expect(wallops.best).toMatchObject({ onTarget: true, lowAltitude: LOW_INSERTION.electron.higher![0].altitude });
+    expect(wallops.best!.lastResort).toBeUndefined();
+    const sim = new Simulation(wallops.config!, { headless: true, equations: false });
+    while (!sim.done && sim.state.t < 5 * 3600) sim.step(sim.suggestedDt());
+    expect(sim.events.find((e) => e.key === 'evt.targetOrbit')!.params!.dv).toBeGreaterThan(15);
+    // 167 kg is the most that goes to 1600 km at 45 deg, and only so: from 400 km, with nothing left in either stage
+    const most = designAscent(mission('electron', 'mahia', { perigee: 1600e3, apogee: 1600e3, inclination: 45 }, 167, { satelliteId: 'cubesats' }));
+    expect(most.best).toMatchObject({ onTarget: true, lastResort: true, lowAltitude: 400e3 });
+    expect(flyToTarget(most.config!, most.config!.guidance)).toMatchObject({ onOrbit: true, dry: true });
+  }, 300_000);
+
+  it('lets the satellite go on along the path with a raise whose kick stage is lost', () => {
+    // 214 kg to 373 x 546 km, the kick stage gone half way: on the whole velocity to be gained the satellite's engine ran dry at 364 x 528 km
+    const cfg = mission('electron', 'mahia', { perigee: 373e3, apogee: 546e3, inclination: 51.9 }, 214, { failure: { ...DEFAULT_FAILURE, mode: 'prematureSep', time: 3305.1, stage: 2 } });
+    const sim = new Simulation({ ...cfg, guidance: guidanceForVehicle(vehicleById('electron'), undefined, 'pointMass', 214) }, { headless: true, equations: false });
+    while (!sim.done && sim.state.t < 12 * 3600) sim.step(sim.suggestedDt());
+    expect(sim.events.some((e) => e.key === 'evt.prematureSep')).toBe(true);
+    expect(sim.events.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
+    expect(sim.vehicle.active!.spec.isSpacecraft && sim.vehicle.active!.propellant).toBeGreaterThan(15);
+  });
 
   it('takes Electron straight to its height where the kick stage has a plane to turn to', () => {
     // as its flights 36 and 37 went, to 550 km at 32.7 deg from 39 deg south; 1.3 deg are turned from the low insertion, as on flights 94 to 101

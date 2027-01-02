@@ -118,8 +118,8 @@ export interface DesignCandidate {
   onTarget?: boolean;
   /** set with `onTarget` where the apogee alone misses: by how much the mission's orbit rises above it, m */
   apogeeOff?: number;
-  /** set on a finalist that ends there only by a correction after its cut-off: another ascent that needs none goes before it */
-  corrected?: boolean;
+  /** set on a finalist that ends there only by a correction after its cut-off, or, on a vehicle with a kick stage (`CORE_LEFT`), with the engine that flew last run dry: any other ascent goes before it */
+  lastResort?: boolean;
   /** set with `onTarget` where a published azimuth moves it: how far the mission's node ends from the one its launch time was to give, deg */
   nodeShiftDeg?: number;
 }
@@ -247,7 +247,9 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const passed: (number | undefined)[] = [];
   let flown = 0, outcome: DesignOutcome, kept: DesignOutcome | undefined;
   const count = onProgress && ((): void => onProgress(++flown));
-  const spare = (o: DesignOutcome | undefined): number => o?.best?.spare ?? -Infinity;
+  // an ascent of last resort comes after every other
+  const better = (o: DesignOutcome, than: DesignOutcome): boolean => !o.best?.lastResort === !than.best?.lastResort
+    ? (o.best?.spare ?? -Infinity) > (than.best?.spare ?? -Infinity) : !o.best?.lastResort;
   // a six-DOF's choice is not marked itself: the point mass's is
   const arrives = (o: DesignOutcome): boolean => o.best?.onTarget ?? o.candidates.some((c) => c.onTarget);
   // the first of the published remainders with which the mission ends on its target with something to spare
@@ -256,8 +258,8 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     outcome = designWith(cfg, count, maxTime, share, shares.length > 0);
     if (!arrives(outcome)) continue;
     if (!outcome.config && shares.length) passed.push(share);
-    if (outcome.config && (!kept || spare(outcome) > spare(kept))) kept = outcome;
-  } while (shares.length && !(kept && affords(kept.best!, left?.kickStage)) && outcome.reason !== 'suborbital' && outcome.reason !== 'published');
+    if (outcome.config && (!kept || better(outcome, kept))) kept = outcome;
+  } while (shares.length && !(kept && !kept.best!.lastResort && affords(kept.best!, left?.kickStage)) && outcome.reason !== 'suborbital' && outcome.reason !== 'published');
   // a remainder passed over, for too little to spare or for a turn that would not be stored, is better than no ascent, or one that misses: the smallest such first
   while (!kept && passed.length) {
     const again = designWith(cfg, count, maxTime, passed.pop(), false);
@@ -388,6 +390,8 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
   const flownOut = (mission: MissionConfig, shift?: number): ReturnType<typeof flyToTarget> => shift
     ? flyToTarget({ ...mission, launchTime: new Date(mission.launchTime.getTime() - shift / 360 * SIDEREAL_DAY * 1000) }, { ...mission.guidance, design: { ...mission.guidance.design!, nodeShiftDeg: shift } })
     : flyToTarget(mission, mission.guidance);
+  // on its target, but by a correction, or with nothing left behind a kick stage: in other wind and thrust half of those flights miss
+  const barely = (end: ReturnType<typeof flyToTarget>): boolean => end.onOrbit && (end.corrected || (!!kickStage && end.dry));
   // The best of one kind of insertion: the first of its finalists whose mission ends on the target by its own cut-off, else the first
   // that a correction takes there, else the first of them. The correction can be the payload's own, hours of its propellant later:
   // H-IIA with 11 t to 300 km ran dry short of the circle on the first ascent kept, and the next ones reach it with 81 m/s to spare.
@@ -406,15 +410,15 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
         end = flownOut(mission, shift);
       }
       if (end.apogeeOff !== undefined) c.apogeeOff = end.apogeeOff;
-      if (end.onOrbit && end.corrected) c.corrected = true;
-      return c.onTarget = end.onOrbit && !end.corrected;
+      if (barely(end)) c.lastResort = true;
+      return c.onTarget = end.onOrbit && !c.lastResort;
     };
     for (const c of ranked) if (ends(c)) return c;
-    let second = ranked.find((c) => c.corrected);
+    let second = ranked.find((c) => c.lastResort);
     for (const c0 of ranked) {
       const { c } = fly({ ...choiceOf(c0), cycleS: FINE_CYCLE_S });
       if (c.reason === 'ok' && ends(c)) return c;
-      if (c.reason === 'ok' && c.corrected) second ??= c;
+      if (c.reason === 'ok' && c.lastResort) second ??= c;
     }
     return second ?? ranked[0] ?? null;
   };
@@ -435,14 +439,17 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     let asPublished: DesignCandidate | null = null;
     // a light payload's one long burn climbs on a steeper path of its own
     if (boost && !(direct && once)) {
-      let flown = false, from = candidates.length, tight: DesignCandidate | undefined;
-      // of the insertions higher up that end on the target with little to spare, the one with the most
-      const keep = (c: DesignCandidate): void => { if (!tight || (c.spare ?? 0) > (tight.spare ?? 0)) tight = c; };
+      let flown = false, from = candidates.length, tight: DesignCandidate | undefined, resort: DesignCandidate | undefined;
+      // of the insertions higher up that end on the target with little to spare, or only just (`lastResort`), the one with the most
+      const keep = (c: DesignCandidate | null): void => {
+        if (c?.onTarget && (!tight || (c.spare ?? 0) > (tight.spare ?? 0))) tight = c;
+        if (c?.lastResort && (!resort || (c.spare ?? 0) > (resort.spare ?? 0))) resort = c;
+      };
       // the flights to some orbits end that burn higher up, where the payload leaves what it takes
       if (!direct && reachable && higher && flyBoostPath(direct, { lowAltitude: higher.altitude, ...(higher.boostAs !== undefined ? { boostAs: higher.boostAs } : {}) }, Math.max(higher.path, leaves ?? 0))) {
         const found = choose(direct, candidates.slice(from));
         if (found?.onTarget && affords(found, kickStage)) return found;
-        if (found?.onTarget) keep(found);
+        keep(found);
       }
       from = candidates.length;
       // PSLV's way into a high ellipse, by the shortest coast that reaches it
@@ -454,12 +461,14 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
       if (!flown) for (const coastS of direct ? coasts : [undefined]) flyBoostPath(direct, coastS !== undefined ? { coastS } : {}, direct && turned ? low?.straightWhereTurned?.path : undefined);
       const found = choose(direct, candidates.slice(from));
       if (found && (!reachable || found.onTarget)) return found;
+      keep(found);
       // the field moves the apogee of a low ellipse over the poles by more than its band: the burn is aimed as far to the other side
       if (kickStage && direct && reachable && !circle && found?.apogeeOff) {
         const before = candidates.length;
         flyBoostPath(direct, { apogeeAim: Math.round(target.apogee - found.apogeeOff) });
         const again = choose(direct, candidates.slice(before));
         if (again?.onTarget) return again;
+        keep(again);
       }
       // too much is owed for a small kick stage's own burns: the stage before it goes higher up first
       if (kickStage && !direct && reachable) {
@@ -468,15 +477,14 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
           if (lowAltitude > target.perigee || !flyBoostPath(direct, { lowAltitude }, Math.max(path, leaves ?? 0))) continue;
           // the flights before this one have missed already, and are the heavier for what they still owe
           const higher = choose(direct, candidates.slice(before));
-          if (!higher?.onTarget) continue;
-          if (affords(higher, kickStage)) return higher;
+          if (higher?.onTarget && affords(higher, kickStage)) return higher;
           keep(higher);
         }
       }
       if (tight) return tight;
       // the search below is for the last remainder: a smaller one is worth more than another pitch-over
-      if (kickStage && more) return found;
-      if (kickStage) asPublished = found;
+      if (kickStage && more) return resort ?? found;
+      if (kickStage) asPublished = resort ?? found;
     }
     if (direct && once) search(direct, { throttle: ONE_BURN_FIRST[id].share, throttleFrom: ONE_BURN_FIRST[id].from });
     else {
@@ -485,13 +493,15 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     }
     // Where the published path leaves enough and the kick stage still cannot pay for its burns, another pitch-over ends as far from the target, and swings the nose at the staging.
     const searched = choose(direct);
-    return asPublished && affords(asPublished, kickStage) && !searched?.onTarget && (asPublished.corrected || !searched?.corrected) ? asPublished : searched;
+    if (!asPublished || searched?.onTarget) return searched;
+    const pays = affords(asPublished, kickStage), alone = !searched?.lastResort;
+    return (asPublished.lastResort ? pays || alone : pays && alone) ? asPublished : searched;
   };
   let best: DesignCandidate | null = null;
   const left = [...ways];
   while (left.length && !(best && (!reachable || best.onTarget) && enough(best))) {
     const found = bestOf(left.shift()!);
-    if (!best || found?.onTarget || (found?.corrected && !best.corrected)) best = found;
+    if (!best || found?.onTarget || (found?.lastResort && !best.lastResort)) best = found;
   }
   // A design that does not end on its target gives way to the vehicle's own guidance where that does. A transfer's end, hours and several burns away, is looked at here only.
   if (best) {
@@ -511,15 +521,15 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     }
     if (!best.onTarget) {
       const end = ends(own);
-      if (end.onOrbit && !(end.corrected && best.corrected)) return { config: null, best: null, reason: 'ownReaches', candidates };
-      if (best.corrected) best.onTarget = true;
+      if (end.onOrbit && !(barely(end) && best.lastResort)) return { config: null, best: null, reason: 'ownReaches', candidates };
+      if (best.lastResort) best.onTarget = true;
     }
   }
   // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that
   // takes it along the path found: at the end of the gravity turn its height is that of the point mass, by one step and one line.
   const asRigid = (found: DesignCandidate): DesignCandidate | null => {
     // the last stage may have to finish the climb and have too little to spare after the burns it owes: a smaller remainder comes first
-    if (more && !found.onTarget && !found.corrected) return null;
+    if (more && !found.onTarget && !found.lastResort) return null;
     const { kickAngle } = found, choice = choiceOf(found);
     const rigid: MissionConfig = { ...cfg, failure: nominal.failure };
     const aim = onPath(steered(nominal, nominal.dynamics!, found));
@@ -535,7 +545,7 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     for (const f of factors) {
       const { c } = fly({ ...choice, kickAngle: Math.min(DESIGN_MAX_KICK, Math.round(kickAngle * f * 100) / 100) }, rigid, flown);
       if (more && !affords(c, kickStage)) continue;
-      if (c.reason === 'ok') return found.nodeShiftDeg ? { ...c, nodeShiftDeg: found.nodeShiftDeg } : c;
+      if (c.reason === 'ok') return { ...c, ...(found.nodeShiftDeg ? { nodeShiftDeg: found.nodeShiftDeg } : {}), ...(found.lastResort ? { lastResort: true } : {}) };
     }
     return null;
   };
@@ -562,7 +572,8 @@ function designWith(cfg: MissionConfig, onFlight: (() => void) | undefined, maxT
     };
     const still = turnPitch.length > 1 ? onTurn(flown) : null, blown = still && flown.wind !== asked.wind ? onTurn(asked) : still;
     // the burns after it may take the last a kick stage has: the point mass, whose flight is short, is flown to its target again
-    const misses = blown && flown.model !== 'sixDof' && reachable && found.onTarget && !flownOut(stored(steered(nominal, nominal.dynamics!, found)), found.nodeShiftDeg).onOrbit;
+    const flies = blown && flown.model !== 'sixDof' && reachable && found.onTarget ? flownOut(stored(steered(nominal, nominal.dynamics!, found)), found.nodeShiftDeg) : undefined;
+    const misses = flies && (!flies.onOrbit || (more && !found.lastResort && barely(flies)));
     // a smaller remainder comes before a turn that is not stored
     if (misses && more) return { config: null, best: null, reason: 'noCandidate', candidates };
     if (blown && !misses) {

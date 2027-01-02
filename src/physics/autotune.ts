@@ -152,7 +152,7 @@ export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = c
 export function flyToTarget(
   cfg: MissionConfig, guidance: GuidanceParams, maxTime = 6 * 3600,
   maxSteps = cfg.dynamics?.model === 'sixDof' ? Math.ceil((maxTime + 10) / 0.01) + 1000 : 300000,
-): { onTarget: boolean; misses: OrbitMiss[]; endStatus: string | null; t: number; onOrbit: boolean; corrected: boolean; nodeShiftDeg: number; apogeeOff?: number } {
+): { onTarget: boolean; misses: OrbitMiss[]; endStatus: string | null; t: number; onOrbit: boolean; corrected: boolean; dry: boolean; nodeShiftDeg: number; apogeeOff?: number } {
   const sim = new Simulation({ ...cfg, guidance, guidanceResolved: true, failure: { ...cfg.failure } }, { headless: true, equations: false, stackOnly: true });
   let guard = 0;
   while (!sim.done && sim.state.t < maxTime && guard++ < maxSteps) sim.step(sim.suggestedDt());
@@ -172,6 +172,8 @@ export function flyToTarget(
     onOrbit: !!hit || offByNodeOnly(sim),
     // its ascent was to end on the target and did not: it took a correction after the cut-off, by whatever could still light
     corrected,
+    // the engine that flew last, a stage's or the satellite's own, has nothing left to burn
+    dry: !sim.vehicle.active || !(sim.vehicle.usablePropellant(sim.vehicle.active) > 0),
     // the flown node against the one the launch time was to give
     nodeShiftDeg: wrapPi(sim.state.elements.raan - sim.plan.raanExpected) / DEG,
     // of the orbit the ascent itself left, where a correction followed it; a flight that ran dry has lost its apogee to that
