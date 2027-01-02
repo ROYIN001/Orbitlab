@@ -54,7 +54,7 @@ import { rk4Step } from './integrator';
 import { propagateCoast } from './rigid/orbit-prediction';
 import { type OrbitalElements, elementsFromState, geodeticOfEci, groundPointEci, groundVelocityEci, julianDate, planeNormal, wrapPi } from './orbital';
 import { VehicleModel, StageState, engineMassFlow, type SeparatedEngine } from './vehicle';
-import { AscentGuidance, planeNormalThrough } from './guidance';
+import { AscentGuidance, planeAhead, planeNormalThrough, throttleAt } from './guidance';
 import { burnAhead } from './ascent-plan';
 import { ExplicitGuidance, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
 import { MissionPlan, planMission, RAAN_TOLERANCE } from './mission';
@@ -305,8 +305,8 @@ export class Simulation {
     this.plan = planMission(cfg, this.site, this.vehicleSpec, data);
     this.vehicle = new VehicleModel(dispersion ? dispersedVehicle(this.vehicleSpec, dispersion.vehicle) : this.vehicleSpec,
       this.payloadMass, cfg.boosterRecovery, this.satellite, cfg.recoveryPlan);
-    const fixedPlane = this.vehicleSpec.targetPlane && this.plan.target.raan !== null && !this.plan.suborbitalAim
-      ? planeNormal(this.plan.target.inclination, this.plan.target.raan) : undefined;
+    const fixedPlane = this.plan.plane ?? (this.vehicleSpec.targetPlane && this.plan.target.raan !== null && !this.plan.suborbitalAim
+      ? planeNormal(this.plan.target.inclination, this.plan.target.raan) : undefined);
     // an operator's own pitch-over replaces the vehicle's stored programme
     const flown = programmeOverridden(cfg.guidance, this.vehicleSpec, cfg.dynamics?.model, this.payloadMass)
       ? { ...cfg.guidance, pitchProgram: undefined } : cfg.guidance;
@@ -520,14 +520,17 @@ export class Simulation {
         this.event('evt.ceco', 'info', { ...this.stageParams(st), n: Math.round(n * st.engineFraction), total: n }, at);
       }
       if (e.mixture) {
+        const shifted = e.mixture.ispVac !== st.spec.engine.ispVac;
         st.spec = { ...st.spec, engine: { ...st.spec.engine, ...e.mixture } };
-        this.event('evt.mixtureShift', 'info', { ...this.stageParams(st), kn: Math.round((VehicleModel.enginesRunning(st) * st.spec.engine.thrustVac) / 1000) }, at);
+        // a throttle setting is no event of its own
+        if (shifted) this.event('evt.mixtureShift', 'info', { ...this.stageParams(st), kn: Math.round((VehicleModel.enginesRunning(st) * st.spec.engine.thrustVac) / 1000) }, at);
       }
     }
     st.engineEventsDone = done;
     const drops = st.spec.jettisons;
     let dropped = st.jettisonsDone ?? 0;
     while (drops && dropped < drops.length && drops[dropped].t <= since + 1e-9) {
+      if (drops[dropped].part === 'batteries' && !(st.engineFraction > 0)) break; // a dead engine spends none
       const j = drops[dropped++];
       if (j.part === 'interstage') {
         st.spec = { ...st.spec, dryMass: st.spec.dryMass - j.mass };
@@ -537,6 +540,9 @@ export class Simulation {
         st.spec = { ...st.spec, dryMass: st.spec.dryMass - j.mass };
         this.vehicle.jettisoned.aftSkirt = true;
         this.event('evt.aftSkirtSep', 'success', { ...this.stageParams(st) }, st.ignitionTime + j.t);
+      } else if (j.part === 'batteries') {
+        st.spec = { ...st.spec, dryMass: st.spec.dryMass - j.mass };
+        this.event('evt.batterySep', 'success', { ...this.stageParams(st), kn: Math.round((VehicleModel.enginesRunning(st) * st.spec.engine.thrustVac) / 1000) }, st.ignitionTime + j.t);
       } else {
         this.vehicle.payloadMass = Math.max(0, this.vehicle.payloadMass - j.mass);
         this.vehicle.jettisoned.tower = true;
@@ -967,10 +973,12 @@ export class Simulation {
     const tNew = s.t + dt;
     // consume propellant of already-running engines while held down
     const atm = atmosphere(s.altitude);
-    const thr = this.vehicle.thrust(s.t, atm.p, 1, dt);
-    if (thr.burning) this.vehicle.consume(s.t, 1, dt);
+    // a first stage's flown throttle holds from the pad on
+    const design = this.cfg.guidance.design, boost = design ? design.boostThrottle : this.vehicleSpec.boostThrottle, cmd = boost ? throttleAt(boost, 0) : 1;
+    const thr = this.vehicle.thrust(s.t, atm.p, cmd, dt);
+    if (thr.burning) this.vehicle.consume(s.t, cmd, dt);
     s.thrust = thr.thrust;
-    s.throttle = thr.burning ? 1 : 0;
+    s.throttle = thr.burning ? cmd : 0;
     if (thr.separated) this.reportSeparation(thr.separated);
     s.t = tNew;
     s.r = groundPointEci(this.earth, s.t, lat, lon, this.site.altitude);
@@ -1067,7 +1075,7 @@ export class Simulation {
         // start's value is the largest the step can hold and the limit cannot be passed by the mean
         thrustAccelTail: maxAccel > 0 ? this.vehicle.thrust(s.t, atm.p, 0).thrust / mass : 0,
         climbShare: this.vehicle.climbShare(fullThrust.thrust, atm.p), enginesLeft: this.vehicle.enginesLeft(),
-        maxQThrottle: this.vehicleSpec.maxQThrottle, maxAccel, maxQPlacard: this.ascent.maxQAscent,
+        maxQThrottle: this.vehicleSpec.maxQThrottle, boostThrottle: this.vehicleSpec.boostThrottle, maxAccel, maxQPlacard: this.ascent.maxQAscent,
         burnAhead: () => burnAhead(this.vehicle, s.t, maxAccel, held), steered: this.steered?.dir, swingRate: ASCENT_COMMAND_RATE,
       });
       dirCmd = cmd.dir;
@@ -1080,7 +1088,9 @@ export class Simulation {
       // the standard law flies whenever it cannot (the stages left short of the target).
       const explicit = this.explicitGuidance;
       if (explicit) {
-        const iy = planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
+        // PEG takes the place and the speed across a plane it was given away together, and keeps the one it took over in: the leant one (`planeAhead`) is the standard
+        // law's, which flies where the stages fall short, and PEG's where it takes over from it that near the plane.
+        const iy = this.plan.plane ? explicit.engaged ? explicit.plane! : planeAhead(normalize(known.r), this.plan.plane) : planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
         const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb, nose: this.steered?.dir, swingRate: ASCENT_COMMAND_RATE,
           ready: explicitReady({ closedLoop: cmd.phase === 'closedLoop', burning: s.thrust > 0, activeIndex: active?.index ?? 0, q, altitude: known.height }),
           profile: () => burnProfile(this.vehicle, s.t, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel, last: held }) });

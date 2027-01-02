@@ -231,9 +231,9 @@ describe('design warnings · each on one design and its negation', () => {
   it('implausibleFraction: a stage or a strap-on outside the catalogue’s range; not inside it', () => {
     const [min, max] = PROPELLANT_FRACTION_RANGE;
     const heavy = f9();
-    heavy.stages[1].dryMass = 120000;           // 105.7 t / 225.7 t = 0.47
+    heavy.stages[1].dryMass = 240000;           // 105.7 t / 345.7 t = 0.31
     expect(find(designWarnings(heavy, PAYLOAD), 'implausibleFraction')).toEqual([
-      { code: 'implausibleFraction', level: 'warn', stage: 1, params: { fraction: 105664 / 225664, min, max } }]);
+      { code: 'implausibleFraction', level: 'warn', stage: 1, params: { fraction: 105664 / 345664, min, max } }]);
     const light = copyOf('ariane64');
     light.stages[0].boosters![0].dryMass = 2000; // 142 t / 144 t = 0.986
     expect(find(designWarnings(light, 10000), 'implausibleFraction')).toEqual([
@@ -265,7 +265,8 @@ describe('design warnings · agree with the flight', () => {
     let compared = 0, total = 0;
     for (const id of ['falcon9', 'soyuz21a', 'vegac', 'h3', 'electron']) {
       const payload = 0.5 * vehicleById(id).payloadLEO;
-      const tw0 = staticTw(copyOf(id), payload);
+      // Electron leaves the pad on the first level of its own throttle
+      const tw0 = staticTw(copyOf(id), payload) * (vehicleById(id).boostThrottle?.[0][1] ?? 1);
       for (let target = 0.9; target < 1.065; target += 0.01) {
         const spec = scaledLiftoff(id, target / tw0);
         // the replay takes the site, to weigh the stack where the flight stands it (the parked re-baseline's 102eca5)

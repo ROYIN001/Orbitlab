@@ -1,0 +1,142 @@
+[
+ {
+  "key": "F16",
+  "kg": 46,
+  "pe": 500,
+  "ap": 500,
+  "inc": 97.3,
+  "site": "mahia",
+  "source": {
+   "kg": "customers: the DragRacer pair 25 kg together (Spaceflight Now, Nov 2020); two BRO of 6 kg each (Gunter's Space Page); 24 SpaceBEEs of about 0.3 kg and APSS-1 of 1 to 2 kg by their size",
+   "orbit": "Rocket Lab press kit of the flight, target orbit (500 km, approximate)",
+   "inc": "printed by Rocket Lab with the orbit (kit), 97.3 deg; GCAT has 97.37 for the second stage"
+  },
+  "note": "Reported apart (RULE-3.md, point 2). Doubtful mass: the parts above add up to 45 to 46 kg; Wikipedia's 200 kg is the rocket's rating to this orbit; the masses in GCAT add up to 62 kg. Dispensers and the gnome not included."
+ },
+ {
+  "key": "F17",
+  "kg": 150,
+  "pe": 500,
+  "ap": 500,
+  "inc": 97.3,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026); GCAT 150 kg",
+   "orbit": "Rocket Lab press kit of the flight, target orbit (500 km, approximate)",
+   "inc": "printed by Rocket Lab with the orbit (kit), 97.3 deg; GCAT has 97.37 for the second stage"
+  },
+  "note": "StriX-alpha."
+ },
+ {
+  "key": "F45",
+  "kg": 100,
+  "pe": 561,
+  "ap": 561,
+  "inc": 97.56,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (100 kg); Synspective's \"100 kg class\"",
+   "orbit": "Rocket Lab press kit of the flight",
+   "inc": "GCAT, inclination of the second stage (Electron 45 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "note": "StriX. Doubtful mass: GCAT has 150 kg. The mission of F30, to 2 km."
+ },
+ {
+  "key": "F49",
+  "kg": 15,
+  "pe": 525,
+  "ap": 525,
+  "inc": 97.5,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (~15 kg), as on its twin F48",
+   "orbit": "Rocket Lab press kit of the flight",
+   "inc": "GCAT, inclination of the second stage (Electron 49 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "note": "PREFIRE 2, one 6U satellite. GCAT has 10 kg with a question mark."
+ },
+ {
+  "key": "F50",
+  "kg": 150,
+  "pe": 635,
+  "ap": 635,
+  "inc": 98.05,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026); GCAT five of 28 kg, 140 kg",
+   "orbit": "Rocket Lab press kit of the flight",
+   "inc": "GCAT, inclination of the second stage (Electron 50 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "note": "Kineis, five satellites; the same payload as F53, F56, F59 and F62. \"No Time Toulouse\": its press kit is in the app's tests (RULE-3.md, \"What had been seen\")."
+ },
+ {
+  "key": "F52",
+  "kg": 165,
+  "pe": 615,
+  "ap": 615,
+  "inc": 53.01,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (165 kg), as on F40",
+   "orbit": "Rocket Lab press kit of the flight",
+   "inc": "GCAT, inclination of the second stage (Electron 52 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "note": "Acadia 3. GCAT has 180 kg with a question mark. F40 took as much to 640 km in the same plane."
+ },
+ {
+  "key": "F64",
+  "kg": 100,
+  "pe": 575,
+  "ap": 575,
+  "inc": 41.94,
+  "site": "mahia",
+  "source": {
+   "kg": "iQPS says \"100 kg class\" (i-qps.net); Wikipedia 100 kg",
+   "orbit": "Rocket Lab press kit of the flight",
+   "inc": "GCAT, inclination of the second stage (Electron 64 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure; GCAT has 120 kg with a question mark. The mission of F66, F69, F74, F79, F92, F93 and F100."
+ },
+ {
+  "key": "F65",
+  "kg": 138,
+  "pe": 470,
+  "ap": 470,
+  "inc": 58.94,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (138 kg); GCAT 138 kg",
+   "orbit": "Wikipedia, List of Electron launches (28 Dec 2026) (470 km)",
+   "inc": "GCAT, inclination of the second stage (Electron 65 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "note": "BlackSky Gen-3, the class of satellite of F60 and F83. F60 flew the same mission."
+ },
+ {
+  "key": "F87",
+  "kg": 25,
+  "pe": 540,
+  "ap": 540,
+  "inc": 97.5,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (~25 kg)",
+   "orbit": "Wikipedia, List of Electron launches (28 Dec 2026) (540 km)",
+   "inc": "GCAT, inclination of the second stage (Electron 87 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv, copy of 28 Dec 2026)"
+  },
+  "note": "Eight customers' cubesats. The masses in GCAT add up to 18 kg."
+ },
+ {
+  "key": "F99",
+  "kg": 100,
+  "pe": 575,
+  "ap": 575,
+  "inc": 42.04,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (100 kg); iQPS \"100 kg class\"",
+   "orbit": "Wikipedia, List of Electron launches (28 Dec 2026) (575 km, 42 deg)",
+   "inc": "GCAT, inclination of the second stage (Electron 99 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv, copy of 31 Dec 2026)"
+  },
+  "note": "The mission of F64."
+ }
+]

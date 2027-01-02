@@ -30,6 +30,8 @@ export interface EngineAllocation {
 export interface RcsThrusterSpec {
   id: string; positionBody: Vec3; directionBody: Vec3;
   maxThrust: number; isp: number;
+  /** The axis its opposed pair turns about, where the controller is to count on that pair alone (`StageRcs.rim`). */
+  couple?: 'x' | 'y' | 'z';
 }
 export interface RcsAllocation { duties: number[]; wrench: Wrench; residualMomentBody: Vec3; saturated: boolean }
 
@@ -333,15 +335,15 @@ function allocateDuties(columns: readonly (readonly number[])[], moment: Vec3): 
   return Array.from(x);
 }
 
-/** Allocate physical positive-thrust jets to torque and zero requested net force. */
+/** Allocate physical positive-thrust jets to torque and zero requested net force; with a `sideWeight` of 0 a push across the body's axis is let through. */
 export function allocateRcs(
-  specs: readonly RcsThrusterSpec[], desiredMomentBody: Vec3, cgBody: Vec3, characteristicLength = 1,
+  specs: readonly RcsThrusterSpec[], desiredMomentBody: Vec3, cgBody: Vec3, characteristicLength = 1, sideWeight = 1,
 ): RcsAllocation {
   if (!finiteVector(desiredMomentBody) || !Number.isFinite(characteristicLength) || characteristicLength <= 0) throw new RangeError('Invalid RCS target');
   const columns = specs.map(spec => {
     const wrench = rcsWrench([spec], [1], cgBody);
     const m = scale(wrench.momentBody, 1 / characteristicLength);
-    return [wrench.forceBody.x, wrench.forceBody.y, wrench.forceBody.z, m.x, m.y, m.z];
+    return [wrench.forceBody.x, wrench.forceBody.y * sideWeight, wrench.forceBody.z * sideWeight, m.x, m.y, m.z];
   });
   const target = scale(desiredMomentBody, 1 / characteristicLength);
   const duties = allocateDuties(columns, target);

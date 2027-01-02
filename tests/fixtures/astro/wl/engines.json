@@ -1,6 +1,6 @@
 {
  "recorder": "tests/fixtures/astro/wl/record_engines.test.ts.txt",
- "commit": "54f8f7817bdb2c2fb56b25185a5b676ff60f8027",
+ "commit": "6a2ba742c9a3fab15c6366dd194448fad75207c5",
  "node": "v22.24.0",
  "vitest": "5.0.1",
  "note": "ENGINE_PARTS of src/data/parts.ts, each as engineSpec(part, 1): thrusts in N per engine",
@@ -339,8 +339,8 @@
    "id": "rutherford",
    "name": "Rutherford",
    "family": "kerolox",
-   "thrustSL": 24910,
-   "thrustVac": 27470,
+   "thrustSL": 21110,
+   "thrustVac": 24910,
    "minThrottle": 0.5,
    "solid": false,
    "vacuumOnly": false

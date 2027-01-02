@@ -116,7 +116,7 @@ const STAGE_FIELDS = ['id', 'name', 'dryMass', 'propellantMass', 'engine', 'diam
   'hotStage'];
 const FAIRING_FIELDS = ['mass', 'diameter', 'length', 'sepAltitude', 'sepTime', 'sepTimeBySite', 'sepAfterIgnition', 'adapter', 'noseLength', 'color'];
 const VEHICLE_FIELDS = ['id', 'name', 'country', 'manufacturer', 'height', 'payloadLEO', 'payloadGTO', 'payloadSSO', 'fairing', 'escapeSystem',
-  'stages', 'sites', 'maxQ', 'maxAccel', 'maxQThrottle', 'recoverable', 'recoveryReserve', 'returnReserve', 'guidanceDefaults',
+  'stages', 'sites', 'maxQ', 'maxAccel', 'maxQThrottle', 'boostThrottle', 'recoverable', 'recoveryReserve', 'returnReserve', 'guidanceDefaults',
   'guidanceDefaultsSixDof', 'turnRateByPayload', 'dragArea', 'crewCapable', 'notes', 'derivedFrom', 'padBurnS', 'lowOrbitLoad', 'crewedProfile', 'cargoShipProfile'];
 /** Guidance fields a vehicle's own programme may set, with their stored-unit bounds (validation.ts's GUIDANCE_FIELDS, widened to cover the catalogue). */
 const GUIDANCE_BOUNDS: Record<string, [number, number]> = {
@@ -241,7 +241,7 @@ function checkJettisons(c: Checker, raw: unknown, path: string, dryMass: unknown
     c.known(j, at, ['t', 'mass', 'part']);
     const t = c.number(j, 't', at, 0, 2e4);
     const mass = c.number(j, 'mass', at, 0, PART_LIMITS.stageDryMass, { exclusiveMin: true });
-    if (j.part !== 'interstage' && j.part !== 'tower' && j.part !== 'aftSkirt') c.add(`${at}.part`, 'must be "interstage", "tower" or "aftSkirt"');
+    if (j.part !== 'interstage' && j.part !== 'tower' && j.part !== 'aftSkirt' && j.part !== 'batteries') c.add(`${at}.part`, 'must be "interstage", "tower", "aftSkirt" or "batteries"');
     if (t !== undefined && !(t > last)) c.add(`${at}.t`, `must rise (got ${t})`);
     if (t !== undefined) last = t;
     if (mass !== undefined && j.part !== 'tower') total += mass;
@@ -415,6 +415,7 @@ export function vehicleSpecProblems(raw: unknown): VehicleSpecIssue[] {
   }
   for (const key of ['guidanceDefaults', 'guidanceDefaultsSixDof']) checkGuidance(c, raw[key], key);
   checkTurnRates(c, raw.turnRateByPayload);
+  checkBoostThrottle(c, raw.boostThrottle);
   for (const key of ['crewedProfile', 'cargoShipProfile']) if (raw[key] !== undefined) checkProfile(c, raw[key], key, raw.stages);
   if (raw.lowOrbitLoad !== undefined) checkLowOrbitLoad(c, raw.lowOrbitLoad, raw.stages);
   return c.issues;
@@ -493,6 +494,22 @@ function checkTurnRates(c: Checker, raw: unknown): void {
     if (kg < 0 || kg > 1e6 || !(kg > last)) c.add(`${path}[${i}]`, `the payload must rise, from 0 to 1 000 000 kg (got ${kg})`);
     if (rate < 0 || rate > fastest) c.add(`${path}[${i}]`, `the rate must be from 0 to ${fastest} deg/s (got ${rate})`);
     last = kg;
+  });
+}
+
+/** The first stage's throttle against time (`VehicleSpec.boostThrottle`): 1 to 20 [s, share] pairs, times rising from 0, shares from 0.3 to 1. */
+function checkBoostThrottle(c: Checker, raw: unknown): void {
+  const path = 'boostThrottle';
+  if (raw === undefined) return;
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > 20) { c.add(path, `must be 1 to 20 [time s, share of full thrust] pairs (got ${describe(raw)})`); return; }
+  let last = -Infinity;
+  raw.forEach((pair, i) => {
+    const ok = Array.isArray(pair) && pair.length === 2 && pair.every((x) => typeof x === 'number' && Number.isFinite(x));
+    if (!ok) { c.add(`${path}[${i}]`, `must be a [time s, share of full thrust] pair (got ${describe(pair)})`); return; }
+    const [t, share] = pair as [number, number];
+    if (t < 0 || t > 600 || !(t > last)) c.add(`${path}[${i}]`, `time must rise, from 0 to 600 s (got ${t})`);
+    if (share < 0.3 || share > 1) c.add(`${path}[${i}]`, `the share must be from 0.3 to 1 (got ${share})`);
+    last = t;
   });
 }
 

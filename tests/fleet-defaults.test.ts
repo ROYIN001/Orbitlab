@@ -658,7 +658,7 @@ describe('real missions', () => {
  * whose MEASURED time falls outside its published callout is named in
  * `disagreements with the published callout` below, and that test fails if the
  * set changes — a new disagreement has to be acknowledged, and one that gets
- * fixed has to be removed. There are FIVE of them, and six rows of Vega-C with
+ * fixed has to be removed. There are THREE of them, and six rows of Vega-C with
  * one cause, listed with their causes in
  * that test's own comment — the same docs/PHYSICS.md §6a tabulates, and
  * the same the assertion at the bottom of this file spells out. It
@@ -669,10 +669,11 @@ describe('real missions', () => {
  * Long March 3B/E's fairing jettison) have since closed by flying their
  * operators' published jettison time, and a third (Soyuz-2.1a's core cut-off)
  * on 2026-10-01 by its commanded GK-2, and a fourth (Ariane 64's core cut-off)
- * with the published core mass of plan S20-LV. This paragraph still said "nine"
+ * with the published core mass of plan S20-LV, and Electron's two (max Q and
+ * MECO) with the throttle its webcasts show. This paragraph still said "nine"
  * after the first two closed (release review 2, minor #6).
  *
- * The oldest of the five is Falcon 9's max Q: T+55.4 s at 22.6 kPa against a
+ * The oldest of the three is Falcon 9's max Q: T+55.4 s at 22.6 kPa against a
  * published 65-80 s at ~33 kPa. It is a DATA disagreement — `maxQThrottle`
  * starts the throttle bucket at 22 kPa and pins q there from T+45 s — and
  * PHYSICS.md §6a carries the measured sweep showing that raising `qStart`
@@ -825,12 +826,14 @@ const REFERENCE_MISSIONS: { name: string; fly: () => Simulation; milestones: Mil
       // and the published masses: MECO at T+130.4 s, max Q at T+47.3 s, and the
       // fairing at the guide's own T+184 s, by construction like Ariane 6's.
       //
+      // It flies the throttle its webcasts show since 2026-12-30 (`boostThrottle`,
+      // docs/VALIDATION.md §3): MECO at T+154.8 s and max Q at T+67.8 s, both
+      // inside their callouts.
+      //
       // Every window here is the measured value ±8 s, so a change of any kind
-      // shows up. Closing the remaining gap to the published callouts is a
-      // separate job, and when it happens these numbers move and this table is
-      // updated with them.
-      { label: 'max Q', at: maxQTime, published: '60-70 s', regression: [39, 55] },
-      { label: 'MECO', at: evTime('evt.meco'), published: '145-155 s', regression: [122, 138] },
+      // shows up.
+      { label: 'max Q', at: maxQTime, published: '60-70 s', regression: [60, 76] },
+      { label: 'MECO', at: evTime('evt.meco'), published: '145-155 s', regression: [147, 163] },
       { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~184 s', regression: [176, 192] },
     ],
   },
@@ -953,17 +956,15 @@ describe('reference timelines', () => {
    * window (Electron's max Q at T+51 s against 60-70 s, and its MECO at T+138 s
    * against 145-155 s) were counted as agreeing (review follow-up). Comparing
    * the model's own number instead gave nine, and every one of them was
-   * already there. Five are left; those that closed are at the bottom of
+   * already there. Three are left; those that closed are at the bottom of
    * this comment.
    *
    * What each is, with what is known about the cause:
    *
-   *  - Falcon 9 max Q (T+47 s vs 65-80 s) and Electron max Q (T+47 s vs
-   *    60-70 s) — `evt.maxQ` is stamped at the PEAK, not at the time the peak
+   *  - Falcon 9 max Q (T+47 s vs 65-80 s) — `evt.maxQ` is stamped at the PEAK, not at the time the peak
    *    was detected, so the ~20 s the old marker lagged by no longer cancels the
-   *    model's early, low q profile. On Falcon 9 the throttle bucket in
-   *    vehicles.ts starts at 22 kPa and pins q there; on Electron it is the drag
-   *    model. Both are data, not guidance.
+   *    model's early, low q profile. The throttle bucket in vehicles.ts starts at
+   *    22 kPa and pins q there. That is data, not guidance.
    *
    *    Raising Falcon 9's `qStart` to the real ~33 kPa peak was tried and
    *    measured (the table is in docs/PHYSICS.md §6a and next to the value in
@@ -975,9 +976,6 @@ describe('reference timelines', () => {
    *    windows; with the published ones they stay in, and the bucket stays at
    *    22 kPa because a later one moves the early ascent further from the
    *    webcast telemetry in docs/VALIDATION.md.)
-   *  - Electron MECO (T+130 s vs 145-155 s) — the 24.91 / 27.47 kN of Rocket
-   *    Lab's guide (S20-LV) empties the published propellant sooner
-   *    than its flights do: they throttle, and no published figure says how much. (T+138 s on the 24 / 25.8 kN before.)
    *  - H3-22 SRB-3 burnout (T+104.1 s vs 105-115 s) — 0.9 s early, the smallest
    *    disagreement in the table and the one most likely to flip. It is listed
    *    rather than rounded away because the rule here is the published window,
@@ -988,8 +986,12 @@ describe('reference timelines', () => {
    * Ariane 64's core cut-off (T+445 s vs ~460 s) left it with S20-LV: the
    * core's published 154 t (145 t before) last to T+457 s.
    *
-   * That is five, which is the number the file header and docs/PHYSICS.md §6a
+   * That is three, which is the number the file header and docs/PHYSICS.md §6a
    * both quote.
+   *
+   * Electron's max Q (T+47 s vs 60-70 s) and MECO (T+130 s vs 145-155 s) left it on
+   * 2026-12-30: its own guidance flies the throttle read off Rocket Lab's webcasts, where it
+   * flew the nine engines at full thrust.
    *
    *  - Vega-C, six more rows with one cause: its P120C goes at T+136.1 s, as it burns out, where the manual's burn time of 135.7 s ends in
    *    a separation at T+146 s, so all that follows is 10 s ahead of the manual. The Zefiro 9 goes 19 s ahead, as this light payload
@@ -1030,8 +1032,6 @@ describe('reference timelines', () => {
       }
     }
     expect(disagree.sort()).toEqual([
-      'Electron, 200 kg to sun-synchronous orbit › MECO',
-      'Electron, 200 kg to sun-synchronous orbit › max Q',
       'Falcon 9, Starlink-class 15.6 t to the ISS plane › max Q',
       'H3-22, 5 t to 500 km › SRB-3 burnout',
       'PSLV-XL, 1.75 t to sun-synchronous orbit › PS3 cut-off',

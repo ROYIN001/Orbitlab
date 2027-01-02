@@ -16,8 +16,8 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   // programme flies the flown heights (docs/VALIDATION.md §3).
   soyuzMs25: [],
   progressMs19: [],
-  // Fairing at 182.323 s against 187 ±18.7 s. Both later timings still miss.
-  electronNtt: ['seco/time', 'kickSep/time'],
+  // The second cut-off and the kick stage's separation missed by 27 % until its second stage flew at the thrust its webcasts show (F7).
+  electronNtt: [],
   // It fell back after T+463 s before the ascent was planned on the whole burn; now all eight rows agree on its own guidance too.
   ariane64Va267: [],
   atlasJuno: [],
@@ -35,11 +35,11 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   soyuzSt29: ['insertion/perigee'],
 };
 
-/** The same flights on the ascent the app searches for (S20-LV): 49 of 58 rows agree, 37 on the vehicles' own guidance. Re-recorded 2026-12-24 for
+/** The same flights on the ascent the app searches for (S20-LV): 51 of 58 rows agree, 39 on the vehicles' own guidance. Re-recorded 2026-12-24 for
  * the published boost paths (S20-LV §10), and again for the ascent planned on the whole burn (docs/PHYSICS.md §5.1): H3 F3 has 10 rows of 12, its height at
  * the core's cut-off among them, where it had 9. */
 const DESIGNED: Record<string, readonly string[]> = {
-  electronNtt: ['seco/time', 'kickSep/time'],
+  electronNtt: [],
   ariane64Va267: [],
   pslvC52: ['ps3Sep/time', 'ps3Sep/altitude', 'ps4Cutoff/time'],
   h3F3: ['stageSep/altitude', 'seli1/altitude'],

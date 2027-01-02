@@ -209,6 +209,15 @@ describe('custom vehicles (S02): validation', () => {
     expect(turn([[500, 11]])).toEqual(['turnRateByPayload[0] the rate must be from 0 to 10 deg/s (got 11)']);
   });
 
+  it('checks the throttle a first stage flies on its own guidance', () => {
+    const flown = (points: unknown) => problems((s) => { s.boostThrottle = points; });
+    expect(flown([[0, 0.77], [150, 0.58]])).toEqual([]);
+    expect(flown([])).toEqual(['boostThrottle must be 1 to 20 [time s, share of full thrust] pairs (got an array)']);
+    expect(flown([[0, 0.77], [150]])).toEqual(['boostThrottle[1] must be a [time s, share of full thrust] pair (got an array)']);
+    expect(flown([[20, 0.77], [20, 0.7]])).toEqual(['boostThrottle[1] time must rise, from 0 to 600 s (got 20)']);
+    expect(flown([[0, 1.1], [10, 0.2]])).toEqual(['boostThrottle[0] the share must be from 0.3 to 1 (got 1.1)', 'boostThrottle[1] the share must be from 0.3 to 1 (got 0.2)']);
+  });
+
   it('checks a fairing jettison rule against the stages', () => {
     const rule = (stage: unknown, delay: unknown) => problems((s) => { s.fairing.sepAfterIgnition = { stage, delay }; });
     expect(rule('s2', 10)).toEqual([]);

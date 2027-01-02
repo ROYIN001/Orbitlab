@@ -1,0 +1,422 @@
+[
+ {
+  "key": "F15",
+  "kg": 87.7,
+  "pe": 500,
+  "ap": 500,
+  "inc": 97.5,
+  "site": "mahia",
+  "source": {
+   "kg": "customers: Canon Electronics 35.5 kg for CE-SAT-IIB (canon-elec.co.jp/space) + 9 SuperDoves of 5.8 kg (ESA/Planet, PlanetScope specification)",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k15.pdf from sky-brokers.com)",
+   "inc": "printed by Rocket Lab with the orbit (kit)"
+  },
+  "note": "Doubtful mass: Wikipedia prints 72 kg, GCAT 86 kg; no total from Rocket Lab. Altitude \"approximate\" in the kit. Dispensers not included."
+ },
+ {
+  "key": "F24",
+  "kg": 150,
+  "pe": 561,
+  "ap": 561,
+  "inc": 97.73,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (~150 kg); GCAT 150 kg",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k24.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 24 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 97 deg, whole degrees"
+  },
+  "note": "StriX-beta. Synspective's general figure is \"100 kg class\", so 150 is somewhat doubtful."
+ },
+ {
+  "key": "F43",
+  "kg": 112,
+  "pe": 530,
+  "ap": 530,
+  "inc": 97.49,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (~112 kg)",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k43.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 43 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 97 deg, whole degrees"
+  },
+  "note": "Four 16U satellites; no figure from Spire or NorthStar found. GCAT and Gunter have 25 kg each with a question mark (100 kg)."
+ },
+ {
+  "key": "F48",
+  "kg": 15,
+  "pe": 525,
+  "ap": 525,
+  "inc": 97.5,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (~15 kg)",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k48.pdf from sky-brokers.com)",
+   "inc": "printed by Rocket Lab with the orbit (kit)"
+  },
+  "note": "One 6U satellite. Gunter, GCAT and Wikipedia's article on PREFIRE have 10 kg; NASA prints none. The 5 kg do not matter to the ascent."
+ },
+ {
+  "key": "F67",
+  "kg": 105,
+  "pe": 520,
+  "ap": 520,
+  "inc": 97.45,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (105 kg); SFL: 30 kg platform for each of the three Hawk satellites",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k67.pdf from sky-brokers.com)",
+   "inc": "printed by Rocket Lab with the orbit (kit)"
+  },
+  "note": "Three Hawk satellites and Kestrel-0A (Gunter 12 kg with a question mark), about 102 to 105 kg."
+ },
+ {
+  "key": "F68",
+  "kg": 74,
+  "pe": 650,
+  "ap": 650,
+  "inc": 95.99,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (~74 kg)",
+   "orbit": "Rocket Lab release of 28 June 2025 (650 km circular)",
+   "inc": "GCAT, inclination of the second stage (Electron 68 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints none"
+  },
+  "note": "Confidential customer. Doubtful mass: neither EchoStar nor Rocket Lab prints one; GCAT has 74 kg for the satellite and 120 kg for the launch. No inclination printed; Wikipedia says sun-synchronous, which GCAT's angle at 650 km is not (that would be 98 deg)."
+ },
+ {
+  "key": "F83",
+  "kg": 138,
+  "pe": 470,
+  "ap": 470,
+  "inc": 42.12,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (138 kg)",
+   "orbit": "Rocket Lab release \"Mission Success: Rocket Lab Completes 83rd Launch\" (finviz.com/news/331725) and Rocket Lab mission page https://rocketlabcorp.com/missions/missions-launched/insight-at-speed-is-a-friend-indeed/ (read through the search index, the page itself refuses)",
+   "inc": "GCAT, inclination of the second stage (Electron 83 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 42 deg, whole degrees"
+  },
+  "note": "Confidential customer; Wikipedia and GCAT name a BlackSky Gen-3, 138 kg."
+ },
+ {
+  "key": "F92",
+  "kg": 100,
+  "pe": 575,
+  "ap": 575,
+  "inc": 42.01,
+  "site": "mahia",
+  "source": {
+   "kg": "iQPS says \"100 kg class\" (i-qps.net); Wikipedia 100 kg",
+   "orbit": "Rocket Lab mission page https://rocketlabcorp.com/missions/missions-launched/iqps/ (read through the search index, the page itself refuses)",
+   "inc": "GCAT, inclination of the second stage (Electron 92 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv); Rocket Lab prints 42 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure; the laser-ranging service (ILRS) lists the sister QPS-SAR-10 as \"180 kg~ class\", GCAT uses 120 kg with a question mark."
+ },
+ {
+  "key": "F96",
+  "kg": 100,
+  "pe": 572,
+  "ap": 572,
+  "inc": 38.16,
+  "site": "mahia",
+  "source": {
+   "kg": "Synspective says \"100 kg class\"; Wikipedia 100 kg",
+   "orbit": "Rocket Lab release of 19 Sept 2026 (asdnews.com) and Rocket Lab mission page https://rocketlabcorp.com/missions/missions-launched/owl-by-the-dozen/ (read through the search index, the page itself refuses)",
+   "inc": "GCAT, inclination of the second stage (Electron 96 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv); Rocket Lab prints 38 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure, GCAT uses 150 kg."
+ },
+ {
+  "key": "F97",
+  "kg": 100,
+  "pe": 559,
+  "ap": 559,
+  "inc": 37.88,
+  "site": "mahia",
+  "source": {
+   "kg": "Synspective says \"100 kg class\"; Wikipedia 100 kg",
+   "orbit": "Rocket Lab mission page https://rocketlabcorp.com/missions/launches/owlright-owlright-owlright/ (read through the search index, the page itself refuses); Space.com preview, 26 Sept 2026",
+   "inc": "GCAT, inclination of the second stage (Electron 97 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv); Rocket Lab prints 37 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure, GCAT uses 150 kg. The page's 37 deg is nearly a degree below GCAT's stage, kick stage and satellite."
+ },
+ {
+  "key": "F14",
+  "kg": 100,
+  "pe": 500,
+  "ap": 500,
+  "inc": 45.11,
+  "site": "mahia",
+  "source": {
+   "kg": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k14.pdf from sky-brokers.com) (\"single 100 kg class microsatellite\")",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k14.pdf from sky-brokers.com) (approximate)",
+   "inc": "GCAT, inclination of the second stage (Electron 14 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 45 deg, whole degrees"
+  },
+  "note": "Gunter has 112 kg for the satellite. The kick stage was the Photon \"First Light\" (GCAT: 20 kg more, with a question mark), which stayed in orbit and is not counted."
+ },
+ {
+  "key": "F18",
+  "kg": 50,
+  "pe": 1200,
+  "ap": 1200,
+  "inc": 90.0,
+  "site": "mahia",
+  "source": {
+   "kg": "Rocket Lab release of Jan 2021 and OHB (\"50 kg class\")",
+   "orbit": "Rocket Lab release \"Most Complex Kick Stage Mission Yet\" (1,200 km circular); Wikipedia 1200 km",
+   "inc": "GCAT, inclination of the second stage (Electron 18 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 90 deg, whole degrees"
+  },
+  "note": "The kit prints no altitude and no mass: both were made known only after the flight. The kick stage had eight propellant tanks in place of four."
+ },
+ {
+  "key": "F22",
+  "kg": 120,
+  "pe": 430,
+  "ap": 430,
+  "inc": 42.02,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia ~120 kg; Rocket Lab's kit of F20 calls the same satellite \"60kg class\"",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k22.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 22 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 42 deg, whole degrees"
+  },
+  "note": "Two satellites. Spaceflight Now prints 55 kg each (110 kg); a stacking adapter of about 20 kg (GCAT, F35) is not in the figure."
+ },
+ {
+  "key": "F23",
+  "kg": 120,
+  "pe": 430,
+  "ap": 430,
+  "inc": 42.02,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia ~120 kg; Rocket Lab's kit of F20 calls the same satellite \"60kg class\"",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k23.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 23 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 42 deg, whole degrees"
+  },
+  "note": "Two satellites. Spaceflight Now prints 55 kg each (110 kg); a stacking adapter of about 20 kg (GCAT, F35) is not in the figure."
+ },
+ {
+  "key": "F25",
+  "kg": 120,
+  "pe": 430,
+  "ap": 430,
+  "inc": 52.99,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia ~120 kg; Rocket Lab's kit of F20 calls the same satellite \"60kg class\"",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k25.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 25 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints none"
+  },
+  "note": "Two satellites. Spaceflight Now prints 55 kg each (110 kg); a stacking adapter of about 20 kg (GCAT, F35) is not in the figure. The kit prints no inclination; Wikipedia 53 deg."
+ },
+ {
+  "key": "F30",
+  "kg": 100,
+  "pe": 563,
+  "ap": 563,
+  "inc": 97.66,
+  "site": "mahia",
+  "source": {
+   "kg": "Synspective says \"100 kg class\"; Wikipedia 100 kg",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k30.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 30 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 97 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure, GCAT uses 150 kg."
+ },
+ {
+  "key": "F31",
+  "kg": 118,
+  "pe": 750,
+  "ap": 750,
+  "inc": 98.34,
+  "site": "mahia",
+  "source": {
+   "kg": "General Atomics: about 260 pounds (118 kg) at launch (spaceflightnow.com, Oct 2022); Wikipedia 118 kg",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k31.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 31 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 98 deg, whole degrees"
+  },
+  "note": ""
+ },
+ {
+  "key": "F39",
+  "kg": 86,
+  "pe": 575,
+  "ap": 575,
+  "inc": 99.45,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (~86 kg)",
+   "orbit": "SpaceNews 18 July 2023 (four Starling and two Spire satellites at 575 km after the first burn of the kick stage); SSC24 paper on Starling, about 575 km",
+   "inc": "printed by Rocket Lab with the orbit (kit)"
+  },
+  "note": "TWO ORBITS: this is the first deployment orbit. The kit and Wikipedia print only the second, 1000 km, where LEO 3 (30 kg) was left. So 86 kg are carried to 575 km and 30 kg of them on to 1000 km. RULE-2 point 3 admits flights with one deployment orbit only, so F39 does not fit the main list. Mass by parts: LEO 3 30, Starling 4 x 12, two 3U about 4 to 5 each. The 99.45 deg suit 1000 km; the Starling paper says the main payload set the inclination."
+ },
+ {
+  "key": "F44",
+  "kg": 150,
+  "pe": 600,
+  "ap": 600,
+  "inc": 98.22,
+  "site": "mahia",
+  "source": {
+   "kg": "Astroscale (SpaceNews, Space.com: 150 kg); Wikipedia 150 kg",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k44.pdf from sky-brokers.com) (\"600km Apogee\"); release: about 600 km",
+   "inc": "GCAT, inclination of the second stage (Electron 44 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 98 deg, whole degrees"
+  },
+  "note": "Doubtful orbit: the kit prints the apogee only, and Rocket Lab calls the orbit elliptical with a set argument of perigee. The planned perigee was not found, so 600 km stands in for it."
+ },
+ {
+  "key": "F51",
+  "kg": 100,
+  "pe": 543,
+  "ap": 543,
+  "inc": 42.96,
+  "site": "mahia",
+  "source": {
+   "kg": "Synspective says \"100 kg class\"; Wikipedia 100 kg",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k51.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 51 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 43 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure, GCAT uses 150 kg."
+ },
+ {
+  "key": "F53",
+  "kg": 150,
+  "pe": 643,
+  "ap": 643,
+  "inc": 98.02,
+  "site": "mahia",
+  "source": {
+   "kg": "Kineis (Futura-Sciences interview: five satellites, 150 kg in all); Wikipedia 150 kg",
+   "orbit": "Rocket Lab press kit, p. 2, https://rocketlabcorp.com/assets/Uploads/F53-Kineis-Press-Kit.pdf",
+   "inc": "GCAT, inclination of the second stage (Electron 53 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 98 deg, whole degrees"
+  },
+  "note": "GCAT has 28 kg each (140 kg). Dispensers not included. Same mission and mass as F56, F59 and F62 of the first set."
+ },
+ {
+  "key": "F66",
+  "kg": 100,
+  "pe": 575,
+  "ap": 575,
+  "inc": 42.03,
+  "site": "mahia",
+  "source": {
+   "kg": "iQPS says \"100 kg class\" (i-qps.net); Wikipedia 100 kg",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k66.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 66 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 42 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure; the laser-ranging service (ILRS) lists the sister QPS-SAR-10 as \"180 kg~ class\", GCAT uses 120 kg with a question mark."
+ },
+ {
+  "key": "F74",
+  "kg": 100,
+  "pe": 575,
+  "ap": 575,
+  "inc": 41.98,
+  "site": "mahia",
+  "source": {
+   "kg": "iQPS says \"100 kg class\" (i-qps.net); Wikipedia 100 kg",
+   "orbit": "Rocket Lab press kit, p. 2 (local copy r2/thrust/dl/kits/k74.pdf from sky-brokers.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 74 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 42 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure; the laser-ranging service (ILRS) lists the sister QPS-SAR-10 as \"180 kg~ class\", GCAT uses 120 kg with a question mark."
+ },
+ {
+  "key": "F79",
+  "kg": 100,
+  "pe": 575,
+  "ap": 575,
+  "inc": 42.0,
+  "site": "mahia",
+  "source": {
+   "kg": "iQPS says \"100 kg class\" (i-qps.net); Wikipedia 100 kg",
+   "orbit": "Rocket Lab mission page https://rocketlabcorp.com/missions/missions-launched/the-wisdom-god-guides/ (read through the search index, the page itself refuses)",
+   "inc": "GCAT, inclination of the second stage (Electron 79 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints 42 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure; the laser-ranging service (ILRS) lists the sister QPS-SAR-10 as \"180 kg~ class\", GCAT uses 120 kg with a question mark."
+ },
+ {
+  "key": "F84",
+  "kg": 100,
+  "pe": 573,
+  "ap": 573,
+  "inc": 50.2,
+  "site": "mahia",
+  "source": {
+   "kg": "Synspective says \"100 kg class\"; Wikipedia 100 kg",
+   "orbit": "Rocket Lab release (finviz.com/news/339034) and Rocket Lab mission page https://rocketlabcorp.com/missions/missions-launched/eight-days-a-week (read through the search index, the page itself refuses)",
+   "inc": "printed by Rocket Lab with the orbit (mission page)"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure, GCAT uses 150 kg."
+ },
+ {
+  "key": "F85",
+  "kg": 50,
+  "pe": 510,
+  "ap": 510,
+  "inc": 97.42,
+  "site": "mahia",
+  "source": {
+   "kg": "ESA, Celeste facts and figures: 20 kg + 30 kg",
+   "orbit": "Rocket Lab release (finviz.com/news/340659) and Rocket Lab mission page https://rocketlabcorp.com/missions/missions-launched/daughter-of-the-stars/ (read through the search index, the page itself refuses)",
+   "inc": "GCAT, inclination of the second stage (Electron 85 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat.tsv); Rocket Lab prints none"
+  },
+  "note": "No inclination printed; ESA says quasi-polar. Dispenser not included; GCAT has 138 kg for the launch, which does not match its own list of objects."
+ },
+ {
+  "key": "F88",
+  "kg": 100,
+  "pe": 572,
+  "ap": 572,
+  "inc": 44.8,
+  "site": "mahia",
+  "source": {
+   "kg": "Synspective says \"100 kg class\"; Wikipedia 100 kg",
+   "orbit": "Rocket Lab mission page https://rocketlabcorp.com/missions/missions-launched/viva-la-strix-2 (read through the search index, the page itself refuses)",
+   "inc": "printed by Rocket Lab with the orbit (mission page)"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure, GCAT uses 150 kg."
+ },
+ {
+  "key": "F98",
+  "kg": 90,
+  "pe": 520,
+  "ap": 520,
+  "inc": 97.43,
+  "site": "mahia",
+  "source": {
+   "kg": "Wikipedia, List of Electron launches (28 Dec 2026) (90 kg); SFL: 30 kg platform",
+   "orbit": "Rocket Lab release of 23 Oct 2026 (asdnews.com)",
+   "inc": "GCAT, inclination of the second stage (Electron 98 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv); Rocket Lab prints none"
+  },
+  "note": "Three Hawk satellites. No inclination found from Rocket Lab; Wikipedia 97 deg."
+ },
+ {
+  "key": "F100",
+  "kg": 100,
+  "pe": 575,
+  "ap": 575,
+  "inc": 42.01,
+  "site": "mahia",
+  "source": {
+   "kg": "iQPS says \"100 kg class\" (i-qps.net); Wikipedia 100 kg",
+   "orbit": "Rocket Lab release of 14 Nov 2026 (asdnews.com) and Rocket Lab mission page https://rocketlabcorp.com/missions/launches/iqps-the-mountain-god-rises/ (read through the search index, the page itself refuses)",
+   "inc": "GCAT, inclination of the second stage (Electron 100 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv); Rocket Lab prints 42 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure; the laser-ranging service (ILRS) lists the sister QPS-SAR-10 as \"180 kg~ class\", GCAT uses 120 kg with a question mark."
+ },
+ {
+  "key": "F101",
+  "kg": 100,
+  "pe": 569,
+  "ap": 569,
+  "inc": 38.04,
+  "site": "mahia",
+  "source": {
+   "kg": "Synspective says \"100 kg class\"; Wikipedia 100 kg",
+   "orbit": "Rocket Lab release (finviz.com/news/427530) and Rocket Lab mission page https://rocketlabcorp.com/missions/launches/night-owls-never-sleep/ (read through the search index, the page itself refuses)",
+   "inc": "GCAT, inclination of the second stage (Electron 101 Stage 2, https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv); Rocket Lab prints 38 deg, whole degrees"
+  },
+  "note": "Doubtful mass: 100 kg is the class or dry figure, GCAT uses 150 kg."
+ }
+]

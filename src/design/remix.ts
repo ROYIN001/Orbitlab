@@ -153,7 +153,8 @@ const climbOf = (spec: VehicleSpec, payload: number): number => liftoffThrust(sp
  * above; their kick takes the same share. Measured on the fleet's first stages stretched by 0.8 to 1.3 and with strap-ons
  * added and taken off: no stack is lost that flew on the gentle kicks of before the ascent plan. Angara-A5's published
  * figures have lost some of its own since (docs/PHYSICS.md section 5.2).
- * A rate by payload (`turnRateByPayload`) was measured on the stack as it was, so it goes: a remix has one rate.
+ * A rate by payload (`turnRateByPayload`) was measured on the stack as it was, so it goes: a remix has one rate. A throttle flown from the pad on
+ * (`boostThrottle`) stays, raised by as much as the stack is heavier for its thrust.
  */
 function gentler(spec: VehicleSpec, origin: VehicleSpec): void {
   const from = spec.derivedFrom !== undefined ? vehicleById(spec.derivedFrom) : undefined;
@@ -162,7 +163,18 @@ function gentler(spec: VehicleSpec, origin: VehicleSpec): void {
   delete spec.guidanceDefaults;
   delete spec.guidanceDefaultsSixDof;
   delete spec.turnRateByPayload;
+  if (origin.boostThrottle) spec.boostThrottle = throttleAtWeight((from ?? origin).boostThrottle ?? origin.boostThrottle, spec, from ?? origin, origin.payloadLEO);
   Object.assign(spec, guidance);
+}
+
+type Throttle = NonNullable<VehicleSpec['boostThrottle']>;
+/**
+ * A first stage's flown throttle (`VehicleSpec.boostThrottle`) on `spec`, a rocket made from `from` with `payload` kg on top. One that is held back from the
+ * pad on belongs to its own rocket's weight: a stack with more weight on the same thrust would hardly leave the pad on it, and is held back by as much less.
+ */
+function throttleAtWeight(points: Throttle, spec: VehicleSpec, from: VehicleSpec, payload: number): Throttle {
+  const heavier = Math.max(1, liftoffMass(spec, payload) / liftoffThrust(spec) / (liftoffMass(from, payload) / liftoffThrust(from)));
+  return points.map(([t, level]) => [t, Math.min(1, Math.round(level * heavier * 1e4) / 1e4)]);
 }
 
 type Guidance = Pick<VehicleSpec, 'guidanceDefaults' | 'guidanceDefaultsSixDof'>;
@@ -336,6 +348,11 @@ export function remix(origin: VehicleSpec, ops: readonly RemixOp[], id: string, 
         if (swapped === null) note('engineMassUnknown', op.target);
         else part.dryMass = swapped;
         part.engine = engineSpec(next, n);
+        // The operating points of its programme were the old engine's, in newtons; the shutdowns stay.
+        if (current !== next && 'engineEvents' in part && part.engineEvents) {
+          const kept = part.engineEvents.filter((e) => e.shutdown).map(({ mixture: _, ...e }) => e);
+          if (kept.length) part.engineEvents = kept; else delete part.engineEvents;
+        }
         const taken = partIds(spec), was = part.id;
         taken.delete(part.id);
         part.id = newPartId(taken, part.id);

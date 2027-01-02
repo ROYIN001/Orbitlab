@@ -95,7 +95,9 @@ export interface FinalThrustSpec { level: number; ramp: number; hold: number }
  * C01: the Saturn V), s after the stage's first ignition: engines shut down
  * early — the centre engine of the S-IC and the S-II, cut off to hold the
  * acceleration down — or a shift of the mixture ratio that trades thrust for
- * specific impulse, as the S-II's J-2s flew from about T+498 s.
+ * specific impulse, as the S-II's J-2s flew from about T+498 s. A `mixture` with
+ * the specific impulse unchanged is a throttle setting, the first of them at
+ * the ignition: Electron's second stage, whose pumps run on batteries.
  */
 export interface EngineEvent {
   t: number;
@@ -184,9 +186,10 @@ export interface StageSpec {
    * burn, and the Apollo escape tower six seconds later): an `interstage` comes
    * off this stage's dry mass, a `tower` off the payload's. An `aftSkirt` comes
    * off this stage's dry mass too: the Soyuz third stage's aft section, which
-   * falls away in three segments after the core has gone.
+   * falls away in three segments after the core has gone. So do `batteries`:
+   * the two spent packs of Electron's second stage.
    */
-  jettisons?: { t: number; mass: number; part: 'interstage' | 'tower' | 'aftSkirt' }[];
+  jettisons?: { t: number; mass: number; part: 'interstage' | 'tower' | 'aftSkirt' | 'batteries' }[];
 }
 
 export interface FairingSpec {
@@ -307,6 +310,11 @@ export interface VehicleSpec {
   maxAccel: number;
   /** Throttle bucket around max-Q for the first stage */
   maxQThrottle?: { qStart: number; qEnd: number; throttle: number };
+  /**
+   * The throttle the first stage flies against mission time, [s, share of full thrust], straight between the points and held outside them, where the vehicle's
+   * flights show it; `maxQThrottle` is not used with it. An ascent designed for its mission has its own (`AscentDesign.boostThrottle`).
+   */
+  boostThrottle?: readonly (readonly [number, number])[];
   /** First stage recovery option */
   recoverable?: boolean;
   /** Fraction of first-stage propellant reserved for recovery */
@@ -616,8 +624,10 @@ export interface AscentDesign {
   throttle?: number;
   /** the mission time that burn is throttled from, s, at full thrust before it; absent, throttled throughout */
   throttleFrom?: number;
-  /** once the dynamic pressure has fallen below `belowQ`, Pa, the first stage flies its nose this far above the airflow, deg, and brings it back over its last 6 s, before the cut-off */
-  noseUp?: { deg: number; belowQ: number };
+  /** once the dynamic pressure has fallen below `belowQ`, Pa, the first stage flies its nose this far above the airflow, deg, and brings it back over its last 6 s, before the cut-off, to what `atStaging` allows, deg (to the airflow without it) */
+  noseUp?: { deg: number; belowQ: number; atStaging?: number };
+  /** the first stage brings a nose that the closed loop holds off the airflow back to it over its last 6 s, as `noseUp` does with its own */
+  noseDown?: boolean;
   /**
    * the pitch above the horizon of the first stage's gravity turn against its speed over the ground, [m/s, deg], straight between the points: that of the
    * nominal flight the search flew. Flown in place of the turn's own, which carries every early departure from the nominal flight on and makes it larger.
@@ -638,8 +648,12 @@ export interface AscentDesign {
   coreLeft?: number;
   /** a single burn all the way into the target's own ellipse, however high: how far past its perigee it ends, deg of true anomaly */
   cutoffAnomalyDeg?: number;
+  /** the apogee a single burn into a low ellipse is aimed at, m, in place of the target's: the field takes the orbit's highest point some kilometres off the ellipse of the cut-off's instant */
+  apogeeAim?: number;
   /** the launch azimuth, deg, flown as `OrbitSpec.flightAzimuth` is: the one the site's vehicles leave on for such an orbit (src/data/launch-azimuths.ts); `OrbitSpec.flightAzimuth` goes first */
   azimuthDeg?: number;
+  /** inclination of a plane nearer the equator than the pad, deg, that the ascent's own stages turn into from `azimuthDeg` on, where it comes closest to the pad (`MissionPlan.plane`): the last stage turns in orbit only what the target's plane is off it */
+  planeDeg?: number;
   /** how far east of the plane under the site the flight's node comes out, deg: a flight that leaves on `azimuthDeg` turns into its plane later, so its launch windows open that much earlier */
   nodeShiftDeg?: number;
 }

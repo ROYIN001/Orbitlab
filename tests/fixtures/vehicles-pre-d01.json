@@ -2265,6 +2265,68 @@
   ]
  },
  {
+  "boostThrottle": [
+   [
+    0,
+    0.902
+   ],
+   [
+    20,
+    0.895
+   ],
+   [
+    40,
+    0.877
+   ],
+   [
+    50,
+    0.867
+   ],
+   [
+    60,
+    0.857
+   ],
+   [
+    70,
+    0.858
+   ],
+   [
+    80,
+    0.859
+   ],
+   [
+    90,
+    0.849
+   ],
+   [
+    100,
+    0.838
+   ],
+   [
+    110,
+    0.824
+   ],
+   [
+    120,
+    0.796
+   ],
+   [
+    130,
+    0.747
+   ],
+   [
+    140,
+    0.692
+   ],
+   [
+    150,
+    0.61
+   ],
+   [
+    160,
+    0.61
+   ]
+  ],
   "country": "NZ/US",
   "fairing": {
    "color": "#111",
@@ -2275,7 +2337,7 @@
    "sepTime": 184
   },
   "guidanceDefaults": {
-   "kickAngle": 28,
+   "kickAngle": 12,
    "kickDuration": 28,
    "maxTurnRate": 0.6,
    "pitchMax": 35
@@ -2299,25 +2361,25 @@
     "accentColor": "#333",
     "color": "#111",
     "diameter": 1.2,
-    "dryMass": 850,
+    "dryMass": 1100,
     "engine": {
      "count": 9,
-     "ispSL": 311,
-     "ispVac": 343,
+     "ispSL": 263.6,
+     "ispVac": 311,
      "minThrottle": 0.5,
      "name": "Rutherford",
-     "thrustSL": 24910,
-     "thrustVac": 27470
+     "thrustSL": 21110,
+     "thrustVac": 24910
     },
     "id": "e1",
     "length": 12.1,
     "name": "First stage (9× Rutherford)",
-    "propellantMass": 9700
+    "propellantMass": 9500
    },
    {
     "color": "#111",
     "diameter": 1.2,
-    "dryMass": 220,
+    "dryMass": 160,
     "engine": {
      "count": 1,
      "ispSL": 260,
@@ -2328,8 +2390,71 @@
      "thrustVac": 25800,
      "vacuumOnly": true
     },
+    "engineEvents": [
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 13090,
+       "thrustVac": 18700
+      },
+      "t": 0
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 12670,
+       "thrustVac": 18100
+      },
+      "t": 140
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 12110,
+       "thrustVac": 17300
+      },
+      "t": 185
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 11340,
+       "thrustVac": 16200
+      },
+      "t": 234
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 11060,
+       "thrustVac": 15800
+      },
+      "t": 290
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 10500,
+       "thrustVac": 15000
+      },
+      "t": 345
+     }
+    ],
     "id": "e2",
     "ignitionDelay": 3,
+    "jettisons": [
+     {
+      "mass": 30,
+      "part": "batteries",
+      "t": 234
+     }
+    ],
     "length": 2.4,
     "name": "Second stage (Rutherford Vacuum)",
     "propellantMass": 2000,
@@ -2342,7 +2467,7 @@
     "engine": {
      "count": 1,
      "ispSL": 250,
-     "ispVac": 320,
+     "ispVac": 303,
      "name": "Curie",
      "thrustSL": 100,
      "thrustVac": 120,
@@ -2352,7 +2477,7 @@
     "ignitionDelay": 3,
     "length": 0.5,
     "name": "Curie kick stage",
-    "propellantMass": 150,
+    "propellantMass": 20,
     "restartable": true,
     "sepDelay": 4
    }

@@ -27,7 +27,7 @@ The geometry, per engine, from its record (below) and its catalogue pair:
 The records (eps, p_c, the exit diameters, the family) are the ledger's src/data/nozzles.ts at 5d942b45 (11b0cbbc), as
 tests/fixtures/astro/evidence/wl-precheck/b/engines_B.json records them, copied here as data, with Raptor 2's exit
 diameter from the FAA's exit radius, 25.718 in (FAA, Appendix G, Exhaust Plume Calculations, report 2022-001P, Table 1),
-by the plan's answer 11.ก.
+by the plan's answer 11.ก, and the two Rutherfords' as src/data/nozzles.ts has them since 2027-01-02 (#377).
 
 Run:  PYTHONDONTWRITEBYTECODE=1 python3 tests/fixtures/astro/wl/make_nozzle.py
 """
@@ -83,8 +83,8 @@ RECORDS = {
     'Vikas': {'family': 'hypergolic', 'chamberPressure': 5850000},
     'HPS3': {'family': 'solid', 'expansionRatio': 50},
     'L-2-5': {'family': 'hypergolic', 'expansionRatio': 60, 'chamberPressure': 900000},
-    'Rutherford': {'family': 'kerolox', 'expansionRatio': 15},
-    'Rutherford Vacuum': {'family': 'kerolox', 'expansionRatio': 60, 'chamberPressure': 12300000},
+    'Rutherford': {'family': 'kerolox', 'expansionRatio': 14},
+    'Rutherford Vacuum': {'family': 'kerolox', 'expansionRatio': 100, 'chamberPressure': 5300000},
     'Curie': {'family': 'hypergolic', 'expansionRatio': 60, 'chamberPressure': 1000000},
     'Raptor 2': {'family': 'methalox', 'expansionRatio': 34.34, 'chamberPressure': 30000000, 'exitDiameter': {'value': 2 * 25.718 * INCH, 'nozzles': 1}},
     'Raptor 2 / RVac': {'family': 'methalox', 'chamberPressure': 30000000},

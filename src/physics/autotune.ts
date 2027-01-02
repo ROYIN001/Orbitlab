@@ -139,6 +139,12 @@ export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = c
 }
 
 /**
+ * The share of its load with which the last engine aboard counts as run dry. In other wind, thrust and mass Electron's kick stage has 0.1 kg of its 20 more or less
+ * left at the end of a mission (one sigma, 12 flights each to 1 166 and 1 350 km): one that is to leave less than 0.3, some 4 m/s, may leave none.
+ */
+const DRY_SHARE = 0.015;
+
+/**
  * Fly a tuning candidate to completion and report whether the MISSION — not the
  * ascent — succeeded.
  *
@@ -152,12 +158,14 @@ export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = c
 export function flyToTarget(
   cfg: MissionConfig, guidance: GuidanceParams, maxTime = 6 * 3600,
   maxSteps = cfg.dynamics?.model === 'sixDof' ? Math.ceil((maxTime + 10) / 0.01) + 1000 : 300000,
-): { onTarget: boolean; misses: OrbitMiss[]; endStatus: string | null; t: number; onOrbit: boolean; corrected: boolean; nodeShiftDeg: number } {
+): { onTarget: boolean; misses: OrbitMiss[]; endStatus: string | null; t: number; onOrbit: boolean; corrected: boolean; dry: boolean; nodeShiftDeg: number; apogeeOff?: number } {
   const sim = new Simulation({ ...cfg, guidance, guidanceResolved: true, failure: { ...cfg.failure } }, { headless: true, equations: false, stackOnly: true });
   let guard = 0;
   while (!sim.done && sim.state.t < maxTime && guard++ < maxSteps) sim.step(sim.suggestedDt());
   const hit = sim.events.find((e) => e.key === 'evt.targetOrbit');
   const res = orbitResiduals(sim.plan.target, sim.state.elements, true);
+  const corrected = sim.plan.burns.length > 0 && sim.plan.burns.every((b) => b.id.startsWith('physical-'));
+  const last = sim.vehicle.active;
   // A candidate can also fail by never getting far enough to have a residual at
   // all (it broke up, or it is still climbing at the horizon). That used to be
   // reported as a fabricated `ended <status>` entry in the residual list, which
@@ -170,17 +178,27 @@ export function flyToTarget(
     // on its target but for the node, which is the launch time's: by the orbit the flight itself was judged on
     onOrbit: !!hit || offByNodeOnly(sim),
     // its ascent was to end on the target and did not: it took a correction after the cut-off, by whatever could still light
-    corrected: sim.plan.burns.length > 0 && sim.plan.burns.every((b) => b.id.startsWith('physical-')),
+    corrected,
+    // the engine that flew last, a stage's or the satellite's own, has nothing left to burn; from the rocket's last stage on, next to nothing
+    dry: !last || !(sim.vehicle.usablePropellant(last) > (last.index < sim.vehicle.lastLauncherIndex ? 0 : DRY_SHARE * last.spec.propellantMass)),
     // the flown node against the one the launch time was to give
     nodeShiftDeg: wrapPi(sim.state.elements.raan - sim.plan.raanExpected) / DEG,
+    // of the orbit the ascent itself left, where a correction followed it; a flight that ran dry has lost its apogee to that
+    ...(hit && !corrected ? {} : { apogeeOff: offByApogeeOnly(corrected ? sim.plan.burns[0].missed : sim.events.some((e) => e.key === 'evt.insufficientDv') ? undefined : missedBut(sim)) }),
   };
 }
 
-/** The flight ended on its target but for the node, by the orbit it was itself judged on. */
-function offByNodeOnly(sim: Simulation): boolean {
+/** What a flight that ended off its target missed but for the node, by the orbit it was itself judged on. */
+function missedBut(sim: Simulation): OrbitMiss[] | undefined {
   const off = sim.events.find((e) => e.key === 'evt.offTargetOrbit')?.params;
-  return !!off && orbitResiduals({ ...sim.plan.target, raan: null },
-    { periapsisAlt: Number(off.peJudgedM), apoapsisAlt: Number(off.apJudgedM), i: Number(off.incJudgedRad), raan: 0, e: 0 }).onTarget;
+  return !off ? undefined : orbitResiduals({ ...sim.plan.target, raan: null },
+    { periapsisAlt: Number(off.peJudgedM), apoapsisAlt: Number(off.apJudgedM), i: Number(off.incJudgedRad), raan: 0, e: 0 }).misses;
+}
+/** Run dry or not: the launch calls an orbit inside every band the target (`finishBurnIncomplete`), and no more than the launch's hour is asked of this one. */
+const offByNodeOnly = (sim: Simulation): boolean => missedBut(sim)?.length === 0;
+/** How far above its target the apogee ended, m, where that is all that was missed. */
+function offByApogeeOnly(misses?: readonly OrbitMiss[]): number | undefined {
+  return misses?.length === 1 && misses[0].param === 'apogee' ? misses[0].achieved - misses[0].target : undefined;
 }
 
 export const DEFAULT_KICKS = [1.5, 2.5, 4, 6, 9, 12, 18, 26];

@@ -133,29 +133,31 @@ describe('D05 sizing: flown', () => {
     // planner's own design Δv: it runs out of propellant on a 250 km-apoapsis
     // arc. The planner's loss allowance is a little above what the fleet
     // spends at the median (ASCENT_LOSS_ALLOWANCE), and this small vehicle on an
-    // untuned programme spends more. With `extraDvMps` it was measured: +150 m/s
-    // still runs out, +200 reaches orbit, and so does +220, which ran out before
-    // the ascent was planned on the whole burn (2026-12-24). Recorded here so that a change to the sizing, the planner or the
+    // untuned programme spends more. With `extraDvMps` it was measured: +290 m/s
+    // still runs out, and from +316 on it reaches orbit. In between it goes by the whole engines: +300 gets there with 26 on the first stage, +304 to +314 do not with the 27th.
+    // (+220 did until 2027-01-02, with 24.9 kN at sea level for the first stage's Rutherford, which are its thrust in vacuum: it has 21.1 kN and 264 s there, and the
+    // planner counts in vacuum. +200 did until 2026-12-30, with the vacuum engine's 343 s.) Recorded here so that a change to the sizing, the planner or the
     // flight that moves it is seen; not tuned away.
     //
-    // Measured at review: most of the shortfall is the fairing, not the loss
+    // Part of the shortfall is the fairing, the rest the loss
     // allowance. The shroud chosen for a 1.8 m stage is Vostok's 800 kg one;
     // the design Δv drops it at the first staging (as `idealDeltaV` and the
     // planner count it), but the flight carries it to 115 km, well into the
     // second stage's burn. With no fairing the same request reaches orbit at
-    // +100 m/s (+0 still runs out, its best perigee −184 km).
+    // +250 to +280 m/s with 23 engines, not at +285 to +300 with the 24th, and from +310 on.
     const fly = (extraDvMps: number, fairing?: string | null) => {
       const r = sizeVehicle({ ...SMALL, extraDvMps, ...(fairing !== undefined ? { fairing } : {}) });
       return probeInsertion({ ...missionFor(SMALL, r.spec), dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919 } });
     };
     const bare = fly(0);
     expect([bare.reachesOrbit, bare.endedWith]).toEqual([false, 'evt.outOfPropellant']);
-    const short = fly(150);
+    const short = fly(280);
     expect([short.reachesOrbit, short.endedWith]).toEqual([false, 'evt.outOfPropellant']);
-    expect(fly(220).reachesOrbit).toBe(true);
+    const enough = fly(320);
+    expect([enough.reachesOrbit, enough.tInsertion > 0]).toEqual([true, true]);
     const margin = fly(500);
     expect([margin.reachesOrbit, margin.tInsertion > 0]).toEqual([true, true]);
-    expect([fly(0, null).reachesOrbit, fly(100, null).reachesOrbit]).toEqual([false, true]);
+    expect([fly(240, null).reachesOrbit, fly(260, null).reachesOrbit, fly(320, null).reachesOrbit]).toEqual([false, true, true]);
   }, 30_000); // 1.2 to 3.4 s on CI
 
   it('adds extra Δv on request, and the planner sees exactly that much more margin', () => {

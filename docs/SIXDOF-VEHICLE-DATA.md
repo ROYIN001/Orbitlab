@@ -288,6 +288,30 @@ impulse (cold gas 65 s, hydrazine 220 s, bipropellant 280 s) and the propellant 
 them are estimates (E). A spacecraft that carries its own engine steers on that engine's propellant
 and specific impulse (E).
 
+The pitch and yaw pairs fire across the stage's axis from two heights, 0.6 of its length apart. The
+controller plans its braking on every nozzle's arm to the centre of mass, the roll nozzles' too, and
+on a short stage under a long payload that is more than a pair gives, since its two nozzles push
+against each other. On Electron's kick stage, 0.5 m long, the pairs stood 0.3 m apart, and with the
+282 kg science satellite the controller braked with some twelve times what they had in pitch and six
+times in yaw. So since 2027-01-01 that stage's pairs fire along the axis from opposite sides of its
+rim, 1.2 m apart, and are counted by the pair (`StageRcs.rim`). Rocket Lab's guide prints six
+thrusters in two pods (Electron Payload User Guide 8.0, p. 18), not where they are or what they push
+with; the model flies twelve in opposed pairs, and their places stay E. An upper stage from Build
+that is flatter than it is wide has its pairs at the rim as well.
+
+Other stages keep the fault. With half the rated payload to low orbit, 3 × 5 m, and full tanks the
+share of a pair's couple that the controller brakes with, 0.35 by design, is:
+
+| stage | pitch | yaw |
+| --- | ---: | ---: |
+| Vega-C's AVUM+ | 3.1 | 1.8 |
+| Soyuz-2.1b's Fregat | 3.0 | 1.7 |
+| PSLV's fourth stage | 1.9 | 1.1 |
+| Briz-M (Proton-M, Angara-A5) | 1.3, 1.4 | 0.9 |
+
+Above 1 it asks for more than there is, and it grows as the tanks empty. With full tanks every other
+stage of the catalogue stays below 1.
+
 The travel figures are from a search of public sources on 2026-09-23 (manufacturer and agency
 pages, user's manuals and papers, reached through search-engine extracts rather than read in
 full). A figure marked E is not published and was chosen from engines of the same class.
@@ -332,7 +356,7 @@ full). A figure marked E is not published and was chosen from engines of the sam
 | PSLV PS4 (2 engines) | MMH/MON 2.0 | 3° | differential | bipropellant |
 | Electron stage 1 (9 × Rutherford) | kerolox 2.4 | all nine 5° E | differential | — |
 | Electron stage 2 (Rutherford Vacuum) | kerolox 2.4 | 5° E | thrusters | cold gas |
-| Electron Curie kick stage | bipropellant 1.6 E | fixed | thrusters | cold gas |
+| Electron Curie kick stage | bipropellant 1.6 E | fixed; steered by its thrusters | thrusters | cold gas, at the rim |
 | Super Heavy (33 Raptor 2) | methalox 3.6, methane forward | inner 13 gimbal 15° | differential | — |
 | Starship (3 Raptor + 3 RVac) | methalox 3.6, methane forward | 3 sea-level Raptors 15°, vacuum Raptors fixed | differential | cold gas |
 
@@ -494,6 +518,7 @@ moves f₁ by 0.4 % (2.638 to 2.627 Hz), inside the table's rounding. With the m
 2.714 Hz on Proton-M, 3 % higher, and on Soyuz-2.1b, whose row is older too, 2.799 Hz with the Fregat's load for a low orbit where it gave 2.662 on the stages before.
 Vega-C's was measured with its motors' empty masses for its stages': with the stages of its manual (VALIDATION.md §10) the same run raises
 f₁ by 7 % (4.77 to 5.13 Hz), and the rate-gain cap stays at 3.00/s.
+Electron's was measured before its masses of 2026-12-30 (VALIDATION.md §3): on them the same run raises f₁ by 9 % (6.92 to 7.51 Hz).
 
 The frequencies rise as the propellant goes (Falcon 9's from 1.6 Hz at liftoff to 2.5 Hz at
 T+120 s) and jump at every separation: the stacks left after it measured 9–75 Hz (Vega-C 18 Hz,

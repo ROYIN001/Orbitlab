@@ -15,7 +15,7 @@
  */
 import { flightMath as Math } from '../astro/base/flight-math';
 import { MU_EARTH, R_EARTH } from './constants';
-import type { EngineSpec } from '../types';
+import type { EngineEvent, EngineSpec } from '../types';
 import { boosterCutoffAt, coreLevelBeside, engineMassFlow, finalStretches, type HeldBurn, heldFrom, VehicleModel } from './vehicle';
 
 /** A stretch of the burn ahead: constant thrust, or thrust held at the acceleration limit, or a coast (a0 0). */
@@ -97,19 +97,21 @@ export function burnAhead(vehicle: VehicleModel, t: number, cap: number, held?: 
     }
     // a stage cut off by its clock leaves the rest of its load in it
     const loaded = st.spec.cutoffAt === undefined ? prop : Math.min(prop, Math.max(0, st.spec.cutoffAt - clock) * coreFlow);
-    let toBurn = loaded, at = (st.ignited ? t - st.ignitionTime : 0) + t0;
-    // engines shut down or shifted to another mixture on its way
-    for (const event of (st.spec.engineEvents ?? []).slice(st.engineEventsDone ?? 0)) {
+    let toBurn = loaded, at = (st.ignited ? t - st.ignitionTime : 0) + t0, dropped = 0;
+    // engines shut down or shifted to another mixture on its way, and spent batteries dropped
+    const events: (EngineEvent & { drops?: number })[] = (st.spec.engineEvents ?? []).slice(st.engineEventsDone ?? 0);
+    for (const j of (st.spec.jettisons ?? []).slice(st.jettisonsDone ?? 0)) if (j.part === 'batteries') events.push({ t: j.t, drops: j.mass });
+    for (const event of events.sort((a, b) => a.t - b.t)) {
       const until = Math.max(0, event.t - at) * engines * engineMassFlow(e);
       if (until >= toBurn) break;
       burn(engines * e.thrustVac, engines * engineMassFlow(e), until, leastOf(e));
       toBurn -= until; at = Math.max(at, event.t);
       engines = Math.max(0, engines - (event.shutdown?.filter((i) => !st.shutEngines?.includes(i)).length ?? 0) * level);
       e = { ...e, ...event.mixture };
+      if (event.drops) { mass -= event.drops; dropped += event.drops; }
     }
     // the last of it as the stage's programme has it: the core up again after its strap-ons, a tank dropped, the final thrust stage
     const thrust = engines * e.thrustVac, flow = engines * engineMassFlow(e), up = last > -Infinity && rise ? { at: lit + last + rise.delay, from: coreLevelBeside(st.spec) } : vehicle.throttleUp(st);
-    let dropped = 0;
     const stretches = VehicleModel.burnStretches(st, lit + t0, toBurn + (prop - loaded), flow, up);
     for (const s of held?.from !== undefined && st.index > 0 && st.index === vehicle.lastLauncherIndex ? heldFrom(stretches, flow, held.from - lit - t0, held.share) : stretches) {
       const now = Math.min(s.propellant, toBurn);
@@ -228,6 +230,8 @@ export const plannedPitch = (p: AscentPlan, t: number): number => pitchAt(p.line
 export const LOST = 1;
 /** Then how long it is kept before the next look, s. */
 const SEEK_AGAIN = 10;
+/** Below this height the air slows and may stop a stack that sinks into it on its way to an orbit, m. It is counted from the equatorial radius, as every height of the plan: above the ground it is about 17 km more at Plesetsk. The plan knows no air. */
+const AIR_TOP = 90e3;
 
 /** The plan from `from` at `t` to `target`, starting from the one before it, the pitch held between `min` and `max`, rad, the nose swung from where it is (`nose`, rad above the horizon) at `rate` rad/s at most. */
 export function planAscent(t: number, from: PlanState, burn: readonly PlanSegment[], target: PlanTarget, min: number, max: number, before?: AscentPlan, nose?: number, rate?: number): AscentPlan {
@@ -276,6 +280,13 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
   /** When the next coast ahead begins, s from now: a burn that has to run past it ends much later than one that ends before it. */
   const coast = burn.findIndex((g, i) => i > 0 && g.a0 === 0), nextCoast = coast < 0 ? Infinity : burn.slice(0, coast).reduce((sum, g) => sum + g.tb, 0);
   let kept: AscentPlan | undefined;
+  /**
+   * How far a line looked for afresh is from its target; for a stack that climbs, one that arrives by a dive through the air is no answer. Electron's second stage a
+   * few metres a second short of its orbit, the kick stage makes up for it in minutes, and the line that arrived sank to the ground and rose again: the nose was put
+   * 15° down. Where nothing arrives, the nearest is taken as it always was: a stack too heavy for its orbit falls whatever is done. A stack that sinks already has no
+   * way on that does not go lower (H3 at 73 km with an engine out), and is judged as it always was.
+   */
+  const far = (p: AscentPlan): number => { const m = miss(p.end); return m < LOST && from.vz > 0 && p.end.low < R_EARTH + AIR_TOP ? Infinity : m; };
   /** How far a fresh line turns the nose from the plan it would replace, at the weight a correction is held by. */
   const aside = (p: AscentPlan): number => square((Math.max(min, Math.min(max, p.line.p0)) - Math.max(min, Math.min(max, kept!.line.p0))) / LINE_SCALE);
   if (before) {
@@ -303,13 +314,13 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
   const level = Math.max(1, timeFor(burn, speed(target.r) - from.vh)), turning = level * (from.vh + speed(target.r)) / 2 / from.r;
   let best: AscentPlan | undefined;
   for (const steady of [false, true]) {
-    if (best && (miss(best.end) < LOST || !(best.end.t > nextCoast))) break;
+    if (best && (far(best) < LOST || !(best.end.t > nextCoast))) break;
     for (const a of [1, 0.5, 0]) for (const b of [0, 0.5, 1]) {
       const p = correct({ p0: min + (max - min) * a, p1: min + (max - min) * b - turning, span: level, min, max }, false, 20, steady);
-      const far = miss(p.end), least = best ? miss(best.end) : Infinity;
-      if (!best || (kept ? far + aside(p) < least + aside(best) : far < LOST && least < LOST ? p.end.t < best.end.t : far < (steady ? LOST : least))) best = p;
+      const its = far(p), least = best ? far(best) : Infinity;
+      if (!best || (kept ? its + aside(p) < least + aside(best) : its < LOST && least < LOST ? p.end.t < best.end.t : its < (steady ? LOST : least))) best = p;
     }
   }
-  if (kept && !(miss(best!.end) + aside(best!) < miss(kept.end) / 4)) { kept.sought = t; return kept; }
+  if (kept && !(far(best!) + aside(best!) < miss(kept.end) / 4)) { kept.sought = t; return kept; }
   return best!;
 }

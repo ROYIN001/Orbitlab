@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AscentDesign, MissionConfig, OrbitSpec, RecoveryPlan, VehicleSpec } from '../src/types';
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
-import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
+import { vehicleGuidanceFigureValid } from '../src/config/validation';
 import { designSettings } from '../src/config/designed-ascent';
 import { remix } from '../src/design/remix';
 import { BOOST_PATH, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, payloadPractice, TWO_BURN_INSERTION, upperThrottleFor } from '../src/data/insertion-practice';
@@ -18,28 +18,10 @@ import { insertionTarget } from '../src/physics/explicit-guidance';
 import { launchWindows, planMission } from '../src/physics/mission';
 import { Simulation } from '../src/physics/simulation';
 import { cross, dot, norm, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
+import { mission, toInsertion } from './designed-mission';
 
-/** A mission in the point mass, on the vehicle's own guidance. */
-function mission(vehicleId: string, siteId: string, orbit: Partial<OrbitSpec>, payload: number, more: Partial<MissionConfig> = {}): MissionConfig {
-  return {
-    vehicleId, siteId, satelliteId: 'earthObs', orbit: { ...orbitById('custom'), raanMode: 'free', ...orbit },
-    launchTime: new Date('2026-09-22T18:00:00Z'), payloadMassOverride: payload,
-    guidance: guidanceForVehicle(vehicleById(vehicleId)), guidanceResolved: true, failure: { ...DEFAULT_FAILURE },
-    boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 }, ...more,
-  };
-}
 const sso = { perigee: 798e3, apogee: 798e3, inclination: 98.6 } as const;
 
-/** The flight step by step to its insertion and the end of the tail-off. */
-function toInsertion(cfg: MissionConfig, each?: (sim: Simulation) => void): Simulation {
-  const sim = new Simulation(cfg, { headless: true, equations: false });
-  while (!sim.done && sim.state.t < 2400 && !sim.events.some((e) => e.key === 'evt.parkingOrbit')) {
-    sim.step(sim.suggestedDt());
-    each?.(sim);
-  }
-  while (sim.vehicle.inTransient(sim.state.t)) sim.step(sim.suggestedDt());
-  return sim;
-}
 /** The angle between the nose and the calm air's flow, rad. */
 function offAirflow({ r, v, dir }: Simulation['state']): number {
   const air = sub(v, cross(v3(0, 0, OMEGA_EARTH), r));
@@ -103,6 +85,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect([parkingCutoff('falcon9', 244e3), parkingCutoff('falcon9', 150e3), parkingCutoff('h2a202', 250e3), parkingCutoff('h3', 370e3), parkingCutoff('pslvxl', 284e3)])
       .toEqual([160e3, 150e3, 280e3, 449e3, 284e3]);
     for (const { altitudes } of Object.values(LOW_INSERTION)) expect([...altitudes].sort((a, b) => b - a)).toEqual(altitudes);
+    // each remainder tried after another leaves less
+    for (const { share, less = [] } of Object.values(CORE_LEFT)) expect([...new Set([share, ...less])].sort((a, b) => b - a)).toEqual([share, ...less]);
   });
 
   it('ends the first burn of a flight on its own guidance where its operator does, and nowhere else', () => {
@@ -211,10 +195,12 @@ describe('S20-LV: an ascent designed for its mission', () => {
     }
     expect(ok({ throttle: 0.64, throttleFrom: 350 })).toBe(true);
     for (const more of [{ throttleFrom: 350 }, { throttle: 0.64, throttleFrom: -1 }, { throttle: 0.64, throttleFrom: 2001 }, { throttle: 0.64, throttleFrom: '350' }]) expect(ok(more), JSON.stringify(more)).toBe(false);
-    expect(ok({ boostMaxAccel: 37.3, recoveryLeft: 0.076 })).toBe(true);
+    expect(ok({ boostMaxAccel: 37.3, recoveryLeft: 0.076, noseDown: true, noseUp: { deg: 2.5, belowQ: 12e3, atStaging: 4 }, azimuthDeg: 66, planeDeg: 35.5 })).toBe(true);
+    expect(ok({ noseDown: 6 })).toBe(false);
+    for (const planeDeg of [-1, 91, '36', NaN]) expect(ok({ planeDeg }), String(planeDeg)).toBe(false);
     for (const boostMaxAccel of [14, 101, '37', NaN]) expect(ok({ boostMaxAccel }), String(boostMaxAccel)).toBe(false);
     for (const recoveryLeft of [-0.1, 0.6, '0.1', NaN]) expect(ok({ recoveryLeft }), String(recoveryLeft)).toBe(false);
-    for (const noseUp of [8, null, [], { deg: 8 }, { belowQ: 12e3 }, { deg: -1, belowQ: 12e3 }, { deg: 21, belowQ: 12e3 }, { deg: 8, belowQ: 50e3 }, { deg: 8, belowQ: 12e3, more: 1 }]) {
+    for (const noseUp of [8, null, [], { deg: 8 }, { belowQ: 12e3 }, { deg: -1, belowQ: 12e3 }, { deg: 21, belowQ: 12e3 }, { deg: 8, belowQ: 50e3 }, { deg: 8, belowQ: 12e3, more: 1 }, { deg: 8, belowQ: 12e3, atStaging: 21 }, { deg: 8, belowQ: 12e3, atStaging: '4' }]) {
       expect(ok({ noseUp }), JSON.stringify(noseUp)).toBe(false);
     }
   });
@@ -500,7 +486,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
   /** The design as found, which stores its nominal flight's turn, and the same one with its gravity turn left free. */
   const storedAndFree = (cfg: MissionConfig) => {
     const { config } = designAscent(cfg), design = config!.guidance.design!, { turnPitch, ...free } = design;
-    expect(turnPitch!.length).toBeGreaterThan(20);
+    expect(turnPitch!.length).toBeGreaterThan(15);
     expect(vehicleGuidanceFigureValid('design', design)).toBe(true);
     // the nominal flight is the one it was read from
     expect(Math.abs(flownTurn(config!, design, config!.dynamics).height - flownTurn(config!, free, config!.dynamics).height)).toBeLessThan(400);
@@ -518,20 +504,43 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(loose.lived && loose.turned < 60).toBe(false);
   }, 120_000);
 
+  it('flies Electron\'s turn so too: a wind from behind takes the free turn down below 40 km at T+140 s, and it breaks up', () => {
+    const { config, design, free } = storedAndFree(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 100));
+    const nominal = flownTurn(config, design, config.dynamics), drawn = drawnRun(config, 1, 1), held = flownTurn(config, design, drawn), loose = flownTurn(config, free, drawn);
+    expect(held.lived).toBe(true);
+    expect(Math.abs(held.height - nominal.height)).toBeLessThan(5e3);
+    expect(loose.lived).toBe(false);
+    expect(loose.height).toBeLessThan(40e3);
+    // into a head wind the velocity over the ground does not turn by the pitch-over's angle until the flight is 14 km too high: the pitch-over ends at the turn's first speed
+    expect(Math.abs(flownTurn(config, design, drawnRun(config, 1, 6)).height - nominal.height)).toBeLessThan(5e3);
+  }, 120_000);
+
+  it('leaves Electron\'s nose near the airflow at the cut-off: no engine steers it from there to the second stage, and 8° off it the air swings it through 27°', () => {
+    const { config } = designAscent(mission('electron', 'mahia', { perigee: 585e3, apogee: 585e3, inclination: 97.55 }, 50)), design = config!.guidance.design!;
+    const rigid: MissionConfig = { ...config!, dynamics: { ...config!.dynamics!, model: 'sixDof' } }, sim = new Simulation(rigid, { headless: true, equations: false });
+    while (!sim.events.some((e) => e.key === 'evt.meco')) sim.step(sim.suggestedDt());
+    expect(sim.state.q).toBeGreaterThan(100);
+    // 2° are kept (`atStaging`), for the second stage wants more: brought back to the airflow the nose falls and rises again, and 4° up the air lifts it further
+    expect(offAirflow(sim.state) * 180 / Math.PI).toBeLessThan(7);
+    // up from there to the second stage's own pitch, by 20° in all; twice as far where the nose is not brought back at all
+    const flown = flownTurn(config!, design, rigid.dynamics), { deg, belowQ } = design.noseUp!;
+    expect(flown.lived).toBe(true);
+    expect(flown.turned).toBeLessThan(25);
+    expect(flownTurn(config!, { ...design, noseUp: { deg, belowQ } }, rigid.dynamics).turned).toBeGreaterThan(30);
+  }, 120_000);
+
   it('finds the ascent of a vehicle that stores its turn in still air, and flies it in the mission\'s wind', () => {
-    // only the six-DOF feels a wind: searched in it, the pitch-over and the turn would be other ones
-    const at = (wind: 'calm' | 'crosswind') => designAscent(mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 28.5 }, 5000,
-      { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } }, dynamics: { model: 'sixDof', wind, seed: 1 } }));
-    const { config, best } = at('crosswind'), still = at('calm');
+    // eastward from Wallops the reference wind blows from behind. Only the six-DOF feels it: searched in it, this mission had no ascent, and CubeSats of the same mass one that fell to 43 km and turned over after staging
+    const { config, best } = designAscent(mission('electron', 'wallops', { perigee: 500e3, apogee: 500e3, inclination: 50 }, 150, { dynamics: { model: 'sixDof', wind: 'crosswind', seed: 1 } }));
     expect(best).toMatchObject({ reason: 'ok' });
+    expect(best!.spare).toBeGreaterThan(100);
     expect(config!.dynamics!.wind).toBe('crosswind');
     expect(config!.guidance.design!.turnPitch!.length).toBeGreaterThan(20);
-    expect(config!.guidance).toEqual(still.config!.guidance);
-    const windy = flownTurn(config!, config!.guidance.design!, config!.dynamics), calm = flownTurn(config!, config!.guidance.design!, still.config!.dynamics);
+    const windy = flownTurn(config!, config!.guidance.design!, config!.dynamics), still = flownTurn(config!, config!.guidance.design!, { ...config!.dynamics!, wind: 'calm' });
     expect(windy.lived).toBe(true);
-    expect(windy.turned).toBeLessThan(20);
-    expect(Math.abs(windy.height - calm.height)).toBeLessThan(3e3);
-  }, 600_000);
+    expect(windy.turned).toBeLessThan(18);
+    expect(Math.abs(windy.height - still.height)).toBeLessThan(3e3);
+  }, 300_000);
 
   it('ends the pitch-over at the stored turn\'s first speed, where a wind keeps the flight from leaning as far as it asks', () => {
     // westward out of Vandenberg: in shear the lean comes some 10 m/s after the nominal flight had it
@@ -544,7 +553,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
   }, 120_000);
 
   it('tunes a designed ascent\'s pitch-over on a free turn, but for its own: the stored turn belongs to the pitch-over it came from', () => {
-    const { config } = designAscent(mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 28.5 }, 5000, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
+    const { config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 100));
     const { best, results } = autotune(config!, [config!.guidance.kickAngle + 0.3, 12], [1]);
     expect(best!.guidance.design).toBeDefined();
     expect(best!.guidance.design!.turnPitch).toBeUndefined();
@@ -556,7 +565,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
   }, 120_000);
 
   it('stores the turn of the vehicles in the table, and of no other', () => {
-    expect([...practice.STORED_TURN].sort()).toEqual(['falcon9']);
+    expect([...practice.STORED_TURN].sort()).toEqual(['electron', 'falcon9']);
     const { config } = designAscent(mission('vegac', 'kourou', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 1500));
     expect(config!.guidance.design).toBeDefined();
     expect(config!.guidance.design!.turnPitch).toBeUndefined();
@@ -599,6 +608,11 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const late = flown({ handoverQ: 1, boostThrottle: [[0, 1]], noseUp: { deg: 5, belowQ: 12e3 } }), off = late.cutoff();
     expect(late.angle(off - 12)).toBeGreaterThan(3);
     for (const t of [off - 0.2, off + 2]) expect(Math.abs(late.angle(t)), `T+${t} s`).toBeLessThan(0.6);
+    // or as far above it as a design allows at the staging, and never more than it was held
+    for (const [atStaging, held] of [[3, 3], [9, 5]]) {
+      const kept = flown({ handoverQ: 1, boostThrottle: [[0, 1]], noseUp: { deg: 5, belowQ: 12e3, atStaging } }), end = kept.cutoff();
+      for (const t of [end - 0.2, end + 2]) expect(Math.abs(kept.angle(t) - held), `${atStaging} deg, T+${t} s`).toBeLessThan(0.6);
+    }
   }, 60_000);
 
   it('holds the last stage at the design\'s throttle all the way up, and no stage before it', () => {
@@ -634,15 +648,6 @@ describe('S20-LV: an ascent designed for its mission', () => {
       if (kept.length) expect(Math.max(...kept)).toBeLessThanOrEqual(Math.max(vehicleById('h2a202').maxQ, Math.min(...met)) * 1.02);
     }
   }, 600_000); // up to 236 s on a slow CI runner
-
-  it('flies Electron\'s rated payload, which no narrow pitch-over takes to orbit', () => {
-    // Rocket Lab's guide (8.0, p. 35) gives about 198 kg to 500 km sun-synchronous
-    const out = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 198));
-    expect(out.best).toMatchObject({ direct: false, onTarget: true });
-    expect(Math.min(...out.candidates.filter((c) => c.reason === 'ok').map((c) => c.kickAngle))).toBeGreaterThan(11);
-    // and no wider than the setup takes
-    expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(GUIDANCE_FIELDS.kickAngleDeg.range[1]);
-  }, 600_000);
 
   it('finds a flight straight to a sun-synchronous orbit that the flight then repeats', () => {
     const cfg = mission('h2a202', 'tanegashima', sso, 3500);

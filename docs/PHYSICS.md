@@ -166,7 +166,7 @@ wall thickness t of a shell carrying the stage's whole structural mass at the sp
 of aluminium alloys and steel, E/ρ ≈ 26 MN·m/kg (70 GPa, 2 700 kg/m³; the two differ by under
 5 %); strap-ons add their own EI, a payload is stiff, and a gap between shells takes its
 neighbour's EI. These are estimates (E), not modal surveys: at liftoff they give 1.1 Hz for
-Starship, 1.6 Hz for Falcon 9, 3.2 Hz for Soyuz-2.1a and 6.9 Hz for Electron (the table is in
+Starship, 1.6 Hz for Falcon 9, 3.2 Hz for Soyuz-2.1a and 7.5 Hz for Electron (the table is in
 [SIXDOF-VEHICLE-DATA.md](SIXDOF-VEHICLE-DATA.md)), the band where large launchers' first modes
 are reported (1–3 Hz; NASA SP-8036). The mode is recomputed every 0.5 s of flight and at every
 separation, normalised to a largest deflection of 1, and couples through the three standard
@@ -974,7 +974,7 @@ the apsides the next revolution flies under J2 (the fleet acceptance's measure, 
 the payload is delivered to; and **at the ascent's cut-off**, the first moment the vehicle is
 neither on the pad nor in the ascent and its engines' tail-off is over, against the insertion the
 mission plans, osculating as the ascent's own cut-off judges it — the ascent guidance's own
-accuracy. A mission whose upper stage finishes the insertion later (Electron's kick stage) cuts
+accuracy. A mission whose upper stage finishes the insertion later (Electron's kick stage, with a payload near its limit) cuts
 off short of it on purpose; only the first point says whether it got there.
 
 **The dispersions** (src/physics/dispersion.ts). Per stage and per strap-on group (a group's
@@ -983,7 +983,7 @@ the air's density (the whole standard atmosphere scaled), a steady wind added to
 east and north, with a new phase of its gusts, and — with the inertial navigation of G02 — a new
 seed for the IMU's error model, a fresh realisation of the same grade. A thrust factor keeps the
 Isp, so the flow ṁ = T/(g₀ I_sp) and the burn time follow the thrust; an Isp factor keeps the
-thrust. The default 1σ is the minimal set agreed with the owner — thrust 1 %, Isp 0.3 %,
+thrust. Both also scale the settings a stage's programme gives its engine (`engineEvents`). The default 1σ is the minimal set agreed with the owner — thrust 1 %, Isp 0.3 %,
 propellant and dry mass 0.5 %, density 5 %, wind 5 m/s per axis — every one editable, and
 switchable off.
 
@@ -1243,7 +1243,7 @@ unchanged — so F_vac/(g₀ Isp_vac) and F_SL/(g₀ Isp_SL) are the *same* numb
 that says otherwise is over-determined. The model takes the vacuum pair as authoritative (it is
 the pair every source quotes, and the only one a vacuum-only engine has) and **back-solves the
 Isp at every pressure** from Isp(p) = F(p)/(ṁ g₀), so F = ṁ g₀ Isp holds exactly at every
-altitude. The sea-level Isp a ground-lit engine of each vehicle's first stage and its boosters then delivers is within 8 % of the quoted `ispSL`, the bound `tests/physics-core.test.ts` asserts; the engines it pins above 2 % are Vulcain 2.1, Rutherford and Raptor 2 (the RD-108A left that list on 2026-10-01, when it took Arianespace's published pair).
+altitude. The sea-level Isp a ground-lit engine of each vehicle's first stage and its boosters then delivers is within 8 % of the quoted `ispSL`, the bound `tests/physics-core.test.ts` asserts; it also holds that none is above 2 % since the sourced pairs of 2026-12-23 (the largest is Merlin 1D, 1.96 %).
 
 A throttle level, a solid's thrust profile and the start-up and tail-off ramps scale the whole
 pressure-blended thrust, F = λ·F(p), and the mass flow with it, so the Isp does not depend on the
@@ -1354,6 +1354,13 @@ again over `ramp` s (`throttleUpAfterBoosters`). Before its cut-off an engine go
 then `hold` s there. No clock starts it but the tanks: it begins when what is left is just what the two burn, so on the ramp the level goes with the
 square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank, on Angara-A5 and Proton-M). The real one leaves between two
 burns; the model lets it go on the step after it is empty, burning or not.
+
+An engine may also have throttle settings on its stage's clock (`engineEvents` that keep the specific impulse), and the stage may drop spent
+batteries (`jettisons`), as Electron's second does ([VALIDATION.md](VALIDATION.md), F7). The Δv left and the plans of the burn ahead count both, from the
+stage's ignition (`VehicleModel.settingsAhead`), and a stage whose engine has died keeps its batteries. A vehicle whose first stage is throttled all the way up
+has that throttle for its own guidance too (`VehicleSpec.boostThrottle`, seconds from lift-off and a share of the stage's thrust; Electron's, from its webcasts).
+With an engine out the others make the share up, as far as full thrust. It is flown where no ascent is designed, and in Build's ratings; a remix keeps it, raised
+as its first stage lifts more weight for its thrust, as far as full thrust.
 
 What a stage is let go with counts as its dry mass: on Angara-A5, Proton-M and Soyuz-2.1b the propellant is what is burnt, and what is judged to stay in the tanks at a commanded cut-off is
 in `dryMass` (VALIDATION.md, F17, F21, F22). An upper stage may be loaded for the mission: Soyuz-2.1b's Fregat has 2 500 of its 5 250 kg for an orbit up to 2 000 km that lies
@@ -1529,7 +1536,8 @@ What stands around it:
   the height and falls back to it, and on a stack that ends on a kick stage by two more. From the wrong
   side of them the corrections only stray. The first plan is therefore corrected from nine lines that run
   from limit to limit, and the one that arrives on the least propellant is kept; a plan that has gone
-  astray (a miss of more than one of the units above) is looked for afresh, every 10 s at most. With a plan in hand the nose is on
+  astray (a miss of more than one of the units above) is looked for afresh, every 10 s at most. The plan knows no air, so for a stack that still climbs a line that arrives by sinking below 90 km (from the equatorial radius, as every height of the plan: about 17 km more above the ground at Plesetsk) is passed over: an Electron
+  whose second stage just lacked its orbit was once put 15° nose down for a line that reached it by way of the ground (six-DOF, dispersed, 2026-12-31). A stack that sinks already is judged without this: H3 at 73 km with an engine out had no way on that did not go lower. With a plan in hand the nose is on
   its line already, so each line found then is charged for how far it would turn the nose from it, 3° at the weight of one unit of miss, as
   a correction is; the new one replaces the old if its miss and that charge together come to less than a quarter of the old one's miss. The least
   propellant alone once took a Vega-C with 1.5 t to a line 17° higher in the middle of its Zefiro 9's burn, for a plan 5 km off its height.
@@ -1628,7 +1636,7 @@ know. Two consequences worth knowing about:
 | Long March 5 | 3.0 | 8 | 0.60 | 35 |
 | H3-22 | 8.0 | 8 | 0.60 | 35 |
 | PSLV-XL | 24.0 | 24 | 0.60 | 35 |
-| Electron | 28.0 | 28 | 0.60 | 35 |
+| Electron | 12.0 | 28 | 0.60 | 35 |
 | Starship (Super Heavy) | 4.0 | 8 | 0.60 | 35 |
 | Sputnik (R-7 8K71PS) | 8.0 | 12 | 0.50 | 35 |
 | Vostok-K (8K72K) | 8.0 | 12 | 0.60 | 35 |
@@ -1638,7 +1646,7 @@ The six-DOF flies the same numbers, but for Angara-A5 with and without its Briz-
 an edited programme flies the table's 1.5° in both models. The two historical R-7s pitch over at 50 m, the others at
 200 m.
 
-A kick wider than 8° takes a second a degree, but for Proton-M's: it was 18°, and is 14° since its first stage has its published thrust (VALIDATION.md, F21). The kicks were chosen with the ascent plan (§5.1), over kicks of
+A kick wider than 8° takes a second a degree, but for two. Proton-M's was 18°, and is 14° since its first stage has its published thrust (VALIDATION.md, F21). Electron's was 28°, and is 12° in the same 28 s since its first stage flies the throttle and the path of its webcasts (VALIDATION.md, §3). The kicks were chosen with the ascent plan (§5.1), over kicks of
 1.5 to 32° and pitch rates of 0.3 to 1 °/s, and two things were asked of each:
 
 - **The gravity turn arrives in thin air near the pitch the plan has there**, so that the closed loop has little to turn the nose
@@ -1678,8 +1686,8 @@ and those from 12° lose none of the dispersed flights. The nose has 22° to com
 **A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
 `src/design/remix.ts`). The kick is the origin's times the share the new stack has of its climb off the pad (thrust over weight, less one,
 with its origin's rated payload), at least half of it and at most 7°; a remix of a remix goes back to the catalogue vehicle behind both, so that
-the same stack flies the same however it was made. The origin's own is chosen for its thrust and its mass: 28° on an Electron with a third more
-propellant ends in the ground, and so does 3.5° on a Long March 2D with its first stage 1.3 times as heavy. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
+the same stack flies the same however it was made. The origin's own is chosen for its thrust and its mass: 28°, Electron's until 2026-12-30, ended in the ground
+with a third more propellant, and so does 3.5° on a Long March 2D with its first stage 1.3 times as heavy. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
 stretched, at 25 and 50 % of the payload, no stack is lost that flew before the plan. A design whose guidance is its own and not its origin's keeps it; only its
 kick goes with the climb, down to a half and up to twice, so that undoing a change brings it back. Angara-A5's turn by payload was
 measured on the stack as it is, so a stack changed from it has one rate, and its published figures have moved what such a stack takes: at 25 % of the payload none reaches 500 km but the one with strap-ons 1.15 times as long.
@@ -1698,12 +1706,13 @@ its own in six-DOF, 3.5° at 0.30 °/s, fitted to webcasts with the law before t
 returning flights swung the nose 8 to 17° in the coast after the stages part, where the table's pair swings it 3.3° at most.
 
 The pattern is physical rather than arbitrary: launchers that leave the pad with a high
-thrust-to-weight or on solids (Atlas V, Ariane 64, Vega-C, PSLV-XL, Electron) turn over
+thrust-to-weight or on solids (Atlas V, Ariane 64, Vega-C, PSLV-XL) turn over
 early and want a wide kick; the ones that climb slowly (Falcon 9, Starship, Long March 5, Saturn V) need a
 narrow one or they never build the altitude. The two Soyuz-2 fly the R-7's stored pitch
 programme instead (VALIDATION.md §3): a crew's and a Progress's 2.1a to its core's separation, every other flight to its strap-ons', from where the ascent plan
 flies its core (VALIDATION.md §10); the kicks in the table are what an operator who edits the
-pitch-over flies. Angara-A5 / Briz-M turns by its payload, for the zones its stages fall in.
+pitch-over flies. Angara-A5 / Briz-M turns by its payload, for the zones its stages fall in. Electron leaves the pad on three quarters of its thrust, as its webcasts show it, and its
+12°, taken over 28 s, are the kick that passes 58 to 62 km at T+140 s with 50 to 300 kg, where most of its flights pass 57 to 61 (28° at full thrust until 2026-12-30).
 The library baseline itself was lowered from 6° / 0.7 °/s to 2.5° / 0.4 °/s: the old default
 flew several vehicles into the ground.
 
@@ -1724,28 +1733,41 @@ For Falcon 9, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron (`DESIGNED_
 `src/config/designed-ascent.ts`) a flight nobody has flown gets its own ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
 [S20-LV](development/plan/S20-LV.md)). On a computer or a tablet Launch searches first, on a phone
 a button does. The search can design Falcon Heavy too, but Launch does not ask it to: no published
-flight checks it. A search flies up to 40 ascents headlessly in the point mass:
+flight checks it. A search flies up to 40 ascents headlessly in the point mass (on Electron up to 40 for the last remainder it tries, below, and only the published path for those before it):
 
 - **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
-  `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
+  `src/data/insertion-practice.ts`), and Electron at one time and a height set by what its second stage would have to spare. The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
-  vehicles without such a path. Falcon 9 has two, a steeper one when the booster flies back to the
+  vehicles without such a path. What Electron has to spare (`ascentSpare`) is the ideal speed its first two stages have left on an ellipse from 200 km up to the target's height, as the plan counts it.
+  With 520 to 1050 m/s of it the rocket passes 61 km at T+140 s, with 1140 and more 55.5 km, and to near-polar orbits 62 and 58.3 km, as its flights do; with less than 520, where none was read, the path comes down
+  to 57 km at the limit, for the propellant it saves the kick stage. Falcon 9 has two paths, a steeper one when the booster flies back to the
   launch site; its design also carries the throttle read from its webcasts, with a bucket that comes later
   the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
   holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`),
   back on the airflow at the cut-off, because no engine steers from there to the next ignition.
-  The design stores the turn of its nominal flight, the pitch against the speed over the ground every 80 m/s
-  (`AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
-  and in dispersed air it staged low and turned over ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
+  Electron's is held 2.5° up, and 2° of it through the cut-off (`atStaging`): its second stage wants the nose higher still, one brought back to the airflow first falls and rises again, and one left 4° up the air
+  lifts further in those seconds, by up to 13° with a light payload.
+  This design and Electron's store the turn of their nominal flight, the pitch against the speed over the ground every 80 m/s
+  (`STORED_TURN`, `AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
+  and in dispersed air Falcon 9 staged low and turned over, and Electron broke up or ran dry ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
   at the turn's first speed at the latest: into a head wind the velocity over the ground may not turn by its angle for a minute and more. Another pitch-over, set by hand, by the tuner or through WebMCP, drops the stored turn.
   Such an ascent (`STORED_TURN`) is searched in still air, whatever wind the mission has: it is a programme. It is then flown in that wind, and searched in it only where it misses the orbit.
-  With more than 7 t its second stage throttles down from T+445 to T+489 s of its climb, to 91 % with 10.2 t or more, and again from T+501 to T+513 s, to 87 %, as its webcasts show (`UPPER_THROTTLE`).
+  In the point mass the stored turn is also flown to the mission's end, and not kept where the mission misses its target on it.
+  With more than 7 t Falcon 9’s second stage throttles down from T+445 to T+489 s of its climb, to 91 % with 10.2 t or more, and again from T+501 to T+513 s, to 87 %, as its webcasts show (`UPPER_THROTTLE`).
   Three kinds of payload fly in their own way (`PAYLOAD_PRACTICE`, `ONE_BURN_NOT_WITH`; [S20-LV](development/plan/S20-LV.md) §23). With a navigation satellite the bucket lasts to T+62 s, the path passes 35.8 km
   at T+117 s and 8.7 % of the load is left for the ship. With Crew Dragon the bucket lasts to T+68 s, the first stage holds 3.2 g, the second gives 97.0 % of its thrust, 12 % of the load is left for a landing on land, and on the
   way to a circle above 260 km the first burn ends at 200 km. Crew Dragon is the one crewed spacecraft an ascent is designed for. A rideshare dispenser always takes two burns.
   The first stage's throttle is a share of the whole stage's thrust: with an engine out the others make it up, as far as full thrust.
+- **What the first stage leaves.** Electron's design carries the throttle read from its own webcasts: from 90 % of the nine engines' rated thrust on the pad down to 61 to 64 %. Of its three programmes the one that
+  holds the thrust longest is for missions with little to spare, the one that comes down soonest for those with the most (`BOOST_THROTTLE`, `ascentSpare`). It cuts the first stage off with 4.5 % of its load left, as the speed it gains on them asks (`CORE_LEFT`). Where the mission does not end on its
+  target so, has less than 100 m/s to spare after the burns it owes (three standard deviations of what drawn flights have), or needs the kick stage's engine to end the
+  climb, the search is made again with 4, 3, 2, 1 and 0 %, and the one with the most to spare is kept where none has that much. The kick stage ended the climb on none of the
+  flights read. Where its small engine cannot pay the burns from the plan's own insertion, the second stage goes to 300 km first, or to 350 or 400 where that is not enough, on
+  an ellipse that touches the target's height, its first stage on a path through 64, 68 or 70.5 km at T+140 s, so that no engine has to lift the nose for it, and into the whole of one that reaches above 2000 km.
+  The kick stage's burn at the apoapsis is planned while the spent stage below is still on, and is timed for the stage that flies it
+  (`burnTimeFor`), so that half of it lies before the apoapsis; six-DOF plans it again once that stage is off.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 
@@ -1760,6 +1782,10 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   horizon, and the shortest way between two such directions climbs above both: it lifted the nose of H-IIA and H3 by up to 20°
   halfway. A flight with a published azimuth therefore turns its elevation and its heading side by side (`turnLimited`,
   `src/physics/vec3.ts`), at the same 1 °/s and within the same q·α.
+- **A plane nearer the equator than the pad.** An ascent from Mahia, 39.07° from the equator as seen from the Earth's centre, cannot end in a plane of 36° without turning on the way. Flights 36 and 37 turned: they left
+  their second stages at 35.5° and their satellites at 32.7°. Electron's design turns by up to those 3.6° and leaves its kick stage the rest (`TURNS_IN`, `AscentDesign.planeDeg`). The turn takes 34.5 m/s times the square of its degrees from what the ascent has to spare, 447 m/s for the whole of it, and its programme and its path go by what is left. It leaves the pad on a heading 6.7° to
+  the equator's side of east for each of them, and holds that heading through the gravity turn in both models: after a pitch-over of 2.7° a wind of 16 m/s would say more about it than the flight does. From the closed loop on
+  it steers into that one plane. PEG takes the place and the speed across it away together by the end of the burn; the standard law, which flies where the stages fall short, leaves the last 0.15° and takes the speed alone (`planeAhead`).
 - **How steep the plan may be.** On those flights, and on one that burns straight to its orbit, the closed loop holds the
   nose at up to 60° where the vehicle's own limit is 35 or 36°. That limit had pressed the nose down just before PEG,
   which may climb steeper, raised it: H-IIA with 5 t straight to 420 km waited at 35.5° for 25 s and then rose to 46°, and
@@ -1767,7 +1793,13 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   vehicle's limit: the plan does not know the coast and would climb steeper to do without it.
 - **Insertion** at the target's own perigee, or at the low orbit of an operator that burns twice
   (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
-  ends more than 60 km off is dropped. Straight to a circle the engine stops when the middle of the next
+  ends more than 60 km off is dropped. The low orbit is the plan's 200 km (§6), or the height the operator's flights show (`LOW_INSERTION`): 190 km on Electron
+  (for every target above 200 km, an ellipse too, whose perigee its kick stage raises; a circle to whose plane the kick stage must turn by more than 5° is tried
+  straight first, as F36 and F37 flew, on their first-stage path through 71 km), 160 on Falcon 9, 276 or 231 on Vega-C. On the way to some circles Electron's flights end that burn higher, and so does the design where the payload can pay
+  for it with 100 m/s to spare (`higher`): at 285 km, on a first-stage path through 67 km, to 700 km and more, and at 250 km, through 61, to 510 km and more in a plane of 39.5 to 42.5°.
+  They show no such height on the way anywhere else, and Rocket Lab does not say why there.
+  An ellipse from 200 km or lower Electron's second stage enters straight. Where the field then moves the apogee out of the band, as it does by 13 to 17 km over the poles, the burn is flown
+  again for an apogee as far to the other side (`AscentDesign.apogeeAim`). Straight to a circle the engine stops when the middle of the next
   revolution's lowest and highest points, on which the mission is judged, is at the target: a perfect 250 km
   circle on the conic of the instant is 238 × 250 km in the field where H-IIA ends its burn. PSLV-XL's fourth
   stage tries coasts of 3, 60 and 110 s.
@@ -1815,6 +1847,10 @@ The heavier stages brought a fault of the plan to light. The Zefiro 9 now ends m
 What is left is PEG's: with 1.375 to 1.425 t to 600, 650 or 700 km Sun-synchronous it finds its first solution in the last minute of the AVUM+'s burn, and on five such flights the nose rises by 8 to 19° and sinks again before the cut-off (VALIDATION.md §10).
 On PSLV-XL PEG is steering as the third stage burns out, and the nose swings there by 0 to 6.3°, with the payload and with where its 4 s cycle falls.
 
+On Electron the nose goes back to the airflow before the first cut-off, and the second stage then lifts it as far as its own climb asks. With 150 kg to a Sun-synchronous orbit that was 10.6° on the flights' throttle while every payload
+passed 60 km at T+140 s and the second stage's burn ended at 200 km. The heavy flights read pass 62 km and end at 190, and on that path it is 6.2° there (5.0° in six-DOF).
+With the paths and burn ends of 31 December it is 6.9° at the most on the 50 flights read (F31, in six-DOF), and up to 13.1° with the last 2 to 6 kg that still reach a low orbit, where only a wider pitch-over arrives. At the kick stage's own separation it passes 7° too with some payloads of 188 to 208 kg to 800 to 1100 km, where that stage ends the climb in under a minute (9.4° at the most in six-DOF, 16.3° in the point mass; VALIDATION.md §3).
+
 **How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
 off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
 set beforehand was 10 % for each, so the height **fails** it over all four vehicles. The ten Falcon 9
@@ -1828,9 +1864,10 @@ and 1.1 to 1.7 % in speed, with each webcast read on the clock of its date (the 
 each of the three missed at least one of its terms, the last by half a second in the second stage's cut-off (S20-LV §20 to §22). The
 22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
 after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
-the method; Electron was compared with none until 28 December 2026, and is designed because its own guidance fell short of
-orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcasts it is 32 to 44 % off in height and
-70 to 83 % in speed; the mending ([PR #377](https://github.com/ROYIN001/Orbitlab/pull/377)) is not merged. The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
+the method. Electron has been designed since 24 December 2026, because its own guidance fell short of orbit near its rated load
+until the ascent plan (§5.1), and was compared with no flight before the 28th. Then its webcasts showed it 32 to 44 % off in height and 70 to
+83 % in speed. On the thrust, the masses and the path read from 30 of them it met 19 more, kept closed until it was frozen, at 6.7 and 4.5 % (35.1 and 71.2 % before). One of
+their 38 cut-offs missed its bound of 10 % ([VALIDATION.md](VALIDATION.md) §3). The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11 and §25).
 
 ## 6. Mission sequencing
 
@@ -2007,9 +2044,9 @@ orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcas
   lies beside the target in the field gets a correction (`finalPhysicalCorrection`), at most two. For a circle it is aimed at the mean of the lowest and highest point; where that is inside the deadband below and the orbit still misses, out of round, the two start over once, the first of them taking the point that misses half way back into the band. A cut-off of the ascent that leaves
   no burn to plan, as to a circle of up to 300 km, gets the same correction where an engine is left that can light: the conic of that instant can be the target's, and the lowest point of the next revolution 10 to 23 km under it. Until 2026-12-31 only
   Soyuz-2.1b got it (VALIDATION.md, F22). It is flown at once where that puts the orbit on the target as well: a guidance that cut off by the real orbit would have let the engine run that moment longer, and the log shows it as a burn of a second or two on a strong upper stage, of some seconds on a kick stage, once the stage under it has gone. Where only the best point will do, and where the burn goes against the flight and the stack has to turn
-  round for it, it waits for that point, up to a revolution. It costs 4 m/s (a median), and up to 1.2 km/s of what a stage has left where that stage is let go first (Ariane 5G, Vega-C, Electron). An ellipse no longer than both bands together is corrected like a circle, at its mean height, also after a planned burn, and then at once too where that does it. The burn gets 1.2 times the time it should need, up to a fifth of a
+  round for it, it waits for that point, up to a revolution. It costs 4 m/s (a median), and what a stage has left where that stage is let go first: up to 1.2 km/s on Ariane 5G and Vega-C, and up to 2.6 on Electron with 10 kg. An ellipse no longer than both bands together is corrected like a circle, at its mean height, also after a planned burn, and then at once too where that does it. The burn gets 1.2 times the time it should need, up to a fifth of a
   revolution (a satellite's own 22 N engine pushes for ten minutes), and one that this limit ends is judged and corrected again. An engine lost on the way to this burn or any other after the ascent, or a stage that lets go too early with it, hands the burn on: what is left is planned anew from the orbit as it is, for the next stage or the payload's own engine, and with neither the mission ends there at once. So does the ascent where its engine is lost, or its last stage lets go, or runs dry with an engine left above it, while the path is above 100 km all round; and from there on a crew's abort is not taken any more, since the capsule would stay up. An engine that is lost never lights, nor does a stage that has gone. An aimed burn that one engine begins and the next one finishes, or that the operator steers by hand for a while, has only the rest of it to fly: what is given by hand counts along the burn's direction. A rocket that burns once (Long March 2D, the first R-7s) still ends where its cut-off leaves it, unless the payload has an engine of its own, which then makes the
-  correction with its own propellant. The search for an ascent of the mission's own (§5.3) takes one that needs no correction before one that does. The setup panel flies the ascent of every mission that leaves no burn to plan, the correction with it, before it speaks (VALIDATION.md §10, 2026-12-31).
+  correction with its own propellant. The search for an ascent of the mission's own (§5.3) takes one that needs no correction before one that does, and on Electron one that leaves something in the kick stage before one that runs it dry. The setup panel flies the ascent of every mission that leaves no burn to plan, the correction with it, before it speaks (VALIDATION.md §10, 2026-12-31).
 - **Burn deadband.** A burn whose velocity-to-be-gained would not move the apsis it aims at by a
   fifth of the acceptance band is skipped: it would ignite and report `evt.burnComplete` inside
   a single integration step without moving anything, and be re-planned next revolution. The
@@ -2036,7 +2073,13 @@ orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcas
   a burn stays lit however the command swings as the remaining Δv goes to zero.
 - **Apogee burn**: velocity-to-be-gained steering toward the velocity of the target orbit in
   the target plane (same line of nodes, new inclination) combines circularisation and
-  plane change (GEO from Baikonur: 51.6° removed at apogee).
+  plane change (GEO from Baikonur: 51.6° removed at apogee). Where that burn ends an insertion that fell short, on an orbit wholly below 200 km whose apoapsis has gone by less than 150 s ago,
+  and which takes 300 s at the most, it is made at once and not a revolution later (`NO_WAIT_BELOW`). In six-DOF the separation plans the burns again and this no longer decides: on the way to a higher apogee (180 × 500 km) that apogee is raised first, some 17 minutes on, and for a circle the burn is made at once or a revolution later, as without it. A rocket's stage that only raises the perigee
+  of an ellipse, its plane already right, is steered along the path for the speed that raises it
+  (`perigeeRaise`), with at most a fifth of that across it for what is left of the plane: the whole velocity
+  to be gained holds the radial speed too that a weak stage has minutes away from the apoapsis, and
+  Electron's kick stage ran dry cancelling it. A satellite's own engine keeps the whole, but where it goes
+  on with such a raise whose stage was lost.
 - When the launcher is spent, the spacecraft separates and its own propulsion (apogee engine,
   crew-ship engine) completes the remaining burns, again split across passes when long.
 - The resulting orbit is compared with the target; a stable orbit off target is reported as
@@ -2082,7 +2125,7 @@ each one inside the window in brackets.
 
 **The "window" column is a regression band, not a fidelity claim.** It is drawn around the
 *measured* value (±8 or ±10 s by convention, or the published band where that is wider), so any
-change to the model shows up as a test failure. **Five milestones in this section, and six of
+change to the model shows up as a test failure. **Three milestones in this section, and six of
 Vega-C's with one cause, fall outside their published callout**, and they are pinned by a test (`disagreements with the published
 callout`) that fails if the set changes. A green table is evidence of self-consistency; the
 `published` column is where fidelity is judged.
@@ -2091,7 +2134,7 @@ That test reported **two** until this wave, and the difference is how it was com
 than anything about the model: it compared the published callout with the ±8–10 s *regression*
 band instead of with the measured value, and a band drawn around the measurement absorbs up to
 10 s of real disagreement. Two rows whose own notes in this document said they were outside the
-published window — Electron's max Q and its MECO — were counted as agreeing. The comparison is
+published window — Electron's max Q and its MECO, then — were counted as agreeing. The comparison is
 now measured-value against published window, with a stated ±2 % (minimum ±5 s) allowance on a
 point callout such as "~157 s", because a single rounded press-kit number is not a window. That
 gave nine; two have since closed — Soyuz-2.1a's and Long March 3B/E's fairing jettison, both
@@ -2099,13 +2142,11 @@ still on the heating placard at the time — by flying their operators' publishe
 instead (§4), the same fix already given to Ariane 64, Long March 2D and H-IIA 202; and
 on 2026-10-01 Soyuz-2.1a's core cut-off, now commanded at its flown time with its published load
 (VALIDATION.md §3); and on 2026-12-23 Ariane 64's core cut-off, T+457 s on the core's published
-154 t (S20-LV). The five left, beside Vega-C's (its table below):
+154 t (S20-LV); and on 2026-12-30 Electron's two, on the throttle its webcasts show. The three left, beside Vega-C's (its table below):
 
 | mission | milestone | model | published |
 | --- | --- | --- | --- |
 | Falcon 9 | max Q | 55.4 s | 65–80 s |
-| Electron | max Q | 47.5 s | 60–70 s |
-| Electron | MECO | 131.0 s | 145–155 s |
 | H3-22 | SRB-3 burnout | 104.1 s | 105–115 s |
 | PSLV-XL | PS3 cut-off | 384.7 s | 400–600 s |
 
@@ -2201,13 +2242,13 @@ used to leave 19 s late (T+176 s, when the published time was taken as ~157 s).
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| max Q | 60–70 s | 47.5 s | 39–55 |
-| MECO | 145–155 s | 131.0 s | 122–138 |
+| max Q | 60–70 s | 67.8 s | 60–76 |
+| MECO | 145–155 s | 154.8 s | 147–163 |
 | fairing jettison | ~184 s | 184.0 s | 176–192 |
 
-Electron runs about 14 % early at MECO: nine Rutherfords at the 24.9 kN of the maker's guide
-burn the first stage's 9.7 t in ~132 s, while the published ~152 s implies in-flight throttling
-that no source quantifies. The fairing is flown on the guide's T+184 s, so that row agrees by
+Both rows were early until 2026-12-30 (T+47.5 and 131.0 s): nine Rutherfords at the 24.9 kN of the maker's guide
+burnt the first stage out in ~132 s, while the published ~152 s asks for in-flight throttling. Rocket Lab's webcasts show it, 58 to 80 % of that
+thrust, and the vehicle's own guidance flies it now as the searched ascent does ([VALIDATION.md](VALIDATION.md) §3). The fairing is flown on the guide's T+184 s, so that row agrees by
 construction.
 
 The two reference missions flown to a sun-synchronous orbit (Electron from Mahia, PSLV-XL from
@@ -2411,7 +2452,7 @@ rating). Bisection assumes the passing region is contiguous in payload mass, whi
 | Long March 5 | > 28.8 t / 25 t | > 28.8 t / 25 t | — | > 16.1 t / 14 t |
 | H3-22 | > 11.5 t / 10.0 t | > 11.5 t / 10.0 t | > 4.6 t / 4.0 t | > 4.6 t / 4.0 t |
 | PSLV-XL | 3.8 t / 3.8 t | 3.5 t / 3.8 t | — | 0.9 t / 1.4 t |
-| Electron | > 0.34 t / 0.30 t | 0.33 t / 0.30 t | > 0.23 t / 0.20 t | — |
+| Electron (2026-12-30) | 0.29 t / 0.30 t | 0.29 t / 0.30 t | 0.22 t / 0.20 t | — |
 | Starship | > 115 t / 100 t | — | — | > 31 t / 27 t |
 | Saturn V | 127 t / 118 t | 122 t / 118 t | — | — |
 
@@ -2434,15 +2475,15 @@ configuration, and the column that matters is whether it agrees with the outcome
 | Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+69 952 s | 250 × 35 715 km | T+1 113 s | warn ✓ |
 | Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | insertion given up T+1 400 s | — | T+747 s | fail ✓ |
 | Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+20 809 s | 251 × 35 769 km | T+747 s | warn ✓ |
-| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 389 s | 574 × 600 km | T+549 s | ok ✓ |
-| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 267 s | 574 × 600 km | T+550 s | ok ✓ |
+| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 475 s | 574 × 600 km | T+549 s | ok ✓ |
+| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 345 s | 573 × 600 km | T+550 s | ok ✓ |
 | Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+3 786 s | 412 × 424 km | T+979 s | warn ✓ |
 | Long March 3B/E · comsat 5.5 t → GTO, Xichang | target orbit T+789 s | 256 × 35 849 km | T+639 s | warn ✓ |
 | Ariane 64 · comsat 5.5 t → GTO, Kourou | target orbit T+19 867 s | 249 × 35 719 km | T+826 s | ok ✓ |
 | Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 124 s | 500 × 519 km | T+353 s | ok ✓ |
 | PSLV-XL · earth-obs 1.75 t → 500 km, Sriharikota | target orbit T+3 304 s | 500 × 517 km | T+536 s | ok ✓ |
 
-(Flown again on 2026-12-24, on the ascent plan, Vega-C on 2026-12-25, Soyuz-2.1b and Proton-M on 2026-12-29; the orbits are the osculating ones of the mission's last instant.)
+(Flown again on 2026-12-24, on the ascent plan, Vega-C on 2026-12-25, Soyuz-2.1b and Proton-M on 2026-12-29, Soyuz-2.1b's two sun-synchronous rows on 2026-12-31, when its Fregat's first burn began to be timed by its own engine; the orbits are the osculating ones of the mission's last instant.)
 
 Two rows that belong to the sweep are not in the table because the launch would not be
 licensed rather than not flown: Soyuz-2.1b to a sun-synchronous orbit **from Baikonur** and
@@ -2723,7 +2764,8 @@ Inertial launch azimuth from spherical trigonometry: sin β = cos i / cos φ (no
 southbound solution); the rotating-frame azimuth corrects for the Earth's velocity. A site
 cannot reach inclinations below its latitude directly (nor below its range-safety minimum),
 so the ascent uses the lowest reachable inclination and a plane change is scheduled at
-apogee.
+apogee. An ascent searched for a mission of Electron turns toward such a plane on the way up
+(§5.3, "A plane nearer the equator than the pad").
 
 **Which solution is flown** is decided by the site's range-safety corridor
 (`launchDirection` in `src/physics/mission.ts`), evaluated at a 300 km reference orbit like
@@ -3706,9 +3748,8 @@ The first two differ by about 21.4 km × sin²(latitude).
     operator's rule (§4). The placard is evaluated on the nominal atmosphere, where operators evaluate it on
     3-sigma dispersions, so it drops Atlas V's and Falcon Heavy's fairings early.
   - The physics has been compared with flight data for thirteen vehicles: Falcon 9 (webcast
-    telemetry of five flights) and twelve others against published timelines
+    telemetry of five flights), Electron (webcasts of 50) and eleven others against published timelines
     ([VALIDATION.md](VALIDATION.md)). Among the disagreements it records:
-    - Electron's second stage burns ~25 % short, and there is no stage mass to correct it with.
     - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
       published.
     - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue
@@ -3718,9 +3759,6 @@ The first two differ by about 21.4 km × sin²(latitude).
     - The heating placard drops Atlas V's and Falcon Heavy's fairings 17–27 % early.
   - Falcon 9's modelled max-Q peak is ~20 s early and ~25 % low, because its throttle bucket
     starts at 22 kPa (§6a).
-  - Two engines' quoted sea-level Isp differs by more than 2 % from what their thrust and mass
-    flow deliver (Vulcain 2.1 and Rutherford, checked by `tests/physics-core.test.ts`). The
-    model flies the delivered value (§4).
 
 ## 11. Sound heard at the camera (roadmap V01)
 

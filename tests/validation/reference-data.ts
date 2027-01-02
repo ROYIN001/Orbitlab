@@ -193,6 +193,8 @@ export interface TimelineMilestone {
   id: string;
   label: string;
   event: string;
+  /** Another event that ends the same thing: the earlier of the two counts. */
+  orEvent?: string;
   nth?: number;
   afterEvent?: string;
   /** s after liftoff */
@@ -308,7 +310,8 @@ export const ELECTRON_NTT: TimelineReference = {
     { id: 'stageSep', label: 'stage separation', event: 'evt.stageSep', nth: 1, t: 148 },
     { id: 'ses1', label: 'second-stage ignition', event: 'evt.ignition', afterEvent: 'evt.meco', t: 151 },
     { id: 'fairing', label: 'fairing separation', event: 'evt.fairingSep', t: 187 },
-    { id: 'seco', label: 'SECO', event: 'evt.seco', t: 538 },
+    // the second stage's own cut-off, also where the kick stage then finishes the climb (`evt.seco` is the end of the insertion)
+    { id: 'seco', label: 'SECO', event: 'evt.seco', orEvent: 'evt.stageCutoff', t: 538 },
     { id: 'kickSep', label: 'kick stage separation', event: 'evt.stageSep', nth: 2, t: 542 },
   ],
 };

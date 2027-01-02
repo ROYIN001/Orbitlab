@@ -143,6 +143,14 @@
  * both: 2.2 s for a burn of 241. It was lit at the apoapsis, not half its length before, and took
  * three burns and until T+13 683 s to reach the orbit it now reaches with one, at T+3 258 s. The
  * other 28 rows are unchanged. Before: `electron/leo/50` 767cf76cda9981bb.
+ * Electron on what its webcasts show (2026-12-30, S20-LV §25; docs/VALIDATION.md F7 and
+ * §10): the first stage on its flown throttle, the second at 17.9 kN and then 15.1 kN
+ * once its spent batteries are gone, new masses of the three stages, and 311 s as
+ * Rutherford's vacuum value. Its one row moved.
+ * Before: `electron/leo/50` 70b11c15b958205b. The others are unchanged.
+ * And on the thrust Rocket Lab gives the nine engines, 190 kN at lift-off and 224 kN at the peak, flown by the
+ * programme that holds it longest; the second stage's falls from 18.7 to 15.0 kN in six steps, and Curie's specific
+ * impulse is 303 s (2027-01-02, S20-LV §25). Its one row moved. Before: `electron/leo/50` d5e8d5d70917a2d8.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -166,7 +174,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'longmarch5/leo/50': '0e369d6771902c03',
   'h3/leo/50': 'd1ef50272728218a',
   'pslvxl/leo/50': '3d1dd54eafc4cc1c',
-  'electron/leo/50': '70b11c15b958205b',
+  'electron/leo/50': '612065ab3dd7b131',
   'starship/leo/50': 'dc28e381039f531c',
   'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
   'vostok8k72k/leo/50': '68395d757f3220d4',

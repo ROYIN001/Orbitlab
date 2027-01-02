@@ -661,9 +661,9 @@ end at a gate; PROGRESS's register holds each package's state.
   rates 21 776 kg to LEO against 24 862 kg unchanged. A rating takes 1–2 s ([VALIDATION.md](VALIDATION.md) §8).
 - Build's sizing (D05): the design Δv is the planner's, whose loss allowance is a little above
   what the fleet spends at the median, and no sized launcher tried reaches orbit at it. The extra Δv each needed,
-  in steps of 100 m/s: the 1 t launcher the page starts on +200 m/s, half of it for the 800 kg fairing
+  in steps of 100 m/s (finer for the 1 t launcher): the 1 t launcher the page starts on +320 m/s, part of it for the 800 kg fairing
   "the narrowest that fits" gives it, which the design Δv drops at the first staging and the flight
-  carries to 115 km (+100 m/s with no fairing); on the ascents flown before 2026-12-24, a 10 t launcher from the Cape +300 m/s (+200 with no
+  carries to 115 km (+300 m/s is enough with one engine fewer, and +250 with no fairing); on the ascents flown before 2026-12-24, a 10 t launcher from the Cape +300 m/s (+200 with no
   fairing), and a 5 t launcher from Baikonur to the station's orbit reached no orbit up to +1 000 m/s.
   Only serial liquid stages can be sized; left to choose, it picks the fairing by diameter alone;
   whole engines overshoot the thrust-to-weight asked for; the lengths are estimates from the propellant's volume.
@@ -824,16 +824,19 @@ end at a gate; PROGRESS's register holds each package's state.
   flights: a Node or V8 upgrade could change them with no change to the code, as it could the older
   six-DOF goldens.
 - The physics has been compared with flight data for thirteen of the 22 vehicles: Falcon 9
-  against webcast telemetry of five flights on its own guidance and, on the ascent Launch searches for, of 65 more of 2023 to 2026, the others against published timelines
+  against webcast telemetry of five flights on its own guidance and, on the ascent Launch searches for, of 65 more of 2023 to 2026, Electron against the speed and height on its
+  webcasts of 50 flights and one press kit's times, the other eleven against published timelines
   ([VALIDATION.md](VALIDATION.md)). No disagreement pointed at the equations. As a result,
   Falcon 9's first stage flies its published masses; its six-DOF pitch programme, fitted to the flights in
   September, was retired on 2026-12-24 ([VALIDATION.md](VALIDATION.md) §2). Among what is left and recorded:
-  - Electron's second stage burns ~25 % short.
   - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
     published.
   - PSLV-XL's first stage is 29 % slow at separation, because of its ascent profile, not its
     solid-motor thrust curve.
   - H3's first stage flies far flatter than planned.
+  - Electron's second stage cut off 12.1 % early on one of 38 cut-offs of its exam, for a bound of 10 %. Where that stage's burn ends to 700 km and more and near 42° was set afterwards;
+    two closed flights bear the second out (3.1 and 2.0 % off), and none has tried the first. It carries 296, 289 and 271 kg at the most to 500 km, the station's orbit and the Starlink shell, and nothing to GPS, GLONASS, Molniya or Tundra
+    ([VALIDATION.md](VALIDATION.md) §3).
   - Atlas V's and Falcon Heavy's fairings come off 17–27 % early. Proton-M and Angara-A5 now fly
     their operator's jettison rule.
   - Angara-A5 takes 5.1 t (5.0 t in six-DOF) to the high transfer orbit its 5.2 t is quoted for, 2.7 t (2.6 t) to geostationary orbit for the published 2.8, and

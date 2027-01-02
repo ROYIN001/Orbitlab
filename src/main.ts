@@ -2449,7 +2449,7 @@ class App {
    * the Earth's centre, whatever its apoapsis is. Requiring the periapsis above
    * -R/2 means the drawn ellipse has e <~ 0.35 at LEO apoapsis — measured, that
    * is T+472 s on the default Soyuz-2.1a (SECO 536), T+476 s on Falcon 9 and
-   * T+415 s on Electron, i.e. the line appears as the upper stage shapes the
+   * T+456 to 507 s on Electron, i.e. the line appears as the upper stage shapes the
    * real orbit and then tracks it through every later burn. The apoapsis gate
    * is a second condition for the same reason, not an alternative to it.
    *

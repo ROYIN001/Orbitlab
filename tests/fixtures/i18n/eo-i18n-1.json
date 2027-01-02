@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "a9fd398964984c2e8745c7696e894fe3ec69d160",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request of Phase 5's fix set (S20-phase5, topic 1; 2027-01-01). 21 keys differ between the dumps, 20 of them in all three languages: 14 new (abort.load.across, abort.load.emergency, abort.load.nominal, abort.load.over, conj.along, conj.noneElse, evt.crewLoad, mc.assumed, setup.control.unlimited, tel.burn.lowerApoapsis, vehicle.ariane5g.notes, watch.end.crewLoad, watch.say.burnLower, watch.say.coastLower), 6 reworded (evt.abortCrewSafe, evt.abortUnavailable, setup.faults.presetNote.ariane501, watch.beat.crewSafe, watch.end.crewSafeTitle, watch.say.crewSafe) and hud.abort.landed in Thai only. Every other key reads as on the base."
+    "base": "13d102dd7972a4f4d460d8e7e63a4234c5442067",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that flies Electron as its webcasts show (#377; S20; 2026-12-30, and again on 2027-01-01 for the figures of the third exam in setup.design.note.electron, on the base of Phase 5's fix set, and on 2027-01-02 for the extra Δv in build.eng.size.dvNote and for setup.verdict.inclinationTurned). Eight keys differ between the dumps, in all three languages: four new (evt.batterySep, tl.evt.batterySep, setup.design.note.electron, setup.verdict.inclinationTurned) and four reworded (setup.design.note, build.eng.size.dvNote, build.fig.note, build.ex.figNote); all others in order. See docs/VALIDATION.md §10."
   },
-  "unionKeys": 5271,
+  "unionKeys": 5275,
   "languages": {
     "en": {
-      "keys": 5271,
-      "ownKeys": 5271,
-      "raw": "47ea767be5c34e0e5f186ecadca144f65473a01fbbd9b6d448f5b433081d8f13",
-      "resolved": "7dc90b7187a33fbddcf026fc5b4fd15d16e4b227e63db591b5223fdc331e8ccb"
+      "keys": 5275,
+      "ownKeys": 5275,
+      "raw": "9fe003372aff65a1c5764d860a7e29469c0d7f49fcdc1380239383c12e3031ab",
+      "resolved": "85c8fbd56d57c81672dd920ee05db5552406599b7ddfc6417fae083319e26cb2"
     },
     "th": {
-      "keys": 5271,
-      "ownKeys": 5271,
-      "raw": "7778af0848c855e34ae846ca7d21f1f6ee51d239205d3e6dc283874243ac111a",
-      "resolved": "ec238669cf0ab1ec48f4100acd3c088cc82db51cc6c9db88055859a8f6851a19"
+      "keys": 5275,
+      "ownKeys": 5275,
+      "raw": "e35bdde1370695e93a9e6da9ffe57d8ac6c3d7fdfd7cefa9dd2efbe4d04e87b9",
+      "resolved": "07daf060a17a5a0e26d09c38ae613a289b3a1443fc26d2b8c309dcc6111cfbfe"
     },
     "ru": {
-      "keys": 5271,
-      "ownKeys": 5271,
-      "raw": "be6ad3f6cd3612f44e32b2006844119dee8fa5e81213a5dcbcdcfb23ee686d38",
-      "resolved": "e4983dc199bbd871f0eef172f4a7ebb2565ac4919561fd57d1b109345496df38"
+      "keys": 5275,
+      "ownKeys": 5275,
+      "raw": "12ae4b51b9029daaa37e46fda48804b2939af1e34a3f24be02b65322a40b7489",
+      "resolved": "c60bd6e09d1edc3454c2e308e2130c164082f6dffdcbbd97d7a8c7532cd63c09"
     }
   },
   "segments": {
@@ -32,7 +32,7 @@
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
     "assess": "99c612012756632ce38ef1f2f2b0d6aa815850c22320dcb8ba061f921c7ecb33",
-    "build": "b01303367a4b28d49d64326d092457190b3461b9764c34a68e05c4ced32ba845",
+    "build": "a387441ac48d76c012f2c893c63794546ff4ad07a3452f896a62ed491e59c109",
     "cam": "6b71b587459f77dc41d2e76a012141f4fc8200e0199c258be334ef4a3d9d0f05",
     "cases": "bcd1e9770154057291f80e414feafeb4b2dc7fd4a0b3808b014087169a88be2f",
     "cdm": "a5283dfa328161b1fb9c42d88829f1050f4975966de3a714ececd2dbd4f7cb2e",
@@ -49,7 +49,7 @@
     "dlg": "7770effa77539c1346935c669af4f7e45cbce8a42bcb56272ad822102f008dfa",
     "dock": "32ab987d75ccdccbbb1bdc43f3aaa64dfc934fa3eb64d09d7e7e97f4e9ec66d7",
     "eq": "3491f874473a0f661266fa06e6af1bb309afa74e19ff6660bd64de9f0cfe46d0",
-    "evt": "14ba9f67a45d15851d4a9e558ad417a5bb2302aac938a42bf5ca7d234a3a6f81",
+    "evt": "6c19cdee8ad47d974ea029a847cb0dc5e382d715746fc0ac962d21257eab4097",
     "exp": "39da5837a11e0d51887713d93d9fce1d3bbccb16bcceddd97084f1da15b07b63",
     "fault": "c678fef32509d4fa62058db1ee5786e68df2d94796db59443a43856f98669d47",
     "flown": "f396355111a1e01ddf104e8800e27b8ea62e9ffd891d97937db82d05eabc1cbd",
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "f6cf671c498885a28f63baffe45ada3670bed17ab479daf54741631b23f31b4e",
+    "setup": "5f538526a172e85660756386125afe6f33b7379f9e914bd6b1427d3830e7c2d2",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",
@@ -102,7 +102,7 @@
     "step": "23755c89146ce9a485fbb57d48d083b742fed06c5337ad3d0a8848f47f5cf6ad",
     "tel": "04565cfef44b59fa02b90e6cea00c9453f8f0ddfe5e14447ae70cb9cd7a429ab",
     "thai": "c9220076c4e7ddfd5d40ea03c98bb193911408b4c16faee828c22eec5ee9f2d6",
-    "tl": "46a7be9dab34216c9946e387477cd011c844fd34112887f7ea5b070bcacac86d",
+    "tl": "788453a9df4c753e82ad09f0f4e47228c07d69be35c3cee0ae40bc6080d17ca1",
     "toru": "be4ac2598396c98327e65d5cc9876a0e76670b0ddec37af5de5b9e40bc29eeee",
     "tour": "11213e576be6a69f40b14d7511fda54cc869bdb58dc8264c5e647bbaa253d8c9",
     "tune": "23462604a8eaa88e4991d1e4139abaa023909194afc376d161492dcab91155ef",

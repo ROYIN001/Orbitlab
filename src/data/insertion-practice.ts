@@ -1,11 +1,11 @@
-import type { SatelliteKind } from '../types';
+import type { AscentDesign, SatelliteKind } from '../types';
 import { LOW_TARGET } from './insertion-heights';
-export { OWN_LOW_INSERTION, parkingCutoff } from './insertion-heights';
+export { OWN_LOW_INSERTION, parkingCutoff, TURNS_IN } from './insertion-heights';
 
 /**
  * The launch vehicles whose operators give two burns as the way into a low circular orbit: up to an ellipse that only
  * touches the target's height, a coast, and a burn there (plan S20-LV, §2 step 5). `planMission` picks the low orbit: for a
- * vehicle whose last stage must do more of the climb (Electron, Vega-C) it is a circle near 200 km, not the ellipse. The others go straight in: MHI draws
+ * vehicle whose last stage must do more of the climb (Electron, Vega-C) the first burn ends near 200 km (190 on most of Electron's designed ascents, higher on some: `LOW_INSERTION`). The others go straight in: MHI draws
  * H-IIA's low-orbit capability for "1 burn mode", and the H3 and PSLV flights of S20-LV §3 had one cut-off, at the target.
  */
 export const TWO_BURN_INSERTION: Readonly<Record<string, true>> = { falcon9: true, falconheavy: true, ariane64: true, vegac: true, electron: true };
@@ -55,48 +55,83 @@ export const ELLIPSE_IN_ONE_BURN: Readonly<Record<string, true>> = { pslvxl: tru
  * The path these launch vehicles leave the atmosphere on. Their published flights pass one height at one time whatever they carry and wherever they go
  * (`altitude`, m, at `t` s), so a light payload does not climb steeper there, as the most mass left in orbit would have it. A flight into a high ellipse
  * has a lower path of its own on PSLV (`transferAltitude`), and one whose booster flies back to the launch site a steeper one on Falcon 9
- * (`returnAltitude`). Not in it: Falcon Heavy, for which no two flights with heights were found,
- * and Electron, whose flights were found on 28 December 2026 and whose climb is held back (#377).
+ * (`returnAltitude`). Electron's go by what the flight has to spare (`ascentSpare`), m/s: `bySpare` is the height, m, by that, and `polar` the same for the orbits of `POLAR_FROM`. Below
+ * 519 m/s no flight was read, and the height is a choice (S20-LV §25): lower leaves the kick stage more propellant, and lets the nose fall and rise further at the staging. Not in it: Falcon Heavy, for which no two flights with heights were found.
  */
-export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number }>> = {
+export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number; bySpare?: Points; polar?: Points }>> = {
   falcon9: { t: 117, altitude: 37.7e3, returnAltitude: 43.4e3 },
   h2a202: { t: 108, altitude: 54.5e3 },
   h3: { t: 116, altitude: 43e3 },
   vegac: { t: 145, altitude: 63e3 },
   ariane64: { t: 143, altitude: 86e3 },
   pslvxl: { t: 109, altitude: 69e3, transferAltitude: 57e3 },
+  electron: { t: 140, altitude: 61e3, bySpare: [[50, 57e3], [250, 58.5e3], [520, 61e3], [1050, 61e3], [1140, 55.5e3]], polar: [[50, 57e3], [250, 60e3], [520, 62e3], [1055, 62e3], [1350, 58.3e3]] },
 };
 
 /**
  * The share of the first stage's load still in it at the published cut-off. The app's H3 core burns its largest load to T+315 to 321 s at the published thrust
- * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time.
+ * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time. Electron's first stage burns the same propellant on every
+ * flight read off its webcasts since December 2023, whichever programme it flies: 8 935 kg from lift-off to cut-off (31 either way over 36 flights), which leaves 4.5 % of the app's load. A payload that does not reach its orbit with
+ * `share` left, or with too little to spare, goes to the next of `less`: a hundredth of the load is worth some 70 m/s. So does one that its second stage does not
+ * put into the insertion orbit by itself, where the last stage is a `kickStage`: its engine lifts a satellite from there, and on no flight ended the climb.
  */
-export const CORE_LEFT: Readonly<Record<string, { share: number }>> = {
+export const CORE_LEFT: Readonly<Record<string, { share: number; less?: readonly number[]; kickStage?: true }>> = {
   h3: { share: 0.051 },
+  electron: { share: 0.045, less: [0.04, 0.03, 0.02, 0.01, 0], kickStage: true },
 };
 
 type Points = readonly (readonly [number, number])[];
-type ThrottleRow = { kg: number; points: Points };
+/** A throttle programme, and the payload, kg, or what the flight has to spare (`ascentSpare`), m/s, it is flown with. */
+type ThrottleRow = { at: number; points: Points };
+/** The throttle programmes of Electron's first stage (`BOOST_THROTTLE`), as shares of its thrust: `full` holds it longest, `eased` comes down from T+100 s and `gentle` from T+70 s; `between` is the mean of the first two. */
+const ELECTRON = {
+  full: [[0, 0.902], [20, 0.895], [40, 0.877], [50, 0.867], [60, 0.857], [70, 0.858], [80, 0.859], [90, 0.849], [100, 0.838], [110, 0.824], [120, 0.796], [130, 0.747], [140, 0.692], [150, 0.61], [160, 0.61]],
+  between: [[0, 0.904], [20, 0.8905], [40, 0.87], [50, 0.8625], [60, 0.855], [70, 0.855], [80, 0.855], [90, 0.842], [100, 0.823], [110, 0.789], [120, 0.7405], [130, 0.6935], [140, 0.6645], [150, 0.6225], [160, 0.621]],
+  eased: [[0, 0.906], [20, 0.886], [40, 0.863], [50, 0.858], [60, 0.853], [70, 0.852], [80, 0.851], [90, 0.835], [100, 0.808], [110, 0.754], [120, 0.685], [130, 0.64], [140, 0.637], [150, 0.635], [160, 0.632]],
+  gentle: [[0, 0.9], [20, 0.895], [40, 0.884], [50, 0.868], [60, 0.846], [70, 0.819], [80, 0.784], [90, 0.746], [100, 0.708], [110, 0.68], [120, 0.653], [130, 0.635], [140, 0.634], [150, 0.633], [160, 0.631]],
+} as const satisfies Readonly<Record<string, Points>>;
 /**
- * The throttle a first stage flies, [s from lift-off, share of its thrust], where its flights show it, for a `light` payload and a `heavy` one (kg) and
- * between them for one between. Falcon 9's is worked out from the speed on the overlay: the thrust the vehicle's published masses need at each second to gain
+ * The throttle a first stage flies, [s from lift-off, share of its thrust], where its flights show it: by payload, kg, or by what the flight has to spare (`ascentSpare`), m/s, and
+ * between two rows for one between. Falcon 9's is worked out from the speed on the overlay: the thrust the vehicle's published masses need at each second to gain
  * what 42 flights gain. All of them fly the published full thrust, then about three quarters of it through the speed of sound, 93.5 % after it, and 95.5 % from
  * T+110 s (94.5 and 96.5 % on the heavier second stage flown until 2026-12-29). The payload moves only the bucket: it comes later, and is shorter, the heavier the payload is. The overlay's speed is read as 3 s late (S20-LV §18).
+ * Electron's is worked out from the speed on its own overlay. It leaves the pad on nine tenths of its nine engines' thrust and then flies one of several programmes, which all burn the same
+ * propellant: the longer the thrust is held, the earlier the cut-off (T+145 s on the first of `ELECTRON`, 151 and 157 s on the others). Rocket Lab plans them: the cut-off is printed before the
+ * flight, and 27 of 28 flights met it within 1.1 s. Why a mission gets the one it gets no document says. Here what its ascent has to spare decides, which is what sorts the flights to orbits near the poles and
+ * most of the others, but not all: satellites of one kind have gone to one orbit on all three. Ten flights since December 2025 come down to 0.7 of the thrust at the speed of sound; no row does.
  */
-export const BOOST_THROTTLE: Readonly<Record<string, { light: ThrottleRow; heavy: ThrottleRow; returning: Points }>> = {
+export const BOOST_THROTTLE: Readonly<Record<string, { points: Points } | { byPayload: readonly ThrottleRow[]; returning?: Points } | { bySpare: readonly ThrottleRow[]; polar?: readonly ThrottleRow[] }>> = {
   falcon9: {
-    light: { kg: 5e3, points: [[45, 1], [47.5, 0.74], [59, 0.74], [62.5, 0.935], [100, 0.94], [110, 0.955]] },
-    heavy: { kg: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.75], [60, 0.935], [100, 0.94], [110, 0.955]] },
+    byPayload: [
+      { at: 5e3, points: [[45, 1], [47.5, 0.74], [59, 0.74], [62.5, 0.935], [100, 0.94], [110, 0.955]] },
+      { at: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.74], [60, 0.935], [100, 0.94], [110, 0.955]] },
+    ],
     returning: [[46, 1], [48.5, 0.74], [55.5, 0.75], [60, 0.935], [100, 0.94], [110, 0.955]],
   },
+  electron: {
+    bySpare: [{ at: 760, points: ELECTRON.full }, { at: 1050, points: ELECTRON.between }, { at: 1140, points: ELECTRON.gentle }],
+    polar: [{ at: 760, points: ELECTRON.full }, { at: 1350, points: ELECTRON.eased }],
+  },
 };
-/** The throttle points for a payload of `kg`; `returns`: the booster flies back to land. */
-export function boostThrottleFor(vehicleId: string, kg: number, returns: boolean): Points | undefined {
+/** The least inclination, deg, of the orbits whose flights the `polar` rows of `BOOST_THROTTLE` and `BOOST_PATH` are. */
+const POLAR_FROM = 80;
+/** What a mission's first stage is flown by: its payload, kg, whether it flies back to land, what the ascent's stages have to spare (`ascentSpare`), m/s, and the orbit's inclination, deg. */
+export interface BoostMission { kg: number; returns?: boolean; spare?: number; inclination?: number }
+/** The throttle points a mission's first stage flies; with nothing known of what it has to spare, those of one that needs all it has. */
+export function boostThrottleFor(vehicleId: string, { kg, returns = false, spare = 0, inclination = 0 }: BoostMission): Points | undefined {
   const row = BOOST_THROTTLE[vehicleId];
-  if (!row || returns) return row?.returning;
-  const share = Math.min(1, Math.max(0, (kg - row.light.kg) / (row.heavy.kg - row.light.kg)));
-  return row.light.points.map(([t, a], i) => [Math.round((t + share * (row.heavy.points[i][0] - t)) * 100) / 100, a]);
+  if (!row) return undefined;
+  if ('points' in row) return row.points;
+  if ('returning' in row && returns && row.returning) return row.returning;
+  const rows = 'byPayload' in row ? row.byPayload : (inclination >= POLAR_FROM && row.polar) || row.bySpare, at = 'byPayload' in row ? kg : spare;
+  const above = rows.findIndex((r) => r.at >= at);
+  if (above < 1) return rows[above < 0 ? rows.length - 1 : 0].points;
+  const low = rows[above - 1], high = rows[above], share = (at - low.at) / (high.at - low.at);
+  const between = (a: number, b: number, digits: number): number => Math.round((a + share * (b - a)) * digits) / digits;
+  return low.points.map(([t, level], i) => [between(t, high.points[i][0], 100), between(level, high.points[i][1], 1e4)]);
 }
+/** The height at `BOOST_PATH`'s time by what the flight has to spare, for an orbit of `inclination`, deg, where the vehicle's flights show one. */
+export const boostPathBySpare = (vehicleId: string, inclination: number): Points | undefined => (inclination >= POLAR_FROM ? BOOST_PATH[vehicleId]?.polar : undefined) ?? BOOST_PATH[vehicleId]?.bySpare;
 
 /**
  * The throttle the second stage flies to its first cut-off, [s from lift-off, share of its thrust], where its flights show it: all of it with a payload of
@@ -169,22 +204,28 @@ export const BOOST_MAX_ACCEL: Readonly<Record<string, { accel: number }>> = {
 /**
  * How far above the airflow a first stage flies its nose once the air is thin, deg, and the dynamic pressure, Pa, below which it does. Falcon 9's flights turn over more slowly than
  * gravity alone would have them from T+90 s to the cut-off (10 deg against 14 from T+90 to T+120 s): the angle is the one with which the model, on
- * `BOOST_THROTTLE`, keeps to their heights through the second stage's burn as well.
+ * `BOOST_THROTTLE`, keeps to their heights through the second stage's burn as well. Electron's is found the same way, and it keeps most of it through the cut-off (`atStaging`): the second
+ * stage wants it higher still, and a nose brought back to the airflow first falls and rises again. Held further up, the air lifts it more in the seconds that no engine steers, most of all with a light payload.
  */
-export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number }>> = {
+export const NOSE_UP: Readonly<Record<string, NonNullable<AscentDesign['noseUp']>>> = {
   falcon9: { deg: 4, belowQ: 12e3 },
+  electron: { deg: 2.5, belowQ: 12e3, atStaging: 2 },
 };
 
 /**
- * Vehicles whose design stores the turn of its nominal flight and flies it (`AscentDesign.turnPitch`). Falcon 9 starts its turn slowly, so that a gravity turn left
- * free drifts far in other air than the one searched in: of 12 dispersed flights 1 was lost (S20-LV §19).
+ * Vehicles whose design stores the turn of its nominal flight and flies it (`AscentDesign.turnPitch`). Both start their turn slowly, so that a gravity turn left
+ * free drifts far in other air than the one searched in: of 12 dispersed flights Falcon 9 lost 1 and Electron 4 (S20-LV §19).
  */
-export const STORED_TURN: readonly string[] = ['falcon9'];
+export const STORED_TURN: readonly string[] = ['falcon9', 'electron'];
 
-/** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off). Others go to the plan's own low orbit. */
-export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number }>> = {
+/**
+ * Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off; on Electron, any that the plan's 200 km orbit reaches); so is a circle to whose plane the last stage has to turn by more than `straightWhereTurned.deg`, which takes what it has, on a steeper first-stage path of its own (`path`, m, at `BOOST_PATH`'s time). Others go to the plan's own low orbit.
+ * `higher`: the circles from `from`, m, up (in planes of `inclination`, deg) to which the flights end that burn higher. `altitude`, `path` (the first stage's height, m, at `BOOST_PATH`'s time) and `boostAs` (what a flight has to spare, m/s, whose throttle it flies) are a fit to those flights, a compromise between their heights, their speeds and a steady nose. A payload that cannot pay for it goes the ordinary way.
+ */
+export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number; straightWhereTurned?: { deg: number; path: number }; higher?: readonly { from: number; inclination?: readonly [number, number]; altitude: number; path: number; boostAs?: number }[] }>> = {
   vegac: { altitudes: [276e3, 231e3], heaviest: [1800] },
   falcon9: { altitudes: [160e3], ...LOW_TARGET.falcon9 },
+  electron: { altitudes: [190e3], straightBelow: 200e3, straightWhereTurned: { deg: 5, path: 71e3 }, higher: [{ from: 700e3, altitude: 285e3, path: 67e3, boostAs: 0 }, { from: 510e3, inclination: [39.5, 42.5], altitude: 250e3, path: 61e3 }] },
 };
 
 /** Where each table's rows come from. Nothing in the app reads it, so the build leaves it out; `tests/ascent-design.test.ts` checks that every row has one. */
@@ -215,12 +256,15 @@ export const INSERTION_SOURCES = {
     vegac: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t',
     ariane64: 'Arianespace, launch kits of VA267 and VA268: 87 and 86 km at booster separation, T+145 and 143 s',
     pslvxl: 'ISRO, brochures: 68 to 69 km at PS1 separation, T+108 to 111 s, on PSLV-C40, C52, C54 and C61 to low circles; 56 to 58 km on C39, C57 and C59 to high ellipses',
+    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3), at T+140 s. `polar`: 61 to 64 km on eight flights with 700 to 1 110 m/s to spare and 57 on a ninth (F17), 56 to 59 on nine with 1 375 and more, and 58 and 63 on the two between (F67, F39). `bySpare`: 57 to 63 km, 61 in the middle, on twelve with 519 to 1 050 m/s and 55 on a thirteenth (F52); 54 to 59 on the three with more since December 2023 (F51, F65, F83), 56 to 61 on five before it. Ends of their own (`LOW_INSERTION`): 71 and 72 km on the two that climb straight to 550 km (F36, F37), 65 and 67 on the way to 1 200 and 750 km (F18, F31). The ones that throttle down at the speed of sound pass 50 to 57 km and have no row. Below 519 m/s a choice, not a reading',
   },
   CORE_LEFT: {
     h3: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)',
+    electron: 'worked out from the same webcast overlays as `BOOST_THROTTLE`, with the same thrust: 8 840 to 8 994 kg burnt from lift-off to cut-off on 36 flights since December 2023; on ten of August 2020 to mid-2022 9 065 in the middle',
   },
   BOOST_THROTTLE: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay, first stage, once a second)',
+    electron: 'Rocket Lab’s webcast overlays of 26 flights since December 2023, a still every 10 or 20 s (docs/VALIDATION.md §3), on the nine engines’ 190 kN at lift-off and 224 kN at the peak: the mean of those that fly each programme. That it is planned: the cut-off printed before the flight for 28 of them, F42 to F99 (19 press kits, and 9 launch pages as Launch Library 2 copied them), was met within 1.1 s on 27',
   },
   PAYLOAD_PRACTICE: {
     falcon9: 'webcast overlays (flightreplay) of GPS III SV09 and SV10, and of Crew-10, Crew-12 and Fram2, 2025 and 2026',
@@ -236,9 +280,14 @@ export const INSERTION_SOURCES = {
   },
   NOSE_UP: {
     falcon9: 'fitted to 44 of the webcast overlays of 2025 and 2026 (flightreplay)',
+    electron: '`deg` fitted to the same 26 of Rocket Lab’s webcast overlays: with 2 and 2.5 deg the model is off by 2.2 % in height on the 16 since February 2025, with 1.5 and 3 by 2.4 and 2.5. `atStaging` is no reading but what steadies the model’s nose: at the first staging of some twenty missions of 11 to 300 kg in the six-DOF, in still air and in wind, it falls and rises by 5.7 deg at most with 2, by 6.8 with 0 and with 2.5, and by 13.5 with 4',
   },
   LOW_INSERTION: {
     vegac: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)',
     falcon9: 'webcast overlays of 2025 and 2026 (flightreplay): level at the first cut-off at 150 to 161 km above the equatorial radius, from which the app counts, for circles of 450 to 900 km (Amazon, BlueBird, Globalstar, CHORUS), at 131 to 135 km for Starlink’s of about 290 km; 175 km on OneWeb 21. The overlay counts from the ground below, 3 to 8 km more there (S20-LV §18)',
+    electron: 'Rocket Lab’s webcast overlays (docs/VALIDATION.md §3): the second stage’s burn ends 203 to 210 km over the ground on 13 of the 15 flights to 500 to 650 km in near-polar planes (96 to 98°) that show it (223 km on F44 and F48), where the model’s ends at 214 with 200 km above the equatorial radius, from which the app counts, and at 204 with 190; at 550 km, their own height, on F36 and F37, whose plane lies 6.3° nearer the equator than the pad (`TURNS_IN`), and not on F94, F96, F97 and F101, at 0.9 to 1.2°. `higher`: 310 and 334 km on the two read flights to 750 and 1 200 km (F31, F18; 67 and 65 km at T+140 s), where the fit ends at 298 and passes 67; 229 to 331 km, 266 in the middle, on ten to 550 to 575 km in planes of 40.5 to 42° (56 to 63 km at T+140 s), where the fit ends at 260 and passes 61. Nine of the ten are at 42°; the one at 40.5°, F33, from Wallops, is the 331 km. Three to 430 and 470 km in the planes of 42° end at 190 to 212 km, and seven to 543 to 575 km in planes of 38 and of 43 to 50° at 185 to 220. F39 (99.45°), which went to 575 km and then to 1 000, ended it at 229 and flies the ordinary way. Rocket Lab gives no reason',
+  },
+  TURNS_IN: {
+    electron: 'Jonathan McDowell’s GCAT (planet4589.org, read 2027-01-02): the second stages of F36 and F37 were left in orbits of 538 × 562 km at 35.49° and 523 × 559 km at 35.46°, and their satellites at 32.73°: the ascent turned 3.6° of the 6.3 from a plane over Mahia (39.07° from the Earth’s centre), and the kick stage the other 2.7. F21’s was left in its target’s plane, at 37.02°. No flight read has turned further. `headingPerDeg` is the model’s: the heading that leaves the second stage the most to planes of 36 and 38°. So is `cost`: 150 kg to 500 km have 4 to 418 m/s less to spare with 0.5 to 3.5° to turn, as the square of it',
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;

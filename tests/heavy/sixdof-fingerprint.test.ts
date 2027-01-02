@@ -110,6 +110,9 @@
  * Falcon Heavy's core at 50 % and 16° of pitch (2026-12-31, docs/VALIDATION.md §10) move
  * falconheavy ('6a98d71db151ef21') alone.
  *
+ * Electron on what its webcasts show (2026-12-30, docs/VALIDATION.md §§3 and 10): the masses of its three stages, its first stage's specific impulse,
+ * the throttles of both stages and the pitch-over of its own guidance. It was 'f4787b6bb5730d10'; flown alone, not with the suite.
+ *
  * Heavy suite only (`npm run test:heavy`): 22 six-DOF flights of 160 s.
  */
 import { describe, expect, it } from 'vitest';
@@ -152,7 +155,7 @@ const FINGERPRINTS: Readonly<Record<string, string>> = {
   longmarch5: '4fa6a0900a22203f',
   h3: 'ec7db8fdf14d7832',
   pslvxl: 'b637b37303bb6052',
-  electron: 'f4787b6bb5730d10',
+  electron: '813c8cc8a52949a7',
   starship: '7a4c4b3dd3ae8620',
   sputnik8k71ps: '83a24600d034eeeb',
   vostok8k72k: '1bfae808e046a36d',

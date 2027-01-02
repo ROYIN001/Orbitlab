@@ -1,5 +1,5 @@
 /**
- * The heights at which a first upper-stage burn is cut off, as bare numbers: `planMission` reads them on every flight, and it is in the code every page loads.
+ * The heights at which a first upper-stage burn is cut off, and how far an ascent turns, as bare numbers: `planMission` and the setup panel read them, and they are in the code every page loads.
  * The flights and documents they come from are in src/data/insertion-practice.ts, which only the search for an ascent loads; it hands these on.
  */
 
@@ -39,4 +39,13 @@ export const LOW_TARGET = { falcon9: { lowTarget: { below: 300e3, altitude: 135e
  */
 export const OWN_LOW_INSERTION: Readonly<Record<string, { lowTargetFrom: number; lowTarget: { below: number; altitude: number }; straightBelow: number }>> = {
   falcon9: { lowTargetFrom: 12e3, ...LOW_TARGET.falcon9 },
+};
+
+/**
+ * Vehicles whose ascent turns into a plane that lies nearer the equator than the pad, by `upTo` deg at most, where a small kick stage has not the propellant to turn
+ * it in orbit: the flight leaves `headingPerDeg` deg from due east toward the equator for each of those, its second stage steers into the plane, and the kick stage
+ * turns what is left. The turn takes `cost` m/s times the square of its degrees from what the ascent has to spare (`ascentSpare`).
+ */
+export const TURNS_IN: Readonly<Record<string, { upTo: number; headingPerDeg: number; cost: number }>> = {
+  electron: { upTo: 3.6, headingPerDeg: 6.7, cost: 34.5 },
 };

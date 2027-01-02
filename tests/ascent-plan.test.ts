@@ -327,6 +327,21 @@ describe('the ascent plan', () => {
     for (const short of [0.2, 1, 5]) expect(planAscent(140, from, burn(third - short), target(200e3), min, max).miss, `${short} s short, afresh`).toBeLessThan(0.1);
   });
 
+  // Electron at its first stage's cut-off with 285 kg for 180 × 500 km, a dispersed flight (seed 1, run 9). Its second stage just lacks the orbit and the kick
+  // stage, at 0.35 m/s², has to end the climb. Of the lines looked for afresh one came to the height by way of the ground: the nose went from 29° to 15° below
+  // the horizon and the flight was lost.
+  it('takes no way to the orbit that sinks through the air', () => {
+    const line = { p0: 0.527969, p1: -0.203312, span: 435.506, min: -15 * DEG, max: 60 * DEG }, from: PlanState = { r: 6443336.4, vz: 1060.1435, vh: 2536.451 }, nose = 0.454776, rate = 1 * DEG;
+    const burn: PlanSegment[] = [{ a0: 0, ve: 0, tb: 7, held: false }, { a0: 7.17517, ve: 3354.511, tb: 234, held: false }, { a0: 12.415619, ve: 3354.511, tb: 165.15939, held: false },
+      { a0: 0, ve: 0, tb: 7, held: false }, { a0: 0.3487104, ve: 3140.7935, tb: 519.62757, held: false }];
+    const before = { t0: 153.71, line, turn: 3.883891e-4, end: { r: 6557951.7, vz: 0.037, vh: 7796.12, t: 435.538, short: 0, turned: 0.310945, low: 6557953.4, lowSpeed: 7792.39 }, sought: 101.45, miss: 0.0014 };
+    const plan = planAscent(154.71758, from, burn, target(180e3), line.min, line.max, before, nose, rate);
+    expect(plan.sought).toBe(154.71758); // the one in hand was lost, and another looked for
+    expect(plan.miss).toBeLessThan(0.1);
+    expect(plan.end.low).toBeGreaterThan(R_EARTH + 170e3);
+    expect(Math.abs(plannedPitch(plan, 154.71758) - plannedPitch(before, 154.71758)) / DEG).toBeLessThan(2);
+  });
+
   it('counts on the nose being swung no faster than it is: a plan from far off its line still arrives', () => {
     const rate = 1 * DEG, nose = 5 * DEG, free = planAscent(100, AT_100_S, TWO_STAGES, target(200e3), min, max);
     expect(Math.abs(plannedPitch(free, 100) - nose)).toBeGreaterThan(20 * DEG);
@@ -421,6 +436,33 @@ describe('the turn of a stack that has lost an engine', () => {
     while (!sim.done && (sim.state.t < 60 || sim.state.status === 'ascent') && guard++ < 1e6) sim.step(sim.suggestedDt());
     expect(sim.events.some((e) => e.key === 'evt.parkingOrbit'), sim.events.map((e) => e.key).join(' ')).toBe(true);
     expect(sim.vehicle.deltaVRemaining()).toBeGreaterThan(1000);
+  }, 60_000);
+
+  // Sinking at 73 km with an engine out, H3 has no way on that does not go lower: with every such line refused its nose stayed at 35° and both were lost.
+  it.each([[1800, 95], [2700, 97]] as const)('brings H3 with %i kg to orbit with an engine out at T+%i s, by way of 73 km', (payload, time) => {
+    const sim = new Simulation({ vehicleId: 'h3', satelliteId: 'cubesats', siteId: 'tanegashima', orbit: orbitById('leo'), launchTime: LAUNCH_TIME, guidance: guidanceForVehicle(vehicleById('h3')), guidanceResolved: true,
+      failure: { ...DEFAULT_FAILURE, mode: 'engineOut', time, stage: 0 }, boosterRecovery: false, payloadMassOverride: payload, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true });
+    let guard = 0;
+    while (!sim.done && (sim.state.t < 60 || sim.state.status === 'ascent') && guard++ < 1e6) sim.step(sim.suggestedDt());
+    expect(sim.events.some((e) => e.key === 'evt.parkingOrbit'), sim.events.map((e) => e.key).join(' ')).toBe(true);
+  }, 60_000);
+
+  it('does not take a kick stage with more in it down through the air, though the plan is first made at 20 km', () => {
+    // An Electron with 35 kg in the kick stage and 304 kg: the first line sank to 22 km, those after it to 59 and 67, and it was lost where 303 kg reached orbit.
+    // On its thrust of before 2027-01-02, with which that was found: with today's its plan sinks at no payload tried
+    const spec = structuredClone(vehicleById('electron')), [first, second, kick] = spec.stages;
+    spec.id = 'custom-kick'; kick.propellantMass = 35; kick.engine.ispVac = 320;
+    Object.assign(first.engine, { thrustSL: 24910, thrustVac: 27470, ispSL: 282, ispVac: 311 });
+    second.engineEvents = [[0, 17900, 12500], [234, 15100, 10500]].map(([t, thrustVac, thrustSL]) => ({ t, mixture: { thrustVac, thrustSL, ispVac: 343, ispSL: 260 } }));
+    spec.boostThrottle = [[0, 0.77], [20, 0.77], [40, 0.78], [60, 0.79], [80, 0.795], [100, 0.78], [110, 0.755], [120, 0.72], [130, 0.67], [140, 0.625], [150, 0.58]];
+    const sim = new Simulation({ vehicleId: spec.id, vehicleSpec: spec, satelliteId: 'cubesats', siteId: 'mahia', orbit: { ...orbitById('custom'), raanMode: 'free', perigee: 180e3, apogee: 500e3, inclination: 52 }, launchTime: LAUNCH_TIME,
+      guidance: guidanceForVehicle(vehicleById('electron'), undefined, 'pointMass', 304), guidanceResolved: true, failure: DEFAULT_FAILURE, boosterRecovery: false, payloadMassOverride: 304, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true });
+    let guard = 0;
+    while (!sim.done && sim.state.t < 1800 && guard++ < 1e6) {
+      sim.step(sim.suggestedDt());
+      if (sim.state.t > 200) expect(sim.state.altitude).toBeGreaterThan(100e3);
+    }
+    expect(sim.state.elements.periapsisAlt).toBeGreaterThan(150e3);
   }, 60_000);
 });
 

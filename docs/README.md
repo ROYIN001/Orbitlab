@@ -10,7 +10,7 @@ Read in this order. Each document assumes the ones before it.
 | 4 | [SIXDOF-ACCEPTANCE.md](SIXDOF-ACCEPTANCE.md) | The gates the six-DOF model was accepted against and the results, dated. |
 | 5 | [SIXDOF-BROWSER-QA.md](SIXDOF-BROWSER-QA.md) | Browser checks of the six-DOF build: what was verified by hand, performance and memory limits. |
 | 6 | [IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md) | Where the app stands now: what is done, what is experimental, its known limitations, and how it is tested. Where the work stands against the plan is in [development/PROGRESS.md](development/PROGRESS.md) and the hand-overs (below). |
-| 7 | [VALIDATION.md](VALIDATION.md) | The simulator against real flight data: Falcon 9 webcast telemetry of five flights and published timelines of twelve more vehicles, the tolerances, where it disagrees and why, and the data changes it led to. |
+| 7 | [VALIDATION.md](VALIDATION.md) | The simulator against real flight data: webcast telemetry of Falcon 9 and Electron and published timelines of eleven more vehicles, the tolerances, where it disagrees and why, and the data changes it led to. |
 | 8 | [FLIGHT-PROFILE-METHOD.md](FLIGHT-PROFILE-METHOD.md) | How a vehicle is brought onto its real flight: data closed against the published masses, propulsion and events checked first, the guidance's structure from a source, the fewest fitted numbers, held-out checks; Soyuz-2.1a as the worked example and which vehicles can go through it next. |
 | 9 | [ROADMAP-PART2-3.md](ROADMAP-PART2-3.md) | What comes after the launch simulator: the Orbit and Build sections, the section × level structure, online and offline data, the Moon, and the order they are built in. |
 

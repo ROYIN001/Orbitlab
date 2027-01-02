@@ -310,7 +310,17 @@ export const GENERIC_STEERING: StageSteering = { gimbalDeg: 5, steer: 'tvc', est
  * Keyed by `vehicle:stage` where one stage id is flown differently on two
  * vehicles (the P120C is Vega-C's first stage and Ariane 6's strap-on).
  */
-export interface StageRcs { axes: 'all' | 'roll'; forceN: number; isp: number; propellantKg: number }
+export interface StageRcs {
+  axes: 'all' | 'roll'; forceN: number; isp: number; propellantKg: number;
+  /**
+   * The pitch and yaw pairs fire along the stage's axis from opposite sides of its rim, and the controller plans on what an opposed
+   * pair gives. Without it they fire across the axis from two heights, 0.6 of the stage's length apart, and the controller counts every
+   * nozzle's arm to the centre of mass, the roll nozzles' too, which only a push without its opposite has. On a flat stage under a long
+   * payload that is many times what the pairs give: it turned faster than it could stop, and swung about until its gas was gone.
+   * A flat stage without a row of its own, one put together in Build, has them at the rim too (`rcsGeometry`).
+   */
+  rim?: true;
+}
 export const STAGE_RCS: Readonly<Record<string, StageRcs>> = {
   fregat: { axes: 'all', forceN: 50, isp: 220, propellantKg: 60 },
   brizm: { axes: 'all', forceN: 13.3, isp: 250, propellantKg: 60 },
@@ -332,7 +342,8 @@ export const STAGE_RCS: Readonly<Record<string, StageRcs>> = {
   ps3: { axes: 'roll', forceN: 100, isp: 280, propellantKg: 10 },
   ps4: { axes: 'all', forceN: 50, isp: 280, propellantKg: 60 },
   e2: { axes: 'all', forceN: 10, isp: 65, propellantKg: 10 },
-  curie: { axes: 'all', forceN: 5, isp: 65, propellantKg: 3 },
+  // The real stage has six thrusters in two pods (Electron Payload User Guide 8.0, p. 18, which prints neither their places nor their thrust); here it flies twelve in opposed pairs, like every other.
+  curie: { axes: 'all', forceN: 5, isp: 65, propellantKg: 3, rim: true },
   ship: { axes: 'all', forceN: 2000, isp: 65, propellantKg: 1000 },
   // C01: the S-IVB's auxiliary propulsion system, two modules of 147 lbf
   // hypergolic thrusters; the S-II rolls on its gimballed engines.
@@ -478,7 +489,7 @@ export function chamberShare(chamber: ChamberGeometry, perEngine: (engine: numbe
 }
 
 export interface RcsThrusterGeometry {
-  id: string; stageId: string; positionBody: Vec3; directionBody: Vec3; maxThrust: number; isp: number;
+  id: string; stageId: string; positionBody: Vec3; directionBody: Vec3; maxThrust: number; isp: number; couple?: 'x' | 'y' | 'z';
 }
 export interface RcsReservoir {
   stageId: string; initialPropellantKg: number; centerBody: Vec3; thrusters: RcsThrusterGeometry[];
@@ -512,7 +523,10 @@ const FALCON_PART_IDS: ReadonlySet<string> = new Set(VEHICLES.filter((vehicle) =
  * keyed by the vehicle, not the stage): Falcon 9's second stage, unchanged,
  * on a vehicle built with no origin, gets exactly what it has on Falcon 9,
  * rather than less than a renamed copy of it. A first stage, and every other
- * catalogue id on any vehicle, keeps what it had.
+ * catalogue id on any vehicle, keeps what it had. Where the generic stage is
+ * flatter than it is wide its pitch and yaw pairs stand at the rim, as on
+ * Electron's kick stage (`StageRcs.rim`): two Curies there, a kick stage of
+ * one's own, Curie on a rocket made from a Falcon.
  */
 export function rcsGeometry(vehicleId: string, stage: StageSpec, base = v3(), stageIndex?: number): RcsReservoir {
   // Falcon Heavy flies Falcon 9's stages and their installation.
@@ -530,18 +544,24 @@ export function rcsGeometry(vehicleId: string, stage: StageSpec, base = v3(), st
   // 60 s cold gas assumed before by the sixth.
   const isp = extra?.isp ?? (stage.isSpacecraft ? stage.engine.ispVac : 60);
   const L = stage.length, R = stage.diameter / 2;
+  const rim = extra ? extra.rim : !stage.isSpacecraft && L < stage.diameter;
   const thrusters: RcsThrusterGeometry[] = [];
   if (initial > 0) {
-    const pairs: { name: string; a: Vec3; b: Vec3; direction: Vec3 }[] = [
-      { name: 'roll', a: v3(0.85 * L, R, 0), b: v3(0.85 * L, -R, 0), direction: v3(0, 0, 1) },
-      { name: 'pitch', a: v3(0.2 * L, 0, 0), b: v3(0.8 * L, 0, 0), direction: v3(0, 0, 1) },
-      { name: 'yaw', a: v3(0.8 * L, 0, 0), b: v3(0.2 * L, 0, 0), direction: v3(0, 1, 0) },
+    const pairs: { name: string; axis: 'x' | 'y' | 'z'; a: Vec3; b: Vec3; direction: Vec3 }[] = [
+      { name: 'roll', axis: 'x' as const, a: v3(0.85 * L, R, 0), b: v3(0.85 * L, -R, 0), direction: v3(0, 0, 1) },
+      ...(rim ? [
+        { name: 'pitch', axis: 'y' as const, a: v3(0.85 * L, 0, R), b: v3(0.85 * L, 0, -R), direction: v3(1, 0, 0) },
+        { name: 'yaw', axis: 'z' as const, a: v3(0.85 * L, -R, 0), b: v3(0.85 * L, R, 0), direction: v3(1, 0, 0) },
+      ] : [
+        { name: 'pitch', axis: 'y' as const, a: v3(0.2 * L, 0, 0), b: v3(0.8 * L, 0, 0), direction: v3(0, 0, 1) },
+        { name: 'yaw', axis: 'z' as const, a: v3(0.8 * L, 0, 0), b: v3(0.2 * L, 0, 0), direction: v3(0, 1, 0) },
+      ]),
     ].filter(pair => extra?.axes !== 'roll' || pair.name === 'roll');
     for (const pair of pairs) for (const sign of [1, -1]) {
       for (const [n, p, factor] of [[0, pair.a, sign], [1, pair.b, -sign]] as const) {
         thrusters.push({ id: `${stage.id}.rcs.${pair.name}.${sign}.${n}`, stageId: stage.id,
           positionBody: add(base, p), directionBody: v3(pair.direction.x * factor, pair.direction.y * factor, pair.direction.z * factor),
-          maxThrust: force, isp });
+          maxThrust: force, isp, ...(rim ? { couple: pair.axis } : {}) });
       }
     }
   }

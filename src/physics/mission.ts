@@ -7,7 +7,7 @@ import type { MissionConfig, OrbitSpec, SatelliteSpec, VehicleSpec } from '../ty
 import type { SiteExtra } from '../data/sites';
 import { missionSatellite } from '../data/satellites';
 import { rendezvousAvailable, soyuzShipInsertion } from './rendezvous/profiles';
-import { OWN_LOW_INSERTION, parkingCutoff } from '../data/insertion-heights';
+import { OWN_LOW_INSERTION, parkingCutoff, TURNS_IN } from '../data/insertion-heights';
 import { vehicleById, vehicleDataId } from '../data/vehicles';
 import { DEG, R_EARTH, MU_EARTH, OMEGA_EARTH, SIDEREAL_DAY } from './constants';
 import { VehicleModel, coreLevelBeside } from './vehicle';
@@ -16,12 +16,13 @@ import { sunSyncByDrift } from '../astro/tools/drift';
 import { tableEop } from '../orbit/eop-table';
 import {
   circularSpeed, visViva, inertialLaunchAzimuth, rotatingLaunchAzimuth, inclinationForRotatingAzimuth,
-  raanFromLaunch, julianDate, nodalPrecessionRate, wrap2pi, wrapPi,
+  planeNormal, raanFromLaunch, julianDate, nodalPrecessionRate, wrap2pi, wrapPi,
 } from './orbital';
 // The orbit plane passes through the pad and the Earth's centre, so its geometry (the corridor's reach, the launch
 // direction, the plan's azimuth and node, the windows) reads the pad's geocentric latitude, `padPlaneLatitude`, the
 // pad standing on WGS-84 at its geodetic one (plan S20-WL, group (b), as switch W made it: 0.19° apart at 45°).
 import { flightEarth, defaultEarthData, padPlaneLatitude, type EarthData } from './flight-earth';
+import type { Vec3 } from './vec3';
 
 export interface ResolvedTarget {
   perigee: number;
@@ -68,12 +69,16 @@ export interface BurnPlan {
    * R_EARTH. A shape burn flies it at the highest point, an apoapsis burn at
    * the lowest. */
   physicalObjective?: { measure: AltitudeMeasure; altitudeM: number };
+  /** Such a correction: what of the target the orbit it was planned on missed. */
+  missed?: OrbitMiss[];
 }
 
 export interface MissionPlan {
   target: ResolvedTarget;
   /** inclination flown during ascent, rad */
   ascentInclination: number;
+  /** the plane the ascent turns into, its unit normal, where that one does not hold the pad (`AscentDesign.planeDeg`): of its inclination, and closest to the pad on the pad's meridian */
+  plane?: Vec3;
   descending: boolean;
   /**
    * Yaw the ascent flies after leaving on the edge of the site's corridor,
@@ -807,6 +812,16 @@ export const T_PLANE = 200;
 export const PLANE_PLAN_TOLERANCE = (2 / 3) * INCLINATION_TOLERANCE;
 
 /**
+ * The inclination, deg, of the plane into which an ascent searched for a mission turns on its way up, where the target's lies nearer the equator than the pad
+ * (`TURNS_IN`): the target's, or as far toward it as the vehicle's flights have gone. Undefined where it does not turn.
+ */
+export function turnedPlane(vehicle: VehicleSpec, site: SiteExtra, orbit: OrbitSpec, { ascentInclination, target }: Pick<MissionPlan, 'ascentInclination' | 'target'>): number | undefined {
+  const turn = TURNS_IN[vehicleDataId(vehicle)];
+  return turn && orbit.flightAzimuth === undefined && ascentInclination - target.inclination > PLANE_PLAN_TOLERANCE && azimuthInWindow(site, Math.PI / 2)
+    ? Math.max(target.inclination / DEG, Math.abs(padPlaneLatitude(site)) / DEG - turn.upTo) : undefined;
+}
+
+/**
  * As `PLANE_PLAN_TOLERANCE`, for `replanBurns`: five sixths of the acceptance
  * band. The re-planner runs on the orbit the ascent actually achieved, so it
  * only has to decide whether the residual is worth another revolution.
@@ -1094,19 +1109,21 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   // what it is held to (`ascentMargin` and the plan's `target`).
   const aim = cfg.orbit.aim ? resolveTarget({ ...cfg.orbit, ...cfg.orbit.aim }, site, cfg.launchTime) : undefined;
   const target: ResolvedTarget = { ...(aim ?? judged), ...(cfg.guidance.design?.parking ? { fromParking: true } : {}) };
-  const { inc: ascentInclination } = ascentInclinationFor(target, site);
-  const direction = launchDirection(site, ascentInclination, undefined, cfg.orbit.descending);
+  const { inc: reached } = ascentInclinationFor(target, site), planeDeg = cfg.guidance.design?.planeDeg;
+  const ascentInclination = planeDeg !== undefined ? planeDeg * DEG : reached;
+  const direction = launchDirection(site, reached, undefined, cfg.orbit.descending);
   const descending = direction.descending;
   const lat = padPlaneLatitude(site);
   const parkingOverride = cfg.guidance.parkingAltitude > 0 ? cfg.guidance.parkingAltitude : 0;
   const flightAzimuth = cfg.orbit.flightAzimuth ?? cfg.guidance.design?.azimuthDeg;
   const azimuthInertial = flightAzimuth !== undefined ? flightAzimuth * DEG
-    : inertialLaunchAzimuth(lat, ascentInclination, descending) ?? Math.PI / 2;
+    : inertialLaunchAzimuth(lat, reached, descending) ?? Math.PI / 2;
   const jd0 = julianDate(cfg.launchTime);
   const earth = flightEarth(jd0, data);
   const gmst0 = earth.angle(0);
-  const raanExpected = wrap2pi(raanFromLaunch(lat, site.longitude * DEG + earth.angle(T_PLANE), ascentInclination, descending)
-    + (cfg.guidance.design?.nodeShiftDeg ?? 0) * DEG);
+  const padLongitude = site.longitude * DEG + earth.angle(T_PLANE);
+  const raanExpected = wrap2pi(raanFromLaunch(lat, padLongitude, reached, descending) + (cfg.guidance.design?.nodeShiftDeg ?? 0) * DEG);
+  const plane = planeDeg !== undefined ? planeNormal(ascentInclination, raanFromLaunch(lat, padLongitude, ascentInclination, descending)) : undefined;
   // A final stage that cannot even hold altitude near orbital speed (Fregat, Briz-M,
   // Curie...) is treated as an orbital-manoeuvring stage: the strong stages insert
   // into an ellipse whose apogee is the target (capped) and the kick stage finishes.
@@ -1242,12 +1259,14 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const vEq = OMEGA_EARTH * R_EARTH * Math.cos(lat);
   const azimuthRotating = flown !== null ? Math.atan2(vOrb * Math.sin(flown) - vEq, vOrb * Math.cos(flown))
     : direction.doglegDeg > 0 ? direction.azimuthRotating
-    : rotatingLaunchAzimuth(lat, ascentInclination, vOrb, descending) ?? azimuthInertial;
+    : rotatingLaunchAzimuth(lat, reached, vOrb, descending) ?? azimuthInertial;
   // A suborbital target is flown to its apogee and cut off there, when the
   // periapsis has risen to the target's (`AscentMonitor.checkAscent`): there
   // is no orbit to shape afterwards, so no burns, and what the ascent owes is
   // the target ellipse's own speed at that apogee.
   const burns = target.suborbital ? [] : planBurns(target, ascentInclination, insertionAltitude, insertionApoapsis);
+  // a designed ascent's aim where the field moves the apogee: the orbit it ends on is the target's, so the burns are planned without it
+  if (cfg.guidance.design?.apogeeAim !== undefined && insertionApoapsis === target.apogee) insertionApoapsis = cfg.guidance.design.apogeeAim;
   const insertionCost = target.suborbital
     ? visViva(R_EARTH + insertionAltitude, target.a) + ASCENT_LOSS_ALLOWANCE - vRot
     : ascentCostHere(insertionAltitude, insertionApoapsis);
@@ -1265,7 +1284,7 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
     MU_EARTH / (rIns * rIns),
   );
   return {
-    target: judged, ...(aim ? { aim } : {}),
+    target: judged, ...(aim ? { aim } : {}), ...(plane ? { plane } : {}),
     ascentInclination, descending, doglegDeg: direction.doglegDeg, azimuthInertial, azimuthRotating, insertionAltitude, insertionApoapsis, weakFinalStage, burns,
     launchTime: cfg.launchTime, jd0, gmst0, raanExpected,
     planeChangeDeg: Math.abs(target.inclination - ascentInclination) / DEG,
